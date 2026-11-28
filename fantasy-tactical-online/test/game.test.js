@@ -119,7 +119,7 @@ test('1v1 automatically targets the only opponent without target selections', ()
   B.hand=[{id:'b1',type:'DEF'},{id:'b2',type:'DEF'},{id:'b3',type:'DEF'},{id:'b4',type:'DEF'},{id:'b5',type:'DEF'},{id:'b6',type:'DEF'}];
   submitPlan(room,'a',{cards:['auto-atk','a2','a3']});
   submitPlan(room,'b',{cards:['b1','b2','b3']});
-  assert.equal(B.character.hp,B.character.maxHp-A.character.atk);
+  assert.equal(B.character.hp,B.character.maxHp-Math.floor(A.character.atk/2));
 });
 
 test('3v3 allows two different teammates to contribute one support card each', () => {
