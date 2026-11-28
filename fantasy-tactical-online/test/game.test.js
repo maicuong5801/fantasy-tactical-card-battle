@@ -1,0 +1,111 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, publicState, createDeck } = require('../src/game');
+
+test('deck follows the provisional 5:3:2:2 ratio', () => {
+  const deck = createDeck(1);
+  const counts = deck.reduce((a,c)=>(a[c.type]=(a[c.type]||0)+1,a),{});
+  assert.deepEqual(counts,{ATK:5,DEF:3,SKILL:2,LOCK:2});
+});
+
+test('a full 1v1 lobby starts and advances to round-end after both plans', () => {
+  const room = createRoom('s1','Alpha','1v1');
+  const a = room.players[0];
+  const b = joinRoom(room,'s2','Beta');
+  setReady(room,'s1',true); setReady(room,'s2',true);
+  startGame(room,'s1');
+  assert.equal(room.status,'playing');
+  const pa=room.state.players[a.id], pb=room.state.players[b.id];
+  assert.equal(pa.hand.length,6); assert.equal(pb.hand.length,6);
+  const makePlan=(ps,target)=>({cards:ps.hand.slice(0,3).map(c=>c.id),targets:{0:target,1:target,2:target},extras:[]});
+  submitPlan(room,'s1',makePlan(pa,b.id));
+  submitPlan(room,'s2',makePlan(pb,a.id));
+  assert.ok(['round-end','finished'].includes(room.state.phase));
+  assert.equal(publicState(room).players.length,2);
+});
+
+test('room refuses to start until all players are ready', () => {
+  const room = createRoom('s1','Alpha','1v1');
+  joinRoom(room,'s2','Beta');
+  setReady(room,'s1',true);
+  assert.throws(()=>startGame(room,'s1'),/tất cả/i);
+});
+
+test('in 1v1 a slower ATK loses to a faster ATK at the same position', () => {
+  const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  A.character.spd=4;B.character.spd=3;A.character.atk=3;B.character.atk=3;A.character.hp=20;B.character.hp=20;A.character.maxHp=20;B.character.maxHp=20;
+  A.hand=[{id:'a1',type:'ATK'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
+  B.hand=[{id:'b1',type:'ATK'},{id:'b2',type:'DEF'},{id:'b3',type:'DEF'},{id:'b4',type:'DEF'},{id:'b5',type:'DEF'},{id:'b6',type:'DEF'}];
+  submitPlan(room,'a',{cards:['a1','a2','a3'],targets:{0:b.id}});
+  submitPlan(room,'b',{cards:['b1','b2','b3'],targets:{0:a.id}});
+  assert.equal(A.character.hp,20);assert.equal(B.character.hp,17);
+});
+
+test('a player can lock only one opponent per round', () => {
+  const room=createRoom('a','Alpha','2v2');const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
+  A.hand=[{id:'l1',type:'LOCK'},{id:'l2',type:'LOCK'},{id:'d1',type:'DEF'},{id:'d2',type:'DEF'},{id:'d3',type:'DEF'},{id:'d4',type:'DEF'}];
+  for(const [ps,prefix] of [[B,'b'],[C,'c'],[D,'d']])ps.hand=Array.from({length:6},(_,i)=>({id:prefix+i,type:'DEF'}));
+  submitPlan(room,'a',{cards:['l1','l2','d1'],targets:{0:b.id,1:d.id}});
+  submitPlan(room,'b',{cards:['b0','b1','b2']});
+  submitPlan(room,'c',{cards:['c0','c1','c2']});
+  submitPlan(room,'d',{cards:['d0','d1','d2']});
+  assert.equal(B.lockedUntil,1);assert.equal(D.lockedUntil,undefined);
+});
+
+test('a solo player can surrender and lose the match', () => {
+  const { surrender } = require('../src/game');
+  const room=createRoom('a','Alpha','1v1');joinRoom(room,'b','Beta');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  surrender(room,'a');
+  assert.equal(room.status,'finished');assert.equal(room.state.winner,1);
+});
+
+test('a teammate support card resolves simultaneously with the recipient action', () => {
+  const room=createRoom('a','Alpha','2v2');
+  const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
+  A.character.spd=2;C.character.spd=4;B.character.spd=3;D.character.spd=1;
+  C.character.race='elf';B.character.race='orc';
+  A.hand=[{id:'ad1',type:'DEF'},{id:'ad2',type:'DEF'},{id:'ad3',type:'DEF'},{id:'lock-support',type:'LOCK'},{id:'ad5',type:'ATK'},{id:'ad6',type:'ATK'}];
+  C.hand=[{id:'cskill',type:'SKILL'},{id:'cd2',type:'DEF'},{id:'cd3',type:'DEF'},{id:'cd4',type:'ATK'},{id:'cd5',type:'ATK'},{id:'cd6',type:'ATK'}];
+  B.hand=[{id:'bskill',type:'SKILL'},{id:'bd2',type:'DEF'},{id:'bd3',type:'DEF'},{id:'bd4',type:'ATK'},{id:'bd5',type:'ATK'},{id:'bd6',type:'ATK'}];
+  D.hand=Array.from({length:6},(_,i)=>({id:'d'+i,type:'DEF'}));
+  submitPlan(room,'a',{cards:['ad1','ad2','ad3'],extras:[{from:a.id,to:c.id,cardId:'lock-support',position:0,target:b.id}]});
+  submitPlan(room,'c',{cards:['cskill','cd2','cd3']});
+  submitPlan(room,'b',{cards:['bskill','bd2','bd3']});
+  submitPlan(room,'d',{cards:['d0','d1','d2']});
+  assert.equal(C.character.usedSkill,true);
+  assert.equal(B.character.usedSkill,false);
+  assert.equal(B.lockedUntil,1);
+});
+
+test('equal-SPD ATKs in 1v1 deal damage simultaneously', () => {
+  const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  A.character.spd=B.character.spd=3;A.character.atk=B.character.atk=3;A.character.hp=B.character.hp=20;A.character.maxHp=B.character.maxHp=20;
+  A.hand=[{id:'aa',type:'ATK'},{id:'ab',type:'DEF'},{id:'ac',type:'DEF'},{id:'ad',type:'DEF'},{id:'ae',type:'DEF'},{id:'af',type:'DEF'}];
+  B.hand=[{id:'ba',type:'ATK'},{id:'bb',type:'DEF'},{id:'bc',type:'DEF'},{id:'bd',type:'DEF'},{id:'be',type:'DEF'},{id:'bf',type:'DEF'}];
+  submitPlan(room,'a',{cards:['aa','ab','ac'],targets:{0:b.id}});submitPlan(room,'b',{cards:['ba','bb','bc'],targets:{0:a.id}});
+  assert.equal(A.character.hp,17);assert.equal(B.character.hp,17);
+});
+
+test('ATK uses the selected backup target if the primary target falls first', () => {
+  const room=createRoom('a','Alpha','2v2');const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
+  A.character.spd=2;C.character.spd=4;B.character.spd=1;D.character.spd=1;
+  A.character.atk=2;C.character.atk=2;B.character.hp=1;B.character.maxHp=20;D.character.hp=20;D.character.maxHp=20;
+  A.hand=[{id:'a-atk',type:'ATK'},{id:'a-d1',type:'DEF'},{id:'a-d2',type:'DEF'},{id:'a-d3',type:'DEF'},{id:'a-d4',type:'DEF'},{id:'a-d5',type:'DEF'}];
+  C.hand=[{id:'c-atk',type:'ATK'},{id:'c-d1',type:'DEF'},{id:'c-d2',type:'DEF'},{id:'c-d3',type:'DEF'},{id:'c-d4',type:'DEF'},{id:'c-d5',type:'DEF'}];
+  B.hand=Array.from({length:6},(_,i)=>({id:'b'+i,type:'DEF'}));D.hand=Array.from({length:6},(_,i)=>({id:'d'+i,type:'DEF'}));
+  submitPlan(room,'a',{cards:['a-atk','a-d1','a-d2'],targets:{0:b.id},fallbackTargets:{0:d.id}});
+  submitPlan(room,'c',{cards:['c-atk','c-d1','c-d2'],targets:{0:b.id}});
+  submitPlan(room,'b',{cards:['b0','b1','b2']});submitPlan(room,'d',{cards:['d0','d1','d2']});
+  assert.equal(B.alive,false);assert.equal(D.character.hp,19);
+});

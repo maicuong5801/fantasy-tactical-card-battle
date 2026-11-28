@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101820"><title>Fantasy Tactical Card Battle</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar"><div class="brand"><div class="brand-mark">✦</div><div><strong>FANTASY TACTICAL</strong><small>CARD BATTLE · PROTOTYPE 0.2</small></div></div><div class="connection"><i id="connectionDot"></i><span id="connectionText">Đang kết nối</span></div></header>
+  <main id="app">
+    <section id="homeView" class="view home-view">
+      <div class="hero"><div class="eyebrow">TACTICAL CARD ARENA</div><h1>Chiến thuật.<br><em>Đọc vị.</em> Sinh tồn.</h1><p>Chọn chủng tộc, phối hợp trang bị, úp bài và đánh bại đội đối thủ.</p></div>
+      <div class="home-panels">
+        <article class="panel"><div class="panel-kicker">01 / CREATE</div><h2>Tạo phòng đấu</h2><label>Tên hiển thị</label><input id="createName" maxlength="20" placeholder="Tên của bạn" value="Người chơi"><label>Chế độ</label><div class="mode-grid"><button class="mode active" data-mode="1v1">1 <small>VS</small> 1</button><button class="mode" data-mode="2v2">2 <small>VS</small> 2</button><button class="mode" data-mode="3v3">3 <small>VS</small> 3</button></div><button id="createBtn" class="primary wide">Tạo phòng <span>↗</span></button></article>
+        <article class="panel"><div class="panel-kicker">02 / JOIN</div><h2>Vào phòng đấu</h2><label>Tên hiển thị</label><input id="joinName" maxlength="20" placeholder="Tên của bạn"><label>Mã phòng</label><input id="roomCode" maxlength="6" class="code-input" placeholder="VD: A8F21C"><button id="joinBtn" class="secondary wide">Tham gia phòng <span>→</span></button></article>
+      </div>
+      <div class="rules-strip"><span>HP</span> Sinh lực <b>·</b><span>SPD</span> Tốc độ <b>·</b><span>ATK</span> Sát thương <b>·</b><span>DEF</span> Phòng thủ</div>
+    </section>
+
+    <section id="lobbyView" class="view hidden">
+      <div class="view-heading"><div><div class="eyebrow">WAITING ROOM</div><h1>Phòng chờ</h1></div><button id="leaveLobbyBtn" class="ghost">← Rời phòng</button></div>
+      <div class="lobby-layout"><article class="panel room-panel"><div class="panel-kicker">ROOM CODE</div><div class="room-code-line"><strong id="lobbyCode">------</strong><button id="copyCodeBtn" class="icon-btn" title="Sao chép mã">▣</button></div><p class="muted">Gửi mã này cho những người chơi còn lại.</p><div class="divider"></div><div class="lobby-meta"><span>Chế độ</span><b id="lobbyMode">1v1</b></div><div class="lobby-meta"><span>Số người</span><b id="lobbyCount">1 / 2</b></div><div id="playerList" class="player-list"></div><div class="lobby-actions"><button id="readyBtn" class="secondary">Sẵn sàng</button><button id="startBtn" class="primary">Bắt đầu trận ↗</button></div><p id="lobbyHint" class="hint">Chủ phòng chỉ có thể bắt đầu khi đủ người và tất cả đã sẵn sàng.</p></article><aside class="panel rules-panel"><div class="panel-kicker">QUICK RULES</div><h3>Luật cốt lõi</h3><ul><li>Mỗi vòng rút 6 lá, chọn 3 lá úp theo thứ tự.</li><li>SPD quyết định thứ tự; cùng SPD ưu tiên LOCK → SKILL → ATK.</li><li>DEF chỉ giảm sát thương ATK ở đúng vị trí.</li><li>Đội thắng khi toàn bộ đối thủ bị hạ.</li></ul><div class="rule-note">Chế độ đội: 2v2 được thêm 1 lá hỗ trợ; 3v3 được thêm tối đa 2 lá hỗ trợ mỗi đội.</div></aside></div>
+    </section>
+
+    <section id="gameView" class="view hidden">
+      <div class="game-head"><div><div class="eyebrow">LIVE MATCH · ROOM <span id="gameRoomCode"></span></div><h1 id="roundTitle">Vòng 1</h1></div><div class="game-head-right"><span class="phase-pill" id="phasePill">CHỌN BÀI</span><button id="surrenderBtn" class="ghost">Đầu hàng</button><button id="leaveGameBtn" class="ghost">Rời trận</button></div></div>
+      <div class="arena-layout"><section class="arena-main"><div class="team-board"><div class="team-label team-a-label">ĐỘI A</div><div id="teamA" class="fighter-grid"></div><div class="team-label team-b-label">ĐỘI B</div><div id="teamB" class="fighter-grid"></div></div>
+        <article id="planningPanel" class="panel planning-panel"><div class="plan-head"><div><div class="panel-kicker">YOUR TURN</div><h2>Chọn 3 lá hành động</h2><p class="muted">Chọn theo thứ tự từ trái sang phải. Lá sẽ được lật và xử lý từng vị trí.</p></div><div class="hand-count"><b id="selectedCount">0</b><small>/ 3</small></div></div><div id="handCards" class="hand-grid"></div><div id="planSlots" class="plan-slots"></div><div id="targetControls" class="target-controls"></div><div id="supportControls" class="support-controls"></div><div class="plan-footer"><span id="planStatus" class="muted">Chưa xác nhận bài.</span><button id="submitPlanBtn" class="primary" disabled>Úp bài & xác nhận ↗</button></div></article>
+        <article id="roundEndPanel" class="panel round-end-panel hidden"><div class="panel-kicker">ROUND COMPLETE</div><h2 id="roundEndTitle">Kết thúc vòng</h2><p id="roundEndText" class="muted"></p><button id="nextRoundBtn" class="primary">Bắt đầu vòng tiếp theo ↗</button></article>
+        <article id="finishedPanel" class="panel round-end-panel hidden"><div class="panel-kicker">MATCH RESULT</div><h2 id="winnerTitle">Kết quả trận đấu</h2><p id="winnerText" class="muted"></p><button id="backHomeBtn" class="primary">Về trang chủ</button></article>
+      </section><aside class="panel battle-log"><div class="panel-kicker">BATTLE LOG</div><h3>Diễn biến trận đấu</h3><div id="eventLog" class="event-log"></div><div class="legend"><div><i class="dot atk"></i> ATK</div><div><i class="dot def"></i> DEF</div><div><i class="dot skill"></i> SKILL</div><div><i class="dot lock"></i> LOCK</div></div></aside></div>
+    </section>
+  </main>
+  <div id="toast" class="toast"></div>
+  <footer>FANTASY TACTICAL CARD BATTLE <span>·</span> PROTOTYPE 0.2 <span>·</span> ONLINE MULTIPLAYER</footer>
+  <script src="/socket.io/socket.io.js"></script><script src="/app.js"></script>
+</body></html>

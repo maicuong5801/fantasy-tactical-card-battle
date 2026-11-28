@@ -1,0 +1,232 @@
+const crypto = require('node:crypto');
+const RACES = {
+  human: { name:'Nhân tộc', skill:'Ý chí sinh tồn', desc:'Khi HP hiện tại ≤ 50% HP tối đa, hồi 1 HP.', icon:'♙' },
+  elf: { name:'Tinh linh', skill:'Linh tiễn', desc:'Đòn ATK tiếp theo trong vòng bỏ qua DEF.', icon:'🏹' },
+  dwarf: { name:'Người lùn', skill:'Thạch phản', desc:'Lần đầu nhận sát thương ATK trong vòng, phản 1 sát thương.', icon:'🛡' },
+  orc: { name:'Orc', skill:'Cuồng nộ', desc:'Đòn ATK tiếp theo trong vòng +1 sát thương.', icon:'⚔' },
+  demon: { name:'Ma tộc', skill:'Ma ấn', desc:'Chọn 1 đối thủ: mọi ATK của mục tiêu trong vòng -1 sát thương (tối thiểu 0).', icon:'☠' },
+  dragon: { name:'Long tộc', skill:'Long nhãn', desc:'Chọn 1 đối thủ và bí mật xem 1 lá đã úp ở vị trí chưa kích hoạt.', icon:'🐉' }
+};
+const CARD_TYPES = ['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
+const EQUIPMENT = { helmet:[1,2], armor:[1,2], boots:[1,2], weapon:[2,3] };
+const TEAM_NAMES = ['A','B'];
+const id = () => crypto.randomBytes(5).toString('hex');
+const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];} return b; };
+const sample = a => a[Math.floor(Math.random()*a.length)];
+const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
+
+function createRoom(socketId, name, mode='1v1') {
+  if (!['1v1','2v2','3v3'].includes(mode)) throw new Error('Chế độ không hợp lệ.');
+  const code = crypto.randomBytes(3).toString('hex').toUpperCase();
+  return { code, mode, status:'lobby', hostSocketId:socketId, players:[{id:id(),socketId,name:String(name||'Người chơi').slice(0,20),team:0,ready:false}], round:0, log:[], state:null };
+}
+function joinRoom(room, socketId, name) {
+  const max = Number(room.mode[0])*2;
+  if (room.status!=='lobby') throw new Error('Trận đấu đã bắt đầu.');
+  if (room.players.length>=max) throw new Error('Phòng đã đủ người.');
+  const p={id:id(),socketId,name:String(name||'Người chơi').slice(0,20),team:room.players.length%2,ready:false};
+  room.players.push(p); return p;
+}
+function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
+function makeCharacter(p) {
+  const race=sample(Object.keys(RACES));
+  const gear={};
+  for(const slot of Object.keys(EQUIPMENT)) gear[slot]={race:sample(Object.keys(RACES)), tier:sample(EQUIPMENT[slot])};
+  const countRace={}; Object.values(gear).forEach(x=>countRace[x.race]=(countRace[x.race]||0)+1);
+  const ownCount=Object.values(gear).filter(x=>x.race===race).length;
+  const best=Math.max(...Object.values(countRace));
+  const hp=10+gear.helmet.tier+gear.armor.tier+(ownCount>=4?3:ownCount>=3?2:0);
+  const spd=2+gear.boots.tier+(best>=4?1:0);
+  const atk=gear.weapon.tier+(best>=3?1:0);
+  return {race,gear,maxHp:hp,hp,spd,atk,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
+}
+function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
+function startGame(room,socketId){
+  if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được bắt đầu.');
+  const max=Number(room.mode[0])*2;
+  if(room.players.length!==max)throw new Error(`Cần đủ ${max} người chơi mới bắt đầu.`);
+  if(room.players.some(p=>!p.ready))throw new Error('Tất cả người chơi phải sẵn sàng.');
+  const deck=createDeck(room.players.length); const players={};
+  for(const p of room.players){const character=makeCharacter(p);const hand=deck.splice(0,6);players[p.id]={character,hand,plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false};}
+  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:[]};
+  room.log.push('Trận đấu bắt đầu.');
+}
+function targetOk(room, actorId, targetId){ const a=room.players.find(p=>p.id===actorId),t=room.players.find(p=>p.id===targetId);return !!(a&&t&&a.team!==t.team&&room.state.players[targetId]?.alive); }
+function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]}){
+  if(room.status!=='playing'||room.state.phase!=='planning')throw new Error('Không ở giai đoạn chọn bài.');
+  const p=room.players.find(x=>x.socketId===socketId);if(!p)throw new Error('Không tìm thấy người chơi.');
+  const ps=room.state.players[p.id];if(ps.surrendered)throw new Error('Bạn đã bỏ phiếu đầu hàng.');if(ps.submitted)throw new Error('Bạn đã xác nhận bài vòng này.');
+  if(!Array.isArray(cards)||cards.length!==3||new Set(cards).size!==3)throw new Error('Phải chọn đúng 3 lá khác nhau.');
+  if(cards.some(cid=>!ps.hand.some(c=>c.id===cid)))throw new Error('Lá bài không thuộc tay bạn.');
+  const selected=cards.map((cid,i)=>({card:ps.hand.find(c=>c.id===cid),target:targets[i]||null,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
+  for(const action of selected){
+    if(action.card.type==='ATK'||action.card.type==='LOCK') { if(!targetOk(room,p.id,action.target))throw new Error('ATK/LOCK phải chọn một đối thủ còn sống.'); }
+    if(action.card.type==='SKILL' && ['demon','dragon'].includes(ps.character.race) && !targetOk(room,p.id,action.target))throw new Error('Kỹ năng chủng tộc cần chọn một đối thủ còn sống.');
+    if(action.fallbackTarget && (!targetOk(room,p.id,action.fallbackTarget)||action.fallbackTarget===action.target))throw new Error('Mục tiêu dự phòng không hợp lệ.');
+  }
+  if(!Array.isArray(extras))throw new Error('Dữ liệu bài hỗ trợ không hợp lệ.');
+  const maxExtra=room.mode==='2v2'?1:room.mode==='3v3'?2:0;
+  if(extras.length>maxExtra)throw new Error(`Đội chỉ được đóng góp tối đa ${maxExtra} lá hỗ trợ mỗi vòng.`);
+  for(const ex of extras){
+    const contributor=room.players.find(x=>x.id===ex.from), recipient=room.players.find(x=>x.id===ex.to);
+    if(!contributor||!recipient||contributor.id!==p.id||contributor.team!==p.team||recipient.team!==p.team||contributor.id===recipient.id||!room.state.players[recipient.id]?.alive||room.state.players[recipient.id]?.surrendered)throw new Error('Bạn chỉ được đóng góp lá bài của chính mình cho đồng đội còn sống.');
+    const cstate=room.state.players[contributor.id];
+    if(!cstate.hand.some(c=>c.id===ex.cardId)||cards.includes(ex.cardId)||cstate.plan?.cards?.some(a=>a.card.id===ex.cardId))throw new Error('Lá hỗ trợ không hợp lệ hoặc đã dùng.');
+    if(!Number.isInteger(ex.position)||ex.position<0||ex.position>2)throw new Error('Vị trí hỗ trợ không hợp lệ.');
+    if(extras.filter(x=>x.from===ex.from).length>1)throw new Error('Mỗi người chỉ được đóng góp tối đa 1 lá hỗ trợ.');
+    if(ex.cardType && ex.cardType!==cstate.hand.find(c=>c.id===ex.cardId).type)throw new Error('Loại bài không khớp.');
+    const supportType=cstate.hand.find(c=>c.id===ex.cardId).type;
+    if(['ATK','LOCK'].includes(supportType) && !targetOk(room,contributor.id,ex.target))throw new Error('Lá ATK/LOCK hỗ trợ cần chọn mục tiêu đối thủ.');
+    if(ex.fallbackTarget && (!targetOk(room,contributor.id,ex.fallbackTarget)||ex.fallbackTarget===ex.target))throw new Error('Mục tiêu dự phòng của bài hỗ trợ không hợp lệ.');
+    if(supportType==='SKILL' && ['demon','dragon'].includes(cstate.character.race) && !targetOk(room,contributor.id,ex.target))throw new Error('Kỹ năng hỗ trợ cần chọn mục tiêu đối thủ.');
+  }
+  const teamLimit=room.mode==='2v2'?1:room.mode==='3v3'?2:0;
+  const already=room.players.filter(x=>x.team===p.team).flatMap(x=>room.state.players[x.id].outgoing||[]).length;
+  if(already+extras.length>teamLimit)throw new Error(`Đội chỉ được đóng góp tối đa ${teamLimit} lá hỗ trợ mỗi vòng.`);
+  ps.plan={cards:selected,extras:extras.filter(x=>x.to===p.id)};ps.submitted=true;
+  // Extras are attached to their recipient's plan after both teammates have submitted; contributor plan stores outgoing contributions.
+  ps.outgoing=extras;
+  if(Object.values(room.state.players).every(x=>x.submitted)){
+    let allExtras=[]; for(const st of Object.values(room.state.players)) allExtras.push(...(st.outgoing||[]));
+    for(const ex of allExtras){const recipient=room.state.players[ex.to], contributor=room.state.players[ex.from];const card=contributor.hand.find(c=>c.id===ex.cardId);if(!card)continue;recipient.plan.cards[ex.position].support ||= [];recipient.plan.cards[ex.position].support.push({card,target:ex.target,fallbackTarget:ex.fallbackTarget||null,ownerId:ex.from,position:ex.position,extra:true});}
+    room.state.phase='resolving';room.state.position=0;resolveRound(room);
+  }
+}
+function dealNext(room){
+  const s=room.state;
+  for(const p of room.players){const ps=s.players[p.id];if(ps.hand?.length)s.deck.push(...ps.hand);ps.hand=[];}
+  s.deck=shuffle(s.deck);
+  for(const p of room.players){const ps=s.players[p.id];if(!ps.alive)continue;ps.character.usedSkill=false;ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false};ps.plan=null;ps.submitted=!!ps.surrendered;ps.outgoing=[];ps.privatePeek=null;ps.lockUsed=false;if(ps.surrendered){ps.hand=[];continue;}
+    if(s.deck.length<room.players.filter(x=>s.players[x.id].alive&&!s.players[x.id].surrendered).length*6)s.deck.push(...createDeck(room.players.filter(x=>s.players[x.id].alive&&!s.players[x.id].surrendered).length));ps.hand=s.deck.splice(0,6);
+  }
+  room.round++;s.position=0;s.phase='planning';s.events=[];
+}
+function resolveAttackTarget(room, action){
+  const attacker=room.state.players[action.ownerId];
+  if(action.target&&room.state.players[action.target]?.alive)return action.target;
+  if(action.fallbackTarget&&room.state.players[action.fallbackTarget]?.alive)return action.fallbackTarget;
+  return room.players.find(p=>p.team!==room.players.find(x=>x.id===action.ownerId)?.team&&room.state.players[p.id]?.alive)?.id||null;
+}
+function applyDamage(room,attackerId,targetId,amount,ignoreDef=false){
+  const s=room.state, target=s.players[targetId], attacker=s.players[attackerId];if(!target?.alive||amount<=0)return;
+  const targetPlan=target.plan?.cards?.[s.position];
+  if(Object.values(s.players).some(x=>x.character.effects.demonTarget===attackerId))amount=Math.max(0,amount-1);
+  const defCards=(targetPlan?[targetPlan,...(targetPlan.support||[])]:[]).filter(x=>x.card.type==='DEF'&&room.state.players[x.ownerId]?.alive&&!room.state.players[x.ownerId]?.surrendered);
+  if(defCards.length&&!ignoreDef)amount=Math.floor(amount/2);
+  target.character.hp=Math.max(0,target.character.hp-amount);
+  s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} gây ${amount} sát thương cho ${room.players.find(p=>p.id===targetId)?.name||'đối thủ'}.`);
+  if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&attacker.alive){target.character.effects.dwarfReflected=true;attacker.character.hp=Math.max(0,attacker.character.hp-1);s.events.push('Thạch phản gây lại 1 sát thương.');if(attacker.character.hp===0){attacker.alive=false;s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} bị loại.`);}}
+  if(target.character.hp===0){target.alive=false;s.events.push(`${room.players.find(p=>p.id===targetId).name} bị loại.`);}
+}
+function applySimultaneousAttackGroup(room, group, pos){
+  const s=room.state, hpLoss={}, reflectLoss={}, logs=[], reflected=new Set();
+  for(const a of group){
+    const attacker=s.players[a.ownerId], targetId=resolveAttackTarget(room,a), target=s.players[targetId];
+    if(!attacker?.alive||attacker.surrendered||!target?.alive||!targetId)continue;
+    let amount=attacker.character.atk+(attacker.character.effects.orcBonus?1:0);
+    const ignore=attacker.character.effects.elfPierce;
+    attacker.character.effects.orcBonus=false;attacker.character.effects.elfPierce=false;
+    if(Object.values(s.players).some(x=>x.character.effects.demonTarget===a.ownerId))amount=Math.max(0,amount-1);
+    const targetAction=target.plan?.cards?.[pos];
+    const hasDef=(targetAction?[targetAction,...(targetAction.support||[])]:[]).some(x=>x.card.type==='DEF'&&s.players[x.ownerId]?.alive&&!s.players[x.ownerId]?.surrendered);
+    if(hasDef&&!ignore)amount=Math.floor(amount/2);
+    hpLoss[targetId]=(hpLoss[targetId]||0)+amount;
+    logs.push(`${room.players.find(p=>p.id===a.ownerId)?.name||'Người chơi'} gây ${amount} sát thương cho ${room.players.find(p=>p.id===targetId)?.name||'đối thủ'}.`);
+    if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&!reflected.has(targetId)){
+      reflected.add(targetId);target.character.effects.dwarfReflected=true;reflectLoss[a.ownerId]=(reflectLoss[a.ownerId]||0)+1;
+    }
+  }
+  for(const [pid,dmg] of Object.entries(hpLoss)){const ps=s.players[pid];ps.character.hp=Math.max(0,ps.character.hp-dmg);if(ps.character.hp===0){ps.alive=false;logs.push(`${room.players.find(p=>p.id===pid).name} bị loại.`);}}
+  for(const [pid,dmg] of Object.entries(reflectLoss)){const ps=s.players[pid];ps.character.hp=Math.max(0,ps.character.hp-dmg);logs.push('Thạch phản gây lại 1 sát thương.');if(ps.character.hp===0){ps.alive=false;logs.push(`${room.players.find(p=>p.id===pid).name} bị loại.`);}}
+  s.events.push(...logs);
+}
+
+function resolveRound(room){
+  const s=room.state;
+  for(let pos=0;pos<3;pos++){
+    s.position=pos;
+    const bundles=[];
+    for(const p of room.players){
+      const ps=s.players[p.id];
+      if(!ps.alive||ps.surrendered||!ps.plan)continue;
+      const main=ps.plan.cards[pos];if(!main)continue;
+      const actions=[main,...(main.support||[])];
+      const priority={LOCK:3,SKILL:2,ATK:1,DEF:0};
+      const initiative=ps.character.spd; // A support pair follows the recipient's position initiative.
+      const rank=Math.max(...actions.map(a=>priority[a.card.type]||0));
+      bundles.push({ownerId:p.id,initiative,rank,actions});
+    }
+    // 1v1 rule: when both players choose ATK at the same position, only the faster ATK resolves.
+    if(room.mode==='1v1'){
+      const attackBundles=bundles.filter(b=>b.actions[0].card.type==='ATK');
+      if(attackBundles.length===2){
+        const [a,b]=attackBundles;
+        if(a.initiative!==b.initiative){const slower=a.initiative<b.initiative?a:b;slower.actions[0].cancelled=true;s.events.push('Đòn ATK của người chơi có SPD thấp hơn bị mất ở vị trí này.');}
+      }
+    }
+    bundles.sort((a,b)=>b.initiative-a.initiative||b.rank-a.rank);
+    const groups=[];
+    for(const bundle of bundles){
+      const last=groups[groups.length-1];
+      if(last&&last[0].initiative===bundle.initiative&&last[0].rank===bundle.rank)last.push(bundle);
+      else groups.push([bundle]);
+    }
+    for(const group of groups){
+      const actions=group.flatMap(bundle=>bundle.actions).filter(a=>!a.cancelled);
+      if(!actions.length)continue;
+      // Actions inside a teammate support bundle are simultaneous. Skills in the same bundle
+      // are checked against locks already active before this group; locks from this group apply after.
+      const skills=actions.filter(a=>a.card.type==='SKILL');
+      for(const a of skills){
+        const actor=s.players[a.ownerId];if(!actor?.alive||actor.surrendered)continue;
+        if(actor.lockedUntil===room.round)continue;
+        const ch=actor.character;if(ch.usedSkill)continue;ch.usedSkill=true;
+        if(ch.race==='human'){if(ch.hp<=ch.maxHp/2)ch.hp=Math.min(ch.maxHp,ch.hp+1);}
+        if(ch.race==='elf')ch.effects.elfPierce=true;
+        if(ch.race==='dwarf')ch.effects.dwarfActive=true;
+        if(ch.race==='orc')ch.effects.orcBonus=true;
+        if(ch.race==='demon'&&a.target&&s.players[a.target]?.alive)ch.effects.demonTarget=a.target;
+        if(ch.race==='dragon'&&a.target&&s.players[a.target]?.plan){const future=s.players[a.target].plan.cards.find(x=>x.position>pos);actor.privatePeek={target:a.target,card:future?.card?.type||'Không còn lá chưa lật'};}
+        s.events.push(`${room.players.find(p=>p.id===a.ownerId)?.name||'Người chơi'} kích hoạt ${RACES[ch.race].skill}.`);
+      }
+      const locks=actions.filter(a=>a.card.type==='LOCK');
+      for(const a of locks){
+        const actor=s.players[a.ownerId];if(!actor?.alive||actor.surrendered||actor.lockUsed)continue;actor.lockUsed=true;
+        if(a.target&&s.players[a.target]?.alive){s.players[a.target].lockedUntil=room.round;s.events.push(`${room.players.find(p=>p.id===a.ownerId)?.name||'Người chơi'} khóa kỹ năng của ${room.players.find(p=>p.id===a.target)?.name||'đối thủ'}.`);}
+      }
+      const attacks=actions.filter(a=>a.card.type==='ATK');
+      if(attacks.length)applySimultaneousAttackGroup(room,attacks,pos);
+    }
+  }
+  for(const team of [0,1]){const living=room.players.filter(p=>p.team===team&&s.players[p.id].alive);if(living.length&&living.every(p=>s.players[p.id].surrendered)){for(const p of living){s.players[p.id].alive=false;s.players[p.id].character.hp=0;}s.events.push(`Đội ${team===0?'A':'B'} đầu hàng.`);}}
+  const aliveTeams=[0,1].map(t=>room.players.some(p=>p.team===t&&s.players[p.id].alive));
+  if(!aliveTeams[0]||!aliveTeams[1]){s.phase='finished';s.winner=aliveTeams[0]?0:aliveTeams[1]?1:null;room.status='finished';s.events.push(s.winner===null?'Hai đội cùng bị loại trong cùng thời điểm; luật Prototype 0.2 chưa quy định kết quả tình huống này.':`Đội ${TEAM_NAMES[s.winner]} chiến thắng.`);}
+  else s.phase='round-end';
+  room.log.push(...s.events); if(room.log.length>80)room.log=room.log.slice(-80);
+}
+function nextRound(room,socketId){
+  const p=room.players.find(x=>x.socketId===socketId);if(!p||p.socketId!==room.hostSocketId)throw new Error('Chỉ chủ phòng được chuyển vòng.');
+  if(room.state.phase!=='round-end')throw new Error('Vòng đấu chưa kết thúc.');dealNext(room);
+}
+function surrender(room,socketId){
+  if(room.status!=='playing'||!room.state||room.state.phase==='finished')throw new Error('Không thể đầu hàng lúc này.');
+  const player=room.players.find(p=>p.socketId===socketId);if(!player)throw new Error('Không tìm thấy người chơi.');
+  const ps=room.state.players[player.id];if(!ps.alive)throw new Error('Người đã bị loại không thể đầu hàng.');
+  ps.surrendered=true;ps.plan=null;ps.submitted=true;
+  const remaining=room.players.filter(p=>p.team===player.team&&room.state.players[p.id].alive);
+  if(remaining.every(p=>room.state.players[p.id].surrendered)){
+    for(const p of remaining){room.state.players[p.id].alive=false;room.state.players[p.id].character.hp=0;}
+    room.state.phase='finished';room.state.winner=1-player.team;room.status='finished';room.state.events.push(`Đội ${player.team===0?'A':'B'} đầu hàng. Đội ${player.team===0?'B':'A'} chiến thắng.`);
+  } else room.state.events.push(`${player.name} đã bỏ phiếu đầu hàng. Các đồng đội còn sống cần xác nhận.`);
+  if(room.state.phase==='planning'&&Object.values(room.state.players).every(x=>x.submitted))resolveRound(room);
+}
+function leaveRoom(room,socketId){
+  const idx=room.players.findIndex(p=>p.socketId===socketId);if(idx<0)return;const [p]=room.players.splice(idx,1);
+  if(room.status==='playing'&&room.state?.players[p.id]){room.state.players[p.id].alive=false;room.state.players[p.id].character.hp=0;room.state.players[p.id].submitted=true;}
+  if(room.hostSocketId===socketId&&room.players.length)room.hostSocketId=room.players[0].socketId;
+}
+function publicState(room){
+  return {code:room.code,mode:room.mode,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],log:room.log};
+}
+function privateState(room,playerId){const ps=room.state?.players[playerId];return ps?{hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek}:null;}
+module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck};
