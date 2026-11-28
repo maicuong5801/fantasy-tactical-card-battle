@@ -172,3 +172,49 @@ main{max-width:1680px;padding-left:clamp(22px,3vw,52px);padding-right:clamp(22px
 .character-art .injury-overlay{position:absolute;z-index:1;width:144px;height:144px;max-width:100%;pointer-events:none;overflow:visible;filter:drop-shadow(0 1px 1px #1b1111aa)}
 .character-art .race-sprite{position:relative;z-index:0}
 .character-art .card-ribbon{z-index:2}
+
+/* In-game simplified rules reference */
+.topbar-actions{display:flex;align-items:center;gap:18px}
+.rules-button{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border:1px solid #8f7954;border-radius:3px;background:linear-gradient(135deg,#3a3326,#202b30);color:#f0d39c;font:700 11px var(--sans);cursor:pointer;white-space:nowrap}
+.rules-button:hover{border-color:#f0d39c;background:#4a3c29;transform:translateY(-1px)}
+.rules-modal{position:fixed;z-index:1000;inset:0;display:grid;place-items:center;padding:22px;background:#070d12d9;backdrop-filter:blur(7px)}
+.rules-modal.hidden{display:none!important}
+.rules-dialog{width:min(760px,100%);max-height:min(88vh,900px);display:flex;flex-direction:column;overflow:hidden;border:1px solid #a88a58;border-radius:7px;background:linear-gradient(145deg,#202e35,#121c23);box-shadow:0 28px 90px #000c,inset 0 0 0 3px #0d151a}
+.rules-dialog-head{display:flex;justify-content:space-between;gap:18px;padding:23px 26px 17px;border-bottom:1px solid #ffffff18;background:linear-gradient(100deg,#3a3326,#1b2930)}
+.rules-dialog-head h2{margin:7px 0 5px;color:#f4dfb3;font:600 29px var(--serif)}
+.rules-dialog-head p{margin:0;color:#aeb9b6;font-size:11px;line-height:1.6}
+.rules-close{flex:0 0 34px;width:34px;height:34px;border:1px solid #77684f;border-radius:3px;background:#141e24;color:#e8d5b0;font-size:16px;cursor:pointer}
+.rules-content{overflow:auto;padding:8px 26px 22px;overscroll-behavior:contain}
+.rules-section{padding:15px 0 13px;border-bottom:1px solid #ffffff13}
+.rules-section h3{margin:0 0 8px;color:#e7c98e;font:700 13px var(--sans)}
+.rules-section p,.rules-section li{color:#d0d8d2;font-size:11px;line-height:1.75}
+.rules-section p{margin:6px 0}
+.rules-section ul,.rules-section ol{margin:6px 0;padding-left:20px}
+.rules-section li{padding:2px 0}
+.rules-section b{color:#f1dfba}
+.rules-card-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rules-card{display:flex;flex-direction:column;gap:5px;min-height:74px;padding:10px 11px;border:1px solid #53616a;border-left:3px solid #d98765;background:#111b22}
+.rules-card b{font:800 10px var(--mono);letter-spacing:.04em;color:#f1c2a8}
+.rules-card span{font-size:10px;line-height:1.55;color:#c4ceca}
+.rules-card.def{border-left-color:#65b8e8}.rules-card.def b{color:#a9dcf6}
+.rules-card.skill{border-left-color:#bd82f1}.rules-card.skill b{color:#d8b8fa}
+.rules-card.lock{border-left-color:#a76ad5}.rules-card.lock b{color:#d3afea}
+.rules-section .rules-note{margin-top:10px;padding:9px 11px;border-left:2px solid #b99a69;background:#10191f;color:#b9c2bc;font-size:10px}
+.rules-dialog-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 26px;border-top:1px solid #ffffff18;background:#141f26}
+.rules-dialog-foot span{font:8px var(--mono);letter-spacing:.1em;color:#8d9b9d}
+.rules-dialog-foot .primary{padding:10px 20px}
+body.rules-open{overflow:hidden}
+@media(max-width:600px){
+ .topbar{padding-left:14px;padding-right:14px}
+ .topbar-actions{gap:9px}
+ .rules-button{padding:8px 9px;font-size:10px}
+ .rules-button span{display:none}
+ .connection{font-size:8px}
+ .rules-modal{padding:8px}
+ .rules-dialog{max-height:94vh}
+ .rules-dialog-head{padding:17px 16px 13px}
+ .rules-dialog-head h2{font-size:24px}
+ .rules-content{padding:5px 16px 16px}
+ .rules-card-list{grid-template-columns:1fr}
+ .rules-dialog-foot{padding:11px 16px}
+}
