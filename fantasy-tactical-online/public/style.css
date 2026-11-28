@@ -285,3 +285,42 @@ body.rules-open{overflow:hidden}
 .fighter.self{border-color:#d7bb7e;box-shadow:0 0 0 1px #d7bb7a66,0 6px 16px #120d09b8}
 @media(max-width:760px){.team-board{padding:16px 12px 18px}.fighter-grid.fighters-1{grid-template-columns:minmax(0,270px)}.fighter-grid.fighters-2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin-inline:auto}.fighter-grid.fighters-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.fighter-grid.fighters-3 .fighter{padding:8px 6px}.fighter-grid.fighters-3 .stats{gap:5px;font-size:9px}.fighter-grid.fighters-3 .gear-line{font-size:8px}}
 @media(max-width:480px){.fighter-grid.fighters-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.fighter-grid.fighters-3{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}.fighter-grid.fighters-3 .fighter-name{font-size:9px}.fighter-grid.fighters-3 .stats{display:grid;gap:3px}.fighter-grid.fighters-3 .hp-text{font-size:7px}}
+
+
+/* Silly dungeon floor: crooked stone tiles, suspicious slime and pointless doodles */
+.team-board{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:12px solid #39333b;border-radius:7px;
+ background-color:#514d50;
+ background-image:
+  radial-gradient(ellipse at 18% 24%,#8cbd6a55 0 2%,transparent 2.8% 100%),
+  radial-gradient(ellipse at 79% 68%,#8cbd6a44 0 3%,transparent 4% 100%),
+  radial-gradient(ellipse at 48% 82%,#20202766 0 5%,transparent 6% 100%),
+  repeating-linear-gradient(8deg,transparent 0 42px,#29272c 43px 46px,transparent 47px 50px),
+  repeating-linear-gradient(92deg,#777176 0 53px,#343139 54px 58px,#625d63 59px 111px,#302d33 112px 116px),
+  repeating-linear-gradient(0deg,#777176 0 53px,#343139 54px 58px,#625d63 59px 111px,#302d33 112px 116px);
+ box-shadow:inset 0 0 0 4px #17151a,inset 0 0 0 7px #8b7e72,inset 0 0 55px #09080bd9,0 12px 28px #0009;
+}
+.team-board:before{
+ content:"ಠ‿ಠ";position:absolute;z-index:0;left:50%;top:50%;
+ width:112px;height:74px;transform:translate(-50%,-50%) rotate(-8deg);
+ display:grid;place-items:center;border:3px dashed #c4b18a;border-radius:47% 53% 44% 56%;
+ background:#29252b99;color:#d4c29b;font:900 28px var(--mono);
+ text-shadow:3px 2px #151218,0 0 8px #d7c18a55;
+ box-shadow:0 0 0 9px #29252b44,0 0 0 12px #c4b18a33;
+ pointer-events:none;
+}
+.team-board:after{
+ content:"DUNGEON FLOOR  ·  PLEASE DO NOT LICK THE WALLS";
+ position:absolute;z-index:0;left:50%;bottom:9px;transform:translateX(-50%) rotate(-1deg);
+ inset-inline:auto;width:max-content;max-width:85%;height:18px;
+ display:grid;place-items:center;padding:0 9px;
+ border:1px solid #b4a18a77;border-radius:2px;
+ background:#211e24d9;color:#d5c4a6;
+ font:7px var(--mono);letter-spacing:.13em;pointer-events:none;
+}
+.team-label{background:#242128e8;border-color:#aaa09288;color:#e0d5c1;text-shadow:2px 2px #171319}
+.team-a-label{color:#c9dce1}.team-b-label{color:#e4cba5}
+.fighter-grid{z-index:2}
+.fighter.character-card{border-color:#938777;box-shadow:inset 0 0 0 2px #29252a,0 5px 0 #282329,0 9px 16px #0009}
+@media(max-width:650px){.team-board:before{width:78px;height:55px;font-size:20px}.team-board:after{font-size:6px;letter-spacing:.06em}}
