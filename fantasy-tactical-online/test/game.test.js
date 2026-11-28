@@ -240,3 +240,19 @@ test('each character resolves at most two ATK cards per round; the third is disc
   assert.equal(room.state.visuals.filter(v=>v.playerId===a.id&&v.type==='ATK').length,2);
   assert.ok(room.state.events.some(e=>e.includes('ATK thứ 3')&&e.includes('bị bỏ lượt')));
 });
+
+test('every race has at least 1 ATK before and after equipment recalculation without a weapon', () => {
+  const { makeCharacter } = require('../src/game');
+  for(let i=0;i<100;i++)assert.equal(makeCharacter({}).atk,1);
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0];
+  joinRoom(room,'b','Beta');setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  const A=room.state.players[a.id];
+  A.equipmentToArrange=[
+    {id:'h1',type:'helmet',race:'human',tier:1},
+    {id:'a1',type:'armor',race:'elf',tier:1},
+    {id:'b1',type:'boots',race:'dwarf',tier:1}
+  ];
+  room.state.phase='equipment-arrange';
+  arrangeEquipment(room,'a',{head:'h1',body:'a1',legs:'b1'});
+  assert.equal(A.character.atk,1);
+});
