@@ -35,7 +35,12 @@ function makeCharacter(p) {
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
 function createEquipmentDeck(n){
   const cards=[];
-  for(const type of Object.keys(EQUIPMENT))for(let i=0;i<n*3;i++)cards.push({id:id(),type,race:sample(Object.keys(RACES)),tier:sample(EQUIPMENT[type])});
+  // Reserve enough weapons in the same shared deck to cover every possible forced exchange
+  // after all players have received their initial six cards.
+  for(const type of Object.keys(EQUIPMENT)){
+    const count=n*(type==='weapon'?7:3);
+    for(let i=0;i<count;i++)cards.push({id:id(),type,race:sample(Object.keys(RACES)),tier:sample(EQUIPMENT[type])});
+  }
   return shuffle(cards);
 }
 function directOpponent(room,playerId){
