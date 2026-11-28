@@ -3,6 +3,7 @@ const $ = id => document.getElementById(id);
 const RACE = {human:['Nhân tộc','♙','Ý chí sinh tồn','HP hiện tại ≤ 50% HP tối đa: hồi 1 HP.'],elf:['Tinh linh','🏹','Linh tiễn','Đòn ATK tiếp theo trong vòng bỏ qua DEF.'],dwarf:['Người lùn','🛡','Thạch phản','Sau khi kích hoạt, lần đầu nhận sát thương ATK trong vòng phản 1 sát thương.'],orc:['Orc','⚔','Cuồng nộ','Đòn ATK tiếp theo trong vòng +1 sát thương.'],demon:['Ma tộc','☠','Ma ấn','Chọn một đối thủ: mọi ATK của mục tiêu trong vòng -1 sát thương, tối thiểu 0.'],dragon:['Long tộc','🐉','Long nhãn','Chọn một đối thủ và bí mật xem một lá đã úp ở vị trí chưa kích hoạt.']};
 const CARD = {ATK:['ATK','Tấn công','atk','Gây sát thương theo chỉ số ATK.'],DEF:['DEF','Phòng thủ','def','Giảm 50% sát thương ATK ở đúng vị trí này, làm tròn xuống.'],SKILL:['SKILL','Kỹ năng','skill','Kích hoạt kỹ năng chủng tộc; tối đa một lần mỗi vòng.'],LOCK:['LOCK','Khóa kỹ năng','lock','Khóa kỹ năng của một đối thủ trong vòng; mỗi người chỉ được khóa một mục tiêu mỗi vòng.']};
 let currentMode='1v1', roomCode=null, playerId=null, state=null, privateData=null, selected=[], targets={}, fallbacks={}, supportDraft=null, toastTimer;
+let equipmentDraftSelection=[],equipmentDiscardSelection=[],gearArrangement={},selectedEquipCard=null,lastEquipmentPhase=null;
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
 function rpc(event,payload={}){return new Promise((resolve,reject)=>socket.emit(event,payload,result=>result?.ok?resolve(result):reject(new Error(result?.error||'Có lỗi xảy ra.'))))}
 socket.on('connect',()=>{$('connectionDot').classList.add('online');$('connectionText').textContent='Đã kết nối'});
@@ -11,9 +12,8 @@ let visualRound=0,visualIndex=0,visualQueue=Promise.resolve();
 let lastSeenRound=null;
 socket.on('state',data=>{
  const incoming=data.public;
- if(incoming&&lastSeenRound!==null&&incoming.round!==lastSeenRound){
-  selected=[];targets={};fallbacks={};supportDraft=null;
- }
+ if(incoming&&lastSeenRound!==null&&incoming.round!==lastSeenRound){selected=[];targets={};fallbacks={};supportDraft=null;}
+ if(incoming&&incoming.phase!==lastEquipmentPhase){equipmentDraftSelection=[];equipmentDiscardSelection=[];gearArrangement={};selectedEquipCard=null;lastEquipmentPhase=incoming.phase;}
  if(incoming)lastSeenRound=incoming.round;
  state=incoming;privateData=data.private;render();queueBattleVisuals(state);
 });
@@ -62,21 +62,91 @@ function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textConten
  if(lobby){$('playerList').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div class="player-avatar">${i+1}</div><div class="player-name">${esc(p.name)} ${p.id===playerId?'<small>(bạn)</small>':''}</div><span class="team-tag ${p.team===0?'a':'b'}">ĐỘI ${p.team===0?'A':'B'}</span><span class="ready-tag ${p.ready?'yes':''}">${p.ready?'SẴN SÀNG':'CHƯA SẴN SÀNG'}</span></div>`).join('');const me=state.players.find(p=>p.id===playerId);$('readyBtn').textContent=me?.ready?'Hủy sẵn sàng':'Sẵn sàng';$('startBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('lobbyHint').textContent=state.players.length<modeMax(state.mode)?`Đang chờ ${modeMax(state.mode)-state.players.length} người chơi nữa.`:'Đã đủ người. Tất cả cần sẵn sàng trước khi bắt đầu.';return;}
  renderGame();}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function renderGame(){const me=state.players.find(p=>p.id===playerId);$('gameRoomCode').textContent=state.code;$('roundTitle').textContent=state.phase==='finished'?'Trận đấu kết thúc':`Vòng ${state.round}`;$('phasePill').textContent=({planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT', 'round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';const meForSurrender=state.players.find(p=>p.id===playerId);$('surrenderBtn').classList.toggle('hidden',state.phase==='finished'||!meForSurrender?.alive);$('surrenderBtn').disabled=!!meForSurrender?.surrendered;$('surrenderBtn').textContent=meForSurrender?.surrendered?'Đã bỏ phiếu':'Đầu hàng';
- const myTeam=me?.team??0, enemyTeam=1-myTeam;
- const topPlayers=state.players.filter(p=>p.team===enemyTeam), bottomPlayers=state.players.filter(p=>p.team===myTeam);
- $('teamTopLabel').textContent='ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';
- $('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
- $('teamTopLabel').className='team-label '+(enemyTeam===0?'team-a-label':'team-b-label');
- $('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
- $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');
- $('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
- renderBattleSidebar(me);
- const planning=state.phase==='planning';$('planningPanel').classList.toggle('hidden',!planning);$('roundEndPanel').classList.toggle('hidden',state.phase!=='round-end');$('finishedPanel').classList.toggle('hidden',state.phase!=='finished');
+function renderGame(){
+ const me=state.players.find(p=>p.id===playerId);
+ $('gameRoomCode').textContent=state.code;
+ $('roundTitle').textContent=state.phase==='finished'?'Trận đấu kết thúc':state.phase.startsWith('equipment-')?'Chuẩn bị trang bị':`Vòng ${state.round}`;
+ $('phasePill').textContent=({ 'equipment-exchange':'ĐỔI VŨ KHÍ','equipment-choose':'CHỌN TRANG BỊ','equipment-pick':'ĐỐI THỦ CHỌN','equipment-arrange':'SẮP XẾP TRANG BỊ',planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT','round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';
+ $('surrenderBtn').classList.toggle('hidden',state.phase.startsWith('equipment-')||state.phase==='finished'||!me?.alive);
+ $('surrenderBtn').disabled=!!me?.surrendered;$('surrenderBtn').textContent=me?.surrendered?'Đã bỏ phiếu':'Đầu hàng';
+ const myTeam=me?.team??0,enemyTeam=1-myTeam,topPlayers=state.players.filter(p=>p.team===enemyTeam),bottomPlayers=state.players.filter(p=>p.team===myTeam);
+ $('teamTopLabel').textContent='ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';$('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
+ $('teamTopLabel').className='team-label '+(enemyTeam===0?'team-a-label':'team-b-label');$('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
+ $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');$('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
+ renderBattleSidebar(me);renderEquipmentSidebar(me);
+ const equipmentPhase=state.phase.startsWith('equipment-'),planning=state.phase==='planning';
+ $('equipmentPanel').classList.toggle('hidden',!equipmentPhase);$('planningPanel').classList.toggle('hidden',!planning);
+ $('roundEndPanel').classList.toggle('hidden',state.phase!=='round-end');$('finishedPanel').classList.toggle('hidden',state.phase!=='finished');
+ if(equipmentPhase)renderEquipmentPanel(me);
  if(planning){if(me?.submitted){$('planStatus').textContent=me?.surrendered?'Bạn đã bỏ phiếu đầu hàng.':'Đã úp bài. Đang chờ đồng đội và đối thủ.';$('submitPlanBtn').disabled=true;$('handCards').innerHTML='<div class="muted">Bài đã được úp. Chờ các người chơi khác xác nhận.</div>';$('planSlots').innerHTML='';$('targetControls').innerHTML='';$('supportControls').innerHTML='';}else renderHand();}
  if(state.phase==='round-end'){$('roundEndTitle').textContent=`Vòng ${state.round} hoàn tất`;$('roundEndText').textContent='Các hành động đã được xử lý. Chủ phòng có thể bắt đầu vòng tiếp theo.';$('nextRoundBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);}
  if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Prototype 0.2 chưa quy định cách phân xử tình huống này.':'Trận đấu đã kết thúc.';}
  if(privateData?.peek){const msg=`Long nhãn: đối thủ ${state.players.find(p=>p.id===privateData.peek.target)?.name||''} có lá chưa lật là ${privateData.peek.card}.`;if(!$('eventLog').innerText.includes(msg))$('eventLog').insertAdjacentHTML('afterbegin',`<div class="event latest">${esc(msg)}</div>`);}
+}
+function equipmentLabel(item){const names={helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'},icons={helmet:'⛑',armor:'🛡',boots:'👢',weapon:'⚔'};return {name:names[item.type]||item.type,icon:icons[item.type]||'✦',stat:item.type==='weapon'?'+ATK':item.type==='boots'?'+SPD':'+HP'};}
+function equipmentCard(item,selected=false,draggable=false){const meta=equipmentLabel(item),race=RACE[item.race]?.[0]||item.race;return `<button type="button" class="equipment-card ${selected?'selected':''}" data-equip-card="${item.id}" ${draggable?'draggable="true"':''}><span class="equipment-icon">${meta.icon}</span><b>${meta.name}</b><span>${race}</span><small>${meta.stat} ${item.tier}</small></button>`;}
+function renderEquipmentPanel(me){
+ const phase=state.phase,progress=state.equipmentProgress||{},total=progress.total||state.players.length;
+ $('equipmentProgress').textContent=`Đổi vũ khí ${progress.exchange||0}/${total} · Chọn 3 lá ${progress.choose||0}/${total} · Chọn lá đối thủ ${progress.pick||0}/${total} · Sắp xếp ${progress.arrange||0}/${total}`;
+ const cards=$('equipmentDraftCards'),btn=$('equipmentActionBtn'),status=$('equipmentStatus');
+ btn.onclick=null;btn.disabled=true;cards.innerHTML='';
+ if(phase==='equipment-exchange'){
+  $('equipmentTitle').textContent='Đổi vũ khí bắt buộc';
+  $('equipmentDescription').textContent='Nếu 6 lá ban đầu không có vũ khí, hãy bỏ đúng 2 lá để đổi lấy 1 vũ khí ngẫu nhiên. Tay bài sau đổi còn 5 lá.';
+  if(!privateData.equipmentExchangeNeeded){status.textContent='Bạn đã có vũ khí hoặc đã đổi xong. Đang chờ những người chơi khác.';btn.textContent='Đã hoàn tất';return;}
+  cards.innerHTML=(privateData.equipmentHand||[]).map(c=>equipmentCard(c,equipmentDiscardSelection.includes(c.id))).join('');
+  document.querySelectorAll('[data-equip-card]').forEach(el=>el.onclick=()=>{const id=el.dataset.equipCard;equipmentDiscardSelection=equipmentDiscardSelection.includes(id)?equipmentDiscardSelection.filter(x=>x!==id):equipmentDiscardSelection.length<2?[...equipmentDiscardSelection,id]:equipmentDiscardSelection;renderEquipmentPanel(me);});
+  status.textContent=`Chọn 2 lá để bỏ: ${equipmentDiscardSelection.length}/2`;btn.textContent='Đổi lấy 1 vũ khí ngẫu nhiên';btn.disabled=equipmentDiscardSelection.length!==2;
+  btn.onclick=async()=>{try{await rpc('equipment:exchange',{discardIds:equipmentDiscardSelection});equipmentDiscardSelection=[];toast('Đã đổi trang bị.')}catch(e){toast(e.message)}};
+ }else if(phase==='equipment-choose'){
+  $('equipmentTitle').textContent='Chọn 3 trang bị';
+  $('equipmentDescription').textContent='Chọn 3 lá trong tay. Ba lá còn lại sẽ được đưa cho đối thủ trực tiếp chọn 1 lá.';
+  if(privateData.equipmentSelected?.length){status.textContent='Bạn đã chọn xong 3 lá. Đang chờ những người chơi khác.';btn.textContent='Đã xác nhận';return;}
+  cards.innerHTML=(privateData.equipmentHand||[]).map(c=>equipmentCard(c,equipmentDraftSelection.includes(c.id))).join('');
+  document.querySelectorAll('[data-equip-card]').forEach(el=>el.onclick=()=>{const id=el.dataset.equipCard;equipmentDraftSelection=equipmentDraftSelection.includes(id)?equipmentDraftSelection.filter(x=>x!==id):equipmentDraftSelection.length<3?[...equipmentDraftSelection,id]:equipmentDraftSelection;renderEquipmentPanel(me);});
+  status.textContent=`Đã chọn ${equipmentDraftSelection.length}/3 lá`;btn.textContent='Xác nhận 3 trang bị';btn.disabled=equipmentDraftSelection.length!==3;
+  btn.onclick=async()=>{try{await rpc('equipment:choose',{cardIds:equipmentDraftSelection});equipmentDraftSelection=[];toast('Đã chốt 3 trang bị.')}catch(e){toast(e.message)}};
+ }else if(phase==='equipment-pick'){
+  $('equipmentTitle').textContent='Chọn trang bị cho đối thủ';
+  $('equipmentDescription').textContent='Bạn phải chọn 1 trong các lá còn lại của người chơi đối diện trực tiếp. Lá được chọn là bắt buộc trang bị.';
+  if(me?.equipmentPickDone){status.textContent='Bạn đã chọn trang bị cho đối thủ. Đang chờ những người chơi khác.';btn.textContent='Đã chọn';return;}
+  const opts=privateData.equipmentPickOptions||[];
+  cards.innerHTML=opts.map(c=>equipmentCard(c,equipmentDraftSelection[0]===c.id)).join('');
+  document.querySelectorAll('[data-equip-card]').forEach(el=>el.onclick=()=>{equipmentDraftSelection=[el.dataset.equipCard];renderEquipmentPanel(me);});
+  status.textContent=equipmentDraftSelection.length?'Đã chọn 1/1 lá.':'Chọn một lá trong tay đối thủ.';btn.textContent='Chốt lá trang bị';btn.disabled=!equipmentDraftSelection.length;
+  btn.onclick=async()=>{try{await rpc('equipment:pick',{cardId:equipmentDraftSelection[0]});equipmentDraftSelection=[];toast('Đã chọn trang bị cho đối thủ.')}catch(e){toast(e.message)}};
+ }else{
+  $('equipmentTitle').textContent='Sắp xếp trang bị lên nhân vật';
+  $('equipmentDescription').textContent='Kéo từng lá vào vị trí trên nhân vật. Có thể đặt mọi loại trang bị ở mọi vị trí; riêng vũ khí bắt buộc ở ô tay.';
+  status.textContent='Hoàn tất sắp xếp ở bảng nhân vật bên phải.';
+  btn.textContent='Sắp xếp tại bảng bên phải';btn.disabled=true;
+ }
+}
+function renderEquipmentSidebar(me){
+ const root=$('loadoutContent');if(!root)return;
+ if(!me?.character){root.innerHTML='<p class="muted">Nhân vật sẽ xuất hiện khi trận bắt đầu.</p>';return;}
+ const phase=state.phase,arranging=phase==='equipment-arrange'&&!privateData.equipmentArrangeDone;
+ const items=privateData?.equipmentToArrange||[];
+ const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
+ const gear=me.character.gear||{};
+ const slotContent=slots.map(([key,label])=>{
+  const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
+  const meta=item?equipmentLabel(item):null;
+  return `<div class="loadout-slot ${item?'filled':''} ${key==='hand'?'hand-slot':''}" data-loadout-slot="${key}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Thả trang bị vào đây'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}</div>`;
+ }).join('');
+ const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,false,true)).join(''):'';
+ root.innerHTML=`<div class="loadout-avatar">${characterArt(me.character.race,'loadout-sprite',Math.max(0,me.character.hp/me.character.maxHp*100))}</div><div class="loadout-slots">${slotContent}</div>${arranging?`<p class="loadout-hint">Kéo lá vào ô tương ứng. Chọn lá rồi bấm ô cũng được.</p><div class="loadout-tray">${tray||'<span class="muted">Đã đặt tất cả các lá.</span>'}</div><button id="saveEquipmentBtn" class="primary wide" ${Object.values(gearArrangement).filter(Boolean).length===items.length?'':'disabled'}>Xác nhận trang bị</button>`:''}${!arranging&&Object.keys(gear).length?'<div class="loadout-stats">HP '+me.character.maxHp+' · SPD '+me.character.spd+' · ATK '+me.character.atk+'</div>':''}${phase==='equipment-arrange'&&privateData.equipmentArrangeDone?'<p class="muted">Đã hoàn tất. Đang chờ những người chơi khác.</p>':''}`;
+ if(arranging){
+  document.querySelectorAll('[data-equip-card]').forEach(el=>{
+   el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.equipCard);});
+   el.onclick=()=>{selectedEquipCard=el.dataset.equipCard;document.querySelectorAll('.equipment-card').forEach(x=>x.classList.toggle('selected',x===el));};
+  });
+  document.querySelectorAll('[data-loadout-slot]').forEach(el=>{
+   const assign=id=>{const item=items.find(x=>x.id===id);if(!item)return;if(item.type==='weapon'&&el.dataset.loadoutSlot!=='hand'){toast('Vũ khí bắt buộc phải ở ô tay.');return;}if(item.type!=='weapon'&&el.dataset.loadoutSlot==='hand'&&items.some(x=>x.type==='weapon')){toast('Ô tay đã dành cho vũ khí.');return;}for(const [slot,cid] of Object.entries(gearArrangement))if(cid===id)delete gearArrangement[slot];gearArrangement[el.dataset.loadoutSlot]=id;selectedEquipCard=null;renderEquipmentSidebar(me);};
+   el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();assign(e.dataTransfer.getData('text/plain'));});el.onclick=()=>{if(selectedEquipCard)assign(selectedEquipCard);};
+  });
+  $('saveEquipmentBtn')?.addEventListener('click',async()=>{try{await rpc('equipment:arrange',{arrangement:gearArrangement});toast('Đã xác nhận trang bị.')}catch(e){toast(e.message)}});
+ }
 }
 function renderBattleSidebar(me){
  const own=me?.character, ownInfo=own?(RACE[own.race]||[]):[];
