@@ -1,6 +1,33 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck } = require('../src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck } = require('../src/game');
+
+
+function finishEquipmentDraft(room) {
+  const players=room.players;
+  if(room.state.phase==='equipment-exchange'){
+    for(const p of players){const ps=room.state.players[p.id];if(!ps.equipmentExchangeDone)exchangeEquipment(room,p.socketId,ps.equipmentHand.slice(0,2).map(x=>x.id));}
+  }
+  if(room.state.phase==='equipment-choose'){
+    for(const p of players){const ps=room.state.players[p.id];chooseEquipment(room,p.socketId,ps.equipmentHand.slice(0,3).map(x=>x.id));}
+  }
+  if(room.state.phase==='equipment-pick'){
+    for(const p of players){
+      const own=players.filter(x=>x.team===p.team),enemy=players.filter(x=>x.team!==p.team);
+      const target=enemy[own.findIndex(x=>x.id===p.id)];
+      pickOpponentEquipment(room,p.socketId,room.state.players[target.id].equipmentRemaining[0].id);
+    }
+  }
+  if(room.state.phase==='equipment-arrange'){
+    for(const p of players){
+      const ps=room.state.players[p.id],items=ps.equipmentToArrange,weapon=items.find(x=>x.type==='weapon');
+      const slots=weapon?['head','body','legs']:['head','body','legs','hand'],arrangement={};
+      items.filter(x=>x.id!==weapon?.id).forEach((item,i)=>arrangement[slots[i]]=item.id);
+      if(weapon)arrangement.hand=weapon.id;
+      arrangeEquipment(room,p.socketId,arrangement);
+    }
+  }
+}
 
 test('deck follows the provisional 5:3:2:2 ratio', () => {
   const deck = createDeck(1);
@@ -13,7 +40,7 @@ test('a full 1v1 lobby starts and advances to round-end after both plans', () =>
   const a = room.players[0];
   const b = joinRoom(room,'s2','Beta');
   setReady(room,'s1',true); setReady(room,'s2',true);
-  startGame(room,'s1');
+  startGame(room,'s1');finishEquipmentDraft(room);
   assert.equal(room.status,'playing');
   const pa=room.state.players[a.id], pb=room.state.players[b.id];
   assert.equal(pa.hand.length,6); assert.equal(pb.hand.length,6);
@@ -33,7 +60,7 @@ test('room refuses to start until all players are ready', () => {
 
 test('in 1v1 a slower ATK loses to a faster ATK at the same position', () => {
   const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
-  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id];
   A.character.spd=4;B.character.spd=3;A.character.atk=3;B.character.atk=3;A.character.hp=20;B.character.hp=20;A.character.maxHp=20;B.character.maxHp=20;
   A.hand=[{id:'a1',type:'ATK'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
@@ -45,7 +72,7 @@ test('in 1v1 a slower ATK loses to a faster ATK at the same position', () => {
 
 test('a player can lock only one opponent per round', () => {
   const room=createRoom('a','Alpha','2v2');const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
   A.hand=[{id:'l1',type:'LOCK'},{id:'l2',type:'LOCK'},{id:'d1',type:'DEF'},{id:'d2',type:'DEF'},{id:'d3',type:'DEF'},{id:'d4',type:'DEF'}];
   for(const [ps,prefix] of [[B,'b'],[C,'c'],[D,'d']])ps.hand=Array.from({length:6},(_,i)=>({id:prefix+i,type:'DEF'}));
@@ -59,7 +86,7 @@ test('a player can lock only one opponent per round', () => {
 test('a solo player can surrender and lose the match', () => {
   const { surrender } = require('../src/game');
   const room=createRoom('a','Alpha','1v1');joinRoom(room,'b','Beta');
-  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');finishEquipmentDraft(room);
   surrender(room,'a');
   assert.equal(room.status,'finished');assert.equal(room.state.winner,1);
 });
@@ -67,7 +94,7 @@ test('a solo player can surrender and lose the match', () => {
 test('a teammate support card resolves simultaneously with the recipient action', () => {
   const room=createRoom('a','Alpha','2v2');
   const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
   A.character.spd=2;C.character.spd=4;B.character.spd=3;D.character.spd=1;
   C.character.race='elf';B.character.race='orc';
@@ -86,7 +113,7 @@ test('a teammate support card resolves simultaneously with the recipient action'
 
 test('equal-SPD ATKs in 1v1 deal damage simultaneously', () => {
   const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id];
   A.character.spd=B.character.spd=3;A.character.atk=B.character.atk=3;A.character.hp=B.character.hp=20;A.character.maxHp=B.character.maxHp=20;
   A.hand=[{id:'aa',type:'ATK'},{id:'ab',type:'DEF'},{id:'ac',type:'DEF'},{id:'ad',type:'DEF'},{id:'ae',type:'DEF'},{id:'af',type:'DEF'}];
@@ -97,7 +124,7 @@ test('equal-SPD ATKs in 1v1 deal damage simultaneously', () => {
 
 test('ATK uses the selected backup target if the primary target falls first', () => {
   const room=createRoom('a','Alpha','2v2');const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
   A.character.spd=2;C.character.spd=4;B.character.spd=1;D.character.spd=1;
   A.character.atk=2;C.character.atk=2;B.character.hp=1;B.character.maxHp=20;D.character.hp=20;D.character.maxHp=20;
@@ -113,7 +140,7 @@ test('ATK uses the selected backup target if the primary target falls first', ()
 
 test('1v1 automatically targets the only opponent without target selections', () => {
   const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const A=room.state.players[a.id],B=room.state.players[b.id];
   A.hand=[{id:'auto-atk',type:'ATK'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
   B.hand=[{id:'b1',type:'DEF'},{id:'b2',type:'DEF'},{id:'b3',type:'DEF'},{id:'b4',type:'DEF'},{id:'b5',type:'DEF'},{id:'b6',type:'DEF'}];
@@ -125,7 +152,7 @@ test('1v1 automatically targets the only opponent without target selections', ()
 test('3v3 allows two different teammates to contribute one support card each', () => {
   const room=createRoom('a','Alpha','3v3');
   const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta'),e=joinRoom(room,'e','Echo'),f=joinRoom(room,'f','Foxtrot');
-  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
   const states=Object.fromEntries(room.players.map(p=>[p.id,room.state.players[p.id]]));
   for(const [i,p] of room.players.entries())states[p.id].hand=Array.from({length:6},(_,j)=>({id:p.name+'-'+j,type:'DEF'}));
   states[a.id].hand[3]={id:'support-a',type:'DEF'};
