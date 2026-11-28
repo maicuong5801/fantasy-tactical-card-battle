@@ -58,7 +58,8 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
   const ps=room.state.players[p.id];if(ps.surrendered)throw new Error('Bạn đã bỏ phiếu đầu hàng.');if(ps.submitted)throw new Error('Bạn đã xác nhận bài vòng này.');
   if(!Array.isArray(cards)||cards.length!==3||new Set(cards).size!==3)throw new Error('Phải chọn đúng 3 lá khác nhau.');
   if(cards.some(cid=>!ps.hand.some(c=>c.id===cid)))throw new Error('Lá bài không thuộc tay bạn.');
-  const selected=cards.map((cid,i)=>({card:ps.hand.find(c=>c.id===cid),target:targets[i]||null,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
+  const autoTarget=room.mode==='1v1'?room.players.find(x=>x.team!==p.team&&room.state.players[x.id]?.alive)?.id||null:null;
+  const selected=cards.map((cid,i)=>({card:ps.hand.find(c=>c.id===cid),target:targets[i]||autoTarget,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
   for(const action of selected){
     if(action.card.type==='ATK'||action.card.type==='LOCK') { if(!targetOk(room,p.id,action.target))throw new Error('ATK/LOCK phải chọn một đối thủ còn sống.'); }
     if(action.card.type==='SKILL' && ['demon','dragon'].includes(ps.character.race) && !targetOk(room,p.id,action.target))throw new Error('Kỹ năng chủng tộc cần chọn một đối thủ còn sống.');
@@ -76,6 +77,8 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
     if(extras.filter(x=>x.from===ex.from).length>1)throw new Error('Mỗi người chỉ được đóng góp tối đa 1 lá hỗ trợ.');
     if(ex.cardType && ex.cardType!==cstate.hand.find(c=>c.id===ex.cardId).type)throw new Error('Loại bài không khớp.');
     const supportType=cstate.hand.find(c=>c.id===ex.cardId).type;
+    const supportAutoTarget=room.mode==='1v1'?room.players.find(x=>x.team!==contributor.team&&room.state.players[x.id]?.alive)?.id||null:null;
+    ex.target=ex.target||supportAutoTarget;
     if(['ATK','LOCK'].includes(supportType) && !targetOk(room,contributor.id,ex.target))throw new Error('Lá ATK/LOCK hỗ trợ cần chọn mục tiêu đối thủ.');
     if(ex.fallbackTarget && (!targetOk(room,contributor.id,ex.fallbackTarget)||ex.fallbackTarget===ex.target))throw new Error('Mục tiêu dự phòng của bài hỗ trợ không hợp lệ.');
     if(supportType==='SKILL' && ['demon','dragon'].includes(cstate.character.race) && !targetOk(room,contributor.id,ex.target))throw new Error('Kỹ năng hỗ trợ cần chọn mục tiêu đối thủ.');
@@ -256,7 +259,8 @@ function leaveRoom(room,socketId){
   if(room.hostSocketId===socketId&&room.players.length)room.hostSocketId=room.players[0].socketId;
 }
 function publicState(room){
-  return {code:room.code,mode:room.mode,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
+  const teamSupportUsed=[0,1].map(team=>room.players.filter(p=>p.team===team).flatMap(p=>room.state?.players[p.id]?.outgoing||[]).length);
+  return {code:room.code,mode:room.mode,teamSupportUsed,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
 }
 function privateState(room,playerId){const ps=room.state?.players[playerId];return ps?{hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek}:null;}
 module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck};
