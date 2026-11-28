@@ -236,7 +236,6 @@ function setSoundSettingsOpen(open){
 }
 function updateAudioVolume(channel,value){
  const amount=Number(value),percent=channel==='master'?Math.round(amount):Math.round(amount);
- $('GameAudioMissing');
  window.GameAudio?.setVolume(channel,amount/100);
  const output=$(channel+'VolumeValue');if(output)output.textContent=percent+'%';
 }
