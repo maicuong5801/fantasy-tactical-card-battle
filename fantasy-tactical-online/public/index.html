@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="theme-color" content="#101820"><title>Fantasy Tactical Card Battle</title>
-  <link rel="stylesheet" href="/style.css?v=equipment-draft-05">
+  <link rel="stylesheet" href="/style.css?v=audio-settings-01">
 </head>
 <body>
-  <header class="topbar"><div class="brand"><div class="brand-mark">✦</div><div><strong>FANTASY TACTICAL</strong><small>CARD BATTLE · PROTOTYPE 0.2</small></div></div><div class="topbar-actions"><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: bật</button><button id="rulesBtn" class="rules-button" type="button">📖 <span>Luật chơi</span></button><div class="connection"><i id="connectionDot"></i><span id="connectionText">Đang kết nối</span></div></div></header>
+  <header class="topbar"><div class="brand"><div class="brand-mark">✦</div><div><strong>FANTASY TACTICAL</strong><small>CARD BATTLE · PROTOTYPE 0.2</small></div></div><div class="topbar-actions"><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: bật</button><button id="soundSettingsBtn" class="sound-settings-button" type="button" aria-haspopup="dialog">⚙ Cài đặt âm thanh</button><button id="rulesBtn" class="rules-button" type="button">📖 <span>Luật chơi</span></button><div class="connection"><i id="connectionDot"></i><span id="connectionText">Đang kết nối</span></div></div></header>
   <main id="app">
     <section id="homeView" class="view home-view">
       <div class="hero"><div class="eyebrow">TACTICAL CARD ARENA</div><h1>Chiến thuật.<br><em>Đọc vị.</em> Sinh tồn.</h1><p>Chọn chủng tộc, phối hợp trang bị, úp bài và đánh bại đội đối thủ.</p></div>
@@ -32,7 +32,7 @@
       </section><aside class="battle-sidebar"><section id="characterEquipmentPanel" class="panel character-equipment-panel"><div class="panel-kicker">CHARACTER LOADOUT</div><h3>Nhân vật & trang bị</h3><div id="loadoutContent"></div></section><section class="panel own-skill-panel"><div class="panel-kicker">YOUR RACIAL SKILL</div><h3>Kỹ năng chủng tộc</h3><div id="ownSkillPanel"></div></section><section class="panel enemy-skills-panel"><div class="panel-kicker">OPPONENT SKILLS</div><h3>Kỹ năng đối thủ đã dùng</h3><div id="enemySkillCards" class="enemy-skill-list"></div><div id="enemySkillDetail" class="enemy-skill-detail"><p class="muted">Chọn một thẻ kỹ năng sau khi đối thủ sử dụng.</p></div></section><section class="panel battle-log"><div class="panel-kicker">BATTLE LOG</div><h3>Diễn biến trận đấu</h3><div id="eventLog" class="event-log"></div><div class="legend"><div><i class="dot atk"></i> ATK</div><div><i class="dot def"></i> DEF</div><div><i class="dot skill"></i> SKILL</div><div><i class="dot lock"></i> LOCK</div></div></aside></div>
     </section>
   </main>
-    <section id="rulesModal" class="rules-modal hidden" aria-hidden="true">
+  <section id="soundSettingsModal" class="sound-settings-modal hidden" aria-hidden="true"><div class="sound-settings-dialog" role="dialog" aria-modal="true" aria-labelledby="soundSettingsTitle"><div class="sound-settings-head"><div><div class="panel-kicker">AUDIO CONTROL</div><h2 id="soundSettingsTitle">Cài đặt âm thanh</h2><p>Điều chỉnh riêng từng lớp âm thanh trong trận đấu.</p></div><button id="closeSoundSettingsBtn" class="rules-close" type="button" aria-label="Đóng cài đặt">✕</button></div><div class="sound-settings-content"><label class="volume-control" for="masterVolume"><span><b>Âm lượng tổng</b><output id="masterVolumeValue">100%</output></span><input id="masterVolume" type="range" min="0" max="150" value="100"></label><label class="volume-control" for="musicVolume"><span><b>Nhạc nền</b><output id="musicVolumeValue">100%</output></span><input id="musicVolume" type="range" min="0" max="200" value="100"></label><label class="volume-control" for="sfxVolume"><span><b>Hiệu ứng chiến đấu</b><output id="sfxVolumeValue">100%</output></span><input id="sfxVolume" type="range" min="0" max="200" value="100"></label><p class="sound-settings-hint">Gợi ý: tăng Nhạc nền lên 150–200% nếu nhạc hiện tại vẫn quá nhỏ.</p></div><div class="rules-dialog-foot"><span>FANTASY TACTICAL · AUDIO</span><button id="soundSettingsDoneBtn" class="primary" type="button">Hoàn tất</button></div></div></section>\n    <section id="rulesModal" class="rules-modal hidden" aria-hidden="true">
     <div class="rules-dialog" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
       <div class="rules-dialog-head"><div><div class="panel-kicker">HOW TO PLAY · PROTOTYPE 0.2</div><h2 id="rulesTitle">Luật chơi nhanh</h2><p>Hệ thống tự tính toán và phân xử. Ở 1v1, mục tiêu được tự động chọn; ở 2v2 và 3v3, bạn chọn mục tiêu rồi xác nhận.</p></div><button id="closeRulesBtn" class="rules-close" type="button" aria-label="Đóng hướng dẫn">✕</button></div>
       <div class="rules-content">
@@ -55,5 +55,5 @@
   </section>
 <div id="toast" class="toast"></div>
   <footer>FANTASY TACTICAL CARD BATTLE <span>·</span> PROTOTYPE 0.2 <span>·</span> ONLINE MULTIPLAYER</footer>
-  <script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=goofy-carnival-02"></script><script src="/app.js?v=arcane-score-01"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=audio-settings-01"></script><script src="/app.js?v=audio-settings-01"></script>
 </body></html>
