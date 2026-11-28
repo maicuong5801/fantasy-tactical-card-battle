@@ -7,7 +7,8 @@ function toast(message){const el=$('toast');el.textContent=message;el.classList.
 function rpc(event,payload={}){return new Promise((resolve,reject)=>socket.emit(event,payload,result=>result?.ok?resolve(result):reject(new Error(result?.error||'Có lỗi xảy ra.'))))}
 socket.on('connect',()=>{$('connectionDot').classList.add('online');$('connectionText').textContent='Đã kết nối'});
 socket.on('disconnect',()=>{$('connectionDot').classList.remove('online');$('connectionText').textContent='Mất kết nối'});
-socket.on('state',data=>{state=data.public;privateData=data.private;render()});
+let visualRound=0,visualIndex=0,visualQueue=Promise.resolve();
+socket.on('state',data=>{state=data.public;privateData=data.private;render();queueBattleVisuals(state)});
 function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function modeMax(mode){return Number(mode[0])*2}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
@@ -21,6 +22,31 @@ $('leaveLobbyBtn').onclick=()=>{location.reload()};$('leaveGameBtn').onclick=()=
 $('backHomeBtn').onclick=()=>location.reload();
 $('surrenderBtn').onclick=async()=>{const me=state?.players.find(p=>p.id===playerId);if(me?.surrendered)return toast('Bạn đã bỏ phiếu đầu hàng.');if(!confirm('Xác nhận bỏ phiếu đầu hàng? Tất cả đồng đội còn sống phải cùng đầu hàng để kết thúc trận.'))return;try{await rpc('game:surrender');toast('Đã ghi nhận phiếu đầu hàng.')}catch(e){toast(e.message)}};
 $('nextRoundBtn').onclick=async()=>{try{selected=[];targets={};fallbacks={};supportDraft=null;await rpc('game:next')}catch(e){toast(e.message)}};
+function queueBattleVisuals(nextState){
+ if(!nextState||!Array.isArray(nextState.visuals))return;
+ if(visualRound!==nextState.round){visualRound=nextState.round;visualIndex=0;}
+ const pending=nextState.visuals.slice(visualIndex);visualIndex=nextState.visuals.length;
+ for(const action of pending)visualQueue=visualQueue.then(()=>playBattleVisual(action)).catch(()=>{});
+}
+function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
+async function playBattleVisual(action){
+ const source=document.querySelector("[data-player-id='"+action.playerId+"']");
+ const target=action.targetId?document.querySelector("[data-player-id='"+action.targetId+"']"):null;
+ if(!source)return;
+ const pulse=async(el,cls,duration)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(duration);el.classList.remove(cls)};
+ if(action.type==='ATK'&&target){
+  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
+  source.style.setProperty('--charge-x',(b.left+b.width/2-a.left-a.width/2)+'px');
+  source.style.setProperty('--charge-y',(b.top+b.height/2-a.top-a.height/2)+'px');
+  source.classList.remove('fx-charge');void source.offsetWidth;source.classList.add('fx-charge');
+  await wait(420);await pulse(target,'fx-hit',360);source.classList.remove('fx-charge');
+  source.style.removeProperty('--charge-x');source.style.removeProperty('--charge-y');return;
+ }
+ if(action.type==='DEF'){await pulse(source,'fx-shield',820);return}
+ if(action.type==='SKILL'){if(action.blocked){await pulse(source,'fx-skill-blocked',780);return}await pulse(source,'fx-skill',850);return}
+ if(action.type==='LOCK'){await pulse(source,'fx-lock-cast',850);if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
+}
+
 function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textContent=state.code;$('lobbyMode').textContent=state.mode;$('lobbyCount').textContent=`${state.players.length} / ${modeMax(state.mode)}`;
  const lobby=state.status==='lobby';if(lobby)showView('lobbyView');else showView('gameView');
  if(lobby){$('playerList').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div class="player-avatar">${i+1}</div><div class="player-name">${esc(p.name)} ${p.id===playerId?'<small>(bạn)</small>':''}</div><span class="team-tag ${p.team===0?'a':'b'}">ĐỘI ${p.team===0?'A':'B'}</span><span class="ready-tag ${p.ready?'yes':''}">${p.ready?'SẴN SÀNG':'CHƯA SẴN SÀNG'}</span></div>`).join('');const me=state.players.find(p=>p.id===playerId);$('readyBtn').textContent=me?.ready?'Hủy sẵn sàng':'Sẵn sàng';$('startBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('lobbyHint').textContent=state.players.length<modeMax(state.mode)?`Đang chờ ${modeMax(state.mode)-state.players.length} người chơi nữa.`:'Đã đủ người. Tất cả cần sẵn sàng trước khi bắt đầu.';return;}
@@ -48,7 +74,7 @@ function fighter(p){
  const own=Object.values(gear).filter(item=>item.race===c.race).length;
  const bonuses=[];if(best>=3)bonuses.push('+1 ATK bộ');if(best>=4)bonuses.push('+1 SPD bộ');if(own>=3)bonuses.push(`${own>=4?'+3':'+2'} HP chủng tộc`);
  const bonusText=bonuses.length?`Hiệu ứng bộ: ${bonuses.join(' · ')}`:'Chưa kích hoạt hiệu ứng bộ';
- return `<div class="fighter ${p.alive?'':'dead'}"><div class="fighter-top"><span class="race-icon">${icon}</span><span class="team-tag ${p.team===0?'a':'b'}">${p.team===0?'A':'B'}</span></div><div class="fighter-name">${esc(p.name)} ${p.id===playerId?'(bạn)':''}</div><div class="race-name" title="${esc(desc)}">${race} · ${skill}</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN SỐNG':'ĐÃ BỊ LOẠI'}</span><span>${p.surrendered?'ĐẦU HÀNG':p.submitted?'ĐÃ ÚP BÀI':''}</span></div><div class="gear-line">${gearText}</div><div class="gear-line">${bonusText}</div></div>`;
+ return `<div class="fighter ${p.alive?'':'dead'} ${p.id===playerId?'self':''}" data-player-id="${p.id}"><div class="fighter-top"><span class="race-icon">${icon}</span><span class="team-tag ${p.team===0?'a':'b'}">${p.team===0?'A':'B'}</span></div><div class="fighter-name">${esc(p.name)} ${p.id===playerId?'(bạn)':''}</div><div class="race-name ${p.locked?'locked-skill':''}" title="${esc(desc)}" data-skill-area>${race} · ${skill}</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN SỐNG':'ĐÃ BỊ LOẠI'}</span><span>${p.surrendered?'ĐẦU HÀNG':p.submitted?'ĐÃ ÚP BÀI':''}</span></div><div class="gear-line">${gearText}</div><div class="gear-line">${bonusText}</div></div>`;
 }
 function renderHand(){const hand=privateData?.hand||[];const selectedIds=selected.map(x=>x.id);$('selectedCount').textContent=selected.length;$('handCards').innerHTML=hand.map((c,i)=>`<button class="action-card ${c.type} ${selectedIds.includes(c.id)?'selected':''}" data-card="${c.id}" title="${esc(CARD[c.type][3])}"><span class="card-no">${i+1}</span><div class="card-type">${CARD[c.type][0]}</div><div class="card-name">${CARD[c.type][1]}</div></button>`).join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>toggleCard(b.dataset.card));
  $('planSlots').innerHTML=[0,1,2].map(i=>{const c=selected[i];return `<div class="plan-slot ${c?'filled':''}"><span>${i+1}</span>${c?`<b>${c.type}</b><span>${CARD[c.type][1]}</span>`:'Chọn lá thứ '+(i+1)}</div>`}).join('');
