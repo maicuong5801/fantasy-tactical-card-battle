@@ -222,3 +222,21 @@ test('equipment can occupy any body slot, but a weapon must occupy the hand slot
   assert.equal(A.character.spd,3);
   assert.equal(A.character.atk,2);
 });
+
+test('each character resolves at most two ATK cards per round; the third is discarded', () => {
+  const room=createRoom('a','Alpha','2v2');
+  const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta');
+  for(const p of room.players)setReady(room,p.socketId,true);
+  startGame(room,'a');finishEquipmentDraft(room);
+  const A=room.state.players[a.id],B=room.state.players[b.id],C=room.state.players[c.id],D=room.state.players[d.id];
+  A.character.atk=3;A.character.spd=4;C.character.hp=20;C.character.maxHp=20;
+  A.hand=[{id:'atk-1',type:'ATK'},{id:'atk-2',type:'ATK'},{id:'atk-3',type:'ATK'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
+  for(const [ps,prefix] of [[B,'b'],[C,'c'],[D,'d']])ps.hand=Array.from({length:6},(_,i)=>({id:prefix+i,type:'SKILL'}));
+  submitPlan(room,'a',{cards:['atk-1','atk-2','atk-3'],targets:{0:c.id,1:c.id,2:c.id}});
+  submitPlan(room,'b',{cards:['b0','b1','b2']});
+  submitPlan(room,'c',{cards:['c0','c1','c2']});
+  submitPlan(room,'d',{cards:['d0','d1','d2']});
+  assert.equal(C.character.hp,14);
+  assert.equal(room.state.visuals.filter(v=>v.playerId===a.id&&v.type==='ATK').length,2);
+  assert.ok(room.state.events.some(e=>e.includes('ATK thứ 3')&&e.includes('bị bỏ lượt')));
+});
