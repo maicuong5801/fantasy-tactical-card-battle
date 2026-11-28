@@ -128,3 +128,12 @@ main{max-width:1680px;padding-left:clamp(22px,3vw,52px);padding-right:clamp(22px
 @media(min-width:1500px){.arena-layout{grid-template-columns:minmax(0,1fr) 340px}.fighter.character-card{min-height:350px}.fighter.character-card .character-art{height:195px}}
 @media(max-width:1100px){.arena-layout{grid-template-columns:1fr}.battle-log{position:static}.team-board{min-height:0}}
 @media(max-width:650px){main{padding:24px 12px 42px}.team-board{padding:14px 10px;border-width:9px;border-radius:8px}.fighter-grid{gap:8px}.fighter.character-card{min-height:0;padding:7px}.fighter.character-card .character-art{height:105px}.fighter.character-card .race-sprite{width:92px}.fighter.character-card .gear-line{font-size:7px}.action-card{min-height:190px}.action-art-frame{min-height:90px}.action-art{width:65px;height:65px}}
+
+/* Character art refresh: polished illustrated chibi heroes (not pixel sprites) */
+.character-art{height:164px;margin:0 0 10px;display:grid;place-items:center;position:relative;overflow:hidden;border:1px solid #b99a69;border-radius:5px;background:radial-gradient(ellipse at 50% 38%,#718b7e 0%,#344f4b 52%,#1b302f 100%);box-shadow:inset 0 0 0 3px #182a2b,inset 0 -18px 24px #101c1c88}
+.character-art::before{content:"";position:absolute;inset:7px;border:1px solid #d5bd8a66;border-radius:3px;pointer-events:none}
+.character-illustration{width:144px;height:144px;display:block;overflow:visible;filter:drop-shadow(0 7px 5px #07100d88);image-rendering:auto;shape-rendering:geometricPrecision}
+.character-art .card-ribbon{z-index:2;bottom:5px;left:8px;right:8px;padding:4px 6px;border:1px solid #b99a69aa;border-radius:2px;background:linear-gradient(90deg,#172522e8,#263a32e8);color:#f0d9a8;font:700 9px var(--mono);letter-spacing:.12em}
+.action-illustration{display:block;width:68px;height:68px;image-rendering:auto;shape-rendering:geometricPrecision;filter:drop-shadow(0 4px 3px #0008)}
+.action-art-frame{background:radial-gradient(circle,#52645c 0%,#263b37 68%,#1b2a2b 100%);border:1px solid #8b795d;border-radius:4px;box-shadow:inset 0 0 0 2px #101a1e}
+@media(max-width:650px){.character-art{height:142px}.character-illustration{width:126px;height:126px}}
