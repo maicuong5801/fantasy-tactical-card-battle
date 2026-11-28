@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck } = require('../src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck, replayGame } = require('../src/game');
 
 
 function finishEquipmentDraft(room) {
@@ -255,4 +255,30 @@ test('every race has at least 1 ATK before and after equipment recalculation wit
   room.state.phase='equipment-arrange';
   arrangeEquipment(room,'a',{head:'h1',body:'a1',legs:'b1'});
   assert.equal(A.character.atk,1);
+});
+
+
+test('Dragon Long Uy reduces the selected opponent effective SPD by 1 for the current round only', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  A.character.race='dragon';B.character.spd=3;B.character.hp=20;B.character.maxHp=20;
+  A.hand=[{id:'dragon-skill',type:'SKILL'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
+  B.hand=[{id:'b1',type:'ATK'},{id:'b2',type:'DEF'},{id:'b3',type:'DEF'},{id:'b4',type:'DEF'},{id:'b5',type:'DEF'},{id:'b6',type:'DEF'}];
+  submitPlan(room,'a',{cards:['dragon-skill','a2','a3'],targets:{0:b.id}});
+  submitPlan(room,'b',{cards:['b1','b2','b3'],targets:{0:a.id}});
+  assert.equal(B.character.effects.dragonSlow,true);
+  assert.ok(room.state.events.some(x=>x.includes('giảm 1 SPD')));
+  room.state.phase='round-end';require('../src/game').nextRound(room,'a');
+  assert.equal(B.character.effects.dragonSlow,false);
+});
+
+test('host can replay in the same room without changing room code or player roster', () => {
+  const room=createRoom('a','Alpha','1v1'),code=room.code,a=room.players[0],b=joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
+  room.status='finished';room.state.phase='finished';room.state.winner=0;
+  replayGame(room,'a');
+  assert.equal(room.code,code);assert.equal(room.status,'lobby');assert.equal(room.state,null);
+  assert.deepEqual(room.players.map(p=>p.id),[a.id,b.id]);assert.ok(room.players.every(p=>!p.ready));
+  assert.throws(()=>replayGame(room,'b'),/chủ phòng/i);
 });
