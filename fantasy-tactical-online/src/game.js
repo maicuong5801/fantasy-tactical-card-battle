@@ -5,7 +5,7 @@ const RACES = {
   dwarf: { name:'Người lùn', skill:'Thạch phản', desc:'Lần đầu nhận sát thương ATK trong vòng, phản 1 sát thương.', icon:'🛡' },
   orc: { name:'Orc', skill:'Cuồng nộ', desc:'Đòn ATK tiếp theo trong vòng +1 sát thương.', icon:'⚔' },
   demon: { name:'Ma tộc', skill:'Ma ấn', desc:'Chọn 1 đối thủ: mọi ATK của mục tiêu trong vòng -1 sát thương (tối thiểu 0).', icon:'☠' },
-  dragon: { name:'Long tộc', skill:'Long nhãn', desc:'Chọn 1 đối thủ và bí mật xem 1 lá đã úp ở vị trí chưa kích hoạt.', icon:'🐉' }
+  dragon: { name:'Long tộc', skill:'Long uy', desc:'Chọn 1 đối thủ: SPD của mục tiêu giảm 1 trong vòng hiện tại.', icon:'🐉' }
 };
 const CARD_TYPES = ['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
 const EQUIPMENT = { helmet:[1,2], armor:[1,2], boots:[1,2], weapon:[2,3] };
@@ -30,7 +30,7 @@ function joinRoom(room, socketId, name) {
 function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
 function makeCharacter(p) {
   const race=sample(Object.keys(RACES));
-  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
+  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false}};
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
 function createEquipmentDeck(n){
@@ -206,7 +206,7 @@ function dealNext(room){
     const ps=s.players[p.id];
     if(!ps.alive||ps.surrendered)continue;
     ps.character.usedSkill=false;
-    ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false};
+    ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false};
     if(s.deck.length<6)s.deck.push(...createDeck(1));
     ps.hand=s.deck.splice(0,6);
   }
@@ -283,7 +283,7 @@ function resolveRound(room){
       const main=ps.plan.cards[pos];if(!main)continue;
       const actions=[main,...(main.support||[])];
       const priority={LOCK:3,SKILL:2,ATK:1,DEF:0};
-      const initiative=ps.character.spd; // A support pair follows the recipient's position initiative.
+      const initiative=Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Long Uy reduces effective SPD for this round.
       const rank=Math.max(...actions.map(a=>priority[a.card.type]||0));
       bundles.push({ownerId:p.id,initiative,rank,actions});
     }
@@ -329,7 +329,7 @@ function resolveRound(room){
         if(ch.race==='dwarf')ch.effects.dwarfActive=true;
         if(ch.race==='orc')ch.effects.orcBonus=true;
         if(ch.race==='demon'&&a.target&&s.players[a.target]?.alive)ch.effects.demonTarget=a.target;
-        if(ch.race==='dragon'&&a.target&&s.players[a.target]?.plan){const future=s.players[a.target].plan.cards.find(x=>x.position>pos);actor.privatePeek={target:a.target,card:future?.card?.type||'Không còn lá chưa lật'};}
+        if(ch.race==='dragon'&&a.target&&s.players[a.target]?.alive){s.players[a.target].character.effects.dragonSlow=true;s.events.push(room.players.find(p=>p.id===a.target)?.name+' bị Long uy giảm 1 SPD trong vòng này.');}
         s.events.push(`${room.players.find(p=>p.id===a.ownerId)?.name||'Người chơi'} kích hoạt ${RACES[ch.race].skill}.`);
       }
       const locks=actions.filter(a=>a.card.type==='LOCK');
@@ -381,4 +381,11 @@ function privateState(room,playerId){
     equipmentSelected:ps.equipmentSelected?.map(c=>({...c})),equipmentPickOptions:room.state.phase==='equipment-pick'?opponentState?.equipmentRemaining?.map(c=>({...c}))||[]:[],
     equipmentToArrange:ps.equipmentToArrange?.map(c=>({...c}))||[],equipmentArrangeDone:ps.equipmentArrangeDone,equipmentPickDone:ps.equipmentPickDone,equipmentChooseDone:ps.equipmentChooseDone,equipmentExchangeDone:ps.equipmentExchangeDone};
 }
-module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,arrangeEquipment,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};
+function replayGame(room,socketId){
+  if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được khởi tạo lượt chơi lại.');
+  if(room.status!=='finished'||room.state?.phase!=='finished')throw new Error('Chỉ có thể chơi lại sau khi trận đấu kết thúc.');
+  room.status='lobby';room.round=0;room.state=null;room.log=[];
+  for(const player of room.players)player.ready=false;
+  return true;
+}
+module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,arrangeEquipment,nextRound,surrender,replayGame,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};
