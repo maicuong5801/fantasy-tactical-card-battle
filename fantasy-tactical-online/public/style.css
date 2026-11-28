@@ -7,3 +7,26 @@
 
 /* Player-relative arena orientation */
 .fighter.self{border-color:var(--gold);box-shadow:inset 0 0 0 1px #d5b47755,0 0 18px #d5b47716}.team-own-label{margin-top:22px!important}.fighter.self .fighter-name{color:var(--gold2)}
+
+/* Battle action animations */
+.fighter{position:relative;transform-origin:center;will-change:transform,filter}
+.fighter.fx-charge{z-index:5;animation:battle-charge .78s cubic-bezier(.2,.8,.25,1) both}
+@keyframes battle-charge{0%{transform:translate(0,0) scale(1)}48%{transform:translate(var(--charge-x),var(--charge-y)) scale(1.08);filter:brightness(1.5)}72%{transform:translate(calc(var(--charge-x)*.88),calc(var(--charge-y)*.88)) scale(1.04)}100%{transform:translate(0,0) scale(1);filter:none}}
+.fighter.fx-hit{animation:battle-hit .36s ease both}
+@keyframes battle-hit{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-1deg);filter:brightness(1.7)}55%{transform:translateX(5px)}}
+.fighter.fx-shield::after{content:"🛡";position:absolute;z-index:8;left:50%;top:-28px;transform:translateX(-50%);font-size:30px;filter:drop-shadow(0 0 9px #8bd8ff);animation:shield-pop .82s ease both}
+@keyframes shield-pop{0%{opacity:0;transform:translate(-50%,12px) scale(.4)}25%,75%{opacity:1;transform:translate(-50%,-3px) scale(1.18)}100%{opacity:0;transform:translate(-50%,-17px) scale(.8)}}
+.fighter.fx-skill,.fighter.fx-lock-cast{animation:card-ascend .85s cubic-bezier(.2,.7,.25,1) both}
+.fighter.fx-skill{box-shadow:0 0 24px #d5b47799;border-color:var(--gold2)}
+.fighter.fx-lock-cast{box-shadow:0 0 25px #c59cdbbb;border-color:#c59cdb}
+@keyframes card-ascend{0%,100%{transform:translateY(0) scale(1)}35%,65%{transform:translateY(-24px) scale(1.055);filter:brightness(1.4)}}
+.fighter.fx-skill::after,.fighter.fx-lock-cast::after{position:absolute;right:12px;top:8px;font-size:25px;animation:magic-spark .85s ease both}
+.fighter.fx-skill::after{content:"✦";color:var(--gold2);text-shadow:0 0 12px #ffe3a0}
+.fighter.fx-lock-cast::after{content:"🔮";filter:drop-shadow(0 0 8px #c59cdb)}
+@keyframes magic-spark{0%{opacity:0;transform:scale(.3) rotate(-40deg)}35%,70%{opacity:1;transform:scale(1.2) rotate(20deg)}100%{opacity:0;transform:scale(.5) rotate(80deg)}}
+.fighter.fx-skill-blocked{animation:blocked-shake .78s ease both}
+@keyframes blocked-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
+.race-name{position:relative;display:inline-block}
+.race-name.locked-skill{border:1px solid #a77ac4;border-radius:4px;padding:4px 7px;color:#d9b8ee;background:#382943;box-shadow:0 0 10px #a77ac455}
+.race-name.locked-skill::after{content:"🌿〰️🌿";position:absolute;inset:-7px -8px;display:grid;place-items:center;border:2px solid #80a96e;border-radius:9px;color:#a8cf87;font-size:13px;letter-spacing:2px;text-shadow:0 1px 3px #15251a;background:#18281c55;pointer-events:none;animation:vines-wrap .5s ease both}
+@keyframes vines-wrap{0%{opacity:0;transform:scale(.65) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
