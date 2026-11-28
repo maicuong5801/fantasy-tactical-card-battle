@@ -283,3 +283,27 @@ test('host can replay in the same room without changing room code or player rost
   assert.deepEqual(room.players.map(p=>p.id),[a.id,b.id]);assert.ok(room.players.every(p=>!p.ready));
   assert.throws(()=>replayGame(room,'b'),/chủ phòng/i);
 });
+
+
+test('healing items restore 2 HP, consume action slots, and are limited to two per match', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
+  const A=room.state.players[a.id];
+  A.character.hp=5;A.character.maxHp=10;
+  A.hand=[{id:'a1',type:'DEF'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
+  room.state.players[b.id].hand=Array.from({length:6},(_,i)=>({id:'b'+i,type:'DEF'}));
+  submitPlan(room,'a',{cards:['HEAL-1','HEAL-2','a1']});
+  submitPlan(room,'b',{cards:['b0','b1','b2']});
+  assert.equal(A.character.hp,9);
+  assert.equal(A.healsUsed,2);
+  assert.equal(publicState(room).players.find(p=>p.id===a.id).healsRemaining,0);
+  assert.equal(room.state.visuals.filter(v=>v.type==='HEAL'&&v.playerId===a.id).length,2);
+  assert.throws(()=>submitPlan(room,'a',{cards:['HEAL-1','a2','a3']}),/2 bình/i);
+});
+
+test('healing cannot be used at full HP', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0];joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');finishEquipmentDraft(room);
+  const A=room.state.players[a.id];A.character.hp=A.character.maxHp;
+  assert.throws(()=>submitPlan(room,'a',{cards:['HEAL-1','HEAL-2',A.hand[0].id]}),/HP đã đầy/i);
+});
