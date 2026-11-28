@@ -109,3 +109,34 @@ test('ATK uses the selected backup target if the primary target falls first', ()
   submitPlan(room,'b',{cards:['b0','b1','b2']});submitPlan(room,'d',{cards:['d0','d1','d2']});
   assert.equal(B.alive,false);assert.equal(D.character.hp,19);
 });
+
+
+test('1v1 automatically targets the only opponent without target selections', () => {
+  const room=createRoom('a','Alpha','1v1');const a=room.players[0],b=joinRoom(room,'b','Beta');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  A.hand=[{id:'auto-atk',type:'ATK'},{id:'a2',type:'DEF'},{id:'a3',type:'DEF'},{id:'a4',type:'DEF'},{id:'a5',type:'DEF'},{id:'a6',type:'DEF'}];
+  B.hand=[{id:'b1',type:'DEF'},{id:'b2',type:'DEF'},{id:'b3',type:'DEF'},{id:'b4',type:'DEF'},{id:'b5',type:'DEF'},{id:'b6',type:'DEF'}];
+  submitPlan(room,'a',{cards:['auto-atk','a2','a3']});
+  submitPlan(room,'b',{cards:['b1','b2','b3']});
+  assert.equal(B.character.hp,B.character.maxHp-A.character.atk);
+});
+
+test('3v3 allows two different teammates to contribute one support card each', () => {
+  const room=createRoom('a','Alpha','3v3');
+  const a=room.players[0],b=joinRoom(room,'b','Bravo'),c=joinRoom(room,'c','Charlie'),d=joinRoom(room,'d','Delta'),e=joinRoom(room,'e','Echo'),f=joinRoom(room,'f','Foxtrot');
+  for(const p of room.players)setReady(room,p.socketId,true);startGame(room,'a');
+  const states=Object.fromEntries(room.players.map(p=>[p.id,room.state.players[p.id]]));
+  for(const [i,p] of room.players.entries())states[p.id].hand=Array.from({length:6},(_,j)=>({id:p.name+'-'+j,type:'DEF'}));
+  states[a.id].hand[3]={id:'support-a',type:'DEF'};
+  states[c.id].hand[3]={id:'support-c',type:'DEF'};
+  submitPlan(room,'a',{cards:['Alpha-0','Alpha-1','Alpha-2'],extras:[{from:a.id,to:e.id,cardId:'support-a',position:1}]});
+  submitPlan(room,'c',{cards:['Charlie-0','Charlie-1','Charlie-2'],extras:[{from:c.id,to:a.id,cardId:'support-c',position:2}]});
+  submitPlan(room,'b',{cards:['Bravo-0','Bravo-1','Bravo-2']});
+  submitPlan(room,'d',{cards:['Delta-0','Delta-1','Delta-2']});
+  submitPlan(room,'e',{cards:['Echo-0','Echo-1','Echo-2']});
+  submitPlan(room,'f',{cards:['Foxtrot-0','Foxtrot-1','Foxtrot-2']});
+  assert.equal(states[e.id].plan.cards[1].support.length,1);
+  assert.equal(states[a.id].plan.cards[2].support.length,1);
+  assert.equal(publicState(room).teamSupportUsed[0],2);
+});
