@@ -109,7 +109,7 @@ function renderEquipmentPanel(me){
  }else if(phase==='equipment-pick'){
   $('equipmentTitle').textContent='Chọn trang bị cho đối thủ';
   $('equipmentDescription').textContent='Bạn phải chọn 1 trong các lá còn lại của người chơi đối diện trực tiếp. Lá được chọn là bắt buộc trang bị.';
-  if(me?.equipmentPickDone){status.textContent='Bạn đã chọn trang bị cho đối thủ. Đang chờ những người chơi khác.';btn.textContent='Đã chọn';return;}
+  if(privateData.equipmentPickDone){status.textContent='Bạn đã chọn trang bị cho đối thủ. Đang chờ những người chơi khác.';btn.textContent='Đã chọn';return;}
   const opts=privateData.equipmentPickOptions||[];
   cards.innerHTML=opts.map(c=>equipmentCard(c,equipmentDraftSelection[0]===c.id)).join('');
   document.querySelectorAll('[data-equip-card]').forEach(el=>el.onclick=()=>{equipmentDraftSelection=[el.dataset.equipCard];renderEquipmentPanel(me);});
