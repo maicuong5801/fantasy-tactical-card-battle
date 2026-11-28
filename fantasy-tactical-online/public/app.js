@@ -71,12 +71,31 @@ function renderGame(){const me=state.players.find(p=>p.id===playerId);$('gameRoo
  $('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
  $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');
  $('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
- $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>`<div class="event ${i===0?'latest':''}">${esc(e)}</div>`).join('')||'<div class="muted">Chưa có diễn biến.</div>';
+ renderBattleSidebar(me);
  const planning=state.phase==='planning';$('planningPanel').classList.toggle('hidden',!planning);$('roundEndPanel').classList.toggle('hidden',state.phase!=='round-end');$('finishedPanel').classList.toggle('hidden',state.phase!=='finished');
  if(planning){if(me?.submitted){$('planStatus').textContent=me?.surrendered?'Bạn đã bỏ phiếu đầu hàng.':'Đã úp bài. Đang chờ đồng đội và đối thủ.';$('submitPlanBtn').disabled=true;$('handCards').innerHTML='<div class="muted">Bài đã được úp. Chờ các người chơi khác xác nhận.</div>';$('planSlots').innerHTML='';$('targetControls').innerHTML='';$('supportControls').innerHTML='';}else renderHand();}
  if(state.phase==='round-end'){$('roundEndTitle').textContent=`Vòng ${state.round} hoàn tất`;$('roundEndText').textContent='Các hành động đã được xử lý. Chủ phòng có thể bắt đầu vòng tiếp theo.';$('nextRoundBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);}
  if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Prototype 0.2 chưa quy định cách phân xử tình huống này.':'Trận đấu đã kết thúc.';}
  if(privateData?.peek){const msg=`Long nhãn: đối thủ ${state.players.find(p=>p.id===privateData.peek.target)?.name||''} có lá chưa lật là ${privateData.peek.card}.`;if(!$('eventLog').innerText.includes(msg))$('eventLog').insertAdjacentHTML('afterbegin',`<div class="event latest">${esc(msg)}</div>`);}
+}
+function renderBattleSidebar(me){
+ const own=me?.character, ownInfo=own?(RACE[own.race]||[]):[];
+ $('ownSkillPanel').innerHTML=ownInfo.length?'<div class="skill-owner"><span class="skill-race">'+esc(ownInfo[0])+'</span><span class="skill-name">'+esc(ownInfo[2])+'</span></div><p>'+esc(ownInfo[3])+'</p><small>Kỹ năng chủng tộc · Tối đa 1 lần mỗi vòng</small>':'<p class="muted">Kỹ năng sẽ xuất hiện khi nhân vật được chọn.</p>';
+ const enemies=state.players.filter(p=>p.team!==me?.team&&p.character);
+ const used=(state.visuals||[]).filter(a=>a.type==='SKILL'&&enemies.some(p=>p.id===a.playerId));
+ const seen=new Set();
+ const skillCards=used.filter(a=>{if(seen.has(a.playerId))return false;seen.add(a.playerId);return true;}).map(a=>{
+  const p=enemies.find(x=>x.id===a.playerId), info=RACE[p.character.race]||[];
+  return {id:p.id,name:p.name,race:info[0]||p.character.race,skill:info[2]||'Kỹ năng chủng tộc',desc:info[3]||'Chưa có mô tả.'};
+ });
+ $('enemySkillCards').innerHTML=skillCards.length?skillCards.map((s,i)=>'<button class="enemy-skill-card" data-enemy-skill="'+esc(s.id)+'"><span class="skill-card-tag">ĐỐI THỦ · '+esc(s.race)+'</span><b>'+esc(s.name)+'</b><span>'+esc(s.skill)+'</span><small>Nhấn để xem mô tả ↗</small></button>').join(''):'<div class="muted skill-empty">Đối thủ chưa kích hoạt kỹ năng trong vòng này.</div>';
+ document.querySelectorAll('[data-enemy-skill]').forEach(btn=>btn.onclick=()=>{
+  const s=skillCards.find(x=>x.id===btn.dataset.enemySkill);if(!s)return;
+  $('enemySkillDetail').innerHTML='<div class="detail-heading"><span>'+esc(s.race)+'</span><b>'+esc(s.skill)+'</b></div><p><strong>'+esc(s.name)+'</strong>: '+esc(s.desc)+'</p>';
+  document.querySelectorAll('.enemy-skill-card').forEach(x=>x.classList.toggle('active',x===btn));
+ });
+ if(!skillCards.length)$('enemySkillDetail').innerHTML='<p class="muted">Chọn một thẻ kỹ năng sau khi đối thủ sử dụng.</p>';
+ $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>'<div class="event '+(i===0?'latest':'')+'">'+esc(e)+'</div>').join('')||'<div class="muted">Chưa có diễn biến.</div>';
 }
 function characterArt(id,cls=''){return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg#'+id+'"></use></svg>'}
 function pixelArt(id,cls=''){return '<svg class="action-illustration '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/pixel-art.svg#'+id+'"></use></svg>'}
