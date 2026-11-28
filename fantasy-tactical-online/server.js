@@ -2,7 +2,7 @@ const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, publicState, privateState, leaveRoom } = require('./src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom } = require('./src/game');
 
 const app = express();
 const server = http.createServer(app);
@@ -44,6 +44,10 @@ io.on('connection', socket => {
   reply(socket, 'game:start', () => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
     startGame(room, socket.id); emitRoom(code); return {};
+  });
+  reply(socket, 'game:replay', () => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    replayGame(room, socket.id); emitRoom(code); return {};
   });
   reply(socket, 'game:submit', ({ cards, targets, fallbackTargets, extras }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
