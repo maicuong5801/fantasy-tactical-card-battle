@@ -127,23 +127,34 @@ function renderEquipmentSidebar(me){
  if(!me?.character){root.innerHTML='<p class="muted">Nhân vật sẽ xuất hiện khi trận bắt đầu.</p>';return;}
  const phase=state.phase,arranging=phase==='equipment-arrange'&&!privateData.equipmentArrangeDone;
  const items=privateData?.equipmentToArrange||[];
- const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
+ const slots=[['head','ĐẦU'],['body','THÂN'],['legs,'CHÂN'],['hand','TAY']];
  const gear=me.character.gear||{};
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
   const meta=item?equipmentLabel(item):null;
-  return `<div class="loadout-slot ${item?'filled':''} ${key==='hand'?'hand-slot':''}" data-loadout-slot="${key}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Thả trang bị vào đây'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}</div>`;
+  return `<button type="button" class="loadout-slot ${item?'filled':''} ${key==='hand'?'hand-slot':''} ${selectedEquipCard?'slot-ready':''}" data-loadout-slot="${key}" title="${item?'Bấm để tháo trang bị và đưa về khay':selectedEquipCard?'Bấm để lắp trang bị đang chọn':'Chọn một lá rồi bấm vào đây'}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Bấm để lắp trang bị'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}${arranging&&item?'<em> Bấm để tháo ↶</em>':''}</button>`;
  }).join('');
- const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,false,true)).join(''):'';
- root.innerHTML=`<div class="loadout-avatar">${characterArt(me.character.race,'loadout-sprite',Math.max(0,me.character.hp/me.character.maxHp*100))}<div class="loadout-slots">${slotContent}</div></div>${arranging?`<p class="loadout-hint">Kéo lá vào ô tương ứng. Chọn lá rồi bấm ô cũng được.</p><div class="loadout-tray">${tray||'<span class="muted">Đã đặt tất cả các lá.</span>'}</div><button id="saveEquipmentBtn" class="primary wide" ${Object.values(gearArrangement).filter(Boolean).length===items.length?'':'disabled'}>Xác nhận trang bị</button>`:''}${!arranging&&Object.keys(gear).length?'<div class="loadout-stats">HP '+me.character.maxHp+' · SPD '+me.character.spd+' · ATK '+me.character.atk+'</div>':''}${phase==='equipment-arrange'&&privateData.equipmentArrangeDone?'<p class="muted">Đã hoàn tất. Đang chờ những người chơi khác.</p>':''}`;
+ const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,selectedEquipCard===item.id,false)).join(''):'';
+ const allPlaced=items.length>0&&Object.keys(gearArrangement).filter(k=>gearArrangement[k]).length===items.length;
+ root.innerHTML=`<div class="loadout-avatar">${characterArt(me.character.race,'loadout-sprite',Math.max(0,me.character.hp/me.character.maxHp*100))}<div class="loadout-slots">${slotContent}</div></div>${arranging?`<p class="loadout-hint">${selectedEquipCard?'Đã chọn một lá. Bấm vào vị trí muốn lắp.':'Bấm một lá trong khay để chọn; bấm ô đã lắp để tháo và đưa trang bị về khay.'}</p><div class="loadout-tray">${tray||'<span class="muted">Không còn trang bị trong khay.</span>'}</div><button id="saveEquipmentBtn" class="primary wide" ${allPlaced?'':'disabled'}>Xác nhận trang bị</button>`:''}${!arranging&&Object.keys(gear).length?'<div class="loadout-stats">HP '+me.character.maxHp+' · SPD '+me.character.spd+' · ATK '+me.character.atk+'</div>':''}${phase==='equipment-arrange'&&privateData.equipmentArrangeDone?'<p class="muted">Đã hoàn tất. Đang chờ những người chơi khác.</p>':''}`;
  if(arranging){
   document.querySelectorAll('[data-equip-card]').forEach(el=>{
-   el.addEventListener('dragstart',e=>{e.dataTransfer.setData('text/plain',el.dataset.equipCard);});
-   el.onclick=()=>{selectedEquipCard=el.dataset.equipCard;document.querySelectorAll('.equipment-card').forEach(x=>x.classList.toggle('selected',x===el));};
+   el.onclick=()=>{const id=el.dataset.equipCard;selectedEquipCard=selectedEquipCard===id?null:id;renderEquipmentSidebar(me);};
   });
   document.querySelectorAll('[data-loadout-slot]').forEach(el=>{
-   const assign=id=>{const item=items.find(x=>x.id===id);if(!item)return;if(item.type==='weapon'&&el.dataset.loadoutSlot!=='hand'){toast('Vũ khí bắt buộc phải ở ô tay.');return;}if(item.type!=='weapon'&&el.dataset.loadoutSlot==='hand'&&items.some(x=>x.type==='weapon')){toast('Ô tay đã dành cho vũ khí.');return;}for(const [slot,cid] of Object.entries(gearArrangement))if(cid===id)delete gearArrangement[slot];gearArrangement[el.dataset.loadoutSlot]=id;selectedEquipCard=null;renderEquipmentSidebar(me);};
-   el.addEventListener('dragover',e=>e.preventDefault());el.addEventListener('drop',e=>{e.preventDefault();assign(e.dataTransfer.getData('text/plain'));});el.onclick=()=>{if(selectedEquipCard)assign(selectedEquipCard);};
+   el.onclick=()=>{
+    const slot=el.dataset.loadoutSlot,current=gearArrangement[slot];
+    if(selectedEquipCard){
+     const item=items.find(x=>x.id===selectedEquipCard);if(!item)return;
+     if(item.type==='weapon'&&slot!=='hand'){toast('Vũ khí bắt buộc phải ở ô tay.');return;}
+     if(item.type!=='weapon'&&slot==='hand'&&items.some(x=>x.type==='weapon')){toast('Ô tay dành riêng cho vũ khí.');return;}
+     for(const [other,cid] of Object.entries(gearArrangement))if(cid===item.id)delete gearArrangement[other];
+     if(current)delete gearArrangement[slot];
+     gearArrangement[slot]=item.id;selectedEquipCard=null;renderEquipmentSidebar(me);return;
+    }
+    if(current){delete gearArrangement[slot];selectedEquipCard=null;renderEquipmentSidebar(me);return;}
+    toast('Hãy chọn một lá trang bị trong khay trước.');
+   };
   });
   $('saveEquipmentBtn')?.addEventListener('click',async()=>{try{await rpc('equipment:arrange',{arrangement:gearArrangement});toast('Đã xác nhận trang bị.')}catch(e){toast(e.message)}});
  }
