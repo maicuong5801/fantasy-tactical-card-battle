@@ -23,7 +23,7 @@ function play(type){if(!enabled)return;wake();if(!ctx)return;const t=ctx.current
  else if(type==='lock'){tone(110,t,.48,'sawtooth',.12,.015,.42);tone(82,t+.08,.55,'triangle',.13,.01,.48);noise(t+.18,.35,.13,900);tone(660,t+.24,.12,'square',.035,.003,.2);}
  else if(type==='blocked'){tone(260,t,.2,'triangle',.09,.01,.24);tone(180,t+.1,.28,'sine',.08,.01,.3);}
 }
-function setEnabled(v){enabled=!!v;if(!ctx)init();if(ctx){master.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.04);if(enabled)wake();}const b=document.getElementById('soundToggle');if(b){b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'♫ Âm thanh: bật':'♪ Âm thanh: tắt';}}
+function setEnabled(v){enabled=!!v;if(!ctx)init();if(ctx){master.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.04);if(enabled){if(ctx)nextStep=ctx.currentTime+.12;wake();}}const b=document.getElementById('soundToggle');if(b){b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'♫ Âm thanh: bật':'♪ Âm thanh: tắt';}}
 document.addEventListener('pointerdown',()=>{if(!ctx){wake();}},{once:true});
 window.GameAudio={play,setEnabled,toggle(){setEnabled(!enabled)},isEnabled(){return enabled;}};
 })();
