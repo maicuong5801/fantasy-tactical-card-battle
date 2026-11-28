@@ -324,3 +324,18 @@ body.rules-open{overflow:hidden}
 .fighter-grid{z-index:2}
 .fighter.character-card{border-color:#938777;box-shadow:inset 0 0 0 2px #29252a,0 5px 0 #282329,0 9px 16px #0009}
 @media(max-width:650px){.team-board:before{width:78px;height:55px;font-size:20px}.team-board:after{font-size:6px;letter-spacing:.06em}}
+
+/* Healing item rail beside the dungeon board */
+.arena-board-wrap{display:grid;grid-template-columns:104px minmax(0,1fr);gap:12px;align-items:stretch}
+.heal-items{display:flex;flex-direction:column;gap:9px;align-items:stretch;justify-content:center;padding:10px 5px;border:1px solid #766044;background:linear-gradient(180deg,#252a28,#151d20);box-shadow:inset 0 0 0 3px #11191c,0 8px 20px #0007}
+.heal-rail-title{text-align:center;color:#d9bd86;font:800 9px var(--mono);letter-spacing:.13em}
+.heal-item{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:100px;padding:9px 4px;border:1px solid #9c8658;border-radius:4px;background:linear-gradient(145deg,#465344,#202b27);color:#f0e4c5;cursor:pointer;box-shadow:inset 0 0 0 2px #17201b,0 4px 0 #111}
+.heal-item:hover:not(:disabled),.heal-item.selected{border-color:#c8e6a1;box-shadow:0 0 13px #a8d68a55,inset 0 0 0 2px #17201b}
+.heal-bottle{font-size:28px;color:#b5d68d;text-shadow:0 2px #172016}
+.heal-item b{font:800 8px var(--mono);letter-spacing:.04em}
+.heal-item small{font:700 10px var(--mono);color:#c7e6a3}
+.heal-item em{font:7px var(--mono);font-style:normal;color:#c3b99e}
+.heal-item.used{opacity:.35;filter:grayscale(1);cursor:not-allowed}
+.heal-item:disabled:not(.used){opacity:.55;cursor:not-allowed}
+.heal-rail-note{margin:2px 0 0;text-align:center;color:#9fa69b;font-size:8px;line-height:1.5}
+@media(max-width:850px){.arena-board-wrap{grid-template-columns:1fr}.heal-items{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}.heal-rail-title,.heal-rail-note{grid-column:1/-1}.heal-item{min-height:75px}}
