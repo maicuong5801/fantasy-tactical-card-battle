@@ -53,7 +53,14 @@ function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textConten
  renderGame();}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderGame(){const me=state.players.find(p=>p.id===playerId);$('gameRoomCode').textContent=state.code;$('roundTitle').textContent=state.phase==='finished'?'Trận đấu kết thúc':`Vòng ${state.round}`;$('phasePill').textContent=({planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT', 'round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';const meForSurrender=state.players.find(p=>p.id===playerId);$('surrenderBtn').classList.toggle('hidden',state.phase==='finished'||!meForSurrender?.alive);$('surrenderBtn').disabled=!!meForSurrender?.surrendered;$('surrenderBtn').textContent=meForSurrender?.surrendered?'Đã bỏ phiếu':'Đầu hàng';
- $('teamA').innerHTML=state.players.filter(p=>p.team===0).map(p=>fighter(p)).join('');$('teamB').innerHTML=state.players.filter(p=>p.team===1).map(p=>fighter(p)).join('');
+ const myTeam=me?.team??0, enemyTeam=1-myTeam;
+ const topPlayers=state.players.filter(p=>p.team===enemyTeam), bottomPlayers=state.players.filter(p=>p.team===myTeam);
+ $('teamTopLabel').textContent='ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';
+ $('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
+ $('teamTopLabel').className='team-label '+(enemyTeam===0?'team-a-label':'team-b-label');
+ $('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
+ $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');
+ $('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
  $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>`<div class="event ${i===0?'latest':''}">${esc(e)}</div>`).join('')||'<div class="muted">Chưa có diễn biến.</div>';
  const planning=state.phase==='planning';$('planningPanel').classList.toggle('hidden',!planning);$('roundEndPanel').classList.toggle('hidden',state.phase!=='round-end');$('finishedPanel').classList.toggle('hidden',state.phase!=='finished');
  if(planning){if(me?.submitted){$('planStatus').textContent=me?.surrendered?'Bạn đã bỏ phiếu đầu hàng.':'Đã úp bài. Đang chờ đồng đội và đối thủ.';$('submitPlanBtn').disabled=true;$('handCards').innerHTML='<div class="muted">Bài đã được úp. Chờ các người chơi khác xác nhận.</div>';$('planSlots').innerHTML='';$('targetControls').innerHTML='';$('supportControls').innerHTML='';}else renderHand();}
