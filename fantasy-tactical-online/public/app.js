@@ -134,3 +134,17 @@ function renderSupport(){const me=state.players.find(p=>p.id===playerId);const m
  const cardEl=$('supportCard'),toEl=$('supportTo'),posEl=$('supportPos');function update(){const cid=cardEl.value;const previous=supportDraft;supportDraft=cid?{cardId:cid,to:toEl.value,position:Number(posEl.value),target:previous?.cardId===cid?previous.target:'',fallbackTarget:previous?.cardId===cid?previous.fallbackTarget:''}:null;renderSupportTarget();$('submitPlanBtn').disabled=selected.length!==3||!validateTargets()||!validateSupport()}cardEl.onchange=update;toEl.onchange=update;posEl.onchange=update;renderSupportTarget();}
 function renderSupportTarget(){const row=$('supportTargetRow');if(!row||!supportDraft)return;const card=privateData.hand.find(c=>c.id===supportDraft.cardId);const me=state.players.find(p=>p.id===playerId);const race=me?.character?.race;if(!card||!(['ATK','LOCK'].includes(card.type)||(card.type==='SKILL'&&['demon','dragon'].includes(race)))){row.innerHTML='';return;}const opp=opponents(me);row.innerHTML=`<div class="target-row"><span>Mục tiêu bài hỗ trợ</span><div><select id="supportTarget"><option value="">Chọn đối thủ</option>${opp.map(p=>`<option value="${p.id}" ${supportDraft.target===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>${card.type==='ATK'?`<select id="supportFallback"><option value="">Mục tiêu dự phòng (tùy chọn)</option>${opp.filter(p=>p.id!==supportDraft.target).map(p=>`<option value="${p.id}" ${supportDraft.fallbackTarget===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>`:''}</div></div>`;$('supportTarget').onchange=e=>{supportDraft.target=e.target.value;if(supportDraft.fallbackTarget===supportDraft.target)supportDraft.fallbackTarget='';renderSupportTarget();$('submitPlanBtn').disabled=selected.length!==3||!validateTargets()||!validateSupport()};if($('supportFallback'))$('supportFallback').onchange=e=>{supportDraft.fallbackTarget=e.target.value;$('submitPlanBtn').disabled=selected.length!==3||!validateTargets()||!validateSupport()};}
 $('submitPlanBtn').onclick=async()=>{try{const extras=supportDraft?[{from:playerId,to:supportDraft.to,cardId:supportDraft.cardId,position:supportDraft.position,target:supportDraft.target,fallbackTarget:supportDraft.fallbackTarget}]:[];await rpc('game:submit',{cards:selected.map(c=>c.id),targets:Object.fromEntries(selected.map((c,i)=>[i,targets[c.id]])),fallbackTargets:Object.fromEntries(selected.map((c,i)=>[i,fallbacks[c.id]])),extras});$('planStatus').textContent='Đã úp bài.';toast('Đã úp bài.')}catch(e){toast(e.message)}};
+
+/* In-game quick rules */
+function setRulesOpen(open){
+ const modal=$('rulesModal');if(!modal)return;
+ modal.classList.toggle('hidden',!open);modal.setAttribute('aria-hidden',String(!open));
+ document.body.classList.toggle('rules-open',open);
+ if(open)$('closeRulesBtn')?.focus();
+ else $('rulesBtn')?.focus();
+}
+$('rulesBtn').onclick=()=>setRulesOpen(true);
+$('closeRulesBtn').onclick=()=>setRulesOpen(false);
+$('rulesDoneBtn').onclick=()=>setRulesOpen(false);
+$('rulesModal').addEventListener('click',e=>{if(e.target===$('rulesModal'))setRulesOpen(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rulesModal').classList.contains('hidden'))setRulesOpen(false)});
