@@ -73,6 +73,9 @@ function renderGame(){
  const myTeam=me?.team??0,enemyTeam=1-myTeam,topPlayers=state.players.filter(p=>p.team===enemyTeam),bottomPlayers=state.players.filter(p=>p.team===myTeam);
  $('teamTopLabel').textContent='ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';$('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
  $('teamTopLabel').className='team-label '+(enemyTeam===0?'team-a-label':'team-b-label');$('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
+ const formationClass='fighters-'+(state.mode?.[0]||1);
+ $('teamTop').className='fighter-grid '+formationClass;
+ $('teamBottom').className='fighter-grid '+formationClass;
  $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');$('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
  renderBattleSidebar(me);renderEquipmentSidebar(me);
  const equipmentPhase=state.phase.startsWith('equipment-'),planning=state.phase==='planning';
