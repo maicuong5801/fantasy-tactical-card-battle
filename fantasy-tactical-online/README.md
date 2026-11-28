@@ -32,6 +32,14 @@ The service uses one Node process and in-memory rooms. This is suitable for a pr
 - In team modes, each player may contribute one unselected card to a teammate's position; team limits are one support card in 2v2 and two in 3v3.
 - When all living players submit, the server resolves positions 1–3 and broadcasts the result.
 - Host advances to the next round. Eliminated players do not act again.
+- After a match, the host can restart the same room; the roster and room code remain, and everyone readies up again.
+
+## Current rules
+
+- Base stats: 10 HP, 2 SPD, and at least 1 ATK. Helmets/armor add HP, boots add SPD, and weapons add ATK. Three pieces sharing a race grant +1 ATK; four grant +1 SPD. Three/four pieces matching the character's own race grant +2/+3 HP respectively.
+- Race skills: Human heals 1 HP at or below half health; Elf's next ATK ignores DEF; Dwarf reflects the first ATK damage received after activation; Orc's next ATK deals +1; Demon reduces one selected opponent's ATK damage by 1 for the round; Dragon reduces one selected opponent's effective SPD by 1 for the current round. Round effects reset at the next round.
+- Each character can resolve at most two ATK cards per round, including contributed support cards; later ATKs are discarded.
+- Same-room replay: after a match ends, the host may return the existing room to the lobby. Players remain in the same room, ready status resets, and the host can start a fresh match without creating a new room.
 
 ## Prototype assumptions / rules still needing a final decision
 
