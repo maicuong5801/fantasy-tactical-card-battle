@@ -137,3 +137,32 @@ main{max-width:1680px;padding-left:clamp(22px,3vw,52px);padding-right:clamp(22px
 .action-illustration{display:block;width:68px;height:68px;image-rendering:auto;shape-rendering:geometricPrecision;filter:drop-shadow(0 4px 3px #0008)}
 .action-art-frame{background:radial-gradient(circle,#52645c 0%,#263b37 68%,#1b2a2b 100%);border:1px solid #8b795d;border-radius:4px;box-shadow:inset 0 0 0 2px #101a1e}
 @media(max-width:650px){.character-art{height:142px}.character-illustration{width:126px;height:126px}}
+
+/* Sidebar: personal racial skill, opponent skill cards and live battle log */
+.arena-layout{grid-template-columns:minmax(0,1fr) 340px;gap:22px}
+.battle-sidebar{display:grid;gap:14px;position:sticky;top:16px;align-self:start;max-height:calc(100vh - 32px);overflow:auto;padding-right:3px}
+.battle-sidebar .panel{padding:18px}
+.battle-sidebar h3{font:600 19px var(--serif);margin:9px 0 13px}
+.own-skill-panel{border-color:#9b8050;background:linear-gradient(145deg,#3a3325,#1b252b 72%)}
+.skill-owner{display:flex;flex-direction:column;gap:5px;padding:10px 11px;border:1px solid #8e754b;background:#171f22}
+.skill-race{font:9px var(--mono);letter-spacing:.12em;color:#d8bd85}
+.skill-name{font-weight:800;font-size:14px;color:#fff0cc}
+#ownSkillPanel p,.enemy-skill-detail p{font-size:11px;line-height:1.75;color:#d0d4ca;margin:11px 1px}
+#ownSkillPanel small{font:8px var(--mono);color:#a99a7b;letter-spacing:.04em}
+.enemy-skill-list{display:grid;gap:7px}
+.enemy-skill-card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;padding:10px 11px;text-align:left;color:#e8e4d8;border:1px solid #5b526a;background:linear-gradient(110deg,#30283c,#1b222b);border-radius:3px}
+.enemy-skill-card:hover,.enemy-skill-card.active{border-color:#c29bdf;background:linear-gradient(110deg,#49345c,#242630);transform:translateX(2px)}
+.enemy-skill-card b{font-size:11px}
+.enemy-skill-card>span:not(.skill-card-tag){font-size:10px;color:#e0c8f2}
+.enemy-skill-card small{font:8px var(--mono);color:#a99ab5}
+.skill-card-tag{font:8px var(--mono);letter-spacing:.1em;color:#c5a6dc}
+.enemy-skill-detail{margin-top:9px;padding:9px 10px;border:1px solid #3e4650;background:#111a21;min-height:54px}
+.detail-heading{display:flex;flex-direction:column;gap:4px}
+.detail-heading span{font:8px var(--mono);color:#bca2d2}
+.detail-heading b{font-size:11px;color:#ead8f5}
+.skill-empty{padding:10px;border:1px dashed #4b5056;font-size:10px}
+.battle-log{position:static;height:auto}
+.event-log{max-height:280px}
+@media(min-width:1500px){.arena-layout{grid-template-columns:minmax(0,1fr) 360px}}
+@media(max-width:1100px){.arena-layout{grid-template-columns:1fr}.battle-sidebar{position:static;max-height:none;overflow:visible;grid-template-columns:repeat(2,minmax(0,1fr))}.battle-log{grid-column:1/-1}.event-log{max-height:220px}}
+@media(max-width:650px){.battle-sidebar{grid-template-columns:1fr}.battle-log{grid-column:auto}.battle-sidebar .panel{padding:15px}}
