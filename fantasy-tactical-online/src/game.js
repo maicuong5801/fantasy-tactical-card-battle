@@ -95,10 +95,26 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
 function dealNext(room){
   const s=room.state;
   s.visuals=[];
-  for(const p of room.players){const ps=s.players[p.id];if(ps.hand?.length)s.deck.push(...ps.hand);ps.hand=[];}
+  // Return every dealt card to the shared deck, including unplayed cards and cards
+  // contributed to teammates. Clear every player's round state before redealing.
+  for(const p of room.players){
+    const ps=s.players[p.id];
+    if(ps.hand?.length)s.deck.push(...ps.hand);
+    ps.hand=[];
+    ps.plan=null;
+    ps.outgoing=[];
+    ps.privatePeek=null;
+    ps.lockUsed=false;
+    ps.submitted=!!ps.surrendered;
+  }
   s.deck=shuffle(s.deck);
-  for(const p of room.players){const ps=s.players[p.id];if(!ps.alive)continue;ps.character.usedSkill=false;ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false};ps.plan=null;ps.submitted=!!ps.surrendered;ps.outgoing=[];ps.privatePeek=null;ps.lockUsed=false;if(ps.surrendered){ps.hand=[];continue;}
-    if(s.deck.length<room.players.filter(x=>s.players[x.id].alive&&!s.players[x.id].surrendered).length*6)s.deck.push(...createDeck(room.players.filter(x=>s.players[x.id].alive&&!s.players[x.id].surrendered).length));ps.hand=s.deck.splice(0,6);
+  for(const p of room.players){
+    const ps=s.players[p.id];
+    if(!ps.alive||ps.surrendered)continue;
+    ps.character.usedSkill=false;
+    ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false};
+    if(s.deck.length<6)s.deck.push(...createDeck(1));
+    ps.hand=s.deck.splice(0,6);
   }
   room.round++;s.position=0;s.phase='planning';s.events=[];
 }

@@ -8,7 +8,15 @@ function rpc(event,payload={}){return new Promise((resolve,reject)=>socket.emit(
 socket.on('connect',()=>{$('connectionDot').classList.add('online');$('connectionText').textContent='Đã kết nối'});
 socket.on('disconnect',()=>{$('connectionDot').classList.remove('online');$('connectionText').textContent='Mất kết nối'});
 let visualRound=0,visualIndex=0,visualQueue=Promise.resolve();
-socket.on('state',data=>{state=data.public;privateData=data.private;render();queueBattleVisuals(state)});
+let lastSeenRound=null;
+socket.on('state',data=>{
+ const incoming=data.public;
+ if(incoming&&lastSeenRound!==null&&incoming.round!==lastSeenRound){
+  selected=[];targets={};fallbacks={};supportDraft=null;
+ }
+ if(incoming)lastSeenRound=incoming.round;
+ state=incoming;privateData=data.private;render();queueBattleVisuals(state);
+});
 function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function modeMax(mode){return Number(mode[0])*2}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
