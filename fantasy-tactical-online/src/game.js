@@ -30,7 +30,7 @@ function joinRoom(room, socketId, name) {
 function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
 function makeCharacter(p) {
   const race=sample(Object.keys(RACES));
-  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:0,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
+  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
 function createEquipmentDeck(n){
@@ -58,7 +58,7 @@ function updateCharacterStats(character,items){
   character.maxHp=10+hpItems+(own>=4?3:own>=3?2:0);
   character.hp=character.maxHp;
   character.spd=2+spdItems+(best>=4?1:0);
-  character.atk=(weapon?.tier||0)+(best>=3?1:0);
+  character.atk=Math.max(1,(weapon?.tier||0)+(best>=3?1:0));
 }
 function startGame(room,socketId){
   if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được bắt đầu.');
