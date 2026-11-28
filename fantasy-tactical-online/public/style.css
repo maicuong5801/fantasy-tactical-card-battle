@@ -247,3 +247,8 @@ body.rules-open{overflow:hidden}
 .loadout-stats{margin-top:11px;padding:9px;border-top:1px solid #ffffff19;color:#d7c18f;font:10px var(--mono);text-align:center}
 @media(max-width:1100px){.battle-sidebar{grid-template-columns:repeat(2,minmax(0,1fr))}.character-equipment-panel{grid-column:1/-1}.loadout-avatar{height:210px}}
 @media(max-width:650px){.equipment-draft-cards{grid-template-columns:repeat(2,minmax(0,1fr))}.equipment-draft-footer{align-items:stretch;flex-direction:column}.equipment-draft-footer button{width:100%}.battle-sidebar{grid-template-columns:1fr}.character-equipment-panel{grid-column:auto}.loadout-avatar{height:205px}.loadout-slots .loadout-slot{width:98px;min-height:40px}}
+
+.equipment-icon{display:grid;place-items:center;width:64px;height:58px;font-size:0}
+.equipment-illustration{width:58px;height:58px;image-rendering:pixelated;shape-rendering:crispEdges;filter:drop-shadow(0 3px 2px #0008)}
+.loadout-slot .equipment-illustration{width:24px;height:24px;vertical-align:middle}
+.loadout-slot b{display:flex;align-items:center;justify-content:center;gap:4px}
