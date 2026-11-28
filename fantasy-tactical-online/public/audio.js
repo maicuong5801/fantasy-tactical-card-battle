@@ -1,9 +1,9 @@
 (()=>{'use strict';
-let ctx=null,master=null,musicGain=null,sfxGain=null,enabled=true,musicOn=true,started=false,timer=null,nextStep=0,step=0;
+let ctx=null,master=null,musicGain=null,sfxGain=null,enabled=true,musicOn=true,started=false,timer=null,nextStep=0,step=0,musicVolume=1,sfxVolume=1,masterVolume=1;
 const BPM=112,BEAT=60/BPM;
 const melody=[0,7,12,7, 3,10,7,14, 12,7,3,10, 5,2,7,0, 0,7,15,12, 10,7,3,14, 12,10,7,3, 2,5,7,0];
 const bass=[0,0,7,0, 5,5,12,5, 3,3,10,3, 7,7,14,7];
-function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.gain.value=.28;sfxGain.gain.value=.72;musicGain.connect(master);sfxGain.connect(master);master.gain.value=enabled?1:0;master.connect(ctx.destination);}
+function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.gain.value=.28*musicVolume;sfxGain.gain.value=.72*sfxVolume;musicGain.connect(master);sfxGain.connect(master);master.gain.value=enabled?masterVolume:0;master.connect(ctx.destination);}
 function tone(freq,time,duration,type='sine',volume=.1,attack=.02,release=.2,dest=sfxGain,detune=0){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,time);o.detune.value=detune;g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(volume,time+attack);g.gain.exponentialRampToValueAtTime(.0001,time+duration+release);o.connect(g);g.connect(dest);o.start(time);o.stop(time+duration+release+.03);return o;}
 function noise(time,duration,volume,filterFreq=1400){const n=Math.floor(ctx.sampleRate*duration),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filterFreq;g.gain.setValueAtTime(volume,time);g.gain.exponentialRampToValueAtTime(.0001,time+duration);src.connect(f);f.connect(g);g.connect(sfxGain);src.start(time);}
 function pluck(freq,time,volume=.045){tone(freq,time,.055,'square',volume,.002,.12,musicGain,-7);tone(freq*2,time+.008,.035,'triangle',volume*.48,.002,.1,musicGain,5);}
@@ -30,5 +30,5 @@ function play(type){if(!enabled)return;wake();if(!ctx)return;const t=ctx.current
 }
 function setEnabled(v){enabled=!!v;if(!ctx)init();if(ctx){master.gain.setTargetAtTime(enabled?1:0,ctx.currentTime,.04);if(enabled){if(ctx)nextStep=ctx.currentTime+.12;wake();}}const b=document.getElementById('soundToggle');if(b){b.setAttribute('aria-pressed',String(enabled));b.textContent=enabled?'♫ Âm thanh: bật':'♪ Âm thanh: tắt';}}
 document.addEventListener('pointerdown',()=>{if(!ctx){wake();}},{once:true});
-window.GameAudio={play,setEnabled,toggle(){setEnabled(!enabled)},isEnabled(){return enabled;}};
+function setVolume(channel,value){const v=Math.max(0,Math.min(1,Number(value)||0));if(channel==='music')musicVolume=v;else if(channel==='sfx')sfxVolume=v;else if(channel==='master')masterVolume=v;if(!ctx)init();if(!ctx)return;if(channel==='music')musicGain.gain.setTargetAtTime(.28*musicVolume,ctx.currentTime,.025);else if(channel==='sfx')sfxGain.gain.setTargetAtTime(.72*sfxVolume,ctx.currentTime,.025);else master.gain.setTargetAtTime(enabled?masterVolume:0,ctx.currentTime,.025);}\nwindow.GameAudio={play,setEnabled,setVolume,getVolumes(){return {master:masterVolume,music:musicVolume,sfx:sfxVolume}},toggle(){setEnabled(!enabled)},isEnabled(){return enabled;}};
 })();
