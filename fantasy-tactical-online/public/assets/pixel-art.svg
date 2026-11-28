@@ -98,22 +98,40 @@
 </g></symbol>
 <!-- DRAGON -->
 <symbol id="dragon" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#24434a" stroke-width="2.4" stroke-linejoin="round">
-<path fill="#3c7880" d="M40 39Q13 15 14 39Q18 61 44 70L52 59Z M83 39Q111 15 114 39Q109 61 84 70L76 59Z"/>
-<path fill="#9bd8c9" d="M42 43Q24 29 24 41Q30 55 46 61Z M82 43Q101 29 104 41Q98 55 82 61Z"/>
-<path fill="#4b8586" d="M43 24L34 7 56 17 65 8 76 18 96 7 84 31Z"/>
-<path fill="#8ccbc0" d="M40 30Q43 16 63 17Q85 17 88 35L83 65Q77 80 63 80Q46 78 41 64Z"/>
-<path fill="#3e777d" d="M40 34Q39 13 63 13Q88 13 90 38L80 31 72 24 54 28 44 42Z"/>
-<path fill="#f5edcf" d="M47 47Q54 41 60 47L59 55 47 55Z M67 47Q74 41 81 47L79 55 68 55Z" stroke="none"/>
-<ellipse cx="54" cy="50" rx="3.5" ry="4" fill="#d49d45" stroke="none"/><ellipse cx="74" cy="50" rx="3.5" ry="4" fill="#d49d45" stroke="none"/>
-<path fill="#e6d69c" d="M54 65Q63 70 72 65L68 73 62 76 57 72Z"/>
-<path fill="#4b8e8c" d="M47 77L62 84 78 77 91 92 99 118H26L36 90Z"/>
+<g filter="url(#shadow)" stroke="#24434a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<!-- swept-back horns: unmistakably dragon, not demon -->
+<path fill="#e0c77d" d="M43 28Q30 21 29 7Q42 13 51 24L55 34Z M77 27Q88 13 103 9Q99 25 85 35Z"/>
+<path fill="#fff0bd" d="M35 14Q42 19 48 27L43 23Z M96 15Q88 22 84 29L91 23Z" stroke="none"/>
+<!-- small frilled ears/fins -->
+<path fill="#4b8586" d="M39 43Q22 31 17 40Q21 55 40 61L47 55Z M86 43Q104 31 111 40Q106 56 86 62L80 54Z"/>
+<path fill="#9bd8c9" d="M28 42Q34 45 40 54L31 50Z M100 42Q94 46 87 55L97 50Z" stroke="none"/>
+<!-- head and crown -->
+<path fill="#78b9ad" d="M40 31Q44 15 64 17Q85 15 89 34L87 62Q82 75 69 78L58 77Q44 72 40 60Z"/>
+<path fill="#3e777d" d="M41 35Q39 17 60 14L56 25 72 20 86 35 81 39 72 31 54 32 45 43Z"/>
+<!-- dragon brow and eyes -->
+<path fill="#d9efcf" d="M45 45Q53 38 61 46L59 54Q51 57 46 52Z M67 46Q76 38 84 45L81 53Q73 57 68 53Z" stroke="none"/>
+<ellipse cx="54" cy="49" rx="2.5" ry="4.5" fill="#d49d45" stroke="#4b5150" stroke-width="1.3"/>
+<ellipse cx="75" cy="49" rx="2.5" ry="4.5" fill="#d49d45" stroke="#4b5150" stroke-width="1.3"/>
+<path d="M44 43Q53 37 61 43M68 43Q77 37 85 43" fill="none" stroke="#28575b" stroke-width="3"/>
+<!-- broad dragon muzzle, projecting forward -->
+<path fill="#b2ded0" d="M49 59Q56 54 64 57Q74 54 81 60L85 70Q80 80 64 81Q48 79 44 70Z"/>
+<path fill="#d9ead0" d="M53 65Q63 61 75 65L78 71Q70 77 63 76Q54 76 49 70Z" stroke="#6d9d91" stroke-width="1.8"/>
+<path d="M55 63L59 62M70 62L74 64" fill="none" stroke="#315d60" stroke-width="2.2"/>
+<path d="M61 73Q64 75 67 73" fill="none" stroke="#527c72" stroke-width="1.8"/>
+<!-- tiny crooked fangs -->
+<path fill="#fff0cf" d="M49 69L54 70L53 76Z M75 69L79 68L76 76Z" stroke="#557a70" stroke-width="1.2"/>
+<!-- neck scales -->
+<path fill="#4b8e8c" d="M47 78L62 84 78 77 91 92 99 118H26L36 90Z"/>
 <path fill="#2d606b" d="M36 88L62 99 90 87 97 118H29Z"/>
-<path fill="#e0c77d" d="M56 86L62 96 69 86 74 118H50Z"/>
+<path fill="#e0c77d" d="M56 84L62 94 69 84 74 118H50Z"/>
 <path fill="#8ccbc0" d="M34 85L22 76 15 85 33 103 45 96Z M90 85L104 76 112 85 94 103 81 96Z"/>
 <path fill="#3a6870" d="M36 113H57L55 124H30Z M69 113H91L98 124H69Z"/>
-<path fill="none" stroke="#b5e2ca" stroke-width="4" d="M45 35L50 42 M78 34L74 42 M46 84Q62 94 80 84"/>
-<path fill="#4b8586" d="M92 101Q115 99 117 117Q104 112 96 124L89 116Z"/>
+<!-- irregular scale marks and back spikes -->
+<path fill="none" stroke="#c4e7ca" stroke-width="3.2" d="M46 35L51 40 M78 34L73 40 M44 86L49 91 M77 89L83 84"/>
+<path fill="#e0c77d" d="M48 79L54 73 57 84Z M68 83L76 73 77 87Z"/>
+<!-- curled tail visible beside the body -->
+<path fill="#4b8586" d="M91 101Q111 96 119 111Q121 118 112 121Q106 113 96 124L89 116Z"/>
+<path fill="none" stroke="#b5e2ca" stroke-width="2.4" d="M99 106Q108 105 112 113"/>
 </g></symbol>
 <!-- action emblems -->
 <symbol id="atk" viewBox="0 0 64 64">
