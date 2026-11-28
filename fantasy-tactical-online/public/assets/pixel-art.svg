@@ -181,4 +181,37 @@
 <path d="M14 28L49 26" stroke="#fff" stroke-width="1.8" opacity=".9"/>
 <text x="32" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="900" letter-spacing=".4" fill="#d94b43" stroke="#342b2b" stroke-width=".7" paint-order="stroke">NOPE</text>
 </g></symbol>
+
+<!-- equipment emblems: original crooked pixel-art style -->
+<symbol id="helmet" viewBox="0 0 64 64">
+<g stroke="#342b2b" stroke-width="3" stroke-linejoin="round">
+<path d="M10 39Q8 17 25 9Q43 2 54 20L57 42L48 48L15 46Z" fill="#8fa5ad"/>
+<path d="M15 35Q17 17 31 15Q46 14 50 34L43 39L19 39Z" fill="#dce9ed"/>
+<path d="M10 39L57 42L53 51L14 49Z" fill="#d4a84f"/>
+<path d="M31 9L35 20L29 31L24 18Z" fill="#fff0ad"/>
+<path d="M18 42L45 44" fill="none" stroke="#435a66" stroke-width="2"/>
+</g></symbol>
+<symbol id="armor" viewBox="0 0 64 64">
+<g stroke="#342b2b" stroke-width="3" stroke-linejoin="round">
+<path d="M20 8L31 14L43 8L56 20L49 34L45 55L18 55L14 34L7 20Z" fill="#8fa5ad"/>
+<path d="M20 10L31 18L43 10L48 23L40 30L32 27L24 31L15 23Z" fill="#dce9ed"/>
+<path d="M24 31L32 27L40 30L44 52L20 52Z" fill="#435a66"/>
+<path d="M31 18L32 27L24 31M32 27L40 30" fill="none" stroke="#fff0ad" stroke-width="2.5"/>
+<path d="M18 43L45 42" fill="none" stroke="#d4a84f" stroke-width="3"/>
+</g></symbol>
+<symbol id="boots" viewBox="0 0 64 64">
+<g stroke="#342b2b" stroke-width="3" stroke-linejoin="round">
+<path d="M9 8L27 8L28 34L37 42L34 54L7 54L5 45L13 36Z" fill="#b8794f"/>
+<path d="M37 7L54 8L52 34L61 42L57 54L33 54L31 45L41 36Z" fill="#8b573b"/>
+<path d="M11 42L29 43L32 50L8 50Z M38 42L57 43L60 50L35 50Z" fill="#d4a84f"/>
+<path d="M14 17L24 17M42 17L52 17" stroke="#f0d39c" stroke-width="3"/>
+</g></symbol>
+<symbol id="weapon" viewBox="0 0 64 64">
+<g stroke="#342b2b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M43 5L58 3L54 18L26 46L18 38Z" fill="#dce9ed"/>
+<path d="M45 8L52 7L49 16L27 38L24 35Z" fill="#fff0ad" stroke="none"/>
+<path d="M15 31L34 50" stroke="#d4a84f" stroke-width="8"/>
+<path d="M12 43L22 53" stroke="#b8794f" stroke-width="7"/>
+<path d="M9 50L16 57L9 63L3 56Z" fill="#d4a84f"/>
+</g></symbol>
 </svg>
