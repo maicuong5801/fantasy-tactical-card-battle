@@ -100,7 +100,7 @@ function renderEquipmentPanel(me){
   btn.onclick=async()=>{try{await rpc('equipment:exchange',{discardIds:equipmentDiscardSelection});equipmentDiscardSelection=[];toast('Đã đổi trang bị.')}catch(e){toast(e.message)}};
  }else if(phase==='equipment-choose'){
   $('equipmentTitle').textContent='Chọn 3 trang bị';
-  $('equipmentDescription').textContent='Chọn 3 lá trong tay. Ba lá còn lại sẽ được đưa cho đối thủ trực tiếp chọn 1 lá.';
+  $('equipmentDescription').textContent='Chọn 3 lá trong tay. Các lá còn lại sẽ được đưa cho đối thủ trực tiếp chọn 1 lá.';
   if(privateData.equipmentSelected?.length){status.textContent='Bạn đã chọn xong 3 lá. Đang chờ những người chơi khác.';btn.textContent='Đã xác nhận';return;}
   cards.innerHTML=(privateData.equipmentHand||[]).map(c=>equipmentCard(c,equipmentDraftSelection.includes(c.id))).join('');
   document.querySelectorAll('[data-equip-card]').forEach(el=>el.onclick=()=>{const id=el.dataset.equipCard;equipmentDraftSelection=equipmentDraftSelection.includes(id)?equipmentDraftSelection.filter(x=>x!==id):equipmentDraftSelection.length<3?[...equipmentDraftSelection,id]:equipmentDraftSelection;renderEquipmentPanel(me);});
@@ -118,7 +118,7 @@ function renderEquipmentPanel(me){
  }else{
   $('equipmentTitle').textContent='Sắp xếp trang bị lên nhân vật';
   $('equipmentDescription').textContent='Kéo từng lá vào vị trí trên nhân vật. Có thể đặt mọi loại trang bị ở mọi vị trí; riêng vũ khí bắt buộc ở ô tay.';
-  status.textContent='Hoàn tất sắp xếp ở bảng nhân vật bên phải.';
+  status.textContent=privateData.equipmentArrangeDone?'Bạn đã xác nhận trang bị. Đang chờ những người chơi khác.':'Hoàn tất sắp xếp ở bảng nhân vật bên phải.';
   btn.textContent='Sắp xếp tại bảng bên phải';btn.disabled=true;
  }
 }
