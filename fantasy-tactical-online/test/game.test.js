@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, publicState, createDeck } = require('../src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, pickOpponentEquipment, publicState, createDeck } = require('../src/game');
 
 test('deck follows the provisional 5:3:2:2 ratio', () => {
   const deck = createDeck(1);
@@ -139,4 +139,38 @@ test('3v3 allows two different teammates to contribute one support card each', (
   assert.equal(states[e.id].plan.cards[1].support.length,1);
   assert.equal(states[a.id].plan.cards[2].support.length,1);
   assert.equal(publicState(room).teamSupportUsed[0],2);
+});
+
+
+test('equipment exchange is mandatory when the initial six contain no weapon and leaves five cards', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  A.equipmentHand=Array.from({length:6},(_,i)=>({id:'a-e'+i,type:['helmet','armor','boots'][i%3],race:'human',tier:1}));
+  B.equipmentHand=[{id:'b-w',type:'weapon',race:'elf',tier:2},...Array.from({length:5},(_,i)=>({id:'b-e'+i,type:'armor',race:'dwarf',tier:1}))];
+  A.equipmentExchangeDone=false;B.equipmentExchangeDone=true;room.state.phase='equipment-exchange';
+  exchangeEquipment(room,'a',['a-e0','a-e1']);
+  assert.equal(A.equipmentHand.length,5);
+  assert.ok(A.equipmentHand.some(x=>x.type==='weapon'));
+  assert.equal(room.state.phase,'equipment-choose');
+});
+
+test('opponent-selected weapon replaces the player-selected weapon', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  const A=room.state.players[a.id],B=room.state.players[b.id];
+  const ownWeapon={id:'own-sword',type:'weapon',race:'human',tier:2};
+  const rivalWeapon={id:'rival-bow',type:'weapon',race:'elf',tier:3};
+  A.equipmentSelected=[ownWeapon,{id:'a-armor',type:'armor',race:'human',tier:1},{id:'a-boots',type:'boots',race:'dwarf',tier:2}];
+  A.equipmentRemaining=[rivalWeapon,{id:'a-left-1',type:'helmet',race:'elf',tier:1}];
+  B.equipmentSelected=[{id:'b-helmet',type:'helmet',race:'orc',tier:1},{id:'b-armor',type:'armor',race:'orc',tier:2},{id:'b-boots',type:'boots',race:'human',tier:1}];
+  B.equipmentRemaining=[{id:'b-left',type:'armor',race:'dwarf',tier:1}];
+  room.state.phase='equipment-pick';
+  pickOpponentEquipment(room,'b',rivalWeapon.id);
+  pickOpponentEquipment(room,'a','b-left');
+  assert.equal(room.state.phase,'equipment-arrange');
+  assert.equal(A.equipmentToArrange.length,3);
+  assert.ok(A.equipmentToArrange.some(x=>x.id===rivalWeapon.id));
+  assert.ok(!A.equipmentToArrange.some(x=>x.id===ownWeapon.id));
+  assert.equal(A.equipmentToArrange.filter(x=>x.type==='weapon').length,1);
 });
