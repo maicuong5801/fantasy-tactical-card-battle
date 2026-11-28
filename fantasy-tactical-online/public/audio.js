@@ -1,18 +1,23 @@
 (()=>{'use strict';
 let ctx=null,master=null,musicGain=null,sfxGain=null,enabled=true,musicOn=true,started=false,timer=null,nextStep=0,step=0;
-const BPM=84,BEAT=60/BPM,scale=[0,3,7,10,12,10,7,3],roots=[110,98,123.47,92.5];
-function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.gain.value=.22;sfxGain.gain.value=.72;musicGain.connect(master);sfxGain.connect(master);master.gain.value=enabled?1:0;master.connect(ctx.destination);}
+const BPM=112,BEAT=60/BPM;
+const melody=[0,7,12,7, 3,10,7,14, 12,7,3,10, 5,2,7,0, 0,7,15,12, 10,7,3,14, 12,10,7,3, 2,5,7,0];
+const bass=[0,0,7,0, 5,5,12,5, 3,3,10,3, 7,7,14,7];
+function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.gain.value=.28;sfxGain.gain.value=.72;musicGain.connect(master);sfxGain.connect(master);master.gain.value=enabled?1:0;master.connect(ctx.destination);}
 function tone(freq,time,duration,type='sine',volume=.1,attack=.02,release=.2,dest=sfxGain,detune=0){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,time);o.detune.value=detune;g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(volume,time+attack);g.gain.exponentialRampToValueAtTime(.0001,time+duration+release);o.connect(g);g.connect(dest);o.start(time);o.stop(time+duration+release+.03);return o;}
 function noise(time,duration,volume,filterFreq=1400){const n=Math.floor(ctx.sampleRate*duration),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filterFreq;g.gain.setValueAtTime(volume,time);g.gain.exponentialRampToValueAtTime(.0001,time+duration);src.connect(f);f.connect(g);g.connect(sfxGain);src.start(time);}
-function startMusic(){if(!ctx||started)return;started=true;const now=ctx.currentTime;nextStep=now+.12;step=0;
- // warm, low fantasy drone under a restrained plucked motif
- [55,82.41,110,164.81].forEach((f,i)=>{const o=ctx.createOscillator(),g=ctx.createGain(),lfo=ctx.createOscillator(),lg=ctx.createGain();o.type=i===0?'sine':'triangle';o.frequency.value=f;lfo.frequency.value=.07+i*.025;lg.gain.value=1.8;o.detune.value=(i%2?4:-4);lfo.connect(lg);lg.connect(o.detune);g.gain.value=[.045,.022,.018,.009][i];o.connect(g);g.connect(musicGain);o.start();lfo.start();});
- timer=setInterval(scheduleMusic,100);
-}
-function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.25;while(nextStep<look){const s=step%32,bar=Math.floor(s/8),beat=s%8,root=roots[bar%4],t=nextStep;
- if(beat===0){[1,1.5,2].forEach((m,i)=>tone(root*m,t,3.45,'sine',[.035,.012,.008][i],.55,1.1,musicGain));tone(root*2,t,2.6,'triangle',.012,.4,1,musicGain,5);}
- if([0,2,4,6].includes(beat)){const semi=scale[beat];tone(root*Math.pow(2,semi/12)*2,t,.16,'triangle',.038,.006,.26,musicGain);tone(root*Math.pow(2,semi/12)*4,t+.025,.08,'sine',.012,.003,.18,musicGain);}
- if(beat===0||beat===4){tone(root/2,t,.11,'sine',.045,.004,.3,musicGain);}
+function pluck(freq,time,volume=.045){tone(freq,time,.055,'square',volume,.002,.12,musicGain,-7);tone(freq*2,time+.008,.035,'triangle',volume*.48,.002,.1,musicGain,5);}
+function startMusic(){if(!ctx||started)return;started=true;nextStep=ctx.currentTime+.12;step=0;timer=setInterval(scheduleMusic,70);}
+function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.22;while(nextStep<look){const s=step%32,beat=s%8,t=nextStep;
+ // A deliberately goofy fairground oom-pah: plucked "woodwind" melody over bouncy bass.
+ if(beat===0||beat===4){const n=bass[s%16];const f=130.81*Math.pow(2,n/12);tone(f/2,t,.075,'triangle',.085,.004,.12,musicGain);tone(f/2,t+.035,.055,'square',.025,.002,.09,musicGain);tone(95,t+.015,.035,'sine',.045,.002,.08,musicGain);}
+ if(beat===2||beat===6){const n=bass[(s+2)%16];tone(65.4*Math.pow(2,n/12),t,.06,'triangle',.065,.003,.1,musicGain);}
+ // Little melody skips, with intentionally cheeky octave jumps and a tiny pause every fourth bar.
+ const note=melody[s],oct=(s===7||s===23)?2:1,f=523.25*Math.pow(2,note/12)*oct;
+ if(!(s===15||s===31)){pluck(f,t,(s%8===0)?.052:.037);if(s===6||s===22)tone(f*1.5,t+.025,.045,'sine',.018,.003,.08,musicGain);}
+ if(s===7||s===23){tone(f*.72,t+.045,.045,'triangle',.025,.002,.13,musicGain);}
+ // Soft hand-clap / toy-drum accents keep the pulse lively without masking battle SFX.
+ if(beat===2||beat===6){tone(210,t,.025,'square',.018,.001,.045,musicGain);noise(t,.025,.009,1800);}
  nextStep+=BEAT/2;step++;
  }}
 function wake(){init();if(!ctx)return;ctx.resume();startMusic();}
