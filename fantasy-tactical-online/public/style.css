@@ -42,3 +42,32 @@
 .action-art{width:68px;height:68px;margin:7px auto 4px}
 .action-card.ATK{border-color:#a96b59}.action-card.DEF{border-color:#668fa0}.action-card.SKILL{border-color:#ad9462}.action-card.LOCK{border-color:#9773ae}
 @media(max-width:650px){.character-art{height:88px}.race-sprite{width:78px;height:78px}.action-card{min-height:132px}.action-art{width:58px;height:58px}}
+
+
+/* Premium trading-card frames — original Fantasy Tactical card identity */
+.hand-grid{align-items:start;gap:12px;padding:8px 3px 16px}
+.action-card{--card-accent:#d98765;--card-glow:#9b4935;position:relative;isolation:isolate;overflow:hidden;min-height:218px;padding:7px 7px 10px;border:2px solid var(--card-accent);border-radius:8px;background:linear-gradient(145deg,#5a4437 0%,#211d20 22%,#151a20 100%);box-shadow:inset 0 0 0 2px #090d11,inset 0 0 0 4px color-mix(in srgb,var(--card-accent) 48%,#211a18),0 5px 0 #100d0b,0 10px 18px #0009;display:flex;flex-direction:column;align-items:stretch;gap:0;transition:transform .18s,box-shadow .18s,filter .18s}
+.action-card::before{content:"";position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--card-accent) 75%,#fff);border-radius:4px;pointer-events:none;opacity:.75;z-index:-0}
+.action-card::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,#ffffff16,transparent 28%,transparent 70%,#ffffff0b);pointer-events:none;z-index:3}
+.action-card:hover{transform:translateY(-5px);filter:brightness(1.12);box-shadow:inset 0 0 0 2px #090d11,inset 0 0 0 4px var(--card-accent),0 8px 0 #100d0b,0 16px 24px #000b}
+.action-card.selected{transform:translateY(-8px);border-color:#f5dfa9;background:linear-gradient(145deg,#6a573b,#29251f 28%,#171b20);box-shadow:inset 0 0 0 2px #090d11,inset 0 0 0 4px #f1d28b,0 7px 0 #100d0b,0 0 24px #f4d48b88}
+.action-card .card-no{z-index:4;top:11px;left:12px;color:#e5d7bd;background:#171512c9;border:1px solid #b69b70;border-radius:3px;padding:2px 5px;font-size:8px}
+.card-titlebar{position:relative;z-index:2;display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:43px;margin:2px 2px 7px;padding:5px 7px 5px 27px;border:1px solid color-mix(in srgb,var(--card-accent) 80%,#fff);border-radius:3px;background:linear-gradient(90deg,color-mix(in srgb,var(--card-accent) 45%,#17171b),#17191e 78%);box-shadow:inset 0 1px #ffffff30,0 2px 4px #0008;text-align:left}
+.action-card .card-titlebar .card-type{font:800 8px var(--mono);letter-spacing:.15em;color:var(--card-accent)}
+.action-card .card-titlebar .card-name{font:800 11px/1.2 var(--sans);color:#fff1d7;margin:0;letter-spacing:.015em;text-shadow:0 1px 2px #000}
+.action-art-frame{position:relative;z-index:1;flex:1;min-height:105px;display:grid;place-items:center;overflow:hidden;margin:0 2px 6px;border:2px solid color-mix(in srgb,var(--card-accent) 80%,#d5c29a);border-radius:2px;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--card-accent) 40%,#343039),#171b22 72%);box-shadow:inset 0 0 0 2px #0b0d11,inset 0 0 25px #0009}
+.action-art{width:76px;height:76px;margin:0;filter:drop-shadow(0 4px 2px #0009)}
+.card-series{position:relative;z-index:2;text-align:right;padding:2px 5px 0;color:#bcae91;font:6px var(--mono);letter-spacing:.14em}
+.action-card.ATK{--card-accent:#f0784e;--card-glow:#9f3928}
+.action-card.DEF{--card-accent:#65b8e8;--card-glow:#245d91}
+.action-card.SKILL{--card-accent:#bd82f1;--card-glow:#6736a0}
+.action-card.LOCK{--card-accent:#a76ad5;--card-glow:#49225f}
+.action-card.ATK .action-art-frame{background:radial-gradient(ellipse at 50% 45%,#873f2e,#21191d 76%)}
+.action-card.DEF .action-art-frame{background:radial-gradient(ellipse at 50% 45%,#285f88,#17212d 76%)}
+.action-card.SKILL .action-art-frame{background:radial-gradient(ellipse at 50% 45%,#623d8c,#201b31 76%)}
+.action-card.LOCK .action-art-frame{background:radial-gradient(ellipse at 50% 45%,#47265e,#1b1725 76%);overflow:hidden}
+.action-card.LOCK .action-art-frame::after{content:"⛓  ⛓  ⛓";position:absolute;inset:0;display:flex;align-items:center;justify-content:space-around;gap:4px;color:#c6a6df;font-size:18px;letter-spacing:-5px;text-shadow:0 2px 3px #09060e,0 0 7px #a86ce0;transform:rotate(-24deg);opacity:.86;pointer-events:none}
+.action-card.LOCK .action-art{filter:drop-shadow(0 0 8px #b66be8) drop-shadow(0 3px 2px #000)}
+.action-card.ATK .card-type{color:#ff9a72}.action-card.DEF .card-type{color:#8bd1ff}.action-card.SKILL .card-type{color:#d4a5ff}.action-card.LOCK .card-type{color:#d4a5ff}
+.plan-slot.filled{box-shadow:inset 3px 0 var(--gold)}
+@media(max-width:650px){.hand-grid{gap:9px}.action-card{min-height:190px;padding:6px}.card-titlebar{min-height:42px;padding-left:24px}.action-card .card-titlebar .card-name{font-size:10px}.action-art-frame{min-height:90px}.action-art{width:65px;height:65px}.card-series{font-size:5px}}
