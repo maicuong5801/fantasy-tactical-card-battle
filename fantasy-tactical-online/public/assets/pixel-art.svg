@@ -134,29 +134,33 @@
 <path d="M48 11L52 10" stroke="#fff" stroke-width="2"/>
 </g></symbol>
 <symbol id="def" viewBox="0 0 64 64">
-<g stroke="#263b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M32 5L54 13V29Q52 47 32 59Q12 47 10 29V13Z" fill="url(#steel)"/>
-<path d="M32 11L48 17V29Q46 42 32 52Q18 42 16 29V17Z" fill="#527f98" stroke="#dbe8e9" stroke-width="2"/>
-<path d="M32 14V49" stroke="#d9e9ed" stroke-width="2"/>
-<path d="M20 28L28 36L44 20" fill="none" stroke="#fff4ce" stroke-width="5"/>
-<path d="M20 17L32 13L44 17" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
-<path d="M13 28Q15 44 32 55" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/>
+<g stroke="#342b2b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round">
+<!-- deliberately crooked, hand-drawn shield -->
+<path d="M31 5L53 13L51 29Q53 45 31 59Q12 48 10 29L12 14Z" fill="#8da8a8"/>
+<path d="M31 10L47 16L46 29Q47 41 31 52Q17 42 16 29L17 17Z" fill="#b8c9bd" stroke="#526a68" stroke-width="2.2"/>
+<path d="M18 19L31 14L43 19" fill="none" stroke="#e8f0d8" stroke-width="2.5"/>
+<path d="M21 29L28 36L42 22" fill="none" stroke="#f5e9bd" stroke-width="5"/>
+<path d="M11 27Q13 45 29 55" fill="none" stroke="#342b2b" stroke-width="2" opacity=".55"/>
 </g></symbol>
 <symbol id="skill" viewBox="0 0 64 64">
 <g stroke-linejoin="round" stroke-linecap="round">
-<path d="M32 4L38 19L54 11L46 27L60 34L44 39L50 56L34 47L23 60L21 43L5 39L18 28L10 13L27 20Z" fill="url(#gold)" stroke="#49354a" stroke-width="3"/>
-<path d="M32 13L37 25L49 21L42 32L51 37L38 39L40 51L31 43L23 51L25 38L13 35L23 29L19 19L30 24Z" fill="url(#violet)" stroke="#392b49" stroke-width="2.5"/>
-<path d="M32 22L37 29L35 39L29 42L25 34Z" fill="#fff0c7" stroke="#6a477f" stroke-width="2"/>
-<path d="M32 2V10M56 7L51 14M62 31L54 33M8 7L13 14" stroke="#fff2c5" stroke-width="2"/>
+<!-- uneven magical orb with a soft glow -->
+<circle cx="32" cy="32" r="26" fill="#a77bff" opacity=".28" filter="url(#shadow)"/>
+<path d="M31 5Q38 8 41 13Q51 12 54 22Q61 30 55 38Q56 49 45 51Q38 61 29 56Q17 59 13 49Q3 43 9 33Q5 22 16 17Q20 7 31 5Z" fill="#9c6cf2" stroke="#342b2b" stroke-width="3.2"/>
+<path d="M31 11Q39 13 40 19Q50 20 49 29Q55 38 46 43Q43 52 33 49Q23 55 18 45Q10 41 16 32Q12 23 22 20Q24 12 31 11Z" fill="#d5b5ff" stroke="#68469a" stroke-width="2.2"/>
+<path d="M25 18Q33 13 39 21Q47 25 43 34Q43 43 34 44Q24 47 20 37Q17 28 25 18Z" fill="#f2e5ff" opacity=".8"/>
+<path d="M20 21Q24 16 29 17M43 39Q40 47 33 48" fill="none" stroke="#fff" stroke-width="2.4"/>
+<path d="M8 13L12 17M53 8L51 14M57 48L52 46M7 48L12 44" stroke="#f4dcff" stroke-width="2.5"/>
 </g></symbol>
 <symbol id="lock" viewBox="0 0 64 64">
-<g stroke="#263b4a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
-<path d="M18 29V20Q18 6 32 6Q46 6 46 20V30" fill="none" stroke="url(#steel)" stroke-width="9"/>
-<path d="M18 28V20Q18 10 32 10Q46 10 46 20V29" fill="none" stroke="#fff0c7" stroke-width="2"/>
-<rect x="10" y="27" width="44" height="31" rx="5" fill="url(#gold)"/>
-<rect x="15" y="32" width="34" height="21" rx="3" fill="#72513a" stroke="#f5d88e" stroke-width="1.5"/>
-<circle cx="32" cy="40" r="4" fill="#fff0c7" stroke="#382b2b" stroke-width="1.5"/>
-<path d="M32 43V49" stroke="#fff0c7" stroke-width="3"/>
-<path d="M14 31L14 52" stroke="#fff2c9" stroke-width="1.5" opacity=".8"/>
+<g stroke-linejoin="round" stroke-linecap="round">
+<!-- same wonky magic orb, now covered by a NOPE sticker -->
+<path d="M31 6Q40 7 42 14Q53 12 55 24Q61 31 55 40Q56 50 44 52Q37 60 28 56Q16 59 13 48Q4 43 9 32Q5 21 17 17Q20 7 31 6Z" fill="#9c6cf2" stroke="#342b2b" stroke-width="3.2"/>
+<path d="M30 12Q39 13 40 20Q49 20 49 29Q54 38 45 44Q40 52 31 48Q21 53 17 43Q10 37 16 29Q13 21 23 19Q24 13 30 12Z" fill="#d5b5ff" stroke="#68469a" stroke-width="2"/>
+<path d="M8 13L12 17M53 8L51 14M57 48L52 46" stroke="#f4dcff" stroke-width="2.5"/>
+<!-- crooked sticker -->
+<path d="M10 25L53 22L55 43L12 46Z" fill="#fff2cf" stroke="#342b2b" stroke-width="3.2"/>
+<path d="M14 28L49 26" stroke="#fff" stroke-width="1.8" opacity=".9"/>
+<text x="32" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-size="12" font-weight="900" letter-spacing=".4" fill="#d94b43" stroke="#342b2b" stroke-width=".7" paint-order="stroke">NOPE</text>
 </g></symbol>
 </svg>
