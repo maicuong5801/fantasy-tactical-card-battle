@@ -94,6 +94,7 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
 }
 function dealNext(room){
   const s=room.state;
+  s.visuals=[];
   for(const p of room.players){const ps=s.players[p.id];if(ps.hand?.length)s.deck.push(...ps.hand);ps.hand=[];}
   s.deck=shuffle(s.deck);
   for(const p of room.players){const ps=s.players[p.id];if(!ps.alive)continue;ps.character.usedSkill=false;ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false};ps.plan=null;ps.submitted=!!ps.surrendered;ps.outgoing=[];ps.privatePeek=null;ps.lockUsed=false;if(ps.surrendered){ps.hand=[];continue;}
