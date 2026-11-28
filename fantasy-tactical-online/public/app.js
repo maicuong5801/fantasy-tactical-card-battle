@@ -127,7 +127,7 @@ function renderEquipmentSidebar(me){
  if(!me?.character){root.innerHTML='<p class="muted">Nhân vật sẽ xuất hiện khi trận bắt đầu.</p>';return;}
  const phase=state.phase,arranging=phase==='equipment-arrange'&&!privateData.equipmentArrangeDone;
  const items=privateData?.equipmentToArrange||[];
- const slots=[['head','ĐẦU'],['body','THÂN'],['legs,'CHÂN'],['hand','TAY']];
+ const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
  const gear=me.character.gear||{};
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
