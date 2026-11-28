@@ -100,10 +100,9 @@ function renderBattleSidebar(me){
 function characterArt(id,cls='',hpPct=100){return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg#'+id+'"></use>'+injuryArt(hpPct)+'</svg>'}
 function injuryArt(hpPct){
  if(hpPct>=80)return '';
- // Two plain nosebleed streaks; the original eye remains visible inside a darker, fuller bruise.
  const nosebleed='<g fill="#c52f3b" stroke="none"><path d="M58 63Q60 65 59 69Q58 71 57 69Q56 66 58 63Z"/><path d="M69 63Q72 66 71 73Q70 78 68 77Q67 76 68 71Q68 66 69 63Z"/></g>';
- const swollenEye=hpPct<50?'<g fill="#75435f" fill-opacity=".68" stroke="none" fill-rule="evenodd"><path d="M60 49Q61 36 74 34Q89 33 96 45Q101 58 89 68Q75 76 62 65Q56 58 60 49Z M67 49Q68 42 76 41Q86 40 91 48Q94 57 85 62Q76 66 69 59Q65 55 67 49Z"/><path d="M64 61Q76 69 91 60L94 66Q78 77 62 67Z"/></g>':'';
- // At critical HP, layered cloth wraps cover the whole face; only two eye openings remain.
+ // Messy hand-drawn purple loops hug the eye; all strokes stay within the face silhouette.
+ const swollenEye=hpPct<50?'<g fill="none" stroke="#75435f" stroke-linecap="round" stroke-linejoin="round"><path d="M62 49Q64 38 74 38Q85 37 87 47Q89 57 81 62Q70 66 64 58Q60 54 62 49Z" stroke-width="3.8" opacity=".82"/><path d="M64 45Q70 36 80 40Q89 44 85 55Q82 63 72 62Q62 60 63 50" stroke-width="2.8" opacity=".9"/><path d="M66 40Q77 36 84 44Q89 52 82 59Q75 65 66 57" stroke-width="2.2" opacity=".78"/></g>':'';
  const chaoticBandage=hpPct<30?'<g stroke-linecap="round" stroke-linejoin="round"><path fill="#e8d8b5" fill-rule="evenodd" stroke="#49302d" stroke-width="2.6" d="M34 27Q45 21 58 25Q73 20 91 28L96 44Q92 57 96 72L88 83Q63 88 39 80L31 67Q35 53 30 41Z M43 43Q50 37 59 42L60 56Q52 61 44 56Z M68 42Q77 36 85 42L86 56Q77 61 69 56Z"/><path d="M33 35Q48 42 61 29Q76 24 93 38" fill="none" stroke="#fff0d2" stroke-width="7"/><path d="M33 35Q48 42 61 29Q76 24 93 38" fill="none" stroke="#8e7963" stroke-width="1.5"/><path d="M34 58Q48 48 61 63Q76 73 94 57" fill="none" stroke="#d2bd98" stroke-width="8"/><path d="M34 58Q48 48 61 63Q76 73 94 57" fill="none" stroke="#49302d" stroke-width="1.5"/><path d="M39 75Q54 66 68 78Q82 83 91 72" fill="none" stroke="#fff0d2" stroke-width="6"/><path d="M39 75Q54 66 68 78Q82 83 91 72" fill="none" stroke="#8e7963" stroke-width="1.4"/><path d="M34 30L27 36 35 43M91 29L99 35 94 43M34 68L27 73 39 81M91 70L99 76 87 83" fill="#e8d8b5" stroke="#49302d" stroke-width="2.3"/></g>':'';
  return nosebleed+swollenEye+chaoticBandage;
 }
