@@ -261,3 +261,6 @@ body.rules-open{overflow:hidden}
 .loadout-slots .loadout-slot.filled em{font:8px var(--mono);font-style:normal;color:#e5c47f}
 .loadout-slots .loadout-slot:active{filter:brightness(1.25)}
 .loadout-hint{padding:8px 9px;border-left:2px solid #c9a96d;background:#111d22}
+
+/* Original procedural fantasy soundtrack controls */
+.topbar-actions{display:flex;align-items:center;gap:16px}.sound-toggle{border:1px solid #66583e;background:#211f1a;color:var(--gold2);padding:8px 11px;border-radius:3px;font:10px var(--mono);letter-spacing:.02em}.sound-toggle:hover{border-color:var(--gold2);background:#30291e}.sound-toggle[aria-pressed="false"]{color:var(--muted);border-color:var(--line);background:transparent}@media(max-width:620px){.topbar{padding:0 14px}.topbar-actions{gap:8px}.sound-toggle{padding:7px 8px;font-size:9px}.connection{font-size:0}.connection i{width:8px;height:8px}}
