@@ -71,3 +71,24 @@
 .action-card.ATK .card-type{color:#ff9a72}.action-card.DEF .card-type{color:#8bd1ff}.action-card.SKILL .card-type{color:#d4a5ff}.action-card.LOCK .card-type{color:#d4a5ff}
 .plan-slot.filled{box-shadow:inset 3px 0 var(--gold)}
 @media(max-width:650px){.hand-grid{gap:9px}.action-card{min-height:190px;padding:6px}.card-titlebar{min-height:42px;padding-left:24px}.action-card .card-titlebar .card-name{font-size:10px}.action-art-frame{min-height:90px}.action-art{width:65px;height:65px}.card-series{font-size:5px}}
+
+
+/* Character cards share the same collectible-card finish */
+.fighter.character-card{--race-metal:#c6a46d;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:0;padding:9px;border:2px solid #b8945c;border-radius:7px;background:linear-gradient(145deg,#594832 0%,#25252a 18%,#151c22 100%);box-shadow:inset 0 0 0 2px #0b1014,inset 0 0 0 4px #8e7045,0 5px 0 #100d0a,0 10px 18px #0008}
+.fighter.character-card::before{content:"";position:absolute;inset:5px;border:1px solid #d5b77c;border-radius:3px;pointer-events:none;opacity:.7}
+.fighter.character-card .character-art{height:clamp(108px,13vw,156px);margin:2px 2px 8px;border:2px solid #c2a16b;background:radial-gradient(ellipse at 50% 42%,#647c72,#263d3b 65%,#141f24);box-shadow:inset 0 0 0 2px #111, inset 0 0 24px #0009}
+.fighter.character-card .race-sprite{width:min(100%,132px);height:100%;max-height:145px;object-fit:contain;image-rendering:pixelated}
+.fighter.character-card .card-ribbon{bottom:5px;left:7px;right:7px;border:1px solid #b99a64;background:#171a20ed;color:#f4dfb3;font:800 9px var(--mono);letter-spacing:.12em;padding:5px}
+.fighter.character-card .fighter-top{position:absolute;top:15px;left:15px;right:15px;z-index:2;pointer-events:none}
+.fighter.character-card .race-icon{display:none}
+.fighter.character-card .fighter-name{order:2;margin:0 2px 6px;padding:7px 8px;border:1px solid #aa8b58;background:linear-gradient(90deg,#5a472e,#211f20);color:#fff0cf;font:800 11px var(--sans);letter-spacing:.025em;text-shadow:0 1px 2px #000}
+.fighter.character-card .race-name{order:3;display:block;margin:0 2px 7px;padding:5px 7px;border:1px solid #665b49;background:#11191f;color:#d7c49f;font:8px var(--mono);line-height:1.5}
+.fighter.character-card .stats{order:4;justify-content:space-between;margin:0 2px;padding:7px 6px;border:1px solid #65533a;background:#201e1c;font:9px var(--mono)}
+.fighter.character-card .hp-track{order:5;margin:7px 2px 0;height:6px;border:1px solid #090e12;background:#0b1115}
+.fighter.character-card .hp-fill{background:linear-gradient(90deg,#659b65,#b7d58d);box-shadow:0 0 7px #8ebd75}
+.fighter.character-card .hp-text{order:6;margin:4px 2px 0;font-size:7px}
+.fighter.character-card .gear-line{order:7;margin:6px 2px 0;padding:5px 6px;border:1px solid #3c4444;background:#11181d;color:#b9b7a9;font-size:8px;line-height:1.55}
+.fighter.character-card .team-tag{border-color:#c1a16d;background:#15191d;color:#f1dbac}
+.fighter.character-card.self{border-color:#f0d18c;box-shadow:inset 0 0 0 2px #0b1014,inset 0 0 0 4px #e5c47b,0 0 20px #e7c57b44,0 5px 0 #100d0a}
+.fighter.character-card.dead{filter:grayscale(1);opacity:.42}
+@media(max-width:650px){.fighter.character-card .character-art{height:105px}.fighter.character-card .race-sprite{width:92px}.fighter.character-card .fighter-name{font-size:10px}}
