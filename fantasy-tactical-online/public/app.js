@@ -226,6 +226,7 @@ function setRulesOpen(open){
  if(open)$('closeRulesBtn')?.focus();
  else $('rulesBtn')?.focus();
 }
+$('soundToggle').onclick=()=>window.GameAudio?.toggle();
 $('rulesBtn').onclick=()=>setRulesOpen(true);
 $('closeRulesBtn').onclick=()=>setRulesOpen(false);
 $('rulesDoneBtn').onclick=()=>setRulesOpen(false);
