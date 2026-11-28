@@ -355,6 +355,6 @@ function privateState(room,playerId){
   return {hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek,
     equipmentHand:ps.equipmentHand?.map(c=>({...c})),equipmentExchangeNeeded:!ps.equipmentExchangeDone,
     equipmentSelected:ps.equipmentSelected?.map(c=>({...c})),equipmentPickOptions:room.state.phase==='equipment-pick'?opponentState?.equipmentRemaining?.map(c=>({...c}))||[]:[],
-    equipmentToArrange:ps.equipmentToArrange?.map(c=>({...c}))||[],equipmentArrangeDone:ps.equipmentArrangeDone};
+    equipmentToArrange:ps.equipmentToArrange?.map(c=>({...c}))||[],equipmentArrangeDone:ps.equipmentArrangeDone,equipmentPickDone:ps.equipmentPickDone,equipmentChooseDone:ps.equipmentChooseDone,equipmentExchangeDone:ps.equipmentExchangeDone};
 }
 module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,arrangeEquipment,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};
