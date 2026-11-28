@@ -2,7 +2,7 @@ const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, nextRound, surrender, publicState, privateState, leaveRoom } = require('./src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, publicState, privateState, leaveRoom } = require('./src/game');
 
 const app = express();
 const server = http.createServer(app);
@@ -48,6 +48,22 @@ io.on('connection', socket => {
   reply(socket, 'game:submit', ({ cards, targets, fallbackTargets, extras }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
     submitPlan(room, socket.id, { cards, targets, fallbackTargets, extras }); emitRoom(code); return {};
+  });
+  reply(socket, 'equipment:exchange', ({ discardIds }) => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    exchangeEquipment(room, socket.id, discardIds); emitRoom(code); return {};
+  });
+  reply(socket, 'equipment:choose', ({ cardIds }) => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    chooseEquipment(room, socket.id, cardIds); emitRoom(code); return {};
+  });
+  reply(socket, 'equipment:pick', ({ cardId }) => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    pickOpponentEquipment(room, socket.id, cardId); emitRoom(code); return {};
+  });
+  reply(socket, 'equipment:arrange', ({ arrangement }) => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    arrangeEquipment(room, socket.id, arrangement); emitRoom(code); return {};
   });
   reply(socket, 'game:surrender', () => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
