@@ -289,7 +289,7 @@ function resolveRound(room){
     }
     // 1v1 rule: when both players choose ATK at the same position, only the faster ATK resolves.
     if(room.mode==='1v1'){
-      const attackBundles=bundles.filter(b=>b.actions[0].card.type==='ATK');
+      const attackBundles=bundles.filter(b=>b.actions[0].card.type==='ATK'&&!b.actions[0].cancelled);
       if(attackBundles.length===2){
         const [a,b]=attackBundles;
         if(a.initiative!==b.initiative){const slower=a.initiative<b.initiative?a:b;slower.actions[0].cancelled=true;s.events.push('Đòn ATK của người chơi có SPD thấp hơn bị mất ở vị trí này.');}
