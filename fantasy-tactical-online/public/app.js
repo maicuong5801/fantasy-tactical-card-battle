@@ -45,6 +45,7 @@ async function playBattleVisual(action){
  if(!source)return;
  const pulse=async(el,cls,duration)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(duration);el.classList.remove(cls)};
  if(action.type==='ATK'&&target){
+  window.GameAudio?.play('atk');
   const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
   source.style.setProperty('--charge-x',(b.left+b.width/2-a.left-a.width/2)+'px');
   source.style.setProperty('--charge-y',(b.top+b.height/2-a.top-a.height/2)+'px');
@@ -52,9 +53,9 @@ async function playBattleVisual(action){
   await wait(420);await pulse(target,'fx-hit',360);source.classList.remove('fx-charge');
   source.style.removeProperty('--charge-x');source.style.removeProperty('--charge-y');return;
  }
- if(action.type==='DEF'){await pulse(source,'fx-shield',820);return}
- if(action.type==='SKILL'){if(action.blocked){await pulse(source,'fx-skill-blocked',780);return}await pulse(source,'fx-skill',850);return}
- if(action.type==='LOCK'){await pulse(source,'fx-lock-cast',850);if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
+ if(action.type==='DEF'){window.GameAudio?.play('def');await pulse(source,'fx-shield',820);return}
+ if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked',780);return}await pulse(source,'fx-skill',850);return}
+ if(action.type==='LOCK'){window.GameAudio?.play('lock');await pulse(source,'fx-lock-cast',850);if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
 }
 
 function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textContent=state.code;$('lobbyMode').textContent=state.mode;$('lobbyCount').textContent=`${state.players.length} / ${modeMax(state.mode)}`;
