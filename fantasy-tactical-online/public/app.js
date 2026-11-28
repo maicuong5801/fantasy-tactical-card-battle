@@ -227,6 +227,28 @@ function setRulesOpen(open){
  else $('rulesBtn')?.focus();
 }
 $('soundToggle').onclick=()=>window.GameAudio?.toggle();
+/* Independent audio volume settings */
+function setSoundSettingsOpen(open){
+ const modal=$('soundSettingsModal');if(!modal)return;
+ modal.classList.toggle('hidden',!open);modal.setAttribute('aria-hidden',String(!open));
+ document.body.classList.toggle('rules-open',open);
+ if(open)$('closeSoundSettingsBtn')?.focus();else $('soundSettingsBtn')?.focus();
+}
+function updateAudioVolume(channel,value){
+ const amount=Number(value),percent=channel==='master'?Math.round(amount):Math.round(amount);
+ $('GameAudioMissing');
+ window.GameAudio?.setVolume(channel,amount/100);
+ const output=$(channel+'VolumeValue');if(output)output.textContent=percent+'%';
+}
+['master','music','sfx'].forEach(channel=>{
+ const slider=$(channel+'Volume');
+ if(slider)slider.addEventListener('input',()=>updateAudioVolume(channel,slider.value));
+});
+$('soundSettingsBtn').onclick=()=>setSoundSettingsOpen(true);
+$('closeSoundSettingsBtn').onclick=()=>setSoundSettingsOpen(false);
+$('soundSettingsDoneBtn').onclick=()=>setSoundSettingsOpen(false);
+$('soundSettingsModal').addEventListener('click',e=>{if(e.target===$('soundSettingsModal'))setSoundSettingsOpen(false)});
+
 $('rulesBtn').onclick=()=>setRulesOpen(true);
 $('closeRulesBtn').onclick=()=>setRulesOpen(false);
 $('rulesDoneBtn').onclick=()=>setRulesOpen(false);
