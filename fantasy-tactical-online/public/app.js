@@ -83,7 +83,7 @@ function renderGame(){
  if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Prototype 0.2 chưa quy định cách phân xử tình huống này.':'Trận đấu đã kết thúc.';}
  if(privateData?.peek){const msg=`Long nhãn: đối thủ ${state.players.find(p=>p.id===privateData.peek.target)?.name||''} có lá chưa lật là ${privateData.peek.card}.`;if(!$('eventLog').innerText.includes(msg))$('eventLog').insertAdjacentHTML('afterbegin',`<div class="event latest">${esc(msg)}</div>`);}
 }
-function equipmentLabel(item){const names={helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'},icons={helmet:'⛑',armor:'🛡',boots:'👢',weapon:'⚔'};return {name:names[item.type]||item.type,icon:icons[item.type]||'✦',stat:item.type==='weapon'?'+ATK':item.type==='boots'?'+SPD':'+HP'};}
+function equipmentLabel(item){const names={helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'};return {name:names[item.type]||item.type,icon:pixelArt(item.type,'equipment-illustration'),stat:item.type==='weapon'?'+ATK':item.type==='boots'?'+SPD':'+HP'};}
 function equipmentCard(item,selected=false,draggable=false){const meta=equipmentLabel(item),race=RACE[item.race]?.[0]||item.race;return `<button type="button" class="equipment-card ${selected?'selected':''}" data-equip-card="${item.id}" ${draggable?'draggable="true"':''}><span class="equipment-icon">${meta.icon}</span><b>${meta.name}</b><span>${race}</span><small>${meta.stat} ${item.tier}</small></button>`;}
 function renderEquipmentPanel(me){
  const phase=state.phase,progress=state.equipmentProgress||{},total=progress.total||state.players.length;
