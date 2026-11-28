@@ -30,26 +30,112 @@ function joinRoom(room, socketId, name) {
 function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
 function makeCharacter(p) {
   const race=sample(Object.keys(RACES));
-  const gear={};
-  for(const slot of Object.keys(EQUIPMENT)) gear[slot]={race:sample(Object.keys(RACES)), tier:sample(EQUIPMENT[slot])};
-  const countRace={}; Object.values(gear).forEach(x=>countRace[x.race]=(countRace[x.race]||0)+1);
-  const ownCount=Object.values(gear).filter(x=>x.race===race).length;
-  const best=Math.max(...Object.values(countRace));
-  const hp=10+gear.helmet.tier+gear.armor.tier+(ownCount>=4?3:ownCount>=3?2:0);
-  const spd=2+gear.boots.tier+(best>=4?1:0);
-  const atk=gear.weapon.tier+(best>=3?1:0);
-  return {race,gear,maxHp:hp,hp,spd,atk,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
+  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:0,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false}};
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
+function createEquipmentDeck(n){
+  const cards=[];
+  for(const type of Object.keys(EQUIPMENT))for(let i=0;i<n*3;i++)cards.push({id:id(),type,race:sample(Object.keys(RACES)),tier:sample(EQUIPMENT[type])});
+  return shuffle(cards);
+}
+function directOpponent(room,playerId){
+  const p=room.players.find(x=>x.id===playerId);if(!p)return null;
+  const own=room.players.filter(x=>x.team===p.team), enemy=room.players.filter(x=>x.team!==p.team);
+  return enemy[own.findIndex(x=>x.id===playerId)]||null;
+}
+function updateCharacterStats(character,items){
+  const counts={};for(const item of items){counts[item.race]=(counts[item.race]||0)+1;}
+  const best=Math.max(0,...Object.values(counts));
+  const own=items.filter(item=>item.race===character.race).length;
+  const hpItems=items.filter(x=>x.type==='helmet'||x.type==='armor').reduce((n,x)=>n+x.tier,0);
+  const spdItems=items.filter(x=>x.type==='boots').reduce((n,x)=>n+x.tier,0);
+  const weapon=items.find(x=>x.type==='weapon');
+  character.maxHp=10+hpItems+(own>=4?3:own>=3?2:0);
+  character.hp=character.maxHp;
+  character.spd=2+spdItems+(best>=4?1:0);
+  character.atk=(weapon?.tier||0)+(best>=3?1:0);
+}
 function startGame(room,socketId){
   if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được bắt đầu.');
   const max=Number(room.mode[0])*2;
   if(room.players.length!==max)throw new Error(`Cần đủ ${max} người chơi mới bắt đầu.`);
   if(room.players.some(p=>!p.ready))throw new Error('Tất cả người chơi phải sẵn sàng.');
-  const deck=createDeck(room.players.length); const players={};
-  for(const p of room.players){const character=makeCharacter(p);const hand=deck.splice(0,6);players[p.id]={character,hand,plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false};}
-  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:[],visuals:[]};
-  room.log.push('Trận đấu bắt đầu.');
+  const deck=createDeck(room.players.length), equipmentDeck=createEquipmentDeck(room.players.length), players={};
+  let needsExchange=false;
+  for(const p of room.players){
+    const character=makeCharacter(p), equipmentHand=equipmentDeck.splice(0,6);
+    const exchangeNeeded=!equipmentHand.some(x=>x.type==='weapon');if(exchangeNeeded)needsExchange=true;
+    players[p.id]={character,hand:deck.splice(0,6),equipmentHand,equipmentSelected:[],equipmentRemaining:[],equipmentToArrange:[],equipmentExchangeDone:!exchangeNeeded,equipmentChooseDone:false,equipmentPickDone:false,equipmentArrangeDone:false,plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false};
+  }
+  room.status='playing';room.round=1;room.state={players,deck,equipmentDeck,position:0,phase:needsExchange?'equipment-exchange':'equipment-choose',winner:null,events:[],visuals:[]};
+  room.log.push('Trận đấu bắt đầu. Giai đoạn chọn trang bị đã mở.');
+}
+function advanceEquipmentPhase(room){
+  const states=Object.values(room.state.players),s=room.state;
+  if(s.phase==='equipment-exchange'&&states.every(x=>x.equipmentExchangeDone))s.phase='equipment-choose';
+  if(s.phase==='equipment-choose'&&states.every(x=>x.equipmentChooseDone))s.phase='equipment-pick';
+  if(s.phase==='equipment-pick'&&states.every(x=>x.equipmentPickDone)){
+    for(const p of room.players){
+      const ps=s.players[p.id],items=[...ps.equipmentSelected];
+      if(ps.equipmentIncoming)items.push(ps.equipmentIncoming);
+      const incoming=ps.equipmentIncoming;
+      const weapons=items.filter(x=>x.type==='weapon');
+      if(weapons.length>1){
+        const keep=incoming?.type==='weapon'?incoming:weapons[0];
+        ps.equipmentToArrange=items.filter(x=>x.type!=='weapon').concat(keep);
+        s.events.push(`${p.name}: vũ khí đối thủ chọn được ưu tiên; vũ khí còn lại bị thay thế.`);
+      }else ps.equipmentToArrange=items;
+    }
+    s.phase='equipment-arrange';
+  }
+  if(s.phase==='equipment-arrange'&&states.every(x=>x.equipmentArrangeDone)){
+    s.phase='planning';s.events.push('Hoàn tất trang bị. Trận đấu bắt đầu!');
+  }
+}
+function exchangeEquipment(room,socketId,discardIds){
+  if(room.state.phase!=='equipment-exchange')throw new Error('Không ở giai đoạn đổi trang bị.');
+  const p=room.players.find(x=>x.socketId===socketId),ps=p&&room.state.players[p.id];if(!ps)throw new Error('Không tìm thấy người chơi.');
+  if(ps.equipmentExchangeDone)throw new Error('Bạn không cần đổi hoặc đã hoàn tất đổi trang bị.');
+  if(!Array.isArray(discardIds)||discardIds.length!==2||new Set(discardIds).size!==2)throw new Error('Phải chọn đúng 2 lá để đổi.');
+  if(discardIds.some(cid=>!ps.equipmentHand.some(x=>x.id===cid)))throw new Error('Lá trang bị không thuộc tay bạn.');
+  ps.equipmentHand=ps.equipmentHand.filter(x=>!discardIds.includes(x.id));
+  let weapon=room.state.equipmentDeck.findIndex(x=>x.type==='weapon');
+  if(weapon<0){const extra={id:id(),type:'weapon',race:sample(Object.keys(RACES)),tier:sample(EQUIPMENT.weapon)};ps.equipmentHand.push(extra);}
+  else ps.equipmentHand.push(room.state.equipmentDeck.splice(weapon,1)[0]);
+  ps.equipmentExchangeDone=true;advanceEquipmentPhase(room);return true;
+}
+function chooseEquipment(room,socketId,cardIds){
+  if(room.state.phase!=='equipment-choose')throw new Error('Chưa đến giai đoạn chọn 3 trang bị.');
+  const p=room.players.find(x=>x.socketId===socketId),ps=p&&room.state.players[p.id];if(!ps)throw new Error('Không tìm thấy người chơi.');
+  if(ps.equipmentChooseDone)throw new Error('Bạn đã chọn trang bị.');
+  if(!Array.isArray(cardIds)||cardIds.length!==3||new Set(cardIds).size!==3)throw new Error('Phải chọn đúng 3 lá trang bị.');
+  if(cardIds.some(cid=>!ps.equipmentHand.some(x=>x.id===cid)))throw new Error('Lá trang bị không thuộc tay bạn.');
+  ps.equipmentSelected=cardIds.map(cid=>ps.equipmentHand.find(x=>x.id===cid));
+  ps.equipmentRemaining=ps.equipmentHand.filter(x=>!cardIds.includes(x.id));
+  ps.equipmentChooseDone=true;advanceEquipmentPhase(room);return true;
+}
+function pickOpponentEquipment(room,socketId,cardId){
+  if(room.state.phase!=='equipment-pick')throw new Error('Chưa đến giai đoạn đối thủ chọn trang bị.');
+  const p=room.players.find(x=>x.socketId===socketId),ps=p&&room.state.players[p.id];if(!ps)throw new Error('Không tìm thấy người chơi.');
+  if(ps.equipmentPickDone)throw new Error('Bạn đã chọn trang bị cho đối thủ.');
+  const target=directOpponent(room,p.id),targetState=target&&room.state.players[target.id];
+  if(!targetState||!targetState.equipmentRemaining.some(x=>x.id===cardId))throw new Error('Lá này không nằm trong số trang bị đối thủ còn lại.');
+  ps.equipmentPickDone=true;targetState.equipmentIncoming=targetState.equipmentRemaining.find(x=>x.id===cardId);
+  advanceEquipmentPhase(room);return true;
+}
+function arrangeEquipment(room,socketId,arrangement){
+  if(room.state.phase!=='equipment-arrange')throw new Error('Chưa đến giai đoạn sắp xếp trang bị.');
+  const p=room.players.find(x=>x.socketId===socketId),ps=p&&room.state.players[p.id];if(!ps)throw new Error('Không tìm thấy người chơi.');
+  if(ps.equipmentArrangeDone)throw new Error('Bạn đã hoàn tất sắp xếp trang bị.');
+  const slots=['head','body','legs','hand'];
+  if(!arrangement||typeof arrangement!=='object'||Array.isArray(arrangement))throw new Error('Sơ đồ trang bị không hợp lệ.');
+  const ids=slots.map(slot=>arrangement[slot]).filter(Boolean),items=ps.equipmentToArrange;
+  if(ids.length!==items.length||new Set(ids).size!==ids.length||ids.some(cid=>!items.some(x=>x.id===cid)))throw new Error('Phải đặt toàn bộ trang bị vào các ô khác nhau.');
+  const weapon=items.find(x=>x.type==='weapon');
+  if(weapon&&arrangement.hand!==weapon.id)throw new Error('Vũ khí bắt buộc phải đặt ở ô tay.');
+  const gear={};for(const slot of slots){const item=items.find(x=>x.id===arrangement[slot]);if(item)gear[slot]=item;}
+  ps.character.gear=gear;updateCharacterStats(ps.character,Object.values(gear));
+  ps.equipmentArrangeDone=true;advanceEquipmentPhase(room);return true;
 }
 function targetOk(room, actorId, targetId){ const a=room.players.find(p=>p.id===actorId),t=room.players.find(p=>p.id===targetId);return !!(a&&t&&a.team!==t.team&&room.state.players[targetId]?.alive); }
 function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]}){
@@ -260,7 +346,15 @@ function leaveRoom(room,socketId){
 }
 function publicState(room){
   const teamSupportUsed=[0,1].map(team=>room.players.filter(p=>p.team===team).flatMap(p=>room.state?.players[p.id]?.outgoing||[]).length);
-  return {code:room.code,mode:room.mode,teamSupportUsed,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
+  const equipmentProgress=room.state?{exchange:room.players.filter(p=>room.state.players[p.id].equipmentExchangeDone).length,choose:room.players.filter(p=>room.state.players[p.id].equipmentChooseDone).length,pick:room.players.filter(p=>room.state.players[p.id].equipmentPickDone).length,arrange:room.players.filter(p=>room.state.players[p.id].equipmentArrangeDone).length,total:room.players.length}:null;
+  return {code:room.code,mode:room.mode,teamSupportUsed,equipmentProgress,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
 }
-function privateState(room,playerId){const ps=room.state?.players[playerId];return ps?{hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek}:null;}
-module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck};
+function privateState(room,playerId){
+  const ps=room.state?.players[playerId];if(!ps)return null;
+  const opponent=directOpponent(room,playerId),opponentState=opponent&&room.state.players[opponent.id];
+  return {hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek,
+    equipmentHand:ps.equipmentHand?.map(c=>({...c})),equipmentExchangeNeeded:!ps.equipmentExchangeDone,
+    equipmentSelected:ps.equipmentSelected?.map(c=>({...c})),equipmentPickOptions:room.state.phase==='equipment-pick'?opponentState?.equipmentRemaining?.map(c=>({...c}))||[]:[],
+    equipmentToArrange:ps.equipmentToArrange?.map(c=>({...c}))||[],equipmentArrangeDone:ps.equipmentArrangeDone};
+}
+module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,arrangeEquipment,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};
