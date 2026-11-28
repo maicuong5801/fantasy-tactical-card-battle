@@ -173,14 +173,16 @@ function resolveRound(room){
       if(last&&last[0].initiative===bundle.initiative&&last[0].rank===bundle.rank)last.push(bundle);
       else groups.push([bundle]);
     }
+    let groupOrder=0;
     for(const group of groups){
+      const order=groupOrder++;
       const actions=group.flatMap(bundle=>bundle.actions).filter(a=>!a.cancelled);
       if(!actions.length)continue;
       for(const action of actions){
         const actor=s.players[action.ownerId];
         if(!actor?.alive||actor.surrendered)continue;
         const type=action.card.type;
-        const visual={id:s.visuals.length,position:pos,playerId:action.ownerId,type};
+        const visual={id:s.visuals.length,position:pos,order,playerId:action.ownerId,type};
         if(type==='ATK')visual.targetId=resolveAttackTarget(room,action);
         if(type==='LOCK')visual.targetId=action.target||null;
         if(type==='SKILL'&&actor.lockedUntil===room.round)visual.blocked=true;

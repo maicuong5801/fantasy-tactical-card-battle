@@ -26,7 +26,9 @@ function queueBattleVisuals(nextState){
  if(!nextState||!Array.isArray(nextState.visuals))return;
  if(visualRound!==nextState.round){visualRound=nextState.round;visualIndex=0;}
  const pending=nextState.visuals.slice(visualIndex);visualIndex=nextState.visuals.length;
- for(const action of pending)visualQueue=visualQueue.then(()=>playBattleVisual(action)).catch(()=>{});
+ const groups=[];
+ for(const action of pending){let group=groups[groups.length-1];if(!group||group.position!==action.position||group.order!==action.order){group={position:action.position,order:action.order,actions:[]};groups.push(group)}group.actions.push(action)}
+ for(const group of groups)visualQueue=visualQueue.then(()=>Promise.all(group.actions.map(playBattleVisual))).catch(()=>{});
 }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 async function playBattleVisual(action){
