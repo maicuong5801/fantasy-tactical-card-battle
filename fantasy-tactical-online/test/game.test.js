@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, pickOpponentEquipment, publicState, createDeck } = require('../src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck } = require('../src/game');
 
 test('deck follows the provisional 5:3:2:2 ratio', () => {
   const deck = createDeck(1);
@@ -173,4 +173,25 @@ test('opponent-selected weapon replaces the player-selected weapon', () => {
   assert.ok(A.equipmentToArrange.some(x=>x.id===rivalWeapon.id));
   assert.ok(!A.equipmentToArrange.some(x=>x.id===ownWeapon.id));
   assert.equal(A.equipmentToArrange.filter(x=>x.type==='weapon').length,1);
+});
+
+
+test('equipment can occupy any body slot, but a weapon must occupy the hand slot', () => {
+  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');
+  setReady(room,'a',true);setReady(room,'b',true);startGame(room,'a');
+  const A=room.state.players[a.id];
+  const weapon={id:'equip-weapon',type:'weapon',race:'human',tier:2};
+  const boots={id:'equip-boots',type:'boots',race:'elf',tier:1};
+  const armor={id:'equip-armor',type:'armor',race:'dwarf',tier:2};
+  const helmet={id:'equip-helmet',type:'helmet',race:'human',tier:1};
+  A.equipmentToArrange=[weapon,boots,armor,helmet];room.state.phase='equipment-arrange';
+  assert.throws(()=>arrangeEquipment(room,'a',{head:weapon.id,body:boots.id,legs:armor.id,hand:helmet.id}),/ô tay/i);
+  arrangeEquipment(room,'a',{head:boots.id,body:helmet.id,legs:armor.id,hand:weapon.id});
+  assert.equal(A.character.gear.head.type,'boots');
+  assert.equal(A.character.gear.body.type,'helmet');
+  assert.equal(A.character.gear.legs.type,'armor');
+  assert.equal(A.character.gear.hand.type,'weapon');
+  assert.equal(A.character.maxHp,13);
+  assert.equal(A.character.spd,3);
+  assert.equal(A.character.atk,2);
 });
