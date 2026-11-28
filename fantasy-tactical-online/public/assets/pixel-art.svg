@@ -116,7 +116,23 @@
 <path fill="#4b8586" d="M92 101Q115 99 117 117Q104 112 96 124L89 116Z"/>
 </g></symbol>
 <!-- action emblems -->
-<symbol id="atk" viewBox="0 0 64 64"><path d="M12 52L44 20M34 12L52 30M40 8L56 24M8 48L16 56" stroke="#6b392b" stroke-width="9" stroke-linecap="round"/><path d="M12 48L46 14" stroke="url(#steel)" stroke-width="7" stroke-linecap="round"/><path d="M40 8L57 8 57 25Z" fill="#fff0bb" stroke="#80552d" stroke-width="2"/><path d="M9 55L20 44" stroke="url(#gold)" stroke-width="5"/></symbol>
+<symbol id="atk" viewBox="0 0 64 64">
+<g stroke-linejoin="round" stroke-linecap="round">
+<!-- sword blade -->
+<path d="M42 6L57 3L54 18L27 45L19 37Z" fill="#dce9ed" stroke="#263b4a" stroke-width="3"/>
+<path d="M43 9L52 7L50 16L27 39L24 36Z" fill="#fff4ce"/>
+<path d="M27 39L24 36L19 37L21 42Z" fill="#8298a5"/>
+<!-- crossguard -->
+<path d="M13 31L34 52" stroke="#6e482c" stroke-width="8"/>
+<path d="M11 29L36 54" stroke="#e0b65e" stroke-width="5"/>
+<path d="M15 34L32 51" stroke="#fff0ae" stroke-width="1.8"/>
+<!-- grip and pommel -->
+<path d="M18 43L10 51" stroke="#4b3028" stroke-width="8"/>
+<path d="M18 43L10 51" stroke="#b77a43" stroke-width="4"/>
+<path d="M7 49L14 56L8 62L2 55Z" fill="#d6ad5b" stroke="#573d2a" stroke-width="2.5"/>
+<!-- blade glint -->
+<path d="M48 11L52 10" stroke="#fff" stroke-width="2"/>
+</g></symbol>
 <symbol id="def" viewBox="0 0 64 64"><path d="M32 5L53 13V29Q51 46 32 59Q13 46 11 29V13Z" fill="#28618a" stroke="#172f47" stroke-width="4"/><path d="M32 11L47 17V29Q45 42 32 51Q19 42 17 29V17Z" fill="#8ed3ef" stroke="#dff7ff" stroke-width="2"/><path d="M32 15V47M20 29H44" stroke="#fff" stroke-width="5"/></symbol>
 <symbol id="skill" viewBox="0 0 64 64"><path d="M32 3L38 22 57 12 46 31 62 38 42 42 50 61 32 49 14 61 22 42 2 38 18 31 7 12 26 22Z" fill="url(#violet)" stroke="#593c86" stroke-width="3"/><circle cx="32" cy="34" r="9" fill="#fff0b5" stroke="#8e63bd" stroke-width="3"/><path d="M32 18V9M48 22L55 17M16 22L9 17" stroke="#fff1c7" stroke-width="3" stroke-linecap="round"/></symbol>
 <symbol id="lock" viewBox="0 0 64 64"><rect x="12" y="27" width="40" height="30" rx="6" fill="#573866" stroke="#2b1b3d" stroke-width="4"/><path d="M21 28V20Q21 7 32 7Q43 7 43 20V28" fill="none" stroke="#c99be7" stroke-width="7"/><circle cx="32" cy="40" r="5" fill="#f3d9ff"/><path d="M32 43V50" stroke="#f3d9ff" stroke-width="3"/></symbol>
