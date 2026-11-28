@@ -30,3 +30,15 @@
 .race-name.locked-skill{border:1px solid #a77ac4;border-radius:4px;padding:4px 7px;color:#d9b8ee;background:#382943;box-shadow:0 0 10px #a77ac455}
 .race-name.locked-skill::after{content:"🌿〰️🌿";position:absolute;inset:-7px -8px;display:grid;place-items:center;border:2px solid #80a96e;border-radius:9px;color:#a8cf87;font-size:13px;letter-spacing:2px;text-shadow:0 1px 3px #15251a;background:#18281c55;pointer-events:none;animation:vines-wrap .5s ease both}
 @keyframes vines-wrap{0%{opacity:0;transform:scale(.65) rotate(-5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+/* Pixel-art tabletop presentation */
+.team-board{overflow:hidden;border:12px solid #67452c;border-radius:10px;padding:20px;background:repeating-linear-gradient(0deg,transparent 0 28px,#ffffff06 29px 30px),radial-gradient(ellipse at center,#315b4b 0%,#1e4036 72%,#173129 100%);box-shadow:inset 0 0 0 3px #c0945d55,inset 0 0 50px #091a16,0 16px 34px #0008}
+.fighter.character-card{background:linear-gradient(155deg,#344750,#17262d);border:3px solid #9b784d;box-shadow:inset 0 0 0 2px #171d20,0 5px 0 #39291d,0 9px 16px #0007;padding:10px;border-radius:4px}
+.character-art{height:106px;margin-bottom:9px;display:grid;place-items:center;position:relative;overflow:hidden;border:2px solid #8e744f;background:radial-gradient(circle at 50% 40%,#526c65,#243b39 70%,#172b2b)}
+.pixel-art{display:block;image-rendering:pixelated;shape-rendering:crispEdges}
+.race-sprite{width:92px;height:92px;filter:drop-shadow(0 4px 0 #101b1a)}
+.card-ribbon{position:absolute;bottom:4px;left:5px;right:5px;text-align:center;background:#111e25dc;color:#e8d2a5;font:9px var(--mono);padding:3px}
+.action-card{min-height:150px;border:2px solid #8e744f;border-radius:4px;background:linear-gradient(160deg,#34434a,#17252c);box-shadow:inset 0 0 0 2px #111a20,0 4px 0 #3a291d,0 7px 12px #0006;padding:9px 5px;display:flex;flex-direction:column;align-items:center}
+.action-art{width:68px;height:68px;margin:7px auto 4px}
+.action-card.ATK{border-color:#a96b59}.action-card.DEF{border-color:#668fa0}.action-card.SKILL{border-color:#ad9462}.action-card.LOCK{border-color:#9773ae}
+@media(max-width:650px){.character-art{height:88px}.race-sprite{width:78px;height:78px}.action-card{min-height:132px}.action-art{width:58px;height:58px}}
