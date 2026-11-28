@@ -268,6 +268,7 @@ test('Dragon Long Uy reduces the selected opponent effective SPD by 1 for the cu
   submitPlan(room,'a',{cards:['dragon-skill','a2','a3'],targets:{0:b.id}});
   submitPlan(room,'b',{cards:['b1','b2','b3'],targets:{0:a.id}});
   assert.equal(B.character.effects.dragonSlow,true);
+  assert.equal(publicState(room).players.find(p=>p.id===b.id).character.spd,2);
   assert.ok(room.state.events.some(x=>x.includes('giảm 1 SPD')));
   room.state.phase='round-end';require('../src/game').nextRound(room,'a');
   assert.equal(B.character.effects.dragonSlow,false);
