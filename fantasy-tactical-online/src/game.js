@@ -48,7 +48,7 @@ function startGame(room,socketId){
   if(room.players.some(p=>!p.ready))throw new Error('Tất cả người chơi phải sẵn sàng.');
   const deck=createDeck(room.players.length); const players={};
   for(const p of room.players){const character=makeCharacter(p);const hand=deck.splice(0,6);players[p.id]={character,hand,plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false};}
-  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:[]};
+  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:[],visuals:[]};
   room.log.push('Trận đấu bắt đầu.');
 }
 function targetOk(room, actorId, targetId){ const a=room.players.find(p=>p.id===actorId),t=room.players.find(p=>p.id===targetId);return !!(a&&t&&a.team!==t.team&&room.state.players[targetId]?.alive); }
@@ -143,6 +143,7 @@ function applySimultaneousAttackGroup(room, group, pos){
 
 function resolveRound(room){
   const s=room.state;
+  s.visuals=[];
   for(let pos=0;pos<3;pos++){
     s.position=pos;
     const bundles=[];
@@ -174,6 +175,16 @@ function resolveRound(room){
     for(const group of groups){
       const actions=group.flatMap(bundle=>bundle.actions).filter(a=>!a.cancelled);
       if(!actions.length)continue;
+      for(const action of actions){
+        const actor=s.players[action.ownerId];
+        if(!actor?.alive||actor.surrendered)continue;
+        const type=action.card.type;
+        const visual={id:s.visuals.length,position:pos,playerId:action.ownerId,type};
+        if(type==='ATK')visual.targetId=resolveAttackTarget(room,action);
+        if(type==='LOCK')visual.targetId=action.target||null;
+        if(type==='SKILL'&&actor.lockedUntil===room.round)visual.blocked=true;
+        s.visuals.push(visual);
+      }
       // Actions inside a teammate support bundle are simultaneous. Skills in the same bundle
       // are checked against locks already active before this group; locks from this group apply after.
       const skills=actions.filter(a=>a.card.type==='SKILL');
@@ -226,7 +237,7 @@ function leaveRoom(room,socketId){
   if(room.hostSocketId===socketId&&room.players.length)room.hostSocketId=room.players[0].socketId;
 }
 function publicState(room){
-  return {code:room.code,mode:room.mode,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],log:room.log};
+  return {code:room.code,mode:room.mode,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
 }
 function privateState(room,playerId){const ps=room.state?.players[playerId];return ps?{hand:ps.hand.map(c=>({...c})),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek}:null;}
 module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,nextRound,surrender,publicState,privateState,leaveRoom,makeCharacter,createDeck};
