@@ -137,7 +137,7 @@ function renderEquipmentSidebar(me){
  const items=privateData?.equipmentToArrange||[];
  const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
  const gear=me.character.gear||{};
- const previewGear=arranging?{helmet:items.find(x=>gearArrangement.head===x.id),armor:items.find(x=>gearArrangement.body===x.id),boots:items.find(x=>gearArrangement.legs===x.id),weapon:items.find(x=>gearArrangement.hand===x.id)}:gear;
+ const previewGear=arranging?{head:items.find(x=>gearArrangement.head===x.id),body:items.find(x=>gearArrangement.body===x.id),legs:items.find(x=>gearArrangement.legs===x.id),hand:items.find(x=>gearArrangement.hand===x.id)}:gear;
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
   const meta=item?equipmentLabel(item):null;
@@ -187,7 +187,7 @@ function renderBattleSidebar(me){
  if(!skillCards.length)$('enemySkillDetail').innerHTML='<p class="muted">Chọn một thẻ kỹ năng sau khi đối thủ sử dụng.</p>';
  $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>'<div class="event '+(i===0?'latest':'')+'">'+esc(e)+'</div>').join('')||'<div class="muted">Chưa có diễn biến.</div>';
 }
-function characterArt(id,cls='',hpPct=100,gear={}){const slots=[['helmet','helmet'],['armor','armor'],['boots','boots'],['weapon','weapon']];const overlays=slots.map(([key,shape])=>{const item=gear?.[key];if(!item)return '';const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';return '<use class="gear-overlay-item gear-'+shape+' rarity-'+rarity+'" href="/assets/equipment-overlay.svg?v=gear-overlay-01#'+shape+'"></use>';}).join('');return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+id+'"></use>'+overlays+injuryArt(hpPct)+'</svg>'}
+function characterArt(id,cls='',hpPct=100,gear={}){const slots=[['head','helmet'],['body','armor'],['legs','boots'],['hand','weapon']];const overlays=slots.map(([key,shape])=>{const item=gear?.[key];if(!item)return '';const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';return '<use class="gear-overlay-item gear-'+shape+' rarity-'+rarity+'" href="/assets/equipment-overlay.svg?v=gear-overlay-01#'+shape+'"></use>';}).join('');return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+id+'"></use>'+overlays+injuryArt(hpPct)+'</svg>'}
 function injuryArt(hpPct){
  if(hpPct>=80)return '';
  const nosebleed='<g fill="#c52f3b" stroke="none"><path d="M58 63Q60 65 59 69Q58 71 57 69Q56 66 58 63Z"/><path d="M69 63Q72 66 71 73Q70 78 68 77Q67 76 68 71Q68 66 69 63Z"/></g>';
