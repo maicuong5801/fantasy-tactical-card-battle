@@ -329,6 +329,22 @@
     }catch(e){status.textContent=e.message||'Không thể đổi tên đăng nhập.';}
     finally{$('accountChangeUsernameBtn').disabled=false;}
   };
+
+  $('accountGrantTestGearBtn').onclick=async()=>{
+    const status=$('accountSettingsStatus');
+    if(!account||account.username!=='PLAYER-5UFDHF'||!cloud){status.textContent='Chỉ tài khoản PLAYER-5UFDHF đang đăng nhập mới nhận được bộ mũ này.';return;}
+    $('accountGrantTestGearBtn').disabled=true;status.textContent='Đang cấp 3 mũ thử nghiệm...';
+    try{
+      const {data,error}=await cloud.auth.getSession();if(error)throw error;
+      const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+      const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị.');
+      account=result.game_state;account.username='PLAYER-5UFDHF';persist();
+      status.textContent='Đã thêm 3 mũ xám, xanh và vàng vào rương đồ. Mở Nhân vật để kiểm tra.';
+    }catch(e){status.textContent=e.message||'Không thể cấp trang bị thử nghiệm.';}
+    finally{$('accountGrantTestGearBtn').disabled=false;}
+  };
+
   $('accountChangePasswordBtn').onclick=async()=>{
     const password=$('accountNewPassword').value,confirm=$('accountConfirmPassword').value,status=$('accountSettingsStatus');
     if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
