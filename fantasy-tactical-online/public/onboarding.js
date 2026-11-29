@@ -225,6 +225,30 @@
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
+  async function claimTestGold(){
+    const button=$('shopTestGoldBtn'),status=$('shopTestGoldStatus');
+    if(!account||!cloud){if(status)status.textContent='Không tìm thấy phiên đăng nhập.';return;}
+    if(button)button.disabled=true;
+    if(status)status.textContent='Đang cấp 1.000 vàng...';
+    try{
+      const refreshed=await cloud.auth.refreshSession();
+      if(refreshed.error)throw new Error('Không thể làm mới phiên đăng nhập: '+refreshed.error.message);
+      const token=refreshed.data.session?.access_token;
+      if(!token)throw new Error('Không lấy được phiên đăng nhập. Hãy đăng nhập lại.');
+      const response=await fetch('/api/account/test-gold',{method:'POST',headers:{Authorization:'Bearer '+token}});
+      const result=await response.json();
+      if(!response.ok)throw new Error(result.error||'Không thể cấp vàng thử nghiệm.');
+      account=result.game_state;
+      persist();
+      renderShop();
+      if(status)status.textContent='Đã cộng 1.000 vàng. Số dư hiện tại: '+money(account.gold)+'.';
+      if(button)button.textContent='Đã nhận vàng test';
+    }catch(error){
+      if(status)status.textContent=error.message||'Không thể cấp vàng thử nghiệm.';
+      if(button)button.disabled=false;
+    }
+  }
+  $('shopTestGoldBtn')?.addEventListener('click',claimTestGold);
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
   function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
