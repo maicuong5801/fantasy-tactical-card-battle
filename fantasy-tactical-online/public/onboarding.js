@@ -115,7 +115,7 @@
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
-    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot])&&!inv.length;$('shopContinueBtn').textContent=account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
+    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
     const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
