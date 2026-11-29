@@ -29,6 +29,13 @@ begin
     from public.game_accounts where user_id = p_user_id for update;
   if not found then raise exception 'game account not found'; end if;
 
+  -- The game chest is limited to three unequipped items. Check capacity before
+  -- recording the claim so a full chest never consumes or loses the attachment.
+  if jsonb_array_length(case when jsonb_typeof(v_state->'inventory') = 'array' then v_state->'inventory' else '[]'::jsonb end)
+     + jsonb_array_length(v_items) > 3 then
+    raise exception 'inventory full';
+  end if;
+
   insert into public.game_mail_claims(user_id, mail_id)
     values (p_user_id, p_mail_id)
     on conflict (user_id, mail_id) do nothing;
