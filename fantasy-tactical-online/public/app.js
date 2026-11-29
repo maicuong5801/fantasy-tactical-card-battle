@@ -50,6 +50,7 @@ async function playBattleVisual(action){
   setFighterHp(target,action.hpBefore);
   const art=target.querySelector('.character-art');
   if(action.blockedByDef){
+   if(art&&!art.classList.contains('guard-active')){art.classList.add('guard-active');await wait(180);}
    window.GameAudio?.play('clang');
    if(art){art.classList.remove('fx-blocked-slash');void art.offsetWidth;art.classList.add('fx-blocked-slash');}
    target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
