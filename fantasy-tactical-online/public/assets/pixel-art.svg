@@ -33,7 +33,7 @@
 <path fill="#d9b56d" d="M56 78L63 85 70 78 74 104H52Z"/>
 <path fill="url(#steel)" d="M40 78L49 76 54 87 45 94 36 88Z M78 87L84 76 92 79 96 89 86 95Z"/>
 
-</g><g transform="translate(0 0)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round"><path fill="#28445e" d="M45 101H61L59 117H43Z M66 101H82L85 117H68Z"/><path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/><path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/></g></symbol>
+</g></symbol>
 <!-- ELF -->
 <symbol id="elf" viewBox="0 0 128 128">
 <g transform="translate(0 -5)" filter="url(#shadow)" stroke="#26382e" stroke-width="2.2" stroke-linejoin="round">
