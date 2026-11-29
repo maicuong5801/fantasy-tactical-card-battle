@@ -754,3 +754,12 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .mail-rewards{font-size:10px;color:#a9c8ad;margin:10px 0}
 .mail-status{font:9px var(--mono);color:#9fc5a3}
 .mail-claim-btn{margin-top:10px}
+
+/* Character equipment overlays: each layer follows the equipped slot and rarity. */
+.gear-overlay-item{pointer-events:none;transition:filter .18s ease}
+.gear-overlay-item.rarity-gray{filter:drop-shadow(0 0 2px #d7e0e4aa) drop-shadow(0 1px 2px #111)}
+.gear-overlay-item.rarity-blue{filter:drop-shadow(0 0 3px #55baff) drop-shadow(0 0 7px #238be8aa) drop-shadow(0 1px 2px #111)}
+.gear-overlay-item.rarity-gold{filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 8px #e7ad2dcc) drop-shadow(0 1px 2px #111)}
+.gear-overlay-item.rarity-red{filter:drop-shadow(0 0 3px #ff9b9b) drop-shadow(0 0 8px #ed3434ee) drop-shadow(0 0 13px #b51f1f99)}
+.character-profile-art .character-equipped-avatar{display:block;width:100%;height:100%;overflow:visible;image-rendering:pixelated}
+.character-art .race-sprite{position:relative;z-index:1}
