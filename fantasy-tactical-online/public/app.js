@@ -70,8 +70,7 @@ function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&l
 function renderGame(){
  const me=state.players.find(p=>p.id===playerId);
  $('gameRoomCode').textContent=state.practice?'ĐẤU TẬP':state.code;
- $('roundTitle').textContent=state.practice?(state.phase==='finished'?'Đấu tập hoàn tất':`Đấu tập · Vòng ${state.round}`):$('roundTitle').textContent;
- $('roundTitle').textContent=state.phase==='finished'?'Trận đấu kết thúc':state.phase.startsWith('equipment-')?'Chuẩn bị trang bị':`Vòng ${state.round}`;
+ $('roundTitle').textContent=state.practice?(state.phase==='finished'?'Đấu tập hoàn tất':state.phase.startsWith('equipment-')?'Đấu tập · Chuẩn bị trang bị':`Đấu tập · Vòng ${state.round}`):state.phase==='finished'?'Trận đấu kết thúc':state.phase.startsWith('equipment-')?'Chuẩn bị trang bị':`Vòng ${state.round}`;
  $('phasePill').textContent=({ 'equipment-exchange':'ĐỔI VŨ KHÍ','equipment-choose':'CHỌN TRANG BỊ','equipment-pick':'ĐỐI THỦ CHỌN','equipment-arrange':'SẮP XẾP TRANG BỊ',planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT','round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';
  $('surrenderBtn').classList.toggle('hidden',state.phase.startsWith('equipment-')||state.phase==='finished'||!me?.alive);
  $('surrenderBtn').disabled=!!me?.surrendered;$('surrenderBtn').textContent=me?.surrendered?'Đã bỏ phiếu':'Đầu hàng';
