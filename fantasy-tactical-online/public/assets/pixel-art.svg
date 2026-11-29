@@ -10,7 +10,7 @@
 </defs>
 <!-- HUMAN -->
 <symbol id="human" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round">
+<g transform="translate(0 -5)" filter="url(#shadow)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round">
 <!-- hair and face -->
 <path fill="#55342c" d="M39 39Q29 10 61 9Q94 8 91 42L85 56H40Z"/>
 <path fill="#f1c79f" d="M42 27Q48 17 65 18Q83 18 87 34L82 60Q76 72 63 72Q47 71 41 58Z"/>
@@ -32,10 +32,10 @@
 <path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/>
 <path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/>
 <path fill="url(#gold)" d="M56 78L63 85 70 78 74 83 63 96 52 83Z"/>
-</g></symbol>
+</g><g transform="translate(0 0)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round"><path fill="#28445e" d="M45 101H61L59 117H43Z M66 101H82L85 117H68Z"/><path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/><path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/></g></symbol>
 <!-- ELF -->
 <symbol id="elf" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#26382e" stroke-width="2.2" stroke-linejoin="round">
+<g transform="translate(0 -5)" filter="url(#shadow)" stroke="#26382e" stroke-width="2.2" stroke-linejoin="round">
 <!-- long pointed ears -->
 <path fill="#d9b47b" d="M42 34L2 9 25 59 45 54Z M84 34L126 8 102 60 82 54Z"/>
 <path fill="#f1d6aa" d="M8 17L25 49 17 37Z M120 16L102 50 110 36Z" stroke="none"/>
@@ -59,10 +59,10 @@
 <path fill="#b8d39b" d="M39 117H59L60 125H34L35 121Z M68 117H90L97 125H68Z"/>
 <!-- leaf bracers -->
 <path fill="#a4ca8d" d="M14 57Q18 49 23 54L28 91 19 94Z M105 55Q111 49 115 56L109 94 100 91Z"/>
-</g></symbol>
+</g><g stroke="#26382e" stroke-width="2.2" stroke-linejoin="round"><path fill="#527b54" d="M44 101H61L59 117H43Z M66 101H83L85 117H68Z"/><path fill="#704d37" d="M42 113H59L58 120H38L38 117Z M68 113H86L92 120H68Z"/><path fill="#b8d39b" d="M39 117H59L60 125H34L35 121Z M68 117H90L97 125H68Z"/></g></symbol>
 <!-- DWARF -->
 <symbol id="dwarf" viewBox="0 0 128 128">
-<g transform="translate(0 10) scale(1 .9)" filter="url(#shadow)" stroke="#382b25" stroke-width="2.5" stroke-linejoin="round">
+<g transform="translate(0 5) scale(1 .9)" filter="url(#shadow)" stroke="#382b25" stroke-width="2.5" stroke-linejoin="round">
 <!-- broad head and beard -->
 <path fill="#79462f" d="M35 34Q29 8 62 8Q93 8 91 38L84 54H38Z"/>
 <path fill="#e5b583" d="M41 25Q46 15 64 16Q82 16 86 31L82 53Q76 64 63 64Q47 63 41 51Z"/>
@@ -83,7 +83,7 @@
 <path fill="#8d5736" d="M40 111H60L59 120H34L35 116Z M68 111H87L94 120H68Z"/>
 <path fill="url(#steel)" d="M35 117H60L61 125H30L31 121Z M68 117H91L98 125H68Z"/>
 <path fill="url(#gold)" d="M56 72L62 67 69 72 62 84Z"/>
-</g></symbol>
+</g><g stroke="#382b25" stroke-width="2.5" stroke-linejoin="round"><path fill="#59636a" d="M43 100H61L59 114H42Z M66 100H84L86 114H68Z"/><path fill="#8d5736" d="M40 111H60L59 120H34L35 116Z M68 111H87L94 120H68Z"/><path fill="url(#steel)" d="M35 117H60L61 125H30L31 121Z M68 117H91L98 125H68Z"/></g></symbol>
 <!-- ORC -->
 <symbol id="orc" viewBox="0 0 128 128">
 <g transform="translate(-2 0) scale(1.04 1)" filter="url(#shadow)" stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round">
@@ -108,10 +108,10 @@
 <path fill="#52624c" d="M37 114H60L59 121H31L32 117Z M68 114H91L99 121H68Z"/>
 <path fill="#d3bd87" d="M35 118H60L61 126H28L29 122Z M68 118H94L101 126H68Z"/>
 <path fill="none" stroke="#b7d18a" stroke-width="3" d="M45 31Q62 23 82 31"/>
-</g></symbol>
+</g><g stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round"><path fill="#52624c" d="M40 102H61L59 117H39Z M66 102H87L90 117H68Z"/><path fill="#52624c" d="M37 114H60L59 121H31L32 117Z M68 114H91L99 121H68Z"/><path fill="#d3bd87" d="M35 118H60L61 126H28L29 122Z M68 118H94L101 126H68Z"/></g></symbol>
 <!-- DEMON -->
 <symbol id="demon" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#392849" stroke-width="2.4" stroke-linejoin="round">
+<g transform="translate(0 -5)" filter="url(#shadow)" stroke="#392849" stroke-width="2.4" stroke-linejoin="round">
 <!-- curved horns and wing silhouettes -->
 <path fill="#4b285e" d="M43 27Q27 20 25 2Q39 9 52 23L55 34Z M84 27Q101 20 103 2Q89 9 76 23L73 34Z"/>
 <path fill="#382344" d="M42 72Q17 46 8 58Q12 81 38 93L48 86Z M85 72Q111 46 120 58Q116 81 90 93L80 86Z"/>
@@ -121,7 +121,7 @@
 <path fill="#57305f" d="M39 30Q40 7 63 9Q89 8 91 34L81 28 73 21 54 25 44 39Z"/>
 <path fill="#fff0ff" d="M46 40L60 37 58 47 46 48Z M67 37L81 40 80 48 68 47Z" stroke="none"/>
 <path fill="#d97aff" d="M50 41L57 40 56 46 50 46Z M70 40L77 41 76 46 70 46Z" stroke="none"/>
-<path fill="#3e2a54" d="M56 57L63 61 70 57" fill="none" stroke-width="2.5"/>
+<path d="M56 57L63 61 70 57" fill="none" stroke="#3e2a54" stroke-width="2.5"/>
 <path fill="#d6a0d8" d="M56 66H70V77H56Z"/>
 <!-- arms -->
 <path fill="#6c4384" d="M43 71L31 75 21 96 30 103 46 86Z M83 71L95 75 106 96 97 103 80 86Z"/>
@@ -135,10 +135,10 @@
 <path fill="#4a315b" d="M40 114H60L59 121H34L35 117Z M68 114H88L95 121H68Z"/>
 <path fill="#e8b5ff" d="M36 118H60L61 126H31L32 122Z M68 118H91L98 126H68Z"/>
 <path fill="none" stroke="#dba4ff" stroke-width="3" d="M18 68Q31 80 39 85 M110 68Q97 80 89 85"/>
-</g></symbol>
+</g><g stroke="#392849" stroke-width="2.4" stroke-linejoin="round"><path fill="#4a315b" d="M43 101H61L59 117H41Z M66 101H84L86 117H68Z"/><path fill="#4a315b" d="M40 114H60L59 121H34L35 117Z M68 114H88L95 121H68Z"/><path fill="#e8b5ff" d="M36 118H60L61 126H31L32 122Z M68 118H91L98 126H68Z"/></g></symbol>
 <!-- DRAGON -->
 <symbol id="dragon" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#24434a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<g transform="translate(0 -5)" filter="url(#shadow)" stroke="#24434a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
 <!-- large wings behind full body -->
 <path fill="#347b7e" stroke-width="3" d="M42 69Q23 39 5 48L16 70 4 83 31 88 42 103Z M86 69Q105 39 123 48L112 70 124 83 97 88 86 103Z"/>
 <path fill="none" stroke="#a5d8c8" stroke-width="2.5" d="M11 54L34 79 17 78 M117 54L94 79 111 78"/>
@@ -167,7 +167,7 @@
 <!-- tail curls behind right leg -->
 <path fill="#4b8586" d="M88 95Q109 90 119 105Q123 114 112 119Q105 110 94 124L86 115Z"/>
 <path fill="none" stroke="#b5e2ca" stroke-width="2.4" d="M98 101Q108 100 113 108"/>
-</g></symbol>
+</g><g stroke="#24434a" stroke-width="2.6" stroke-linejoin="round"><path fill="#2d606b" d="M42 100H61L59 116H40Z M66 100H86L88 116H68Z"/><path fill="#3a6870" d="M39 113H60L59 121H32L33 117Z M68 113H89L96 121H68Z"/><path fill="#e0c77d" d="M35 118H60L61 126H29L30 122Z M68 118H94L101 126H68Z"/></g></symbol>
 <!-- action emblems -->
 <symbol id="atk" viewBox="0 0 64 64">
 <g stroke-linejoin="round" stroke-linecap="round">
