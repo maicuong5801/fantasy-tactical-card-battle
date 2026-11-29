@@ -3,9 +3,9 @@ let ctx=null,master=null,musicGain=null,sfxGain=null,enabled=true,musicOn=true,b
 const BPM=112,BEAT=60/BPM;
 const melody=[0,7,12,7, 3,10,7,14, 12,7,3,10, 5,2,7,0, 0,7,15,12, 10,7,3,14, 12,10,7,3, 2,5,7,0];
 const bass=[0,0,7,0, 5,5,12,5, 3,3,10,3, 7,7,14,7];
-// Original playful retro battle theme: quick square-wave hooks, bouncing bass and cheeky chromatic turns.
-const battleMelody=[0,7,12,10, 7,3,5,10, 12,15,14,10, 7,5,3,7, 0,7,14,12, 10,7,3,5, 7,10,15,14, 12,10,7,3];
-const battleBass=[0,0,3,0, 5,5,7,5, 3,3,10,3, 7,7,5,7];
+// Original composition "Pocket-sized Showdown": newly written melody, not a transcription of the reference track.
+const battleMelody=[0,4,7,11, 9,7,4,2, 0,4,9,12, 11,9,7,4, 2,7,9,14, 12,9,7,5, 4,7,11,14, 12,11,7,2];
+const battleBass=[0,0,5,0, 7,7,2,7, 5,5,9,5, 2,2,7,2];
 function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();musicGain=ctx.createGain();sfxGain=ctx.createGain();musicGain.gain.value=.28*musicVolume*(battleMode?1.5:1);sfxGain.gain.value=.72*sfxVolume;musicGain.connect(master);sfxGain.connect(master);master.gain.value=enabled?masterVolume:0;master.connect(ctx.destination);}
 function tone(freq,time,duration,type='sine',volume=.1,attack=.02,release=.2,dest=sfxGain,detune=0){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,time);o.detune.value=detune;g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(volume,time+attack);g.gain.exponentialRampToValueAtTime(.0001,time+duration+release);o.connect(g);g.connect(dest);o.start(time);o.stop(time+duration+release+.03);return o;}
 function noise(time,duration,volume,filterFreq=1400){const n=Math.floor(ctx.sampleRate*duration),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filterFreq;g.gain.setValueAtTime(volume,time);g.gain.exponentialRampToValueAtTime(.0001,time+duration);src.connect(f);f.connect(g);g.connect(sfxGain);src.start(time);}
@@ -24,29 +24,29 @@ function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.curre
  nextStep+=BEAT/2;step++;
  }}
 function scheduleBattleStep(s,beat,t){
- const n=battleMelody[s],root=392,frequency=root*Math.pow(2,n/12);
- // Fast, bright square lead with short call-and-response accents.
- if(s%8!==7&&s%8!==3){
-  tone(frequency,t,.105,'square',s%8===0?.095:.068,.003,.075,musicGain);
-  if(s%4===0)tone(frequency*2,t+.012,.075,'triangle',.032,.002,.07,musicGain,4);
+ const n=battleMelody[s],root=440,frequency=root*Math.pow(2,n/12);
+ // A bright, playful 8-bit lead with a syncopated answer phrase.
+ if(s%8!==6&&s%8!==7){
+  tone(frequency,t,.085,'square',s%8===0?.105:.074,.002,.065,musicGain);
+  if(s%4===0)tone(frequency*1.5,t+.018,.055,'triangle',.026,.002,.06,musicGain,6);
  }
- if(s%8===3||s%8===7){
-  const reply=battleMelody[(s+5)%32];
-  tone(root*Math.pow(2,reply/12)*.5,t,.09,'triangle',.052,.002,.09,musicGain);
+ if(s%8===6||s%8===7){
+  const reply=battleMelody[(s+9)%32];
+  tone(330*Math.pow(2,reply/12),t,.075,'triangle',.045,.002,.075,musicGain);
  }
- // Bouncy low-end pulse, with octave jumps to keep it mischievous.
+ // Alternating bass roots and off-beat low pulses give the loop a game-console bounce.
  if(beat===0||beat===4){
-  const b=battleBass[s%16],f=98*Math.pow(2,b/12);
-  tone(f,t,.14,'triangle',.105,.003,.11,musicGain);
-  tone(f*2,t+.012,.07,'square',.027,.002,.07,musicGain);
+  const b=battleBass[s%16],f=110*Math.pow(2,b/12);
+  tone(f,t,.13,'triangle',.115,.002,.105,musicGain);
+  tone(f*2,t+.018,.055,'square',.032,.001,.055,musicGain);
  }
  if(beat===2||beat===6){
-  const b=battleBass[(s+2)%16],f=82.4*Math.pow(2,b/12);
-  tone(f,t,.095,'triangle',.075,.002,.09,musicGain);
+  const b=battleBass[(s+3)%16],f=82.4*Math.pow(2,b/12);
+  tone(f,t,.085,'triangle',.072,.002,.075,musicGain);
  }
- // Light 8-bit percussion; leaves attack/defence sound effects audible.
- if(beat===2||beat===6){noise(t,.035,.012,2400);tone(185,t,.025,'square',.018,.001,.04,musicGain);}
- if(beat===0){tone(62,t,.045,'sine',.045,.002,.06,musicGain);}
+ // Tiny 8-bit ticks and kick accents; keep combat sound effects clear.
+ if(beat===2||beat===6){noise(t,.028,.01,2600);tone(196,t,.022,'square',.016,.001,.035,musicGain);}
+ if(beat===0){tone(55,t,.04,'sine',.05,.001,.05,musicGain);}
 }
 function wake(){init();if(!ctx)return;ctx.resume();startMusic();}
 function play(type){if(!enabled)return;wake();if(!ctx)return;const t=ctx.currentTime+.005;
