@@ -936,13 +936,40 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 @media(max-width:520px){.pokemon-battlefield .dummy-fighter .dummy-sprite{max-width:112px;max-height:112px}}
 
 
-/* Align each grass pad with the feet of the fighter and practice dummy. */
+
+/* Pixel-art grass pads: lower by another 10px and use the character sprite's bold outlines. */
 .pokemon-battlefield .fighter.character-card .character-art:before{
   top:auto!important;
-  bottom:-5px!important;
+  bottom:-15px!important;
+  width:82%;
+  height:38px;
+  border:2px solid #26382e;
+  border-radius:50%;
+  background-color:#527b45;
+  background-image:
+    radial-gradient(ellipse at 50% 28%,#a5d58d 0 18%,transparent 19%),
+    repeating-linear-gradient(0deg,#6f9b55 0 5px,#527b45 5px 10px);
+  box-shadow:0 3px 0 #26382e;
+}
+.pokemon-battlefield .fighter.character-card .character-art:after{
+  display:block!important;
+  content:"";
+  position:absolute;
+  z-index:2;
+  left:50%;
+  bottom:-17px;
+  transform:translateX(-50%);
+  width:86%;
+  height:28px;
+  pointer-events:none;
+  background:
+    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#8fbd68 49% 59%,transparent 60%) 2% 100%/18px 25px no-repeat,
+    linear-gradient(108deg,transparent 0 43%,#26382e 44% 48%,#a5d58d 49% 59%,transparent 60%) 18% 100%/18px 23px no-repeat,
+    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#6f9b55 49% 59%,transparent 60%) 34% 100%/18px 20px no-repeat,
+    linear-gradient(108deg,transparent 0 43%,#26382e 44% 48%,#a5d58d 49% 59%,transparent 60%) 64% 100%/18px 22px no-repeat,
+    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#8fbd68 49% 59%,transparent 60%) 82% 100%/18px 25px no-repeat;
 }
 @media(max-width:850px){
-  .pokemon-battlefield .fighter.character-card .character-art:before{
-    bottom:-8px!important;
-  }
+  .pokemon-battlefield .fighter.character-card .character-art:before{bottom:-18px!important}
+  .pokemon-battlefield .fighter.character-card .character-art:after{bottom:-20px}
 }
