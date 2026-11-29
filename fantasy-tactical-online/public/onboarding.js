@@ -193,11 +193,16 @@
     return '<div class="character-gear-card gear-icon-only rarity-'+rarity+' shop-gear-frame"><div class="equipment-catalog-art rarity-'+rarity+'"><svg class="action-illustration equipment-illustration" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="/assets/pixel-art.svg?v=gear-icons-03#'+art+'"></use></svg></div></div>';
   }
   function renderShop(){
+    if(!account)throw new Error('Dữ liệu tài khoản chưa tải xong.');
+    account.gold=Number.isFinite(Number(account.gold))?Number(account.gold):100;
+    account.equipped=account.equipped&&typeof account.equipped==='object'?account.equipped:{};
+    account.inventory=Array.isArray(account.inventory)?account.inventory:[];
+    account.inventory.forEach(item=>{if(!Array.isArray(item.lines))item.lines=[];});
     $('shopBackBtn')?.classList.toggle('hidden',shopContext!=='hub');
     $('shopGold').textContent=money(account.gold);
-    const eq=account.equipped||{},inv=account.inventory||[];
-    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
-    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+item.name+'</b><small>'+item.mainStat+' +'+item.mainValue+' · '+item.tierName+'</small><div class="item-lines">'+item.lines.map((l,n)=>'<span class="'+l.kind+'" title="'+l.desc.replace(/"/g,'&quot;')+'">'+l.name+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+item.id+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
+    const eq=account.equipped,inv=account.inventory;
+    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?.name||'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
+    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+String(item.name||'Trang bị')+'</b><small>'+String(item.mainStat||'')+' +'+Number(item.mainValue||0)+' · '+String(item.tierName||item.tier||'')+'</small><div class="item-lines">'+item.lines.map((l,n)=>'<span class="'+String(l.kind||'')+'" title="'+String(l.desc||'').replace(/"/g,'&quot;')+'">'+String(l.name||'Thuộc tính')+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+item.id+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor((Number(item.price)||0)/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
@@ -250,7 +255,7 @@
   }
   $('shopTestGoldBtn')?.addEventListener('click',claimTestGold);
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
-  function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
+  function openHubShop(){shopContext='hub';try{renderShop();show('shopScreen');}catch(error){console.error('Shop open failed:',error);toast('Không mở được Shop: '+(error.message||'Lỗi dữ liệu'));}}
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
     if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
