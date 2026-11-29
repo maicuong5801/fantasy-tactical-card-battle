@@ -69,6 +69,8 @@ router.post('/mail/:id/claim', async (req, res) => {
     const result = await rpc.json().catch(() => ({}));
     if (!rpc.ok) {
       console.error('Mailbox claim RPC failed:', result);
+      const detail = String(result.message || result.details || result.hint || '');
+      if (/inventory full/i.test(detail)) return res.status(409).json({ error: 'Rương đồ đã đầy. Hãy trang bị hoặc bán bớt đồ rồi nhận thư lại.' });
       throw new Error('Không thể nhận thư. Hãy kiểm tra đã chạy SQL cài đặt hộp thư trên Supabase.');
     }
     if (result.claimed === false) return res.status(409).json({ error: 'Thư này đã được nhận trước đó.' });
