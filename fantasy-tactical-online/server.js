@@ -54,26 +54,55 @@ app.post('/api/account/username', async (req, res) => {
 app.post('/api/account/test-gear', async (req, res) => {
   try {
     const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
-    const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['\"]|['\"]$/g, '');
+    const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
     if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp trang bị thử nghiệm.' });
-    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
-    const verifiedBody = await verified.json().catch(() => ({}));
-    const user = verifiedBody;
+    const user = await verified.json().catch(() => ({}));
     if (!verified.ok || !user.id) {
-      console.error('Supabase test-gear token verification failed:', verified.status, verifiedBody);
-      const detail = verifiedBody.msg || verifiedBody.message || verifiedBody.error_description || verifiedBody.error || 'Không có thông tin chi tiết từ Supabase.';
+      console.error('Supabase test-gear token verification failed:', verified.status, user);
+      const detail = user.msg || user.message || user.error_description || user.error || 'Không có thông tin chi tiết từ Supabase.';
       return res.status(401).json({ error: 'Supabase từ chối phiên đăng nhập (HTTP ' + verified.status + '): ' + String(detail).slice(0, 240) });
     }
-    const username = String(user.user_metadata?.username || user.email || '').split('@')[0].toUpperCase();
-    if (username !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói trang bị này chỉ dành cho PLAYER-5UFDHF.' });
     const headers = { apikey: serviceKey, 'Content-Type': 'application/json' };
     const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,username,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
     if (!query.ok) throw new Error('Không đọc được dữ liệu tài khoản: ' + await query.text());
     const rows = await query.json();
-    if (!rows.length || rows[0].username !== 'PLAYER-5UFDHF') return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của PLAYER-5UFDHF.' });
+    if (!rows.length) return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của tài khoản.' });
     const state = rows[0].game_state || {};
+
+    // One-time repair for the already-issued test helmets: add their missing secondary affixes.
+    if (state.testHelmetPackV1 && !state.testHelmetPackV2) {
+      const affixes = {
+        gray: [
+          { kind: 'buff', name: 'đố anh bắt được em', desc: 'SPD +2.', code: 'speed', value: 2 },
+          { kind: 'debuff', name: 'vl th què', desc: 'SPD -1.', code: 'limp', value: -1 }
+        ],
+        blue: [
+          { kind: 'buff', name: 'vl ông nhìn máu tôi này', desc: 'HP +5.', code: 'health', value: 5 },
+          { kind: 'debuff', name: 'tôi bị ngoo', desc: 'ATK -1.', code: 'confused', value: -1 }
+        ],
+        gold: [
+          { kind: 'buff', name: 'vl ông nhìn máu tôi này', desc: 'HP +5.', code: 'health', value: 5 },
+          { kind: 'buff', name: 'đố anh bắt được em', desc: 'SPD +2.', code: 'speed', value: 2 }
+        ]
+      };
+      for (const item of (Array.isArray(state.inventory) ? state.inventory : [])) {
+        if (item.testItem && item.type === 'helmet' && affixes[item.tier]) item.lines = affixes[item.tier].map(line => ({ ...line }));
+      }
+      state.testHelmetPackV2 = true;
+      const repaired = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
+        method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({ game_state: state, updated_at: new Date().toISOString() })
+      });
+      if (!repaired.ok) throw new Error('Không lưu được chỉ số phụ: ' + await repaired.text());
+      return res.json({ ok: true, repaired: true, game_state: state });
+    }
+    if (state.testHelmetPackV2) return res.status(409).json({ error: 'Chỉ số phụ của bộ mũ thử nghiệm đã được cập nhật.' });
+
+    const username = String(user.user_metadata?.username || rows[0].username || user.email || '').split('@')[0].toUpperCase();
+    if (username !== 'PLAYER-5UFDHF' || rows[0].username !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói trang bị này chỉ dành cho tài khoản thử nghiệm ban đầu.' });
     if (state.testHelmetPackV1) return res.status(409).json({ error: 'Tài khoản này đã nhận bộ mũ thử nghiệm.' });
     const now = Date.now();
     const helmets = [
