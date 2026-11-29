@@ -239,24 +239,34 @@
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
+  let testGoldGrantInFlight=false;
   async function grantTestGoldAutomatically(){
-    if(!account||account.username!=='PLAYER-5UFDHF'||account.testGoldGrantV1||!cloud)return;
+    if(!account||String(account.username||'').toUpperCase()!=='PLAYER-5UFDHF'||testGoldGrantInFlight||!cloud)return;
+    testGoldGrantInFlight=true;
     try{
+      // Flush any older client save first, so it cannot overwrite the server-side grant.
+      await saveQueue;
       const sessionResult=await cloud.auth.getSession();
       if(sessionResult.error)throw sessionResult.error;
       const token=sessionResult.data.session?.access_token;
-      if(!token)return;
+      if(!token)throw new Error('Phiên đăng nhập hết hạn. Hãy đăng nhập lại để nhận vàng.');
       const response=await fetch('/api/account/test-gold',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();
-      if(response.status===409){account.testGoldGrantV1=true;persist();return;}
       if(!response.ok)throw new Error(result.error||'Không thể cộng vàng thử nghiệm.');
-      account=result.game_state;
-      persist();
-      console.info('Đã tự động cộng 1.000 vàng cho PLAYER-5UFDHF.');
-    }catch(error){console.error('Automatic test gold grant failed:',error);}
+      account={...result.game_state,username:'PLAYER-5UFDHF'};
+      save();
+      await cloudSave();
+      const gold=$('shopGold');if(gold)gold.textContent=money(account.gold);
+      console.info(result.alreadyGranted?'Đã đồng bộ số vàng đã cấp trước đó.':'Đã cộng 1.000 vàng cho PLAYER-5UFDHF.');
+      const status=$('accountSettingsStatus');if(status)status.textContent=result.alreadyGranted?'Gói vàng thử nghiệm đã được nhận trước đó.':'Đã cộng 1.000 vàng thử nghiệm.';
+    }catch(error){
+      console.error('Automatic test gold grant failed:',error);
+      const status=$('accountSettingsStatus');if(status)status.textContent='Lỗi nhận vàng thử nghiệm: '+(error.message||'Không xác định');
+    }finally{testGoldGrantInFlight=false;}
   }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
   function openHubShop(){
+    grantTestGoldAutomatically();
     shopContext='hub';
     $('homeView')?.classList.add('hidden');
     $('mainMenuPanel')?.classList.add('hidden');
