@@ -1051,3 +1051,8 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .character-art.fx-blocked-slash .battle-slash{
   height:14px;background:#e4f7ff;filter:drop-shadow(1px 1px 0 #234d68);
 }
+
+
+/* Slow combat slash animations to twice their previous duration for visibility. */
+.character-art.fx-normal-slash .battle-slash{animation-duration:.88s}
+.character-art.fx-blocked-slash .battle-slash{animation-duration:.84s}
