@@ -984,3 +984,20 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 @media(max-width:760px){
   .pokemon-battlefield .fighter.character-card .fighter-name{top:-21px!important;max-width:120px}
 }
+
+
+/* Per-character HP panels beneath every battlefield sprite. */
+.pokemon-battlefield>.own-battle-hud{display:none!important}
+.pokemon-battlefield .fighter.character-card .fighter-hp-panel{
+  position:relative;z-index:3;width:min(88%,190px);margin:7px auto 2px;padding:5px 8px;
+  border:1px solid #d6c18b;border-radius:4px;
+  background:linear-gradient(135deg,#263d35f2,#111e1bf5);
+  box-shadow:0 3px 0 #15231c,0 5px 10px #0006;
+}
+.pokemon-battlefield .fighter-hp-label{display:flex;align-items:center;justify-content:space-between;color:#e6e0c9;font:800 9px var(--mono)}
+.pokemon-battlefield .fighter-hp-label b{color:#f4e6be}
+.pokemon-battlefield .fighter-hp-track{height:7px;margin-top:4px;padding:1px;border:1px solid #d0c18c;background:#151b19;border-radius:7px;overflow:hidden}
+.pokemon-battlefield .fighter-hp-track span{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#9acb65,#d4db78);transition:width .25s}
+.pokemon-battlefield .dummy-fighter .fighter-hp-panel{border-color:#9e865c;background:linear-gradient(135deg,#493b29f2,#211b15f5)}
+.pokemon-battlefield .dummy-fighter .fighter-hp-track span{background:linear-gradient(90deg,#b5a16b,#e0c987)}
+@media(max-width:520px){.pokemon-battlefield .fighter.character-card .fighter-hp-panel{width:94%;margin-top:5px;padding:4px 5px}.pokemon-battlefield .fighter-hp-label{font-size:8px}.pokemon-battlefield .fighter-hp-track{height:6px}}
