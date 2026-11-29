@@ -58,6 +58,7 @@
     account=found;localStorage.setItem(SESSION,username);enterAccount();
   }
   function enterAccount(){
+    account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;persist();
     $('accountError').textContent='';
     if(!account.warrior){show('rouletteScreen');return;}
     chosenRace=account.warrior.race;
