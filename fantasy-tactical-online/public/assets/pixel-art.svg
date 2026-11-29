@@ -86,7 +86,7 @@
 </g><g stroke="#382b25" stroke-width="2.5" stroke-linejoin="round"><path fill="#59636a" d="M43 100H61L59 114H42Z M66 100H84L86 114H68Z"/><path fill="#8d5736" d="M40 111H60L59 120H34L35 116Z M68 111H87L94 120H68Z"/><path fill="url(#steel)" d="M35 117H60L61 125H30L31 121Z M68 117H91L98 125H68Z"/></g></symbol>
 <!-- ORC -->
 <symbol id="orc" viewBox="0 0 128 128">
-<g transform="translate(-2 0) scale(1.04 1)" filter="url(#shadow)" stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round">
+<g transform="translate(-2 -5) scale(1.04 1)" filter="url(#shadow)" stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round">
 <!-- broad ears, heavy brow -->
 <path fill="#56874d" d="M37 30L19 19 27 52 44 49Z M84 30L103 19 96 52 79 49Z"/>
 <path fill="#83b96f" d="M38 26Q42 9 64 10Q88 10 92 30L85 58Q78 73 63 73Q45 71 39 57Z"/>
