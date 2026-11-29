@@ -1056,3 +1056,23 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 /* Slow combat slash animations to twice their previous duration for visibility. */
 .character-art.fx-normal-slash .battle-slash{animation-duration:.88s}
 .character-art.fx-blocked-slash .battle-slash{animation-duration:.84s}
+
+
+/* Chunkier character-style pixel sword slash */
+.character-art .battle-slash{
+  /* Preserve the current reach; make the blade mark broad and blocky like the character pixel art. */
+  left:-12%;width:124%;height:32px;top:40%;
+  border-radius:0;
+  background:#f5e4b2;
+  clip-path:polygon(0 72%,7% 48%,19% 43%,29% 20%,41% 25%,53% 7%,65% 14%,79% 0,73% 35%,63% 43%,51% 66%,39% 59%,27% 88%,15% 80%,6% 100%);
+  filter:drop-shadow(2px 2px 0 #56392f) drop-shadow(-1px -1px 0 #56392f);
+  image-rendering:pixelated;
+}
+.character-art.fx-normal-slash .battle-slash{
+  height:34px;background:#ffe6b0;
+  filter:drop-shadow(2px 2px 0 #56392f) drop-shadow(-1px -1px 0 #56392f);
+}
+.character-art.fx-blocked-slash .battle-slash{
+  height:30px;background:#dff4ff;
+  filter:drop-shadow(2px 2px 0 #234d68) drop-shadow(-1px -1px 0 #234d68);
+}
