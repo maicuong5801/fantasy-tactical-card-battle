@@ -45,7 +45,7 @@ function scheduleBattleStep(s,beat,t){
  // Continuous low-brass ostinato: four firm pulses per bar, with no silent bars.
  if(s%2===0){
   const bassLine=[0,0,7,5, 0,0,5,7][Math.floor(s/2)%8];
-  hornTone(73.42*Math.pow(2/bassLine?bassLine/12:0),t,.30,strong?.14:.105);
+  hornTone(73.42*Math.pow(2,bassLine/12),t,.30,strong?.14:.105);
  }
  // Marching low drum reinforces the forward drive without interrupting the brass.
  if(s%2===0)tone(48,t,.095,'sine',strong?.095:.07,.006,.12,musicGain);
