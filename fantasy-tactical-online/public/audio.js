@@ -10,8 +10,17 @@ function init(){if(ctx)return;const AC=window.AudioContext||window.webkitAudioCo
 function tone(freq,time,duration,type='sine',volume=.1,attack=.02,release=.2,dest=sfxGain,detune=0){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,time);o.detune.value=detune;g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(volume,time+attack);g.gain.exponentialRampToValueAtTime(.0001,time+duration+release);o.connect(g);g.connect(dest);o.start(time);o.stop(time+duration+release+.03);return o;}
 function noise(time,duration,volume,filterFreq=1400){const n=Math.floor(ctx.sampleRate*duration),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*(1-i/n);const src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();src.buffer=b;f.type='lowpass';f.frequency.value=filterFreq;g.gain.setValueAtTime(volume,time);g.gain.exponentialRampToValueAtTime(.0001,time+duration);src.connect(f);f.connect(g);g.connect(sfxGain);src.start(time);}
 function pluck(freq,time,volume=.045){tone(freq,time,.055,'square',volume,.002,.12,musicGain,-7);tone(freq*2,time+.008,.035,'triangle',volume*.48,.002,.1,musicGain,5);}
+function hornTone(freq,time,duration,volume=.1){
+ const mix=ctx.createGain(),filter=ctx.createBiquadFilter();
+ filter.type='lowpass';filter.frequency.setValueAtTime(1900,time);filter.Q.value=.7;
+ mix.gain.setValueAtTime(.0001,time);mix.gain.linearRampToValueAtTime(volume,time+.045);
+ mix.gain.setValueAtTime(volume*.82,time+Math.max(.06,duration*.62));
+ mix.gain.exponentialRampToValueAtTime(.0001,time+duration+.16);
+ filter.connect(mix);mix.connect(musicGain);
+ [0,-7].forEach((detune,i)=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(freq,time);o.detune.value=detune;o.connect(filter);o.start(time);o.stop(time+duration+.19);});
+}
 function startMusic(){if(!ctx||started)return;started=true;nextStep=ctx.currentTime+.12;step=0;timer=setInterval(scheduleMusic,70);}
-function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.22;while(nextStep<look){const s=step%32,beat=s%8,t=nextStep;if(battleMode){scheduleBattleStep(s,beat,t);nextStep+=((60/148)/2);step++;continue;}
+function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.22;while(nextStep<look){const s=step%32,beat=s%8,t=nextStep;if(battleMode){scheduleBattleStep(s,beat,t);nextStep+=((60/108)/2);step++;continue;}
  // A deliberately goofy fairground oom-pah: plucked "woodwind" melody over bouncy bass.
  if(beat===0||beat===4){const n=bass[s%16];const f=130.81*Math.pow(2,n/12);tone(f/2,t,.075,'triangle',.085,.004,.12,musicGain);tone(f/2,t+.035,.055,'square',.025,.002,.09,musicGain);tone(95,t+.015,.035,'sine',.045,.002,.08,musicGain);}
  if(beat===2||beat===6){const n=bass[(s+2)%16];tone(65.4*Math.pow(2,n/12),t,.06,'triangle',.065,.003,.1,musicGain);}
@@ -24,29 +33,22 @@ function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.curre
  nextStep+=BEAT/2;step++;
  }}
 function scheduleBattleStep(s,beat,t){
- const n=battleMelody[s],root=440,frequency=root*Math.pow(2,n/12);
- // A bright, playful 8-bit lead with a syncopated answer phrase.
- if(s%8!==6&&s%8!==7){
-  tone(frequency,t,.085,'square',s%8===0?.105:.074,.002,.065,musicGain);
-  if(s%4===0)tone(frequency*1.5,t+.018,.055,'triangle',.026,.002,.06,musicGain,6);
+ // Four-bar original brass fanfare: broad major-key intervals and long, breath-like notes.
+ const fanfare=[0,7,12,16, 14,12,7,12, 0,7,12,19, 16,14,12,7];
+ const note=fanfare[Math.floor(s/2)%16],root=293.66,frequency=root*Math.pow(2,note/12);
+ if(s%2===0){
+  const accent=(s%8===0||s%8===4);
+  hornTone(frequency,t,.25,accent?.125:.095);
+  // Lower answering brass gives the phrase a ceremonial, orchestral weight.
+  if(s%4===0)hornTone(root*.5*Math.pow(2,note/12),t,.29,.052);
  }
- if(s%8===6||s%8===7){
-  const reply=battleMelody[(s+9)%32];
-  tone(330*Math.pow(2,reply/12),t,.075,'triangle',.045,.002,.075,musicGain);
- }
- // Alternating bass roots and off-beat low pulses give the loop a game-console bounce.
+ // Deep sustained low-brass pulses anchor the fanfare like a marching battle call.
  if(beat===0||beat===4){
-  const b=battleBass[s%16],f=110*Math.pow(2,b/12);
-  tone(f,t,.13,'triangle',.115,.002,.105,musicGain);
-  tone(f*2,t+.018,.055,'square',.032,.001,.055,musicGain);
+  const bassNote=[0,0,7,0, 5,5,7,5][Math.floor(s/4)%8];
+  hornTone(73.42*Math.pow(2,bassNote/12),t,.34,.105);
  }
- if(beat===2||beat===6){
-  const b=battleBass[(s+3)%16],f=82.4*Math.pow(2,b/12);
-  tone(f,t,.085,'triangle',.072,.002,.075,musicGain);
- }
- // Tiny 8-bit ticks and kick accents; keep combat sound effects clear.
- if(beat===2||beat===6){noise(t,.028,.01,2600);tone(196,t,.022,'square',.016,.001,.035,musicGain);}
- if(beat===0){tone(55,t,.04,'sine',.05,.001,.05,musicGain);}
+ // A restrained low thump marks the march without turning the track into electronic percussion.
+ if(beat===0)tone(48,t,.075,'sine',.065,.008,.09,musicGain);
 }
 function wake(){init();if(!ctx)return;ctx.resume();startMusic();}
 function play(type){if(!enabled)return;wake();if(!ctx)return;const t=ctx.currentTime+.005;
