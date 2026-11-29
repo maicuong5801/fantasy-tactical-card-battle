@@ -113,9 +113,10 @@
     $('shopGold').textContent=money(account.gold);
     const eq=account.equipped||{},inv=account.inventory||[];
     $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
-    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+typeMeta[item.type].icon+'</div><div class="shop-item-info"><b>'+item.name+'</b><small>'+item.mainStat+' +'+item.mainValue+' · '+item.tierName+'</small><div class="item-lines">'+item.lines.map(l=>'<span class="'+l.kind+'" title="'+l.desc.replace(/"/g,'&quot;')+'">'+l.name+'</span>').join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
+    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+typeMeta[item.type].icon+'</div><div class="shop-item-info"><b>'+item.name+'</b><small>'+item.mainStat+' +'+item.mainValue+' · '+item.tierName+'</small><div class="item-lines">'+item.lines.map((l,n)=>'<span class="'+l.kind+'" title="'+l.desc.replace(/"/g,'&quot;')+'">'+l.name+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+item.id+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
+    document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
     $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
     const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
@@ -130,6 +131,11 @@
     const item=account.inventory[i],slot=typeMeta[item.type].slot,old=account.equipped[slot];
     account.inventory.splice(i,1);if(old)account.inventory.push(old);
     account.equipped[slot]=item;persist();renderShop();
+  }
+  function rerollLine(itemId,lineIndex){
+    const item=account.inventory.find(x=>x.id===itemId);if(!item||item.tier!=='red')return;
+    if(account.gold<100){alert('Cần 100 vàng để đổi một dòng thuộc tính.');return;}
+    account.gold-=100;item.lines[lineIndex]=itemLine(item.lines[lineIndex].kind);persist();renderShop();
   }
   function sellItem(itemId){
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
