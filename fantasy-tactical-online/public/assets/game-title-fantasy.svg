@@ -8,16 +8,16 @@
 </defs>
 <!-- Oversized sword blade redesigned as a fantasy nameplate -->
 <g>
- <path d="M66 180 L174 48 Q570 24 966 48 L1038 180 L966 312 Q570 336 174 312Z"
+ <path d="M18 180 L145 24 Q530 4 915 24 L1042 180 L915 336 Q530 356 145 336Z"
        fill="url(#steel)" stroke="#263a49" stroke-width="10" stroke-linejoin="round"/>
- <path d="M83 180 L185 62 Q570 43 954 62 L1018 180 L954 298 Q570 317 185 298Z"
+ <path d="M38 180 L158 42 Q530 23 902 42 L1022 180 L902 318 Q530 337 158 318Z"
        fill="none" stroke="#d8b36c" stroke-width="5" stroke-linejoin="round"/>
- <path d="M112 180 L202 78 Q570 60 934 78 L989 180 L934 282 Q570 300 202 282Z"
+ <path d="M70 180 L176 59 Q530 42 884 59 L990 180 L884 301 Q530 318 176 301Z"
        fill="none" stroke="#f4fbff" stroke-width="3" opacity=".58" stroke-linejoin="round"/>
  <!-- Blade facets -->
- <path d="M66 180 L174 48 L205 78 L112 180 L205 282 L174 312Z"
+ <path d="M18 180 L145 24 L176 59 L70 180 L176 301 L145 336Z"
        fill="#d8b36c" opacity=".34"/>
- <path d="M966 48 L1038 180 L966 312 L934 282 L989 180 L934 78Z"
+ <path d="M915 24 L1042 180 L915 336 L884 301 L990 180 L884 59Z"
        fill="#263a49" opacity=".35"/>
  <!-- Sword guard, grip and pommel -->
  <path d="M1021 112 Q1050 142 1050 180 Q1050 218 1021 248 L1049 260 Q1090 225 1090 180 Q1090 135 1049 100Z"
@@ -32,16 +32,16 @@
 <!-- Raised, engraved fantasy title on the broad blade -->
 <g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900">
  <g fill="#263a49" stroke="#263a49" stroke-width="5" opacity=".9">
-  <text x="555" y="172" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
-  <text x="555" y="273" font-size="86" letter-spacing="6">BẠN ƠI</text>
+  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
+  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
  </g>
  <g fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
-  <text x="550" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
-  <text x="550" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
+  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
  </g>
  <g fill="none" stroke="#fff2c9" stroke-width="1.8" opacity=".88">
-  <text x="550" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
-  <text x="550" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
+  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
  </g>
 </g>
 <!-- Letter highlights and small rune ornaments -->
