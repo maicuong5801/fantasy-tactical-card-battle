@@ -1635,3 +1635,55 @@ main{position:relative}
   .combat-future-note{font-size:8px;letter-spacing:.1em;gap:7px}
 }
 \n/* Main menu logout action */\n.menu-logout-button{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:13px 12px;background:linear-gradient(135deg,#39212b,#241923);border:1px solid #8d5964;color:#f0c6c6;font:600 12px var(--sans);text-align:left;cursor:pointer}\n.menu-logout-button span{flex:1}\n.menu-logout-button:hover{border-color:#d18a8a;background:linear-gradient(135deg,#4a2933,#30202b)}\n.menu-logout-button:disabled{opacity:.55;cursor:wait}\n
+
+/* Mobile battle controls: keep cards, targeting and submit action together. */
+.mobile-plan-slots{display:none}
+@media(max-width:650px){
+  #gameView:has(#planningPanel:not(.hidden)) .arena-main{padding-bottom:56dvh}
+  #gameView .planning-panel:not(.hidden){
+    position:fixed;z-index:60;left:8px;right:8px;bottom:calc(7px + env(safe-area-inset-bottom));
+    width:auto;max-height:min(53dvh,470px);margin:0;padding:12px 12px 8px;
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;
+    border:1px solid #d0b779;border-radius:9px;
+    background:linear-gradient(155deg,#222b4aF7,#101a34F8 76%);
+    box-shadow:0 -8px 32px #0009,inset 0 0 0 2px #0a1227,inset 0 0 0 3px #b99b5a55;
+  }
+  #gameView .planning-panel .plan-head{align-items:center;gap:8px}
+  #gameView .planning-panel .plan-head .panel-kicker,
+  #gameView .planning-panel .plan-head p{display:none}
+  #gameView .planning-panel .plan-head h2{font-size:16px;margin:0}
+  #gameView .planning-panel .hand-count{font-size:19px;padding:4px 9px;flex:0 0 auto}
+  #gameView .planning-panel .mobile-plan-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:8px 0}
+  #gameView .planning-panel .mobile-plan-slots .plan-slot{min-height:36px;padding:5px 4px;gap:4px;font-size:8px}
+  #gameView .planning-panel .mobile-plan-slots .plan-slot b{font-size:9px}
+  #gameView .planning-panel .hand-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}
+  #gameView .planning-panel .action-card{min-height:76px;padding:8px 3px}
+  #gameView .planning-panel .action-card .action-art-frame{display:none}
+  #gameView .planning-panel .action-card .card-type{font-size:11px}
+  #gameView .planning-panel .action-card .card-name{font-size:8px;margin-top:5px}
+  #gameView .planning-panel .action-card .card-series{display:none}
+  #gameView .planning-panel .target-controls{gap:6px}
+  #gameView .planning-panel .target-row{grid-template-columns:62px minmax(0,1fr);gap:6px;font-size:9px}
+  #gameView .planning-panel .target-row>div{display:grid;grid-template-columns:1fr;gap:5px}
+  #gameView .planning-panel .target-row select,
+  #gameView .planning-panel .support-row select{min-height:38px;padding:7px;font-size:12px}
+  #gameView .planning-panel .support-controls{margin-top:8px;padding-top:8px}
+  #gameView .planning-panel .support-controls p{font-size:10px;margin:5px 0}
+  #gameView .planning-panel .support-row{grid-template-columns:1fr 1fr;gap:6px}
+  #gameView .planning-panel .support-row select:last-child{grid-column:auto}
+  #gameView .planning-panel .plan-footer{
+    position:sticky;bottom:-8px;z-index:3;display:flex;align-items:center;gap:8px;
+    margin:8px -2px 0;padding:8px 2px calc(5px + env(safe-area-inset-bottom));
+    background:linear-gradient(180deg,#182342 0%,#111a34 45%);
+    border-top:1px solid #b99b5a66;
+  }
+  #gameView .planning-panel .plan-footer .muted{flex:1;min-width:0;font-size:9px;line-height:1.3}
+  #gameView .planning-panel .plan-footer button{width:auto;min-width:142px;min-height:44px;padding:10px 12px;font-size:11px}
+  #gameView .battle-card-dock{display:none}
+  #gameView .arena-board-wrap{padding-bottom:8px}
+}
+@media(max-width:390px){
+  #gameView .planning-panel:not(.hidden){left:5px;right:5px;padding:10px 9px 7px;max-height:55dvh}
+  #gameView .planning-panel .plan-footer{align-items:stretch;flex-direction:column}
+  #gameView .planning-panel .plan-footer button{width:100%}
+}
