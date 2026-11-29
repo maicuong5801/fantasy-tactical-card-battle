@@ -22,16 +22,17 @@
 <path fill="#f1c79f" d="M56 68H70V79H56Z"/>
 <path fill="#b76f49" d="M43 75L33 80 24 99 32 104 45 88Z M82 75L94 80 104 98 96 105 81 89Z"/>
 <path fill="#f1c79f" d="M24 96L31 98 35 108 27 111 20 104Z M96 97L103 95 109 104 102 111 94 106Z"/>
-<!-- tunic -->
-<path fill="#395a76" d="M43 74L56 77H71L85 74 92 101 84 107H44L36 101Z"/>
-<path fill="#d9b56d" d="M56 78L63 85 70 78 74 104H52Z"/>
-<path fill="url(#steel)" d="M40 78L49 76 54 87 45 94 36 88Z M78 87L84 76 92 79 96 89 86 95Z"/>
-<path fill="#d8e2e3" d="M19 53L24 51 35 88 28 91Z"/><path fill="url(#gold)" d="M16 47L28 49 25 57 14 55Z"/>
 <!-- clearly separated legs -->
 <path fill="#28445e" d="M45 101H61L59 117H43Z M66 101H82L85 117H68Z"/>
 <path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/>
 <path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/>
 <path fill="url(#gold)" d="M56 78L63 85 70 78 74 83 63 96 52 83Z"/>
+
+<!-- tunic -->
+<path fill="#395a76" d="M43 74L56 77H71L85 74 92 101 84 107H44L36 101Z"/>
+<path fill="#d9b56d" d="M56 78L63 85 70 78 74 104H52Z"/>
+<path fill="url(#steel)" d="M40 78L49 76 54 87 45 94 36 88Z M78 87L84 76 92 79 96 89 86 95Z"/>
+<path fill="#d8e2e3" d="M19 53L24 51 35 88 28 91Z"/><path fill="url(#gold)" d="M16 47L28 49 25 57 14 55Z"/>
 </g><g transform="translate(0 0)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round"><path fill="#28445e" d="M45 101H61L59 117H43Z M66 101H82L85 117H68Z"/><path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/><path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/></g></symbol>
 <!-- ELF -->
 <symbol id="elf" viewBox="0 0 128 128">
@@ -49,17 +50,18 @@
 <!-- arms and hands -->
 <path fill="#8cbd83" d="M43 75L33 78 22 97 30 104 45 88Z M83 75L94 79 105 97 97 104 81 88Z"/>
 <path fill="#efd1aa" d="M22 95L30 98 34 107 26 111 19 103Z M97 96L105 94 111 103 103 111 95 106Z"/>
-<!-- green tunic -->
-<path fill="#315e49" d="M43 74L56 78H71L85 74 92 101 84 106H43L36 100Z"/>
-<path fill="#d4c48a" d="M59 78L64 84 69 78 73 104H55Z"/>
-<path fill="none" stroke="#e4d79c" stroke-width="3" d="M42 83Q63 96 85 82"/>
 <!-- visible legs and boots -->
 <path fill="#527b54" d="M44 101H61L59 117H43Z M66 101H83L85 117H68Z"/>
 <path fill="#704d37" d="M42 113H59L58 120H38L38 117Z M68 113H86L92 120H68Z"/>
 <path fill="#b8d39b" d="M39 117H59L60 125H34L35 121Z M68 117H90L97 125H68Z"/>
+
+<!-- green tunic -->
+<path fill="#315e49" d="M43 74L56 78H71L85 74 92 101 84 106H43L36 100Z"/>
+<path fill="#d4c48a" d="M59 78L64 84 69 78 73 104H55Z"/>
+<path fill="none" stroke="#e4d79c" stroke-width="3" d="M42 83Q63 96 85 82"/>
 <!-- leaf bracers -->
 <path fill="#a4ca8d" d="M14 57Q18 49 23 54L28 91 19 94Z M105 55Q111 49 115 56L109 94 100 91Z"/>
-</g><g stroke="#26382e" stroke-width="2.2" stroke-linejoin="round"><path fill="#527b54" d="M44 101H61L59 117H43Z M66 101H83L85 117H68Z"/><path fill="#704d37" d="M42 113H59L58 120H38L38 117Z M68 113H86L92 120H68Z"/><path fill="#b8d39b" d="M39 117H59L60 125H34L35 121Z M68 117H90L97 125H68Z"/></g></symbol>
+</g></symbol>
 <!-- DWARF -->
 <symbol id="dwarf" viewBox="0 0 128 128">
 <g transform="translate(0 5) scale(1 .9)" filter="url(#shadow)" stroke="#382b25" stroke-width="2.5" stroke-linejoin="round">
@@ -74,16 +76,17 @@
 <!-- thick arms -->
 <path fill="#7d8990" d="M42 69L30 70 20 90 30 99 46 84Z M82 69L94 70 105 90 95 99 79 84Z"/>
 <path fill="#e5b583" d="M20 88L29 91 33 101 24 106 17 98Z M95 88L104 86 111 96 103 105 94 100Z"/>
-<!-- stocky torso -->
-<path fill="#7d8990" d="M42 68L56 73H70L84 68 94 99 86 106H40L32 99Z"/>
-<path fill="#d6b06b" d="M55 74L62 81 69 74 75 104H49Z"/>
-<path fill="url(#steel)" d="M34 78L47 72 54 87 44 96 30 91Z M78 87L85 72 97 78 100 91 86 97Z"/>
 <!-- short, separate legs -->
 <path fill="#59636a" d="M43 100H61L59 114H42Z M66 100H84L86 114H68Z"/>
 <path fill="#8d5736" d="M40 111H60L59 120H34L35 116Z M68 111H87L94 120H68Z"/>
 <path fill="url(#steel)" d="M35 117H60L61 125H30L31 121Z M68 117H91L98 125H68Z"/>
 <path fill="url(#gold)" d="M56 72L62 67 69 72 62 84Z"/>
-</g><g stroke="#382b25" stroke-width="2.5" stroke-linejoin="round"><path fill="#59636a" d="M43 100H61L59 114H42Z M66 100H84L86 114H68Z"/><path fill="#8d5736" d="M40 111H60L59 120H34L35 116Z M68 111H87L94 120H68Z"/><path fill="url(#steel)" d="M35 117H60L61 125H30L31 121Z M68 117H91L98 125H68Z"/></g></symbol>
+
+<!-- stocky torso -->
+<path fill="#7d8990" d="M42 68L56 73H70L84 68 94 99 86 106H40L32 99Z"/>
+<path fill="#d6b06b" d="M55 74L62 81 69 74 75 104H49Z"/>
+<path fill="url(#steel)" d="M34 78L47 72 54 87 44 96 30 91Z M78 87L85 72 97 78 100 91 86 97Z"/>
+</g></symbol>
 <!-- ORC -->
 <symbol id="orc" viewBox="0 0 128 128">
 <g transform="translate(-2 -5) scale(1.04 1)" filter="url(#shadow)" stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round">
@@ -99,16 +102,17 @@
 <!-- huge arms -->
 <path fill="#8b5538" d="M42 72L29 70 17 91 28 103 47 87Z M84 72L98 70 111 91 100 103 80 87Z"/>
 <path fill="#83b96f" d="M17 89L28 92 33 105 22 111 14 100Z M100 89L111 87 117 100 106 111 98 103Z"/>
-<!-- heavy torso -->
-<path fill="#8b5538" d="M42 71L56 76H72L86 71 97 101 88 108H38L29 101Z"/>
-<path fill="#a7a36c" d="M37 83L62 94 91 82 94 106H32Z"/>
-<path fill="#b88a4e" d="M56 78L62 86 69 78 76 106H49Z"/>
 <!-- thick separated legs -->
 <path fill="#52624c" d="M40 102H61L59 117H39Z M66 102H87L90 117H68Z"/>
 <path fill="#52624c" d="M37 114H60L59 121H31L32 117Z M68 114H91L99 121H68Z"/>
 <path fill="#d3bd87" d="M35 118H60L61 126H28L29 122Z M68 118H94L101 126H68Z"/>
 <path fill="none" stroke="#b7d18a" stroke-width="3" d="M45 31Q62 23 82 31"/>
-</g><g stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round"><path fill="#52624c" d="M40 102H61L59 117H39Z M66 102H87L90 117H68Z"/><path fill="#52624c" d="M37 114H60L59 121H31L32 117Z M68 114H91L99 121H68Z"/><path fill="#d3bd87" d="M35 118H60L61 126H28L29 122Z M68 118H94L101 126H68Z"/></g></symbol>
+
+<!-- heavy torso -->
+<path fill="#8b5538" d="M42 71L56 76H72L86 71 97 101 88 108H38L29 101Z"/>
+<path fill="#a7a36c" d="M37 83L62 94 91 82 94 106H32Z"/>
+<path fill="#b88a4e" d="M56 78L62 86 69 78 76 106H49Z"/>
+</g></symbol>
 <!-- DEMON -->
 <symbol id="demon" viewBox="0 0 128 128">
 <g transform="translate(0 -5)" filter="url(#shadow)" stroke="#392849" stroke-width="2.4" stroke-linejoin="round">
@@ -126,16 +130,17 @@
 <!-- arms -->
 <path fill="#6c4384" d="M43 71L31 75 21 96 30 103 46 86Z M83 71L95 75 106 96 97 103 80 86Z"/>
 <path fill="#d6a0d8" d="M21 94L30 97 34 107 25 111 18 103Z M97 94L106 92 112 102 104 111 96 105Z"/>
-<!-- torso -->
-<path fill="#6c4384" d="M43 71L56 76H71L85 71 94 101 86 107H40L33 101Z"/>
-<path fill="url(#violet)" d="M56 76L62 84 70 76 76 104H49Z"/>
-<path fill="#30233f" d="M40 87L62 97 88 86 92 106H36Z"/>
 <!-- separate legs and boots -->
 <path fill="#4a315b" d="M43 101H61L59 117H41Z M66 101H84L86 117H68Z"/>
 <path fill="#4a315b" d="M40 114H60L59 121H34L35 117Z M68 114H88L95 121H68Z"/>
 <path fill="#e8b5ff" d="M36 118H60L61 126H31L32 122Z M68 118H91L98 126H68Z"/>
 <path fill="none" stroke="#dba4ff" stroke-width="3" d="M18 68Q31 80 39 85 M110 68Q97 80 89 85"/>
-</g><g stroke="#392849" stroke-width="2.4" stroke-linejoin="round"><path fill="#4a315b" d="M43 101H61L59 117H41Z M66 101H84L86 117H68Z"/><path fill="#4a315b" d="M40 114H60L59 121H34L35 117Z M68 114H88L95 121H68Z"/><path fill="#e8b5ff" d="M36 118H60L61 126H31L32 122Z M68 118H91L98 126H68Z"/></g></symbol>
+
+<!-- torso -->
+<path fill="#6c4384" d="M43 71L56 76H71L85 71 94 101 86 107H40L33 101Z"/>
+<path fill="url(#violet)" d="M56 76L62 84 70 76 76 104H49Z"/>
+<path fill="#30233f" d="M40 87L62 97 88 86 92 106H36Z"/>
+</g></symbol>
 <!-- DRAGON -->
 <symbol id="dragon" viewBox="0 0 128 128">
 <g transform="translate(0 -5)" filter="url(#shadow)" stroke="#24434a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
@@ -154,20 +159,21 @@
 <path fill="#d9ead0" d="M53 60Q63 56 75 60L78 66Q70 72 63 71Q54 71 49 65Z" stroke="#6d9d91" stroke-width="1.8"/>
 <path d="M55 58L59 57M70 57L74 59" fill="none" stroke="#315d60" stroke-width="2.2"/>
 <path fill="#fff0cf" d="M49 64L54 65L53 71Z M75 64L79 63L76 71Z"/>
+<!-- visible scaled legs -->
+<path fill="#2d606b" d="M42 100H61L59 116H40Z M66 100H86L88 116H68Z"/>
+<path fill="#3a6870" d="M39 113H60L59 121H32L33 117Z M68 113H89L96 121H68Z"/>
+<path fill="#e0c77d" d="M35 118H60L61 126H29L30 122Z M68 118H94L101 126H68Z"/>
+
 <!-- neck -->
 <path fill="#4b8e8c" d="M47 73L62 79 78 72 89 88 96 103H32L38 88Z"/>
 <path fill="#e0c77d" d="M56 78L62 87 69 78 73 103H51Z"/>
 <!-- arms with claw hands -->
 <path fill="#8ccbc0" d="M39 75L27 75 16 94 26 103 43 87Z M85 75L98 75 111 94 101 103 80 87Z"/>
 <path fill="#b2ded0" d="M16 91L26 95 30 105 20 111 13 101Z M101 91L111 89 117 100 107 111 99 103Z"/>
-<!-- visible scaled legs -->
-<path fill="#2d606b" d="M42 100H61L59 116H40Z M66 100H86L88 116H68Z"/>
-<path fill="#3a6870" d="M39 113H60L59 121H32L33 117Z M68 113H89L96 121H68Z"/>
-<path fill="#e0c77d" d="M35 118H60L61 126H29L30 122Z M68 118H94L101 126H68Z"/>
 <!-- tail curls behind right leg -->
 <path fill="#4b8586" d="M88 95Q109 90 119 105Q123 114 112 119Q105 110 94 124L86 115Z"/>
 <path fill="none" stroke="#b5e2ca" stroke-width="2.4" d="M98 101Q108 100 113 108"/>
-</g><g stroke="#24434a" stroke-width="2.6" stroke-linejoin="round"><path fill="#2d606b" d="M42 100H61L59 116H40Z M66 100H86L88 116H68Z"/><path fill="#3a6870" d="M39 113H60L59 121H32L33 117Z M68 113H89L96 121H68Z"/><path fill="#e0c77d" d="M35 118H60L61 126H29L30 122Z M68 118H94L101 126H68Z"/></g></symbol>
+</g></symbol>
 <!-- action emblems -->
 <symbol id="atk" viewBox="0 0 64 64">
 <g stroke-linejoin="round" stroke-linecap="round">
