@@ -4,7 +4,7 @@
   const cloud = window.supabase?.createClient && window.FTCB_SUPABASE_URL && window.FTCB_SUPABASE_KEY
     ? window.supabase.createClient(window.FTCB_SUPABASE_URL,window.FTCB_SUPABASE_KEY) : null;
   let cloudUser=null, saveQueue=Promise.resolve();
-  const authEmail=username=>username.toLowerCase()+'@login.fantasy-tactical-game.com';
+  const authEmail=username=>username.toLowerCase()+'@example.com';
   const safeState=a=>{const copy=JSON.parse(JSON.stringify(a));delete copy.password;return copy;};
   async function cloudSave(){
     if(!cloud||!cloudUser||!account)return;
