@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<symbol id="helmet" viewBox="0 0 128 128">
+ <g stroke="#302b2b" stroke-width="2.8" stroke-linejoin="round">
+  <path fill="#647985" d="M35 40Q34 8 63 5Q94 6 94 39L88 45H40Z"/>
+  <path fill="#c9d9dc" d="M41 35Q44 12 64 12Q84 12 88 35L80 39H48Z"/>
+  <path fill="#b88a45" d="M34 36Q63 42 95 36L94 45Q65 51 35 44Z"/>
+  <path fill="#e7cf8c" d="M61 8L66 21L60 32L55 19Z"/>
+  <path fill="#435b66" d="M38 43L47 43L46 50L39 48Z M82 43L91 42L89 49L82 50Z"/>
+ </g>
+</symbol>
+<symbol id="armor" viewBox="0 0 128 128">
+ <g stroke="#292b2d" stroke-width="2.8" stroke-linejoin="round">
+  <path fill="#5b7180" d="M42 69L55 73L63 79L72 73L86 69L98 82L90 97L87 108H40L37 97L29 82Z"/>
+  <path fill="#c6d4d8" d="M43 72L55 76L63 84L72 76L85 72L91 83L81 91L64 88L47 92L36 83Z"/>
+  <path fill="#435866" d="M47 91L63 87L81 91L85 105H42Z"/>
+  <path fill="#d6b66d" d="M56 77L63 85L71 77L75 103H51Z"/>
+  <path fill="none" stroke="#f4df9e" stroke-width="3" d="M40 96L87 96"/>
+  <path fill="#8a9da4" d="M32 79L43 71L50 83L42 91Z M85 82L91 71L100 79L91 92Z"/>
+ </g>
+</symbol>
+<symbol id="boots" viewBox="0 0 128 128">
+ <g stroke="#302a26" stroke-width="2.4" stroke-linejoin="round">
+  <path fill="#76513c" d="M36 115L59 115L61 123L34 126L29 123Z M69 115L91 115L99 123L94 126L68 124Z"/>
+  <path fill="#b8794f" d="M37 114L42 116L58 116L60 122L34 123L31 120Z M70 116L88 116L95 121L95 124L69 123Z"/>
+  <path fill="#d8b56e" d="M34 119L60 119L60 124L31 126L29 123Z M69 119L95 120L100 124L97 126L68 125Z"/>
+  <path fill="none" stroke="#f0d59a" stroke-width="2" d="M39 117L56 118M73 118L90 119"/>
+ </g>
+</symbol>
+<symbol id="weapon" viewBox="0 0 128 128">
+ <g stroke="#302a26" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round">
+  <path fill="#cbdde0" d="M103 52L115 17L119 13L116 57L83 99L76 92Z"/>
+  <path fill="#fff0b1" stroke="none" d="M109 48L116 22L112 57L84 94L82 91Z"/>
+  <path fill="#d5b36a" d="M72 87L86 101L80 107L66 93Z"/>
+  <path fill="#8b573b" d="M64 96L73 105L66 112L57 103Z"/>
+  <path fill="#d5b36a" d="M56 104L67 115L60 121L49 110Z"/>
+ </g>
+</symbol>
+</svg>
