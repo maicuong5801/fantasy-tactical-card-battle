@@ -120,7 +120,7 @@
     finally{$('createAccountBtn').disabled=false;}
   }
   async function login(){
-    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim();
+    const username=$('loginUsername').value.trim().replace(/\\s+/g,'').toUpperCase(),password=$('loginPassword').value.trim();
     if(!username||!password){$('accountError').textContent='Nhập tài khoản và mật khẩu.';return;}
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ.';return;}
     $('loginBtn').disabled=true;$('accountError').textContent='Đang đăng nhập...';
@@ -137,7 +137,7 @@
       const result=await response.json();
       if(response.status===409&&/đã (nhận bộ mũ|được cập nhật)/i.test(result.error||'')){account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();return;}
       if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị thử nghiệm.');
-      account=result.game_state;account.username=cloudUser?.user_metadata?.username||account.username;account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();
+      account={...result.game_state,username:account.username};account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();
       if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();
       const status=$('accountSettingsStatus');if(status)status.textContent='Đã tự động thêm 3 mũ thử nghiệm vào rương đồ.';
     }catch(e){console.error('Automatic test gear grant failed:',e);const status=$('accountSettingsStatus');if(status)status.textContent=e.message||'Không thể tự động cấp mũ thử nghiệm.';}
@@ -243,7 +243,7 @@
   async function grantTestGoldAutomatically(){
     const status=$('shopGoldStatus');
     const username=String(account?.username||'').trim().toUpperCase();
-    if(username!=='PLAYER-5UFDHF'){
+    if(username!=='PLAYER-5UFDHF'&&!account?.testGoldEligibleV1){
       if(status)status.textContent='Không áp dụng gói thử nghiệm: tài khoản hiện tại là '+(username||'chưa xác định')+'.';
       return;
     }
@@ -265,7 +265,7 @@
       const result=await response.json().catch(()=>({}));
       if(!response.ok)throw new Error(result.error||('Máy chủ trả về HTTP '+response.status+'.'));
       if(!result.game_state||!Number.isFinite(Number(result.game_state.gold)))throw new Error('Máy chủ phản hồi nhưng không trả về số dư vàng hợp lệ.');
-      account={...result.game_state,username:'PLAYER-5UFDHF'};
+      account={...result.game_state,username:account.username};
       save();
       if($('shopGold'))$('shopGold').textContent=money(account.gold);
       if(status)status.textContent=result.alreadyGranted
@@ -406,9 +406,9 @@
     if(opening)renderAccountSettings();
   };
   $('accountChangeUsernameBtn').onclick=async()=>{
-    const next=$('accountNewUsername').value.trim().toUpperCase(),status=$('accountSettingsStatus');
+    const next=$('accountNewUsername').value.trim().replace(/\\s+/g,'').toUpperCase(),status=$('accountSettingsStatus');
     if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
-    if(!/^PLAYER-[A-Z0-9]{4,12}$/.test(next)){status.textContent='Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).';return;}
+    if(!/^[A-Z0-9][A-Z0-9-]{3,19}$/.test(next)){status.textContent='Tên đăng nhập phải có 4–20 ký tự chữ/số hoặc dấu gạch ngang. Khoảng trắng sẽ tự động được bỏ.';return;}
     if(next===account.username){status.textContent='Tên đăng nhập mới trùng với tên hiện tại.';return;}
     $('accountChangeUsernameBtn').disabled=true;status.textContent='Đang làm mới phiên và cập nhật tên đăng nhập...';
     try{
@@ -418,7 +418,7 @@
       if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/username',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({username:next})});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể đổi tên đăng nhập.');
-      const old=account.username;account.username=result.username;delete read()[old];localStorage.setItem(SESSION,result.username);
+      const old=account.username;account.username=result.username;if(old==='PLAYER-5UFDHF')account.testGoldEligibleV1=true;const all=read();delete all[old];localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(SESSION,result.username);
       cloudUser=refreshed.data.session.user;persist();$('accountCurrentUsername').textContent=account.username;$('accountNewUsername').value='';
       status.textContent='Đã đổi tên đăng nhập thành '+account.username+'. Dùng tên mới cho lần đăng nhập tiếp theo.';
     }catch(e){status.textContent=e.message||'Không thể đổi tên đăng nhập.';}
@@ -434,7 +434,7 @@
       const token=refreshed.data.session?.access_token;if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị.');
-      account=result.game_state;account.username='PLAYER-5UFDHF';persist();
+      account={...result.game_state,username:account.username};persist();
       status.textContent='Đã thêm 3 mũ xám, xanh và vàng vào rương đồ. Mở Nhân vật để kiểm tra.';
     }catch(e){status.textContent=e.message||'Không thể cấp trang bị thử nghiệm.';}
     finally{$('accountGrantTestGearBtn').disabled=false;}
