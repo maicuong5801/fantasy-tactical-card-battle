@@ -248,7 +248,22 @@
     }catch(error){console.error('Automatic test gold grant failed:',error);}
   }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
-  function openHubShop(){shopContext='hub';try{renderShop();show('shopScreen');}catch(error){console.error('Shop open failed:',error);toast('Không mở được Shop: '+(error.message||'Lỗi dữ liệu'));}}
+  function openHubShop(){
+    shopContext='hub';
+    show('shopScreen');
+    $('homeView')?.classList.add('hidden');
+    $('mainMenuPanel')?.classList.add('hidden');
+    $('mainMenuBackdrop')?.classList.add('hidden');
+    document.body.classList.remove('menu-open');
+    try{
+      renderShop();
+    }catch(error){
+      console.error('Shop render failed:',error);
+      const inventory=$('shopInventory');
+      if(inventory)inventory.innerHTML='<p class="muted">Shop đã mở nhưng dữ liệu không tải được: '+htmlSafe(error.message||'Lỗi không xác định')+'</p>';
+      const gold=$('shopGold');if(gold)gold.textContent=money(Number(account?.gold)||0);
+    }
+  }
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
     if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
