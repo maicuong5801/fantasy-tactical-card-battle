@@ -88,14 +88,6 @@
     ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
   ];
   let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null,selectedGearDetail=null;
-  // Capture Shop navigation before other page handlers; this also survives later handler overrides.
-  document.addEventListener('click',event=>{
-    const button=event.target.closest('#openShopBtn, #characterShopBtn');
-    if(!button)return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    openHubShop();
-  },true);
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{save();if(cloudUser)cloudSave();};
@@ -120,7 +112,7 @@
     finally{$('createAccountBtn').disabled=false;}
   }
   async function login(){
-    const username=$('loginUsername').value.trim().replace(/\s+/g,'').toUpperCase(),password=$('loginPassword').value.trim();
+    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim();
     if(!username||!password){$('accountError').textContent='Nhập tài khoản và mật khẩu.';return;}
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ.';return;}
     $('loginBtn').disabled=true;$('accountError').textContent='Đang đăng nhập...';
@@ -137,14 +129,13 @@
       const result=await response.json();
       if(response.status===409&&/đã (nhận bộ mũ|được cập nhật)/i.test(result.error||'')){account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();return;}
       if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị thử nghiệm.');
-      account={...result.game_state,username:account.username};account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();
+      account=result.game_state;account.username=cloudUser?.user_metadata?.username||account.username;account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();
       if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();
       const status=$('accountSettingsStatus');if(status)status.textContent='Đã tự động thêm 3 mũ thử nghiệm vào rương đồ.';
     }catch(e){console.error('Automatic test gear grant failed:',e);const status=$('accountSettingsStatus');if(status)status.textContent=e.message||'Không thể tự động cấp mũ thử nghiệm.';}
   }
   function enterAccount(){
     grantTestHelmetsAutomatically();
-
     account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;if(account.warrior){account.warrior.name=String(account.warrior.name||'Chiến binh').slice(0,20);window.FTCB_WARRIOR_NAME=account.warrior.name;}persist();
     $('accountError').textContent='';
     if(!account.warrior){show('rouletteScreen');return;}
@@ -173,12 +164,12 @@
   }
   function showGoldGuide(){$('guideGold').textContent=money(account.gold);show('goldGuideScreen');}
   function stats(){
-    const gear=Object.values(account.equipped||{}).filter(item=>item&&typeof item==='object'),w=account.warrior;
+    const gear=Object.values(account.equipped||{}),w=account.warrior;
     let hp=10,spd=2,atk=1;
     for(const item of gear){if(item.type==='helmet'||item.type==='armor')hp+=item.mainValue;if(item.type==='boots')spd+=item.mainValue;if(item.type==='weapon')atk+=item.mainValue;
-      for(const line of (Array.isArray(item?.lines)?item.lines:[]).filter(Boolean)){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+      for(const line of item.lines||[]){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
     }
-    if(gear.some(x=>Array.isArray(x?.lines)&&x.lines.some(l=>l&&l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
+    if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
   }
   function itemLine(kind){
@@ -202,18 +193,11 @@
     return '<div class="character-gear-card gear-icon-only rarity-'+rarity+' shop-gear-frame"><div class="equipment-catalog-art rarity-'+rarity+'"><svg class="action-illustration equipment-illustration" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="/assets/pixel-art.svg?v=gear-icons-03#'+art+'"></use></svg></div></div>';
   }
   function renderShop(){
-    if(!account)throw new Error('Dữ liệu tài khoản chưa tải xong.');
-    account.gold=Number.isFinite(Number(account.gold))?Number(account.gold):100;
-    account.equipped=account.equipped&&typeof account.equipped==='object'?account.equipped:{};
-    account.inventory=Array.isArray(account.inventory)?account.inventory.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
-    account.inventory.forEach(item=>{item.lines=Array.isArray(item?.lines)?item.lines.filter(line=>line&&typeof line==='object'):[];});
-    Object.values(account.equipped).forEach(item=>{if(item&&typeof item==='object')item.lines=Array.isArray(item.lines)?item.lines.filter(line=>line&&typeof line==='object'):[];});
-    account.equipped=Object.fromEntries(Object.entries(account.equipped).filter(([,item])=>item&&typeof item==='object'&&!Array.isArray(item)));
     $('shopBackBtn')?.classList.toggle('hidden',shopContext!=='hub');
     $('shopGold').textContent=money(account.gold);
-    const eq=account.equipped,inv=account.inventory;
-    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?.name||'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
-    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+String(item.name||'Trang bị')+'</b><small>'+String(item.mainStat||'')+' +'+Number(item.mainValue||0)+' · '+String(item.tierName||item.tier||'')+'</small><div class="item-lines">'+(Array.isArray(item?.lines)?item.lines.filter(Boolean):[]).map((l,n)=>'<span class="'+String(l.kind||'')+'" title="'+String(l.desc||'').replace(/"/g,'&quot;')+'">'+String(l.name||'Thuộc tính')+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+item.id+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor((Number(item.price)||0)/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
+    const eq=account.equipped||{},inv=account.inventory||[];
+    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
+    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+item.name+'</b><small>'+item.mainStat+' +'+item.mainValue+' · '+item.tierName+'</small><div class="item-lines">'+item.lines.map((l,n)=>'<span class="'+l.kind+'" title="'+l.desc.replace(/"/g,'&quot;')+'">'+l.name+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+item.id+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
@@ -235,34 +219,14 @@
   function rerollLine(itemId,lineIndex){
     const item=account.inventory.find(x=>x.id===itemId);if(!item||item.tier!=='red')return;
     if(account.gold<100){alert('Cần 100 vàng để đổi một dòng thuộc tính.');return;}
-    account.gold-=100;if(!Array.isArray(item.lines)||!item.lines[lineIndex])return;item.lines[lineIndex]=itemLine(item.lines[lineIndex].kind);persist();renderShop();
+    account.gold-=100;item.lines[lineIndex]=itemLine(item.lines[lineIndex].kind);persist();renderShop();
   }
   function sellItem(itemId){
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
-  function openHubShop(){
-
-    shopContext='hub';
-    $('homeView')?.classList.add('hidden');
-    $('mainMenuPanel')?.classList.add('hidden');
-    $('mainMenuPanel')?.setAttribute('aria-hidden','true');
-    $('mainMenuBackdrop')?.classList.add('hidden');
-    document.body.classList.remove('menu-open');
-    show('shopScreen');
-    try{
-      if(!account)throw new Error('Chưa tải dữ liệu tài khoản. Hãy đăng nhập lại rồi mở Shop.');
-      renderShop();
-      console.info('[Shop] opened for',account.username);
-    }catch(error){
-      console.error('[Shop] open failed:',error);
-      const inventory=$('shopInventory');
-      if(inventory)inventory.innerHTML='<p class="muted">Không tải được Shop: '+htmlSafe(error.message||'Lỗi không xác định')+'</p>';
-      const gold=$('shopGold');if(gold)gold.textContent=money(Number(account?.gold)||0);
-      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/3';
-    }
-  }
+  function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
     if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
@@ -276,7 +240,7 @@
     const item=ref?(ref.area==='equipped'?account.equipped?.[ref.slot]:account.inventory?.[ref.index]):null;
     if(!item){panel.innerHTML='<p class="character-gear-detail-empty">Chọn một biểu tượng trang bị để xem mô tả.</p>';return;}
     const meta=typeMeta[item.type]||{name:'Trang bị'};
-    panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(Array.isArray(item?.lines)?item.lines.filter(Boolean):[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
+    panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
   function renderCharacterScreen(){
     if(!account?.warrior)return;
@@ -369,9 +333,9 @@
     if(opening)renderAccountSettings();
   };
   $('accountChangeUsernameBtn').onclick=async()=>{
-    const next=$('accountNewUsername').value.trim().replace(/\s+/g,'').toUpperCase(),status=$('accountSettingsStatus');
+    const next=$('accountNewUsername').value.trim().toUpperCase(),status=$('accountSettingsStatus');
     if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
-    if(!/^[A-Z0-9][A-Z0-9-]{3,19}$/.test(next)){status.textContent='Tên đăng nhập phải có 4–20 ký tự chữ/số hoặc dấu gạch ngang. Khoảng trắng sẽ tự động được bỏ.';return;}
+    if(!/^PLAYER-[A-Z0-9]{4,12}$/.test(next)){status.textContent='Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).';return;}
     if(next===account.username){status.textContent='Tên đăng nhập mới trùng với tên hiện tại.';return;}
     $('accountChangeUsernameBtn').disabled=true;status.textContent='Đang làm mới phiên và cập nhật tên đăng nhập...';
     try{
@@ -381,7 +345,7 @@
       if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/username',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({username:next})});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể đổi tên đăng nhập.');
-      const old=account.username;account.username=result.username;if(old==='PLAYER-5UFDHF')account.testGoldEligibleV1=true;const all=read();delete all[old];localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(SESSION,result.username);
+      const old=account.username;account.username=result.username;delete read()[old];localStorage.setItem(SESSION,result.username);
       cloudUser=refreshed.data.session.user;persist();$('accountCurrentUsername').textContent=account.username;$('accountNewUsername').value='';
       status.textContent='Đã đổi tên đăng nhập thành '+account.username+'. Dùng tên mới cho lần đăng nhập tiếp theo.';
     }catch(e){status.textContent=e.message||'Không thể đổi tên đăng nhập.';}
@@ -397,7 +361,7 @@
       const token=refreshed.data.session?.access_token;if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị.');
-      account={...result.game_state,username:account.username};persist();
+      account=result.game_state;account.username='PLAYER-5UFDHF';persist();
       status.textContent='Đã thêm 3 mũ xám, xanh và vàng vào rương đồ. Mở Nhân vật để kiểm tra.';
     }catch(e){status.textContent=e.message||'Không thể cấp trang bị thử nghiệm.';}
     finally{$('accountGrantTestGearBtn').disabled=false;}
