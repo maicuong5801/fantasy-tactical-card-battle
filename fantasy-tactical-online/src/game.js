@@ -15,22 +15,23 @@ const shuffle = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Mat
 const sample = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
 
-function createRoom(socketId, name, mode='1v1') {
+function cleanWarriorName(value){return String(value||'Chiến binh').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';}
+function createRoom(socketId, name, mode='1v1', warriorName='Chiến binh') {
   if (!['1v1','2v2','3v3'].includes(mode)) throw new Error('Chế độ không hợp lệ.');
   const code = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return { code, mode, status:'lobby', hostSocketId:socketId, players:[{id:id(),socketId,name:String(name||'Người chơi').slice(0,20),team:0,ready:false}], round:0, log:[], state:null };
+  return { code, mode, status:'lobby', hostSocketId:socketId, players:[{id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),team:0,ready:false}], round:0, log:[], state:null };
 }
-function joinRoom(room, socketId, name) {
+function joinRoom(room, socketId, name, warriorName='Chiến binh') {
   const max = Number(room.mode[0])*2;
   if (room.status!=='lobby') throw new Error('Trận đấu đã bắt đầu.');
   if (room.players.length>=max) throw new Error('Phòng đã đủ người.');
-  const p={id:id(),socketId,name:String(name||'Người chơi').slice(0,20),team:room.players.length%2,ready:false};
+  const p={id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),team:room.players.length%2,ready:false};
   room.players.push(p); return p;
 }
 function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
 function makeCharacter(p) {
   const race=sample(Object.keys(RACES));
-  return {race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false}};
+  return {name:cleanWarriorName(p.warriorName),race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false}};
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
 function createEquipmentDeck(n){
@@ -388,7 +389,7 @@ function leaveRoom(room,socketId){
 function publicState(room){
   const teamSupportUsed=[0,1].map(team=>room.players.filter(p=>p.team===team).flatMap(p=>room.state?.players[p.id]?.outgoing||[]).length);
   const equipmentProgress=room.state?{exchange:room.players.filter(p=>room.state.players[p.id].equipmentExchangeDone).length,choose:room.players.filter(p=>room.state.players[p.id].equipmentChooseDone).length,pick:room.players.filter(p=>room.state.players[p.id].equipmentPickDone).length,arrange:room.players.filter(p=>room.state.players[p.id].equipmentArrangeDone).length,total:room.players.length}:null;
-  return {code:room.code,mode:room.mode,teamSupportUsed,equipmentProgress,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,healsRemaining:Math.max(0,2-(ps?.healsUsed||0)),character:ps?{race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)),baseSpd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
+  return {code:room.code,mode:room.mode,teamSupportUsed,equipmentProgress,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,ready:p.ready,alive:ps?.alive??true,healsRemaining:Math.max(0,2-(ps?.healsUsed||0)),character:ps?{name:ps.character.name,race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)),baseSpd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
 }
 function privateState(room,playerId){
   const ps=room.state?.players[playerId];if(!ps)return null;
