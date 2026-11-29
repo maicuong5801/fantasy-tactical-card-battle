@@ -19,10 +19,11 @@ socket.on('state',data=>{
 });
 function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function modeMax(mode){return Number(mode[0])*2}
+function currentCharacterLoadout(){return window.FTCB_GET_BATTLE_LOADOUT?.()||null}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
-$('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',mode:currentMode});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
-$('practiceBtn').onclick=async()=>{try{await rpc('practice:start',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh'});toast('Đã vào đấu tập với bù nhìn.')}catch(e){toast(e.message)}};
-$('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',code:$('roomCode').value});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
+$('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',mode:currentMode,loadout:currentCharacterLoadout()});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
+$('practiceBtn').onclick=async()=>{try{await rpc('practice:start',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:currentCharacterLoadout()});toast('Đã vào đấu tập với bù nhìn.')}catch(e){toast(e.message)}};
+$('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',code:$('roomCode').value,loadout:currentCharacterLoadout()});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
 $('roomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
 $('copyCodeBtn').onclick=()=>{navigator.clipboard?.writeText(roomCode||'').then(()=>toast('Đã sao chép mã phòng.')).catch(()=>toast('Mã phòng: '+roomCode))};
 $('readyBtn').onclick=async()=>{try{const me=state?.players.find(p=>p.id===playerId);await rpc('room:ready',{ready:!me?.ready})}catch(e){toast(e.message)}};
@@ -69,6 +70,7 @@ function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textConten
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderGame(){
  const me=state.players.find(p=>p.id===playerId);
+ if(state.phase==='finished'&&me?.taxDue&&window.FTCB_APPLY_BATTLE_TAX){const paid=window.FTCB_APPLY_BATTLE_TAX(state.code);if(paid>0)toast('Hiệu ứng trang bị: đã trừ '+paid+' vàng sau trận đấu.');}
  $('gameRoomCode').textContent=state.practice?'ĐẤU TẬP':state.code;
  $('roundTitle').textContent=state.practice?(state.phase==='finished'?'Đấu tập hoàn tất':state.phase.startsWith('equipment-')?'Đấu tập · Chuẩn bị trang bị':`Đấu tập · Vòng ${state.round}`):state.phase==='finished'?'Trận đấu kết thúc':state.phase.startsWith('equipment-')?'Chuẩn bị trang bị':`Vòng ${state.round}`;
  $('phasePill').textContent=({ 'equipment-exchange':'ĐỔI VŨ KHÍ','equipment-choose':'CHỌN TRANG BỊ','equipment-pick':'ĐỐI THỦ CHỌN','equipment-arrange':'SẮP XẾP TRANG BỊ',planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT','round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';
