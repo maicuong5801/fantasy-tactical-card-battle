@@ -76,7 +76,12 @@
     };
     account.inventory=account.inventory.map(cleanItem).filter(Boolean);
     const normalized={};
-    for(const item of Object.values(account.equipped)){const clean=cleanItem(item);if(!clean)continue;const slot=typeMeta[clean.type].slot;if(!normalized[slot])normalized[slot]=clean;else account.inventory.push(clean);}
+    const dualActive=Object.values(account.equipped).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
+    for(const [existingSlot,item] of Object.entries(account.equipped)){const clean=cleanItem(item);if(!clean)continue;
+      const slot=existingSlot==='offhand'&&dualActive&&clean.type==='weapon'?'offhand':typeMeta[clean.type].slot;
+      if(slot==='offhand'&&!dualActive){account.inventory.push(clean);continue;}
+      if(!normalized[slot])normalized[slot]=clean;else if(slot==='hand'&&dualActive&&clean.type==='weapon'&&!normalized.offhand)normalized.offhand=clean;else account.inventory.push(clean);
+    }
     account.equipped=normalized;
     account.purchases=Array.isArray(account.purchases)?account.purchases:[];
   }
@@ -194,10 +199,10 @@
   function stats(){
     const gear=Object.values(account.equipped||{}),w=account.warrior;
     let hp=10,spd=2,atk=1;
-    for(const item of gear){if(!item||typeof item!=='object')continue;if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;if(item.type==='boots')spd+=Number(item.mainValue)||0;if(item.type==='weapon')atk+=Number(item.mainValue)||0;
-      for(const line of (Array.isArray(item.lines)?item.lines:[])){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='unarmed')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+    for(const item of gear){if(!item||typeof item!=='object')continue;const weaponForbidden=gear.some(g=>g?.lines?.some(l=>l.code==='unarmed'));if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;if(item.type==='boots')spd+=Number(item.mainValue)||0;if(item.type==='weapon'&&!weaponForbidden)atk+=Number(item.mainValue)||0;
+      for(const line of (Array.isArray(item.lines)?item.lines:[])){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='unarmed')atk+=1;if(line.kind==='buff'&&line.code==='unarmed')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
     }
-    if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
+    if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
   }
   function itemLine(kind,gearType){
@@ -281,7 +286,7 @@
   }
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
-    if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
+    if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY',offhand:'TAY PHỤ'}[place])+'</small><b>Ô trống</b></button>';
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     const art=['helmet','armor','boots','weapon'].includes(item.type)?item.type:'armor';
     const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';
@@ -294,7 +299,7 @@
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
-  function accountEquipmentOverlay(eq){const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([slot,shape])=>{if(!eq?.[slot])return '';return '<use class="avatar-equipment-overlay gear-'+shape+'" href="/assets/equipment-overlay.svg?v=gear-overlay-10#'+shape+'"></use>';}).join('');const hand=eq?.hand;const weapon=hand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';return overlays+weapon;}
+  function accountEquipmentOverlay(eq){const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([slot,shape])=>{if(!eq?.[slot])return '';return '<use class="avatar-equipment-overlay gear-'+shape+'" href="/assets/equipment-overlay.svg?v=gear-overlay-10#'+shape+'"></use>';}).join('');const hand=eq?.hand;const weapon=hand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';const offhand=eq?.offhand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="64" y="63" width="48" height="48" transform="rotate(53 103 105)"></use>':'';return overlays+weapon+offhand;}
   function renderCharacterScreen(){
     if(!account?.warrior)return;normalizeAccountGear();
     chosenRace=account.warrior.race||chosenRace||'human';
@@ -304,7 +309,7 @@
     $('characterStats').innerHTML='<div><small>HP</small><b>'+s.hp+'</b></div><div><small>SPD</small><b>'+s.spd+'</b></div><div><small>ATK</small><b>'+s.atk+'</b></div>';
     $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
     if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account.warrior.name||'';
-    $('characterGearSlots').innerHTML=['head','body','legs','hand'].map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
+    const dualActive=Object.values(eq).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));const visibleSlots=['head','body','legs','hand',...(dualActive?['offhand']:[])];$('characterGearSlots').innerHTML=visibleSlots.map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
     $('characterChestCount').textContent=inv.length+'/3';
     $('characterChest').innerHTML=inv.length?inv.map((item,index)=>gearCardMarkup(item,'inventory',index,selectedGearPlacement?.area==='inventory'&&selectedGearPlacement.index===index)).join(''):'<p class="character-chest-empty">Rương đồ đang trống.</p>';
     $('characterSwapHint').textContent=selectedGearPlacement?'Đã chọn một vị trí. Chọn vị trí thứ hai để hoán đổi.':'Chọn hai biểu tượng để hoán đổi trang bị.';
@@ -320,9 +325,12 @@
     const get=ref=>ref.area==='equipped'?eq[ref.slot]:inv[ref.index];
     const put=(ref,item)=>{if(ref.area==='equipped'){if(item)eq[ref.slot]=item;else delete eq[ref.slot];}else inv[ref.index]=item;};
     const itemA=get(a),itemB=get(b);
-    const valid=(ref,item)=>!item||ref.area!=='equipped'||typeMeta[item.type]?.slot===ref.slot;
-    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Mỗi loại trang bị chỉ có thể nằm ở đúng ô của nó. Hãy chọn món cùng loại với ô đang chọn.';return;}
-    put(a,itemB);put(b,itemA);account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;selectedGearDetail=b;persist();renderCharacterScreen();
+    const dualActive=Object.values(eq).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
+    const valid=(ref,item)=>!item||ref.area!=='equipped'||(ref.slot==='offhand'?dualActive&&item.type==='weapon':typeMeta[item.type]?.slot===ref.slot);
+    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Ô tay phụ chỉ nhận vũ khí khi đang có hiệu ứng cho phép cầm hai vũ khí.';return;}
+    put(a,itemB);put(b,itemA);
+    if(eq.offhand&&(!dualActive||['head','body','legs'].every(slot=>eq[slot]))){$('characterSwapHint').textContent='Dùng hai vũ khí cần để trống ít nhất một ô mũ, giáp hoặc giày.';return;}
+    account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;selectedGearDetail=b;persist();renderCharacterScreen();
   }
   function openCharacterScreen(){selectedGearPlacement=null;selectedGearDetail=null;renderCharacterScreen();show('characterScreen');}
   const cardTypes=['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
