@@ -369,7 +369,7 @@ body.rules-open{overflow:hidden}
 @media(max-width:780px){.shop-columns{grid-template-columns:1fr}.shop-heading{align-items:flex-start;flex-direction:column}.shop-wallet{width:100%;text-align:left}.ai-hand{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:480px){.shop-equip-grid{grid-template-columns:repeat(2,1fr)}.ai-fighters{grid-template-columns:1fr 30px 1fr;gap:6px}.ai-fighter{padding:10px}.ai-fighter h2{font-size:20px}.ai-fighter p{font-size:9px}.ai-shell{padding:18px}}
 
-.race-preview-art{width:180px;height:180px;margin:0 auto 10px;display:grid;place-items:center;background:radial-gradient(circle,#69734b55,#101916 70%);border:1px solid #76694d;box-shadow:inset 0 0 0 5px #101916}.race-preview-art svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #101713)}
+.race-preview-art{width:180px;height:180px;margin:0 auto 10px;display:grid;place-items:center;background:radial-gradient(circle,#69734b55,#101916 70%);border:1px solid #76694d;box-shadow:inset 0 0 0 5px #101916}.race-preview-art svg{width:100%;height:100%;image-rendering:auto;shape-rendering:geometricPrecision;filter:drop-shadow(0 8px 0 #101713)}
 
 .reroll-line{padding:1px 5px;margin-left:2px;border:1px solid #9c8658;background:#26352e;color:#f0cb70;font:800 12px var(--mono);cursor:pointer}.reroll-line:hover{background:#4b4630}
 
@@ -397,7 +397,7 @@ body.rules-open{overflow:hidden}
 .race-catalog-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
 .race-catalog-card{min-width:0;background:#101b21;border:1px solid #3c5059;padding:9px;display:grid;grid-template-columns:82px 1fr;gap:9px;align-items:center}
 .race-catalog-art{height:86px;display:grid;place-items:center;background:radial-gradient(circle,#50645b,#17252a 72%);border:1px solid #756448}
-.race-catalog-art svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #080e10)}
+.race-catalog-art svg{width:100%;height:100%;image-rendering:auto;shape-rendering:geometricPrecision;filter:drop-shadow(0 4px 0 #080e10)}
 .race-catalog-name{font-size:12px;font-weight:800;color:#f0d9a8}
 .race-catalog-skill{font:9px var(--mono);color:#b9c5b8;margin-top:4px}
 .race-catalog-info p{font-size:9px;line-height:1.5;color:#9eaaa8;margin:5px 0 0}
