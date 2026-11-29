@@ -1,12 +1,1 @@
-[
-  // Add new letters here. Omit "recipient" to send to every player.
-  // Example:
-  // {
-  //   "id": "WELCOME-2026-001",
-  //   "title": "Quà chào mừng",
-  //   "body": "Cảm ơn bạn đã tham gia game!",
-  //   "createdAt": "2026-11-29",
-  //   "recipient": "PLAYER-5UFDHF",
-  //   "attachments": { "gold": 100, "items": [] }
-  // }
-]
+[]
