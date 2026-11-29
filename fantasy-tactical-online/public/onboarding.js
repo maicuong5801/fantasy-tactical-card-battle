@@ -297,6 +297,51 @@
   $('raceContinueBtn').onclick=()=>{setWarriorName($('warriorNameInput').value);showGoldGuide();};$('goldGuideContinueBtn').onclick=enterShop;
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
+  function renderAccountSettings(){
+    $('accountCurrentUsername').textContent=account?.username||'Chưa đăng nhập';
+    $('accountNewUsername').value='';
+    $('accountNewPassword').value='';
+    $('accountConfirmPassword').value='';
+    $('accountSettingsStatus').textContent=account?'Mật khẩu cũ không thể xem lại; hãy đặt mật khẩu mới nếu đã quên.':'Hãy đăng nhập để quản lý tài khoản.';
+  }
+  $('menuAccountBtn').onclick=()=>{
+    const panel=$('accountSettingsPanel'),opening=panel.classList.contains('hidden');
+    $('equipmentCatalog').classList.add('hidden');$('raceCatalog').classList.add('hidden');
+    panel.classList.toggle('hidden',!opening);
+    $('menuAccountBtn').classList.toggle('active',opening);
+    if(opening)renderAccountSettings();
+  };
+  $('accountChangeUsernameBtn').onclick=async()=>{
+    const next=$('accountNewUsername').value.trim().toUpperCase(),status=$('accountSettingsStatus');
+    if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
+    if(!/^PLAYER-[A-Z0-9]{4,12}$/.test(next)){status.textContent='Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).';return;}
+    if(next===account.username){status.textContent='Tên đăng nhập mới trùng với tên hiện tại.';return;}
+    $('accountChangeUsernameBtn').disabled=true;status.textContent='Đang cập nhật tên đăng nhập...';
+    try{
+      const {data,error}=await cloud.auth.getSession();if(error)throw error;
+      const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+      const response=await fetch('/api/account/username',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({username:next})});
+      const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể đổi tên đăng nhập.');
+      const old=account.username;account.username=result.username;delete read()[old];localStorage.setItem(SESSION,result.username);
+      const refreshed=await cloud.auth.refreshSession();if(refreshed.error)throw refreshed.error;
+      cloudUser=refreshed.data.session.user;persist();$('accountCurrentUsername').textContent=account.username;$('accountNewUsername').value='';
+      status.textContent='Đã đổi tên đăng nhập thành '+account.username+'. Dùng tên mới cho lần đăng nhập tiếp theo.';
+    }catch(e){status.textContent=e.message||'Không thể đổi tên đăng nhập.';}
+    finally{$('accountChangeUsernameBtn').disabled=false;}
+  };
+  $('accountChangePasswordBtn').onclick=async()=>{
+    const password=$('accountNewPassword').value,confirm=$('accountConfirmPassword').value,status=$('accountSettingsStatus');
+    if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
+    if(password.length<8){status.textContent='Mật khẩu mới phải có ít nhất 8 ký tự.';return;}
+    if(password!==confirm){status.textContent='Hai mật khẩu không khớp.';return;}
+    $('accountChangePasswordBtn').disabled=true;status.textContent='Đang đổi mật khẩu...';
+    try{
+      const {error}=await cloud.auth.updateUser({password});if(error)throw error;
+      account.password=null;persist();$('accountNewPassword').value='';$('accountConfirmPassword').value='';
+      status.textContent='Đổi mật khẩu thành công. Hãy dùng mật khẩu mới từ lần đăng nhập sau.';
+    }catch(e){status.textContent=e.message||'Không thể đổi mật khẩu.';}
+    finally{$('accountChangePasswordBtn').disabled=false;}
+  };
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
   $('shopContinueBtn').onclick=()=>{if(shopContext==='hub'){finishOnboarding();return;}account.refundUsed?enterMain():startAI();};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
   $('combatOpenBtn').onclick=()=>{$('combatOptions').classList.toggle('hidden');$('combatOpenBtn').classList.toggle('active',!$('combatOptions').classList.contains('hidden'));};
