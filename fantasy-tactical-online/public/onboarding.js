@@ -96,7 +96,7 @@
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
   function displayAccount(a){$('accountNameDisplay').textContent=a.username;$('accountPasswordDisplay').textContent=a.password;}
-  function setWarriorName(value){if(!account?.warrior)return;const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';account.warrior.name=name;window.FTCB_WARRIOR_NAME=name;persist();if($('warriorNameInput'))$('warriorNameInput').value=name;if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=name;if($('warriorNameStatus'))$('warriorNameStatus').textContent='Đã lưu tên chiến binh: '+name;if($('homeWarriorNameStatus'))$('homeWarriorNameStatus').textContent='Đã lưu: '+name;}
+  function setWarriorName(value){if(!account?.warrior)return;const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';account.warrior.name=name;window.FTCB_WARRIOR_NAME=name;persist();if($('warriorNameInput'))$('warriorNameInput').value=name;if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=name;if($('warriorNameStatus'))$('warriorNameStatus').textContent='Đã lưu tên chiến binh: '+name;if($('homeWarriorNameStatus'))$('homeWarriorNameStatus').textContent='Đã lưu: '+name;if($('characterWarriorName'))$('characterWarriorName').textContent=name;}
   window.FTCB_SET_WARRIOR_NAME=setWarriorName;
   async function createAccount(){
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ tài khoản. Hãy tải lại trang.';return;}
@@ -236,8 +236,8 @@
     const get=ref=>ref.area==='equipped'?eq[ref.slot]:inv[ref.index];
     const put=(ref,item)=>{if(ref.area==='equipped'){if(item)eq[ref.slot]=item;else delete eq[ref.slot];}else inv[ref.index]=item;};
     const itemA=get(a),itemB=get(b);
-    const valid=(ref,item)=>!item||ref.area!=='equipped'||(ref.slot==='hand'?item.type==='weapon':item.type!=='weapon');
-    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Vũ khí chỉ được đặt ở ô tay. Hãy chọn vị trí phù hợp.';return;}
+    const valid=(ref,item)=>!item||ref.area!=='equipped'||typeMeta[item.type]?.slot===ref.slot;
+    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Mỗi loại trang bị chỉ có thể nằm ở đúng ô của nó. Hãy chọn món cùng loại với ô đang chọn.';return;}
     put(a,itemB);put(b,itemA);account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;persist();renderCharacterScreen();
   }
   function openCharacterScreen(){selectedGearPlacement=null;renderCharacterScreen();show('characterScreen');}
