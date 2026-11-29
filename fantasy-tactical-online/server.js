@@ -175,9 +175,9 @@ function reply(socket, event, fn) {
   });
 }
 io.on('connection', socket => {
-  reply(socket, 'practice:start', ({ name, warriorName }) => {
+  reply(socket, 'practice:start', ({ name, warriorName, loadout }) => {
     if(socketRoom.has(socket.id))throw new Error('Bạn đang ở trong một phòng khác.');
-    const room=createRoom(socket.id,name,'1v1',warriorName);
+    const room=createRoom(socket.id,name,'1v1',warriorName,loadout);
     const dummySocketId='practice-dummy-'+room.code;
     const dummy=joinRoom(room,dummySocketId,'Bù nhìn','Bù nhìn');
     dummy.isDummy=true;
@@ -192,15 +192,15 @@ io.on('connection', socket => {
     emitRoom(room.code);
     return {code:room.code,playerId:room.players[0].id};
   });
-  reply(socket, 'room:create', ({ name, mode, warriorName }) => {
-    const room = createRoom(socket.id, name, mode, warriorName);
+  reply(socket, 'room:create', ({ name, mode, warriorName, loadout }) => {
+    const room = createRoom(socket.id, name, mode, warriorName, loadout);
     rooms.set(room.code, room); socketRoom.set(socket.id, room.code); socket.join(room.code);
     emitRoom(room.code); return { code: room.code, playerId: room.players[0].id };
   });
-  reply(socket, 'room:join', ({ code, name, warriorName }) => {
+  reply(socket, 'room:join', ({ code, name, warriorName, loadout }) => {
     code = String(code || '').trim().toUpperCase();
     const room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    const player = joinRoom(room, socket.id, name, warriorName); socketRoom.set(socket.id, code); socket.join(code);
+    const player = joinRoom(room, socket.id, name, warriorName, loadout); socketRoom.set(socket.id, code); socket.join(code);
     emitRoom(code); return { code, playerId: player.id };
   });
   reply(socket, 'room:ready', ({ ready }) => {
