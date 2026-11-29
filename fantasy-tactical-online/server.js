@@ -14,11 +14,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.post('/api/account/username', async (req, res) => {
   try {
     const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
-    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['\"]|['\"]$/g, '');
     if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền đổi tên đăng nhập. Hãy bổ sung SUPABASE_SERVICE_ROLE_KEY trong Render.' });
     const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ. Hãy đăng nhập lại.' });
-    const authHeaders = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
+    const authHeaders = { apikey: serviceKey, 'Content-Type': 'application/json' };
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
     const verifiedBody = await verified.json().catch(() => ({}));
     const user = verifiedBody;
