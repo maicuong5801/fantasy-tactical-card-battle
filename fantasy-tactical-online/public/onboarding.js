@@ -185,18 +185,20 @@
     if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
   }
-  function itemLine(kind){
-    const pool=kind==='buff'?buffs:debuffs,entry=random(pool);
+  function itemLine(kind,gearType){
+    const source=kind==='buff'?buffs:debuffs;
+    const pool=kind==='buff'&&gearType==='weapon'?source.filter(entry=>entry[2]!=='unarmed'):source;
+    const entry=random(pool);
     return {kind,name:entry[0],desc:entry[1],code:entry[2],value:entry[3]};
   }
   function makeGear(tier){
     const type=random(gearTypes),t=tiers[tier],mainValue=(type==='weapon'||type==='helmet'||type==='armor')?t.main+1:Math.max(1,t.main);
     const guaranteed=tier==='gold'||tier==='red';
     let lines=[];
-    if(guaranteed)lines.push(itemLine('buff'));
-    else lines.push(itemLine(random(['buff','debuff'])));
-    lines.push(itemLine(random(['buff','debuff'])));
-    if(lines[0].name===lines[1].name)lines[1]=itemLine('debuff');
+    if(guaranteed)lines.push(itemLine('buff',type));
+    else lines.push(itemLine(random(['buff','debuff']),type));
+    lines.push(itemLine(random(['buff','debuff']),type));
+    if(lines[0].name===lines[1].name)lines[1]=itemLine('debuff',type);
     const name=random(gearNames[type]);return {id:id(),type,tier,tierName:t.label,price:t.price,mainValue,mainStat:typeMeta[type].stat,lines,name:name+' · '+t.label,sword:type==='weapon'&&name.includes('Kiếm')};
   }
   function shopGearArt(item){
