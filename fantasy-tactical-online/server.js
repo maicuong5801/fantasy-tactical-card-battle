@@ -51,7 +51,7 @@ app.post('/api/account/test-gear', async (req, res) => {
     const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
     const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
     if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp trang bị thử nghiệm.' });
-    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
     const user = await verified.json();
