@@ -641,3 +641,35 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .shop-item-icon .equipment-catalog-art{width:58px;height:58px;min-height:0;display:grid;place-items:center}
 .shop-item-icon .equipment-catalog-art .equipment-illustration{width:52px;height:52px;display:block}
 .shop-item{grid-template-columns:64px minmax(0,1fr)}
+
+
+/* Shop equipment icons: square rarity frame and aura, matching character gear */
+.shop-equip-art,
+.shop-item-icon{
+  width:64px;
+  height:64px;
+  min-width:64px;
+  min-height:64px;
+  aspect-ratio:1/1;
+  box-sizing:border-box;
+  display:grid;
+  place-items:center;
+  overflow:visible;
+  position:relative;
+  isolation:isolate;
+  background:radial-gradient(circle,#62543b,#17252a 72%);
+  border:2px solid #858b8e;
+  transition:border-color .18s ease,box-shadow .18s ease;
+}
+.shop-equip-art .equipment-illustration,
+.shop-item-icon .equipment-illustration{width:54px;height:54px;display:block;position:relative;z-index:1}
+.shop-equip-art.rarity-gray,.shop-item-icon.rarity-gray{border-color:#858b8e;box-shadow:inset 0 0 0 1px #c1c6c855,0 0 5px 1px #aeb6b633}
+.shop-equip-art.rarity-blue,.shop-item-icon.rarity-blue{border-color:#398ed0;box-shadow:inset 0 0 0 1px #75c5ff66,0 0 8px 2px #268bdf88,0 0 18px 4px #268bdf55}
+.shop-equip-art.rarity-gold,.shop-item-icon.rarity-gold{border-color:#d5a52d;box-shadow:inset 0 0 0 1px #ffe18a88,0 0 9px 2px #e4ad2e99,0 0 20px 5px #e4ad2e66}
+.shop-equip-art.rarity-red,.shop-item-icon.rarity-red{border-color:#d34b4b;box-shadow:inset 0 0 0 1px #ff999966,0 0 10px 3px #df4545bb,0 0 23px 6px #df454588}
+.shop-equip-art.rarity-blue .equipment-illustration,.shop-item-icon.rarity-blue .equipment-illustration{filter:drop-shadow(0 0 5px #48aaff99) drop-shadow(0 3px 3px #0008)}
+.shop-equip-art.rarity-gold .equipment-illustration,.shop-item-icon.rarity-gold .equipment-illustration{filter:drop-shadow(0 0 5px #ffd35c99) drop-shadow(0 3px 3px #0008)}
+.shop-equip-art.rarity-red .equipment-illustration,.shop-item-icon.rarity-red .equipment-illustration{filter:drop-shadow(0 0 5px #ff5d5d99) drop-shadow(0 3px 3px #0008)}
+.shop-equip-slot{justify-items:center}
+.shop-item{grid-template-columns:64px minmax(0,1fr)}
+.shop-item-icon{align-self:start}
