@@ -55,7 +55,7 @@
       const key=keys[ticks%keys.length];$('wheelIcon').textContent=races[key].icon;
       wheel.style.transform='rotate('+(ticks*57)+'deg)';ticks++;
       if(ticks>=24+keys.indexOf(winner)){
-        clearInterval(timer);chosenRace=winner;
+        clearInterval(timer);$('wheelIcon').textContent=races[winner].icon;chosenRace=winner;
         const warrior={id:makeId(),race:winner,hp:10,maxHp:10,spd:2,atk:1,wins:0,losses:0,reputation:10};
         account.warrior=warrior;const all=readAccounts();all[account.username]=account;saveAccounts(all);
         $('wheelResult').textContent='Đã nhận được '+races[winner].name+'!';
