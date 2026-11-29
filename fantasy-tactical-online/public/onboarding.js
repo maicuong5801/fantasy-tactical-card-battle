@@ -279,11 +279,12 @@
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
+  function accountEquipmentOverlay(eq){const slots=[['head','helmet'],['body','armor'],['legs','boots'],['hand','weapon']];return slots.map(([slot,shape])=>{const item=eq?.[slot];if(!item)return '';const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';return '<use class="gear-overlay-item gear-'+shape+' rarity-'+rarity+'" href="/assets/equipment-overlay.svg?v=gear-overlay-01#'+shape+'"></use>';}).join('');}
   function renderCharacterScreen(){
     if(!account?.warrior)return;normalizeAccountGear();
     chosenRace=account.warrior.race||chosenRace||'human';
     const race=races[chosenRace]||races.human,s=stats(),eq=account.equipped||{},inv=account.inventory||[];
-    $('characterArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+chosenRace+'"></use></svg>';
+    $('characterArt').innerHTML='<svg class="character-equipped-avatar" viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+chosenRace+'"></use>'+accountEquipmentOverlay(eq)+'</svg>';
     $('characterWarriorName').textContent=account.warrior.name||'Chiến binh';$('characterRaceName').textContent=race.name;
     $('characterStats').innerHTML='<div><small>HP</small><b>'+s.hp+'</b></div><div><small>SPD</small><b>'+s.spd+'</b></div><div><small>ATK</small><b>'+s.atk+'</b></div>';
     $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
