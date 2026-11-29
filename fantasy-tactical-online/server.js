@@ -69,15 +69,19 @@ app.post('/api/account/test-gold', async (req, res) => {
     const rows = await query.json();
     if (!rows.length || String(rows[0].username || '').toUpperCase() !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Tài khoản không khớp PLAYER-5UFDHF.' });
     const state = rows[0].game_state || {};
-    if (state.testGoldGrantV1) return res.status(409).json({ error: 'Tài khoản PLAYER-5UFDHF đã nhận 1.000 vàng thử nghiệm.' });
-    state.gold = Math.max(0, Number(state.gold) || 0) + 1000;
-    state.testGoldGrantV1 = true;
-    const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
-      method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' },
-      body: JSON.stringify({ game_state: state, updated_at: new Date().toISOString() })
-    });
-    if (!saved.ok) throw new Error('Không lưu được vàng thử nghiệm: ' + await saved.text());
-    res.json({ ok: true, game_state: state, added: 1000 });
+    const alreadyGranted = Boolean(state.testGoldGrantV1);
+    if (!alreadyGranted) {
+      state.gold = Math.max(0, Number(state.gold) || 0) + 1000;
+      state.testGoldGrantV1 = true;
+    }
+    if (!alreadyGranted) {
+      const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
+        method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' },
+        body: JSON.stringify({ game_state: state, updated_at: new Date().toISOString() })
+      });
+      if (!saved.ok) throw new Error('Không lưu được vàng thử nghiệm: ' + await saved.text());
+    }
+    res.json({ ok: true, alreadyGranted, game_state: state, added: alreadyGranted ? 0 : 1000 });
   } catch (error) {
     console.error('Test gold grant failed:', error);
     res.status(500).json({ error: error.message || 'Không thể cấp vàng thử nghiệm.' });
