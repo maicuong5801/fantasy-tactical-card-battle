@@ -36,7 +36,7 @@ app.post('/api/account/username', async (req, res) => {
     if (found.some(row => row.user_id !== user.id)) return res.status(409).json({ error: 'Tên đăng nhập này đã có người sử dụng.' });
     const changed = await fetch(base + '/auth/v1/admin/users/' + encodeURIComponent(user.id), {
       method: 'PUT', headers: authHeaders,
-      body: JSON.stringify({ email: username.toLowerCase() + '@example.com', email_confirm: true, user_metadata: { ...(user.user_metadata || {}), username, ...((String(user.user_metadata?.username || '').toUpperCase() === 'PLAYER-5UFDHF' || String(user.email || '').toLowerCase() === 'player-5ufdhf@example.com') ? { testGoldEligibleV1: true } : {}) } })
+      body: JSON.stringify({ email: username.toLowerCase() + '@example.com', email_confirm: true, user_metadata: { ...(user.user_metadata || {}), username } })
     });
     if (!changed.ok) throw new Error('Không cập nhật được thông tin đăng nhập: ' + await changed.text());
     const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
@@ -48,44 +48,6 @@ app.post('/api/account/username', async (req, res) => {
   } catch (error) {
     console.error('Username update failed:', error);
     res.status(500).json({ error: error.message || 'Không thể đổi tên đăng nhập lúc này.' });
-  }
-});
-
-app.post('/api/account/test-gold', async (req, res) => {
-  try {
-    const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
-    const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
-    if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp vàng thử nghiệm.' });
-    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
-    if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
-    const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
-    const user = await verified.json().catch(() => ({}));
-    if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' });
-    const authUsername = String(user.user_metadata?.username || '').toUpperCase();
-    const goldEligible = Boolean(user.user_metadata?.testGoldEligibleV1) || ['PLAYER-5UFDHF','TEST001'].includes(authUsername) || String(user.email || '').toLowerCase() === 'player-5ufdhf@example.com' || String(user.email || '').toLowerCase() === 'test001@example.com';
-    if (!goldEligible) return res.status(403).json({ error: 'Tài khoản này không thuộc gói vàng thử nghiệm.' });
-    const headers = { apikey: serviceKey, 'Content-Type': 'application/json' };
-    const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,username,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
-    if (!query.ok) throw new Error('Không đọc được dữ liệu tài khoản: ' + await query.text());
-    const rows = await query.json();
-    if (!rows.length) return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của tài khoản.' });
-    const state = rows[0].game_state || {};
-    const alreadyGranted = Boolean(state.testGoldGrantV1);
-    if (!alreadyGranted) {
-      state.gold = Math.max(0, Number(state.gold) || 0) + 1000;
-      state.testGoldGrantV1 = true;
-    }
-    if (!alreadyGranted) {
-      const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
-        method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' },
-        body: JSON.stringify({ game_state: state, updated_at: new Date().toISOString() })
-      });
-      if (!saved.ok) throw new Error('Không lưu được vàng thử nghiệm: ' + await saved.text());
-    }
-    res.json({ ok: true, alreadyGranted, game_state: state, added: alreadyGranted ? 0 : 1000 });
-  } catch (error) {
-    console.error('Test gold grant failed:', error);
-    res.status(500).json({ error: error.message || 'Không thể cấp vàng thử nghiệm.' });
   }
 });
 
