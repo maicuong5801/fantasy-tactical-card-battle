@@ -839,7 +839,7 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .pokemon-battlefield .fighter.character-card .character-art:before{
   content:"";position:absolute;z-index:-1;
   left:50%;bottom:8px;transform:translateX(-50%);
-  width:82%;height:38px;border-radius:50%;
+  z-index:0;width:82%;height:38px;border-radius:50%;
   border:2px solid #a7c978;background:
    radial-gradient(ellipse at 50% 35%,#a3c96d 0%,#69964c 48%,#3c6b40 100%);
   box-shadow:0 5px 0 #203d2c,0 8px 15px #07140d88;
