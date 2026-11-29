@@ -32,7 +32,7 @@
 <path fill="#395a76" d="M43 74L56 77H71L85 74 92 101 84 107H44L36 101Z"/>
 <path fill="#d9b56d" d="M56 78L63 85 70 78 74 104H52Z"/>
 <path fill="url(#steel)" d="M40 78L49 76 54 87 45 94 36 88Z M78 87L84 76 92 79 96 89 86 95Z"/>
-<path fill="#d8e2e3" d="M19 53L24 51 35 88 28 91Z"/><path fill="url(#gold)" d="M16 47L28 49 25 57 14 55Z"/>
+
 </g><g transform="translate(0 0)" stroke="#342b2b" stroke-width="2.4" stroke-linejoin="round"><path fill="#28445e" d="M45 101H61L59 117H43Z M66 101H82L85 117H68Z"/><path fill="#5b3a2c" d="M43 113H59L58 120H39L38 117Z M68 113H85L91 120H68Z"/><path fill="url(#steel)" d="M40 117H59L60 125H35L36 121Z M68 117H89L96 125H68Z"/></g></symbol>
 <!-- ELF -->
 <symbol id="elf" viewBox="0 0 128 128">
@@ -59,8 +59,7 @@
 <path fill="#315e49" d="M43 74L56 78H71L85 74 92 101 84 106H43L36 100Z"/>
 <path fill="#d4c48a" d="M59 78L64 84 69 78 73 104H55Z"/>
 <path fill="none" stroke="#e4d79c" stroke-width="3" d="M42 83Q63 96 85 82"/>
-<!-- leaf bracers -->
-<path fill="#a4ca8d" d="M14 57Q18 49 23 54L28 91 19 94Z M105 55Q111 49 115 56L109 94 100 91Z"/>
+
 </g></symbol>
 <!-- DWARF -->
 <symbol id="dwarf" viewBox="0 0 128 128">
