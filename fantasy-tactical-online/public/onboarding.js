@@ -67,7 +67,7 @@
   }
   function renderRace(){
     const r=races[chosenRace];if(!r)return;
-    $('raceIcon').textContent=r.icon;$('raceName').textContent=r.name;$('raceLook').textContent=r.look;
+    $('raceIcon').textContent=r.icon;$('raceArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+r.name+'"><use href="/assets/pixel-art.svg#'+chosenRace+'"></use></svg>';$('raceName').textContent=r.name;$('raceLook').textContent=r.look;
     $('raceSkillName').textContent=r.skill;$('raceSkillDesc').textContent=r.desc;
     $('raceStats').innerHTML='<span><b>HP</b> 10</span><span><b>SPD</b> 2</span><span><b>ATK</b> 1</span>';
   }
