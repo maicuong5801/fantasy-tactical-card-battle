@@ -210,14 +210,16 @@
     $('shopBackBtn')?.classList.toggle('hidden',shopContext!=='hub');
     $('shopGold').textContent=money(account.gold);
     const eq=account.equipped||{},inv=account.inventory||[];
-    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
+    const equipmentPanel=$('shopEquipment');
+    if(equipmentPanel)equipmentPanel.innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
     $('shopInventory').innerHTML=inv.length?inv.map(item=>{const lines=Array.isArray(item.lines)?item.lines:[];return '<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+htmlSafe(item.name)+'</b><small>'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+' · '+htmlSafe(item.tierName)+'</small><div class="item-lines">'+lines.map((l,n)=>'<span class="'+(l.kind==='debuff'?'debuff':'buff')+'" title="'+htmlSafe(l.desc)+'">'+htmlSafe(l.name)+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+htmlSafe(item.id)+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+htmlSafe(item.id)+'" class="secondary">Trang bị</button><button data-sell="'+htmlSafe(item.id)+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>';}).join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
     $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=shopContext==='onboarding'&&gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
-    const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
+    const s=stats(),previewStats=$('shopPreviewStats');
+    if(previewStats)previewStats.innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
     normalizeAccountGear();const t=tiers[tier];if(!t)return;if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
