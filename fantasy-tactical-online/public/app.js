@@ -137,6 +137,7 @@ function renderEquipmentSidebar(me){
  const items=privateData?.equipmentToArrange||[];
  const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
  const gear=me.character.gear||{};
+ const previewGear=arranging?{helmet:items.find(x=>gearArrangement.head===x.id),armor:items.find(x=>gearArrangement.body===x.id),boots:items.find(x=>gearArrangement.legs===x.id),weapon:items.find(x=>gearArrangement.hand===x.id)}:gear;
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
   const meta=item?equipmentLabel(item):null;
@@ -144,7 +145,7 @@ function renderEquipmentSidebar(me){
  }).join('');
  const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,selectedEquipCard===item.id,false)).join(''):'';
  const allPlaced=items.length>0&&Object.keys(gearArrangement).filter(k=>gearArrangement[k]).length===items.length;
- root.innerHTML=`<div class="loadout-avatar">${characterArt(me.character.race,'loadout-sprite',Math.max(0,me.character.hp/me.character.maxHp*100))}<div class="loadout-slots">${slotContent}</div></div>${arranging?`<p class="loadout-hint">${selectedEquipCard?'Đã chọn một lá. Bấm vào vị trí muốn lắp.':'Bấm một lá trong khay để chọn; bấm ô đã lắp để tháo và đưa trang bị về khay.'}</p><div class="loadout-tray">${tray||'<span class="muted">Không còn trang bị trong khay.</span>'}</div><button id="saveEquipmentBtn" class="primary wide" ${allPlaced?'':'disabled'}>Xác nhận trang bị</button>`:''}${!arranging&&Object.keys(gear).length?'<div class="loadout-stats">HP '+me.character.maxHp+' · SPD '+me.character.spd+' · ATK '+me.character.atk+'</div>':''}${phase==='equipment-arrange'&&privateData.equipmentArrangeDone?'<p class="muted">Đã hoàn tất. Đang chờ những người chơi khác.</p>':''}`;
+ root.innerHTML=`<div class="loadout-avatar">${characterArt(me.character.race,'loadout-sprite',Math.max(0,me.character.hp/me.character.maxHp*100),previewGear)}<div class="loadout-slots">${slotContent}</div></div>${arranging?`<p class="loadout-hint">${selectedEquipCard?'Đã chọn một lá. Bấm vào vị trí muốn lắp.':'Bấm một lá trong khay để chọn; bấm ô đã lắp để tháo và đưa trang bị về khay.'}</p><div class="loadout-tray">${tray||'<span class="muted">Không còn trang bị trong khay.</span>'}</div><button id="saveEquipmentBtn" class="primary wide" ${allPlaced?'':'disabled'}>Xác nhận trang bị</button>`:''}${!arranging&&Object.keys(gear).length?'<div class="loadout-stats">HP '+me.character.maxHp+' · SPD '+me.character.spd+' · ATK '+me.character.atk+'</div>':''}${phase==='equipment-arrange'&&privateData.equipmentArrangeDone?'<p class="muted">Đã hoàn tất. Đang chờ những người chơi khác.</p>':''}`;
  if(arranging){
   document.querySelectorAll('[data-equip-card]').forEach(el=>{
    el.onclick=()=>{const id=el.dataset.equipCard;selectedEquipCard=selectedEquipCard===id?null:id;renderEquipmentSidebar(me);};
