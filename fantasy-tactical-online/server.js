@@ -27,8 +27,8 @@ app.post('/api/account/username', async (req, res) => {
       const detail = verifiedBody.msg || verifiedBody.message || verifiedBody.error_description || verifiedBody.error || 'Không có thông tin chi tiết từ Supabase.';
       return res.status(401).json({ error: 'Supabase từ chối phiên đăng nhập (HTTP ' + verified.status + '): ' + String(detail).slice(0, 240) });
     }
-    const username = String(req.body?.username || '').trim().toUpperCase();
-    if (!/^PLAYER-[A-Z0-9]{4,12}$/.test(username)) return res.status(400).json({ error: 'Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).' });
+    const username = String(req.body?.username || '').trim().replace(/\s+/g, '').toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{3,19}$/.test(username)) return res.status(400).json({ error: 'Tên đăng nhập phải có 4–20 ký tự chữ/số hoặc dấu gạch ngang; khoảng trắng sẽ được tự động bỏ.' });
     if (username.toLowerCase() === String(user.email || '').split('@')[0]) return res.json({ ok: true, username });
     const duplicate = await fetch(base + '/rest/v1/game_accounts?select=user_id&username=eq.' + encodeURIComponent(username) + '&limit=1', { headers: authHeaders });
     if (!duplicate.ok) throw new Error('Không kiểm tra được tên đăng nhập: ' + await duplicate.text());
@@ -36,7 +36,7 @@ app.post('/api/account/username', async (req, res) => {
     if (found.some(row => row.user_id !== user.id)) return res.status(409).json({ error: 'Tên đăng nhập này đã có người sử dụng.' });
     const changed = await fetch(base + '/auth/v1/admin/users/' + encodeURIComponent(user.id), {
       method: 'PUT', headers: authHeaders,
-      body: JSON.stringify({ email: username.toLowerCase() + '@example.com', email_confirm: true, user_metadata: { ...(user.user_metadata || {}), username } })
+      body: JSON.stringify({ email: username.toLowerCase() + '@example.com', email_confirm: true, user_metadata: { ...(user.user_metadata || {}), username, ...((String(user.user_metadata?.username || '').toUpperCase() === 'PLAYER-5UFDHF' || String(user.email || '').toLowerCase() === 'player-5ufdhf@example.com') ? { testGoldEligibleV1: true } : {}) } })
     });
     if (!changed.ok) throw new Error('Không cập nhật được thông tin đăng nhập: ' + await changed.text());
     const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
@@ -62,12 +62,13 @@ app.post('/api/account/test-gold', async (req, res) => {
     const user = await verified.json().catch(() => ({}));
     if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' });
     const authUsername = String(user.user_metadata?.username || '').toUpperCase();
-    if (authUsername !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói vàng thử nghiệm chỉ dành cho PLAYER-5UFDHF.' });
+    const goldEligible = Boolean(user.user_metadata?.testGoldEligibleV1) || authUsername === 'PLAYER-5UFDHF' || String(user.email || '').toLowerCase() === 'player-5ufdhf@example.com';
+    if (!goldEligible) return res.status(403).json({ error: 'Tài khoản này không thuộc gói vàng thử nghiệm.' });
     const headers = { apikey: serviceKey, 'Content-Type': 'application/json' };
     const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,username,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
     if (!query.ok) throw new Error('Không đọc được dữ liệu tài khoản: ' + await query.text());
     const rows = await query.json();
-    if (!rows.length || String(rows[0].username || '').toUpperCase() !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Tài khoản không khớp PLAYER-5UFDHF.' });
+    if (!rows.length) return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của tài khoản.' });
     const state = rows[0].game_state || {};
     const alreadyGranted = Boolean(state.testGoldGrantV1);
     if (!alreadyGranted) {
