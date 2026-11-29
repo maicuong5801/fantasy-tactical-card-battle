@@ -46,11 +46,12 @@ function calculateCharacterStats(ch){
     if(!item||typeof item!=='object')continue;
     if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
     if(item.type==='boots')spd+=Number(item.mainValue)||0;
-    if(item.type==='weapon'&&!ch.weaponDisabled)atk+=Number(item.mainValue)||0;
+    if(item.type==='weapon'&&!ch.weaponDisabled&&!ch.disabledGearSlots?.includes(Object.keys(ch.gear).find(slot=>ch.gear[slot]===item)))atk+=Number(item.mainValue)||0;
     for(const line of (Array.isArray(item.lines)?item.lines:[])){
       if(line.kind==='buff'&&line.code==='speed')spd+=2;
       if(line.kind==='buff'&&line.code==='health')hp+=5;
       if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
+      if(line.kind==='buff'&&line.code==='unarmed')atk+=1;
       if(line.kind==='debuff'&&line.code==='limp')spd-=1;
       if(line.kind==='debuff'&&line.code==='confused')atk-=1;
       if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}
@@ -65,16 +66,26 @@ function applyEquipmentEffects(room){
   const enemies=id=>{const p=room.players.find(x=>x.id===id);return room.players.filter(x=>x.team!==p.team&&states[x.id]?.alive);};
   const chooseEnemy=id=>{const list=enemies(id);return list.length?sample(list).id:null;};
   for(const p of room.players){
+    const ch=states[p.id].character,lines=gearLines(ch);
+    if(lines.some(l=>l.kind==='debuff'&&l.code==='unarmed'))ch.weaponDisabled=true;
+    if(lines.some(l=>l.kind==='buff'&&l.code==='dual'))ch.effects.dual=true;
+    if(lines.some(l=>l.kind==='buff'&&l.code==='unarmed'))ch.effects.unarmed=true;
+  }
+  for(const p of room.players){
+    const ch=states[p.id].character,hasUnarmedBuff=gearLines(ch).some(l=>l.kind==='buff'&&l.code==='unarmed');
+    if(hasUnarmedBuff){const targetId=chooseEnemy(p.id);ch.effectTargets.unarmed=targetId;ch.weaponDisabled=true;if(targetId)states[targetId].character.weaponDisabled=true;}
+  }
+  for(const p of room.players){
     const ch=states[p.id].character;
     for(const line of gearLines(ch)){
+      const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===line.item);
+      if(line.gearType==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
       if(line.kind==='buff'){
         if(line.code==='guard')ch.effects.guard=true;
         if(line.code==='reflect')ch.effects.reflect=true;
         if(line.code==='slowstrike')ch.effects.slowstrike=true;
         if(line.code==='recoil')ch.effects.recoil=true;
         if(line.code==='weak')ch.effects.weak=true;
-        if(line.code==='dual')ch.effects.dual=true;
-        if(line.code==='unarmed')ch.effects.unarmed=true;
         if(line.code==='equalize')ch.effects.equalize=true;
         if(line.code==='poison')ch.effects.poison=true;
       }else{
@@ -83,16 +94,10 @@ function applyEquipmentEffects(room){
         if(line.code==='recoil')ch.effects.recoil=true;
         if(line.code==='intimidated')ch.effects.intimidated=true;
         if(line.code==='weak')ch.effects.weak=true;
-        if(line.code==='unarmed'){ch.weaponDisabled=true;ch.effects.unarmed=true;}
       }
     }
   }
-  for(const p of room.players){
-    const ch=states[p.id].character;
-    const hasUnarmedBuff=gearLines(ch).some(l=>l.kind==='buff'&&l.code==='unarmed');
-    if(hasUnarmedBuff){const targetId=chooseEnemy(p.id);ch.effectTargets.unarmed=targetId;ch.weaponDisabled=true;if(targetId)states[targetId].character.weaponDisabled=true;}
-  }
-  for(const p of room.players){const ch=states[p.id].character;calculateCharacterStats(ch);}
+  for(const p of room.players){calculateCharacterStats(states[p.id].character);}
   for(const p of room.players){
     const ch=states[p.id].character;
     for(const code of ['equalize','poison','intimidated','disarm'])if(ch.effects[code])ch.effectTargets[code]=chooseEnemy(p.id);
@@ -104,6 +109,8 @@ function applyEquipmentEffects(room){
     if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp;poisoned.character.hp=Math.max(0,before-2);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
     const fearId=ch.effectTargets.intimidated,fear=fearId&&states[fearId]?.character;
     if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-1);room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
+    const disarmId=ch.effectTargets.disarm,disarm=disarmId&&states[disarmId]?.character;
+    if(disarm&&disarm.gear?.offhand){disarm.disabledGearSlots=['offhand'];calculateCharacterStats(disarm);room.state.events.push(room.players.find(x=>x.id===p.id).name+' buộc '+room.players.find(x=>x.id===disarmId).name+' bỏ vũ khí tay phụ.');}
   }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
