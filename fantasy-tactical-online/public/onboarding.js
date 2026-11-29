@@ -243,7 +243,7 @@
   async function grantTestGoldAutomatically(){
     const status=$('shopGoldStatus');
     const username=String(account?.username||'').trim().toUpperCase();
-    if(username!=='PLAYER-5UFDHF'&&!account?.testGoldEligibleV1){
+    if(!['PLAYER-5UFDHF','TEST001'].includes(username)&&!account?.testGoldEligibleV1){
       if(status)status.textContent='Không áp dụng gói thử nghiệm: tài khoản hiện tại là '+(username||'chưa xác định')+'.';
       return;
     }
