@@ -7,7 +7,44 @@ const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true } });
+app.use(express.json({limit:'32kb'}));
 app.use(express.static(path.join(__dirname, 'public')));
+
+// Username changes require the Supabase service-role key on the server (never expose it to the browser).
+app.post('/api/account/username', async (req, res) => {
+  try {
+    const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền đổi tên đăng nhập. Hãy bổ sung SUPABASE_SERVICE_ROLE_KEY trong Render.' });
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ. Hãy đăng nhập lại.' });
+    const authHeaders = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
+    const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
+    const user = await verified.json();
+    if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.' });
+    const username = String(req.body?.username || '').trim().toUpperCase();
+    if (!/^PLAYER-[A-Z0-9]{4,12}$/.test(username)) return res.status(400).json({ error: 'Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).' });
+    if (username.toLowerCase() === String(user.email || '').split('@')[0]) return res.json({ ok: true, username });
+    const duplicate = await fetch(base + '/rest/v1/game_accounts?select=user_id&username=eq.' + encodeURIComponent(username) + '&limit=1', { headers: authHeaders });
+    if (!duplicate.ok) throw new Error('Không kiểm tra được tên đăng nhập: ' + await duplicate.text());
+    const found = await duplicate.json();
+    if (found.some(row => row.user_id !== user.id)) return res.status(409).json({ error: 'Tên đăng nhập này đã có người sử dụng.' });
+    const changed = await fetch(base + '/auth/v1/admin/users/' + encodeURIComponent(user.id), {
+      method: 'PUT', headers: authHeaders,
+      body: JSON.stringify({ email: username.toLowerCase() + '@example.com', email_confirm: true, user_metadata: { ...(user.user_metadata || {}), username } })
+    });
+    if (!changed.ok) throw new Error('Không cập nhật được thông tin đăng nhập: ' + await changed.text());
+    const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
+      method: 'PATCH', headers: { ...authHeaders, Prefer: 'return=minimal' },
+      body: JSON.stringify({ username })
+    });
+    if (!saved.ok) throw new Error('Tên đăng nhập Auth đã đổi nhưng dữ liệu game chưa đồng bộ: ' + await saved.text());
+    res.json({ ok: true, username });
+  } catch (error) {
+    console.error('Username update failed:', error);
+    res.status(500).json({ error: error.message || 'Không thể đổi tên đăng nhập lúc này.' });
+  }
+});
 app.get('/health', (_req, res) => res.json({ ok: true, name: 'Fantasy Tactical Card Battle', version: '0.2.0' }));
 const rooms = new Map();
 const socketRoom = new Map();
