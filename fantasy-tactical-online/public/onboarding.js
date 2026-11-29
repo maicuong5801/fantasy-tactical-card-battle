@@ -1,8 +1,7 @@
 (() => {
   const $ = id => document.getElementById(id);
-  const KEY = 'ftcb_accounts_v1';
-  const SESSION = 'ftcb_session_v1';
-  const races = {
+  const KEY='ftcb_accounts_v1', SESSION='ftcb_session_v1';
+  const races={
     human:{name:'Nhân tộc',icon:'♙',skill:'Ý chí sinh tồn',desc:'Khi HP hiện tại ≤ 50% HP tối đa, hồi 1 HP.',look:'Chiến binh cân bằng, dáng người linh hoạt và trang bị kiểu hiệp sĩ.'},
     elf:{name:'Tinh linh',icon:'🏹',skill:'Linh tiễn',desc:'Đòn ATK tiếp theo trong vòng bỏ qua DEF.',look:'Chiến binh thanh mảnh, phong thái nhanh nhẹn, gắn với cung và thiên nhiên.'},
     dwarf:{name:'Người lùn',icon:'🛡',skill:'Thạch phản',desc:'Lần đầu nhận sát thương ATK trong vòng, phản lại 1 sát thương.',look:'Chiến binh thấp, chắc nịch, dáng đứng vững như tảng đá.'},
@@ -10,35 +9,61 @@
     demon:{name:'Ma tộc',icon:'☠',skill:'Ma ấn',desc:'Chọn 1 đối thủ: mọi ATK của mục tiêu trong vòng giảm 1 sát thương (tối thiểu 0).',look:'Chiến binh mang nét huyền bí, khí chất ma thuật và đáng ngờ.'},
     dragon:{name:'Long tộc',icon:'🐉',skill:'Long uy',desc:'Chọn 1 đối thủ: SPD của mục tiêu giảm 1 trong vòng hiện tại.',look:'Chiến binh mang đặc trưng long tộc, vẻ ngoài mạnh mẽ và uy nghi.'}
   };
-  let account=null, chosenRace=null, spinning=false;
-  const readAccounts=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
-  const saveAccounts=x=>localStorage.setItem(KEY,JSON.stringify(x));
-  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen'].forEach(x=>$(x).classList.toggle('hidden',x!==id));};
-  const makeId=()=> 'WARRIOR-'+Math.random().toString(36).slice(2,7).toUpperCase();
-  function displayAccount(a){
-    $('accountNameDisplay').textContent=a.username;
-    $('accountPasswordDisplay').textContent=a.password;
-  }
+  const tiers={gray:{label:'Xám',price:20,main:1},blue:{label:'Xanh',price:50,main:2},gold:{label:'Vàng',price:80,main:3},red:{label:'Đỏ',price:100,main:4}};
+  const gearTypes=['helmet','armor','boots','weapon'];
+  const typeMeta={helmet:{name:'Mũ',slot:'head',stat:'HP',icon:'🪖'},armor:{name:'Giáp',slot:'body',stat:'HP',icon:'🛡️'},boots:{name:'Giày',slot:'legs',stat:'SPD',icon:'🥾'},weapon:{name:'Vũ khí',slot:'hand',stat:'ATK',icon:'⚔️'}};
+  const buffs=[
+    ['mày mạnh bằng tao không','Có thể cầm 2 vũ khí. Nếu dùng 2 vũ khí, phải bỏ trống một ô trang bị khác.','dual',0],
+    ['mày nghĩ mày mạnh à','Mọi sát thương nhận vào giảm 1.','guard',0],
+    ['đố anh bắt được em','SPD +2.','speed',2],
+    ['này thì đánh bố mày','Khi nhận đòn chí mạng khiến HP về 0, sống sót với 1 HP và phản toàn bộ sát thương của đòn đó.','reflect',0],
+    ['xem kiếm bố mày đây','Nếu vũ khí đang trang bị là kiếm, ATK +1.','sword',1],
+    ['vl ông nhìn máu tôi này','HP +5.','health',5],
+    ['vl bạn ơi bỏ kiếm xuống','Nếu đối thủ cầm 2 vũ khí, buộc họ bỏ một món do họ tự chọn.','disarm',0],
+    ['đấm nhau kh con chos','Cả hai vũ khí bị vô hiệu hóa toàn bộ chỉ số và hiệu ứng; chủ sở hữu buff này được +1 ATK. Không xuất hiện trên vũ khí.','unarmed',1],
+    ['bạn nghĩ tôi sợ bạn à','Nếu ATK đối thủ cao hơn, ATK của bạn tăng bằng đối thủ.','equalize',0],
+    ['ngờ thế deo nào được','Đối thủ mất 2 HP.','poison',0]
+  ];
+  const debuffs=[
+    ['vl th què','SPD -1.','limp',-1],
+    ['mù rồi bu nó ơi','Các đòn ATK luôn được xử lý sau đối thủ.','slowstrike',0],
+    ['tôi bị ngoo','ATK -1.','confused',-1],
+    ['ăn hại nhưng tự tin','HP +4, SPD -1, ATK -1.','overconfident',0],
+    ['trắng dais','Thắng hoặc thua đều mất 10 vàng.','tax',0],
+    ['ngoo vượt thời đại','ATK +1 nhưng không thể trang bị vũ khí.','unarmed',1],
+    ['chắc deo gì m tày bằng t','Mỗi lần tấn công, bản thân cũng mất 1 HP.','recoil',0],
+    ['ui to thế','Nếu HP đối thủ cao hơn bạn, bạn mất 1 HP.','intimidated',0],
+    ['tu đi con ơi','Đòn tấn công chỉ gây 1 sát thương.','weak',0],
+    ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
+  ];
+  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null;
+  const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
+  const save=()=>{const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
+  const persist=()=>{save();};
+  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
+  const random=a=>a[Math.floor(Math.random()*a.length)];
+  const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
+  const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
+  function displayAccount(a){$('accountNameDisplay').textContent=a.username;$('accountPasswordDisplay').textContent=a.password;}
   function createAccount(){
-    const accounts=readAccounts();
-    let username;
-    do{username='PLAYER-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(accounts[username]);
+    const all=read();let username;do{username='PLAYER-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(all[username]);
     const password=Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>(x%36).toString(36)).join('').toUpperCase();
-    account={username,password,createdAt:Date.now(),gold:100,warrior:null};
-    accounts[username]=account;saveAccounts(accounts);localStorage.setItem(SESSION,username);
-    displayAccount(account);$('credentialPanel').classList.remove('hidden');$('loginPanel').classList.add('hidden');
-    $('accountContinueBtn').classList.remove('hidden');
+    account={username,password,createdAt:Date.now(),gold:100,warrior:null,equipped:{},inventory:[],purchases:[],tutorialDone:false,refundUsed:false};
+    all[username]=account;localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(SESSION,username);
+    displayAccount(account);$('credentialPanel').classList.remove('hidden');$('loginPanel').classList.add('hidden');$('accountContinueBtn').classList.remove('hidden');
   }
   function login(){
-    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim();
-    const found=readAccounts()[username];
+    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim(),found=read()[username];
     if(!found||found.password!==password){$('accountError').textContent='Tài khoản hoặc mật khẩu không chính xác.';return;}
     account=found;localStorage.setItem(SESSION,username);enterAccount();
   }
   function enterAccount(){
     $('accountError').textContent='';
-    if(account.warrior){chosenRace=account.warrior.race;renderRace();show('raceScreen');$('raceContinueBtn').textContent='Tiếp tục';}
-    else show('rouletteScreen');
+    if(!account.warrior){show('rouletteScreen');return;}
+    chosenRace=account.warrior.race;
+    if(account.tutorialDone){finishOnboarding();return;}
+    if(account.inventory||account.equipped){renderRace();show('raceScreen');}
+    else{renderRace();show('raceScreen');}
   }
   function renderRace(){
     const r=races[chosenRace];if(!r)return;
@@ -47,36 +72,116 @@
     $('raceStats').innerHTML='<span><b>HP</b> 10</span><span><b>SPD</b> 2</span><span><b>ATK</b> 1</span>';
   }
   function spin(){
-    if(spinning)return;spinning=true;
-    $('spinBtn').disabled=true;$('wheelResult').textContent='Đang quay...';
-    const keys=Object.keys(races), winner=keys[Math.floor(Math.random()*keys.length)];
-    const wheel=$('raceWheel');let ticks=0;
-    const timer=setInterval(()=>{
-      const key=keys[ticks%keys.length];$('wheelIcon').textContent=races[key].icon;
-      wheel.style.transform='rotate('+(ticks*57)+'deg)';ticks++;
-      if(ticks>=24+keys.indexOf(winner)){
-        clearInterval(timer);$('wheelIcon').textContent=races[winner].icon;chosenRace=winner;
-        const warrior={id:makeId(),race:winner,hp:10,maxHp:10,spd:2,atk:1,wins:0,losses:0,reputation:10};
-        account.warrior=warrior;const all=readAccounts();all[account.username]=account;saveAccounts(all);
+    if(spinning)return;spinning=true;$('spinBtn').disabled=true;$('wheelResult').textContent='Đang quay...';
+    const keys=Object.keys(races),winner=random(keys),wheel=$('raceWheel');let ticks=0;
+    const timer=setInterval(()=>{const key=keys[ticks%keys.length];$('wheelIcon').textContent=races[key].icon;wheel.style.transform='rotate('+(ticks*57)+'deg)';ticks++;
+      if(ticks>=28+keys.indexOf(winner)){clearInterval(timer);$('wheelIcon').textContent=races[winner].icon;chosenRace=winner;
+        account.warrior={id:'WARRIOR-'+id(),race:winner,hp:10,maxHp:10,spd:2,atk:1,wins:0,losses:0,reputation:10};
+        account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.tutorialDone=false;account.refundUsed=false;persist();
         $('wheelResult').textContent='Đã nhận được '+races[winner].name+'!';
-        setTimeout(()=>{renderRace();show('raceScreen');spinning=false;$('spinBtn').disabled=false;},550);
+        setTimeout(()=>{renderRace();show('raceScreen');spinning=false;$('spinBtn').disabled=false;},500);
       }
-    },95);
+    },80);
   }
-  function showGoldGuide(){
-    $('guideAccountName').textContent=account.username;
-    $('guideGold').textContent=account.gold+' vàng';
-    show('goldGuideScreen');
+  function showGoldGuide(){$('guideGold').textContent=money(account.gold);show('goldGuideScreen');}
+  function stats(){
+    const gear=Object.values(account.equipped||{}),w=account.warrior;
+    let hp=10,spd=2,atk=1;
+    for(const item of gear){if(item.type==='helmet'||item.type==='armor')hp+=item.mainValue;if(item.type==='boots')spd+=item.mainValue;if(item.type==='weapon')atk+=item.mainValue;
+      for(const line of item.lines||[]){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.type==='weapon')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+    }
+    if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
+    return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
   }
-  $('createAccountBtn').onclick=createAccount;
-  $('loginBtn').onclick=login;
-  $('accountContinueBtn').onclick=()=>show('rouletteScreen');
-  $('spinBtn').onclick=spin;
-  $('raceContinueBtn').onclick=showGoldGuide;
-  $('goldGuideContinueBtn').onclick=()=>{localStorage.setItem('ftcb_onboarding_stage','shop');$('onboardingNotice').classList.remove('hidden');$('onboardingNotice').textContent='Tài khoản và chiến binh đã được tạo. Bước tiếp theo là xây dựng Shop và trận đấu hướng dẫn với AI.';show('goldGuideScreen');$('goldGuideContinueBtn').disabled=true;$('goldGuideContinueBtn').textContent='Đã hoàn tất bước tạo nhân vật';};
+  function itemLine(kind){
+    const pool=kind==='buff'?buffs:debuffs,entry=random(pool);
+    return {kind,name:entry[0],desc:entry[1],code:entry[2],value:entry[3]};
+  }
+  function makeGear(tier){
+    const type=random(gearTypes),t=tiers[tier],mainValue=type==='weapon'?t.main+1:type==='boots'?Math.max(1,t.main):t.main;
+    const guaranteed=tier==='gold'||tier==='red';
+    let lines=[];
+    if(guaranteed)lines.push(itemLine('buff'));
+    else lines.push(itemLine(random(['buff','debuff'])));
+    lines.push(itemLine(random(['buff','debuff'])));
+    if(lines[0].name===lines[1].name)lines[1]=itemLine('debuff');
+    return {id:id(),type,tier,tierName:t.label,price:t.price,mainValue,mainStat:typeMeta[type].stat,lines,name:typeMeta[type].name+' '+t.label};
+  }
+  function renderShop(){
+    $('shopGold').textContent=money(account.gold);
+    const eq=account.equipped||{},inv=account.inventory||[];
+    $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
+    $('shopInventory').innerHTML=inv.length?inv.map(item=>'<article class="shop-item"><div class="shop-item-icon">'+typeMeta[item.type].icon+'</div><div class="shop-item-info"><b>'+item.name+'</b><small>'+item.mainStat+' +'+item.mainValue+' · '+item.tierName+'</small><div class="item-lines">'+item.lines.map(l=>'<span class="'+l.kind+'" title="'+l.desc.replace(/"/g,'&quot;')+'">'+l.name+'</span>').join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+item.id+'" class="secondary">Trang bị</button><button data-sell="'+item.id+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>').join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
+    document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
+    document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
+    document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
+    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot])&&!inv.length;
+    const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
+  }
+  function buy(tier){
+    const t=tiers[tier];if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
+    if(account.inventory.length>=3){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
+    const item=makeGear(tier);account.gold-=t.price;account.inventory.push(item);account.purchases.push(item.id);persist();renderShop();
+  }
+  function equipItem(itemId){
+    const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
+    const item=account.inventory[i],slot=typeMeta[item.type].slot,old=account.equipped[slot];
+    account.inventory.splice(i,1);if(old)account.inventory.push(old);
+    account.equipped[slot]=item;persist();renderShop();
+  }
+  function sellItem(itemId){
+    const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
+    const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
+  }
+  function enterShop(){renderShop();show('shopScreen');}
+  const cardTypes=['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
+  function drawHand(){const deck=[...cardTypes].sort(()=>Math.random()-.5);aiHand=deck.slice(0,6).map((type,i)=>({id:'C'+i,type}));aiSelected=[];renderAI();}
+  function renderAI(){
+    const s=stats();$('aiPlayerHp').textContent=aiState.playerHp+'/'+s.hp;$('aiEnemyHp').textContent=aiState.enemyHp+'/'+aiState.enemyMax;
+    $('aiPlayerBar').style.width=Math.max(0,aiState.playerHp/s.hp*100)+'%';$('aiEnemyBar').style.width=Math.max(0,aiState.enemyHp/aiState.enemyMax*100)+'%';
+    $('aiRoundLabel').textContent='Vòng '+aiRound;$('aiPlayerStats').textContent='HP '+s.hp+' · SPD '+s.spd+' · ATK '+s.atk;
+    $('aiHand').innerHTML=aiHand.map(c=>'<button class="ai-card '+(aiSelected.includes(c.id)?'selected':'')+'" data-card="'+c.id+'"><b>'+c.type+'</b><small>'+({ATK:'Tấn công',DEF:'Phòng thủ',SKILL:'Kỹ năng',LOCK:'Khóa skill'}[c.type])+'</small></button>').join('');
+    document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>{const id=b.dataset.card;if(aiSelected.includes(id))aiSelected=aiSelected.filter(x=>x!==id);else if(aiSelected.length<3)aiSelected.push(id);renderAI();});
+    $('aiSlots').innerHTML=[0,1,2].map((n)=>'<div class="ai-slot"><small>VỊ TRÍ '+(n+1)+'</small><b>'+(aiSelected[n]?aiHand.find(x=>x.id===aiSelected[n]).type:'Chưa chọn')+'</b></div>').join('');
+    $('aiResolveBtn').disabled=aiSelected.length!==3;
+  }
+  function resolveAI(){
+    const s=stats(),playerCards=aiSelected.map(id=>aiHand.find(x=>x.id===id)),enemyCards=[...cardTypes].sort(()=>Math.random()-.5).slice(0,3);
+    let playerAtkBonus=0,enemyAtkBonus=0,playerIgnore=false,enemyIgnore=false,playerLock=false,enemyLock=false,playerDef=false,enemyDef=false;
+    const log=[];
+    for(let i=0;i<3;i++){
+      const p=playerCards[i].type,e=enemyCards[i];
+      if(p==='LOCK')playerLock=true;if(e==='LOCK')enemyLock=true;
+      if(p==='SKILL'&&!playerLock){if(chosenRace==='orc')playerAtkBonus=1;if(chosenRace==='elf')playerIgnore=true;if(chosenRace==='human')aiState.playerHp=Math.min(s.hp,aiState.playerHp+1);if(chosenRace==='dwarf')playerDef=true;if(chosenRace==='demon')enemyAtkBonus=-1;if(chosenRace==='dragon')enemyAtkBonus=-1;log.push('Bạn kích hoạt '+races[chosenRace].skill+'.');}
+      if(e==='SKILL'&&!enemyLock){if(aiState.enemyRace==='orc')enemyAtkBonus=1;if(aiState.enemyRace==='elf')enemyIgnore=true;if(aiState.enemyRace==='human')aiState.enemyHp=Math.min(aiState.enemyMax,aiState.enemyHp+1);if(aiState.enemyRace==='dwarf')enemyDef=true;if(aiState.enemyRace==='demon')playerAtkBonus=-1;if(aiState.enemyRace==='dragon')playerAtkBonus=-1;log.push('AI kích hoạt kỹ năng chủng tộc.');}
+      if(p==='DEF')playerDef=true;if(e==='DEF')enemyDef=true;
+      if(p==='ATK'){let d=Math.max(0,s.atk+playerAtkBonus);if(enemyDef&&!playerIgnore)d=Math.floor(d/2);if(account.equipped?.body?.lines?.some(l=>l.code==='guard'))d=Math.max(0,d-1);aiState.enemyHp=Math.max(0,aiState.enemyHp-d);log.push('Bạn gây '+d+' sát thương.');}
+      if(e==='ATK'){let d=Math.max(0,aiState.enemyAtk+enemyAtkBonus);if(playerDef&&!enemyIgnore)d=Math.floor(d/2);aiState.playerHp=Math.max(0,aiState.playerHp-d);log.push('AI gây '+d+' sát thương.');}
+    }
+    $('aiBattleLog').innerHTML=log.map(x=>'<p>'+x+'</p>').join('')||'<p>Hai bên thăm dò nhau, chưa gây sát thương.</p>';
+    aiRound++;
+    if(aiState.playerHp<=0||aiState.enemyHp<=0||aiRound>8){const win=aiState.enemyHp<=0&&aiState.playerHp>0;account.tutorialDone=true;account.tutorialResult=win?'win':'loss';persist();$('tutorialResultTitle').textContent=win?'Bạn đã thắng trận hướng dẫn!':'Trận hướng dẫn kết thúc';$('tutorialResultText').textContent=win?'Chiến binh của bạn đã đánh bại AI.':'Bạn đã hoàn thành trận làm quen. Có thể thử lại trang bị trước khi vào game chính.';$('refundOptionBtn').classList.toggle('hidden',account.refundUsed);show('tutorialResultScreen');return;}
+    drawHand();
+  }
+  function startAI(){
+    const s=stats(),enemyRace=random(Object.keys(races));
+    aiRound=1;aiState={playerHp:s.hp,enemyMax:10,enemyHp:10,enemyAtk:1,enemyRace};
+    $('aiEnemyRace').textContent=races[enemyRace].name+' · HP 10 / ATK 1';
+    $('aiBattleLog').innerHTML='<p>Trận đấu bắt đầu. Chọn 3 lá hành động theo thứ tự từ trái sang phải.</p>';
+    show('aiScreen');drawHand();
+  }
+  function finishOnboarding(){show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');}
+  function enterMain(){account.tutorialDone=true;persist();finishOnboarding();}
+  function refundAndReshop(){
+    if(account.refundUsed)return;account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.refundUsed=true;account.tutorialDone=false;persist();enterShop();
+  }
+  $('createAccountBtn').onclick=createAccount;$('loginBtn').onclick=login;$('accountContinueBtn').onclick=()=>show('rouletteScreen');$('spinBtn').onclick=spin;
+  $('raceContinueBtn').onclick=showGoldGuide;$('goldGuideContinueBtn').onclick=enterShop;
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
-  const active=localStorage.getItem(SESSION),saved=active&&readAccounts()[active];
+  document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
+  $('shopContinueBtn').onclick=startAI;$('aiResolveBtn').onclick=resolveAI;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
+  const active=localStorage.getItem(SESSION),saved=active&&read()[active];
   if(saved){account=saved;displayAccount(account);$('credentialPanel').classList.remove('hidden');$('accountContinueBtn').classList.add('hidden');enterAccount();}
   else show('accountScreen');
 })();
