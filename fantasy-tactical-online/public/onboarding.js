@@ -173,7 +173,7 @@
   }
   function showGoldGuide(){$('guideGold').textContent=money(account.gold);show('goldGuideScreen');}
   function stats(){
-    const gear=Object.values(account.equipped||{}),w=account.warrior;
+    const gear=Object.values(account.equipped||{}).filter(item=>item&&typeof item==='object'),w=account.warrior;
     let hp=10,spd=2,atk=1;
     for(const item of gear){if(item.type==='helmet'||item.type==='armor')hp+=item.mainValue;if(item.type==='boots')spd+=item.mainValue;if(item.type==='weapon')atk+=item.mainValue;
       for(const line of item.lines||[]){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
@@ -205,8 +205,9 @@
     if(!account)throw new Error('Dữ liệu tài khoản chưa tải xong.');
     account.gold=Number.isFinite(Number(account.gold))?Number(account.gold):100;
     account.equipped=account.equipped&&typeof account.equipped==='object'?account.equipped:{};
-    account.inventory=Array.isArray(account.inventory)?account.inventory:[];
-    account.inventory.forEach(item=>{if(!Array.isArray(item.lines))item.lines=[];});
+    account.inventory=Array.isArray(account.inventory)?account.inventory.filter(item=>item&&typeof item==='object'&&!Array.isArray(item)):[];
+    account.inventory.forEach(item=>{item.lines=Array.isArray(item.lines)?item.lines.filter(line=>line&&typeof line==='object'):[];});
+    account.equipped=Object.fromEntries(Object.entries(account.equipped).filter(([,item])=>item&&typeof item==='object'&&!Array.isArray(item)));
     $('shopBackBtn')?.classList.toggle('hidden',shopContext!=='hub');
     $('shopGold').textContent=money(account.gold);
     const eq=account.equipped,inv=account.inventory;
