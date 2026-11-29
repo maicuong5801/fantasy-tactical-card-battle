@@ -771,5 +771,5 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 @media(max-width:650px){.fighter.character-card .character-art{height:165px}.fighter.character-card .character-illustration{width:100%;height:100%}}
 
 /* Widen the character portrait frame without changing the character scale */
-.fighter.character-card .character-art{width:calc(100% + 12px);height:clamp(220px,22vw,270px);margin-left:-6px;margin-right:-6px}
+.fighter.character-card .character-art{width:calc(100% + 12px);height:clamp(220px,22vw,270px);margin-left:-6px;margin-right:-6px;overflow:visible}
 @media(max-width:650px){.fighter.character-card .character-art{width:calc(100% + 8px);height:195px;margin-left:-4px;margin-right:-4px}}
