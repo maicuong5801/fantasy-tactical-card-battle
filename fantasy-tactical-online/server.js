@@ -176,7 +176,17 @@ function reply(socket, event, fn) {
 }
 io.on('connection', socket => {
   reply(socket, 'practice:start', ({ name, warriorName, loadout }) => {
-    if(socketRoom.has(socket.id))throw new Error('Bạn đang ở trong một phòng khác.');
+    const activeCode=socketRoom.get(socket.id);
+    if(activeCode){
+      const activeRoom=rooms.get(activeCode);
+      if(activeRoom?.practice&&activeRoom.status==='playing'){
+        const activePlayer=activeRoom.players.find(p=>p.socketId===socket.id);
+        if(activePlayer){socket.join(activeCode);emitRoom(activeCode);return {code:activeCode,playerId:activePlayer.id};}
+      }
+      if(activeRoom&&!activeRoom.practice)throw new Error('Bạn đang ở trong một phòng khác.');
+      if(activeRoom?.practice)rooms.delete(activeCode);
+      socketRoom.delete(socket.id);
+    }
     const room=createRoom(socket.id,name,'1v1',warriorName,loadout);
     const dummySocketId='practice-dummy-'+room.code;
     const dummy=joinRoom(room,dummySocketId,'Bù nhìn','Bù nhìn');
@@ -244,10 +254,13 @@ io.on('connection', socket => {
     nextRound(room, socket.id); autoPracticeProgress(room); emitRoom(code); return {};
   });
   socket.on('disconnect', () => {
-    const code = socketRoom.get(socket.id); if (!code) return;
-    const room = rooms.get(code); if (!room) return;
-    if(room.practice){rooms.delete(code);socketRoom.delete(socket.id);return;}
-    leaveRoom(room, socket.id); socketRoom.delete(socket.id);
+    const code = socketRoom.get(socket.id);
+    if (!code) return;
+    const room = rooms.get(code);
+    socketRoom.delete(socket.id);
+    if (!room) return;
+    if(room.practice){rooms.delete(code);return;}
+    leaveRoom(room, socket.id);
     if (!room.players.length) rooms.delete(code); else emitRoom(code);
   });
 });
