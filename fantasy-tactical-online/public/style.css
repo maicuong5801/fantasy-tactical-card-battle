@@ -718,3 +718,8 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .shop-item-icon{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;padding:0!important;display:grid!important;place-items:center!important;overflow:visible!important;background:transparent!important;border:0!important}
 .shop-item-icon .shop-gear-frame{margin:0!important}
 .shop-item{grid-template-columns:64px minmax(0,1fr)!important}
+
+
+/* One-time test currency control in the shop wallet */
+.shop-test-gold-btn{margin-top:7px;padding:6px 9px;font-size:10px;white-space:nowrap}
+.shop-test-gold-status{display:block;max-width:190px;line-height:1.35;margin-top:4px;color:#d8c58d}
