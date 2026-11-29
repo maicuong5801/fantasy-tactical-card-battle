@@ -48,17 +48,24 @@ async function playBattleVisual(action){
  const pulse=async(el,cls,duration)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(duration);el.classList.remove(cls)};
  if(action.type==='ATK'&&target){
   setFighterHp(target,action.hpBefore);
-  window.GameAudio?.play('atk');
-  const a=source.getBoundingClientRect(),b=target.getBoundingClientRect();
-  source.style.setProperty('--charge-x',(b.left+b.width/2-a.left-a.width/2)+'px');
-  source.style.setProperty('--charge-y',(b.top+b.height/2-a.top-a.height/2)+'px');
-  source.classList.remove('fx-charge');void source.offsetWidth;source.classList.add('fx-charge');
-  await wait(420);await pulse(target,'fx-hit',360);setFighterHp(target,action.hpAfter);source.classList.remove('fx-charge');
-  source.style.removeProperty('--charge-x');source.style.removeProperty('--charge-y');return;
+  const art=target.querySelector('.character-art');
+  if(action.blockedByDef){
+   window.GameAudio?.play('clang');
+   if(art){art.classList.remove('fx-blocked-slash');void art.offsetWidth;art.classList.add('fx-blocked-slash');}
+   target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
+   await wait(620);
+  }else{
+   window.GameAudio?.play('atk');
+   if(art){art.classList.remove('fx-normal-slash');void art.offsetWidth;art.classList.add('fx-normal-slash');}
+   await wait(440);await pulse(target,'fx-hit',360);
+  }
+  setFighterHp(target,action.hpAfter);
+  if(art){art.classList.remove('fx-blocked-slash','fx-normal-slash');if(action.blockedByDef)art.classList.remove('guard-active');}
+  return;
  }
  if(action.type==='REFLECT'&&target){setFighterHp(target,action.hpBefore);await pulse(target,'fx-hit',300);setFighterHp(target,action.hpAfter);return}
  if(action.type==='HEAL'){setFighterHp(source,action.hpBefore);window.GameAudio?.play('skill');await pulse(source,'fx-skill',650);setFighterHp(source,action.hpAfter);return}
- if(action.type==='DEF'){window.GameAudio?.play('def');await pulse(source,'fx-shield',820);return}
+ if(action.type==='DEF'){window.GameAudio?.play('def');const art=source.querySelector('.character-art');if(art){art.classList.remove('guard-active');void art.offsetWidth;art.classList.add('guard-active');}await wait(260);return}
  if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked',780);return}await pulse(source,'fx-skill',850);return}
  if(action.type==='LOCK'){window.GameAudio?.play('lock');await pulse(source,'fx-lock-cast',850);if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
 }
@@ -246,7 +253,7 @@ function fighter(p){
     <path d="M44 62L36 58M84 62L92 58M48 97L39 106M80 97L89 106" fill="none" stroke="#e0c58b" stroke-width="3"/>
     <path d="M57 58L64 63L71 58" fill="none" stroke="#745438" stroke-width="2"/>
    </g></svg>`;
-  return `<div class="fighter character-card dummy-fighter ${p.alive?'':'dead'}" data-player-id="${p.id}"><div class="character-art">${dummyArt}</div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>${c.hp}/${c.maxHp}</b></div><div class="fighter-hp-track"><span style="width:${hpPct}%"></span></div></div><div class="fighter-name">Bù nhìn</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN ĐỨNG':'ĐỔ GỤC'}</span></div></div>`;
+  return `<div class="fighter character-card dummy-fighter ${p.alive?'':'dead'}" data-player-id="${p.id}"><div class="character-art">${dummyArt}<span class="battle-shield" aria-hidden="true"></span><span class="battle-slash" aria-hidden="true"></span><span class="battle-sparks" aria-hidden="true"></span></div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>${c.hp}/${c.maxHp}</b></div><div class="fighter-hp-track"><span style="width:${hpPct}%"></span></div></div><div class="fighter-name">Bù nhìn</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN ĐỨNG':'ĐỔ GỤC'}</span></div></div>`;
  }
  if(!c)return `<div class="fighter"><div class="fighter-name">${esc(p.name)}</div><div class="muted">Chờ trận bắt đầu</div></div>`;
  const [race,icon,skill,desc]=RACE[c.race]||['?','✦','',''];
@@ -259,7 +266,7 @@ function fighter(p){
  const own=Object.values(gear).filter(item=>item.race===c.race).length;
  const bonuses=[];if(best>=3)bonuses.push('+1 ATK bộ');if(best>=4)bonuses.push('+1 SPD bộ');if(own>=3)bonuses.push(`${own>=4?'+3':'+2'} HP chủng tộc`);
  const bonusText=bonuses.length?`Hiệu ứng bộ: ${bonuses.join(' · ')}`:'Chưa kích hoạt hiệu ứng bộ';
- return `<div class="fighter character-card ${p.alive?'':'dead'} ${p.id===playerId?'self':''}" data-player-id="${p.id}"><div class="character-art">${characterArt(c.race,'race-sprite',hpPct,gear)}<span class="card-ribbon">${race}</span></div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>${c.hp}/${c.maxHp}</b></div><div class="fighter-hp-track"><span style="width:${hpPct}%"></span></div></div><div class="fighter-top"><span class="race-icon">${icon}</span><span class="team-tag ${p.team===0?'a':'b'}">${p.team===0?'A':'B'}</span></div><div class="fighter-name">${esc(c.name||"Chiến binh")}</div><div class="muted fighter-owner">${esc(p.name)} ${p.id===playerId?'(bạn)':''}</div><div class="race-name ${p.locked?'locked-skill':''}" title="${esc(desc)}" data-skill-area>${race} · ${skill}</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN SỐNG':'ĐÃ BỊ LOẠI'}</span><span>${p.surrendered?'ĐẦU HÀNG':p.submitted?'ĐÃ ÚP BÀI':''}</span></div><div class="gear-line">${gearText}</div><div class="gear-line">${bonusText}</div></div>`;
+ return `<div class="fighter character-card ${p.alive?'':'dead'} ${p.id===playerId?'self':''}" data-player-id="${p.id}"><div class="character-art">${characterArt(c.race,'race-sprite',hpPct,gear)}<span class="card-ribbon">${race}</span><span class="battle-shield" aria-hidden="true"></span><span class="battle-slash" aria-hidden="true"></span><span class="battle-sparks" aria-hidden="true"></span></div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>${c.hp}/${c.maxHp}</b></div><div class="fighter-hp-track"><span style="width:${hpPct}%"></span></div></div><div class="fighter-top"><span class="race-icon">${icon}</span><span class="team-tag ${p.team===0?'a':'b'}">${p.team===0?'A':'B'}</span></div><div class="fighter-name">${esc(c.name||"Chiến binh")}</div><div class="muted fighter-owner">${esc(p.name)} ${p.id===playerId?'(bạn)':''}</div><div class="race-name ${p.locked?'locked-skill':''}" title="${esc(desc)}" data-skill-area>${race} · ${skill}</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN SỐNG':'ĐÃ BỊ LOẠI'}</span><span>${p.surrendered?'ĐẦU HÀNG':p.submitted?'ĐÃ ÚP BÀI':''}</span></div><div class="gear-line">${gearText}</div><div class="gear-line">${bonusText}</div></div>`;
 }
 function renderHand(){const hand=privateData?.hand||[];const selectedIds=selected.map(x=>x.id);$('selectedCount').textContent=selected.length;$('handCards').innerHTML=hand.map((c,i)=>`<button class="action-card ${c.type} ${selectedIds.includes(c.id)?'selected':''}" data-card="${c.id}" title="${esc(CARD[c.type][3])}"><span class="card-no">${i+1}</span><div class="card-titlebar"><span class="card-type">${CARD[c.type][0]}</span><span class="card-name">${CARD[c.type][1]}</span></div><div class="action-art-frame">${pixelArt(c.type.toLowerCase(),'action-art')}</div><span class="card-series">FANTASY TACTICAL · 0.2</span></button>`).join('');document.querySelectorAll('[data-card]').forEach(b=>b.onclick=()=>toggleCard(b.dataset.card));
  $('planSlots').innerHTML=[0,1,2].map(i=>{const c=selected[i];return `<div class="plan-slot ${c?'filled':''}"><span>${i+1}</span>${c?`<b>${c.type}</b><span>${CARD[c.type][1]}</span>`:'Chọn lá thứ '+(i+1)}</div>`}).join('');
