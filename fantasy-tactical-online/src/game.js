@@ -376,7 +376,7 @@ function resolveRound(room){
       if(!ps?.alive||ps.surrendered||!main)continue;
       for(const action of [main,...(main.support||[])]){
         if(action.card.type==='DEF'&&s.players[action.ownerId]?.alive&&!s.players[action.ownerId]?.surrendered){
-          s.visuals.push({id:s.visuals.length,position:pos,order:-1,playerId:action.ownerId,type:'DEF'});
+          s.visuals.push({id:s.visuals.length,position:pos,order:-1,playerId:p.id,type:'DEF'});
         }
       }
     }
