@@ -1021,3 +1021,33 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 @keyframes sword-slash{0%{opacity:0;transform:translateX(-115%) rotate(-28deg)}22%{opacity:1}100%{opacity:0;transform:translateX(115%) rotate(-28deg)}}
 @keyframes shield-slash{0%{opacity:0;transform:translateX(-105%) rotate(-28deg) scale(.8)}25%{opacity:1;transform:translateX(-5%) rotate(-28deg) scale(1.1)}55%{opacity:1;transform:translateX(4%) rotate(-28deg) scale(1)}100%{opacity:0;transform:translateX(110%) rotate(-28deg) scale(.8)}}
 @keyframes shield-sparks{0%,100%{opacity:0;transform:scale(.3)}35%,65%{opacity:1;transform:scale(1.7)}}
+
+
+/* Pixel-art combat FX refinement: crisp stepped sword marks and readable translucent shield. */
+.character-art .battle-shield{
+  left:50%;top:13%;width:37%;height:74%;
+  background:linear-gradient(125deg,rgba(153,218,245,.58),rgba(65,139,184,.48) 52%,rgba(30,91,137,.56));
+  filter:drop-shadow(0 0 0.5px #102d43) drop-shadow(0 0 3px rgba(126,211,246,.65));
+}
+.character-art .battle-shield:after{
+  inset:4px;border:3px solid rgba(226,249,255,.96);
+  background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(29,91,137,.18));
+  box-shadow:inset 0 0 0 2px rgba(18,65,98,.34);
+}
+@keyframes guard-materialize{
+  0%{opacity:0;transform:translateX(-50%) scale(.72)}
+  100%{opacity:.72;transform:translateX(-50%) scale(1)}
+}
+.character-art.fx-blocked-slash .battle-shield{opacity:.72;transform:translateX(-50%) scale(1)}
+.character-art .battle-slash{
+  left:-12%;top:43%;width:124%;height:15px;border-radius:0;
+  background:#f6e8b9;filter:drop-shadow(1px 1px 0 #513b32);
+  clip-path:polygon(0 72%,10% 48%,28% 51%,43% 25%,58% 29%,78% 0,69% 37%,53% 42%,39% 69%,22% 66%,8% 100%);
+  image-rendering:pixelated;
+}
+.character-art.fx-normal-slash .battle-slash{
+  height:16px;background:#ffe6b0;filter:drop-shadow(1px 1px 0 #56392f);
+}
+.character-art.fx-blocked-slash .battle-slash{
+  height:14px;background:#e4f7ff;filter:drop-shadow(1px 1px 0 #234d68);
+}
