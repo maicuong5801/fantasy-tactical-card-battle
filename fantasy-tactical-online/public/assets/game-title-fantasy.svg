@@ -1,53 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
-<title id="title">CHAN NHAU KHÔNG BẠN ƠI</title>
-<desc id="desc">Fantasy game wordmark with centered ornate gold lettering and a decorative sword.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 390" role="img" aria-labelledby="title desc">
+<title id="title">AETHERBOUND</title>
+<desc id="desc">An ornate fantasy sword forged into a symmetrical golden nameplate, bearing the title Aetherbound: Chronicles of the Six Realms.</desc>
 <defs>
- <linearGradient id="gold" x1="0" y1="0" x2="0.15" y2="1"><stop stop-color="#fff2c9"/><stop offset=".28" stop-color="#e8c77e"/><stop offset=".62" stop-color="#b9843e"/><stop offset="1" stop-color="#f6dfa1"/></linearGradient>
- <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".45" stop-color="#8ea8b6"/><stop offset="1" stop-color="#344b5b"/></linearGradient>
- <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <linearGradient id="blade" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#dce9f3"/><stop offset=".22" stop-color="#738ca8"/><stop offset=".5" stop-color="#253b60"/><stop offset=".78" stop-color="#6d82a1"/><stop offset="1" stop-color="#d9c18b"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#fff4d1"/><stop offset=".2" stop-color="#f3d994"/><stop offset=".48" stop-color="#a97538"/><stop offset=".7" stop-color="#e9c779"/><stop offset="1" stop-color="#fff0bd"/></linearGradient>
+ <linearGradient id="violet" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e2d2ff"/><stop offset=".5" stop-color="#8e70cb"/><stop offset="1" stop-color="#3d3976"/></linearGradient>
+ <filter id="glow" x="-30%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="7" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="5"/><feOffset dy="7"/><feComponentTransfer><feFuncA type="linear" slope=".7"/></feComponentTransfer><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<!-- Oversized sword blade redesigned as a fantasy nameplate -->
-<g>
- <path d="M18 180 L145 24 Q530 4 915 24 L1042 180 L915 336 Q530 356 145 336Z"
-       fill="url(#steel)" stroke="#263a49" stroke-width="10" stroke-linejoin="round"/>
- <path d="M38 180 L158 42 Q530 23 902 42 L1022 180 L902 318 Q530 337 158 318Z"
-       fill="none" stroke="#d8b36c" stroke-width="5" stroke-linejoin="round"/>
- <path d="M70 180 L176 59 Q530 42 884 59 L990 180 L884 301 Q530 318 176 301Z"
-       fill="none" stroke="#f4fbff" stroke-width="3" opacity=".58" stroke-linejoin="round"/>
- <!-- Blade facets -->
- <path d="M18 180 L145 24 L176 59 L70 180 L176 301 L145 336Z"
-       fill="#d8b36c" opacity=".34"/>
- <path d="M915 24 L1042 180 L915 336 L884 301 L990 180 L884 59Z"
-       fill="#263a49" opacity=".35"/>
- <!-- Sword guard, grip and pommel -->
- <path d="M1021 112 Q1050 142 1050 180 Q1050 218 1021 248 L1049 260 Q1090 225 1090 180 Q1090 135 1049 100Z"
-       fill="#c99d59" stroke="#54371f" stroke-width="7" stroke-linejoin="round"/>
- <path d="M1067 164 L1150 164 L1150 196 L1067 196Z"
-       fill="url(#steel)" stroke="#263a49" stroke-width="6"/>
- <path d="M1080 165 L1096 195 M1102 165 L1118 195 M1124 165 L1140 195"
-       stroke="#d8b36c" stroke-width="5"/>
- <path d="M1148 151 L1180 180 L1148 209Z"
-       fill="#b77c3e" stroke="#54371f" stroke-width="6" stroke-linejoin="round"/>
+<!-- Sword blade transformed into a royal fantasy nameplate -->
+<g filter="url(#shadow)">
+ <path d="M32 195 L166 43 Q700 7 1234 43 L1368 195 L1234 347 Q700 383 166 347Z" fill="url(#blade)" stroke="#17233e" stroke-width="15" stroke-linejoin="round"/>
+ <path d="M55 195 L180 61 Q700 29 1220 61 L1345 195 L1220 329 Q700 361 180 329Z" fill="#111a36" stroke="url(#gold)" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M79 195 L194 78 Q700 49 1206 78 L1321 195 L1206 312 Q700 341 194 312Z" fill="url(#blade)" stroke="#e8d29b" stroke-width="2.5" opacity=".96"/>
+ <path d="M80 195 L194 78 L228 91 L132 195 L228 299 L194 312Z" fill="#f0d18a" opacity=".28"/>
+ <path d="M1320 195 L1206 78 L1172 91 L1268 195 L1172 299 L1206 312Z" fill="#101a39" opacity=".52"/>
+ <path d="M210 91 Q700 62 1190 91 M210 299 Q700 328 1190 299" fill="none" stroke="#fff1c5" stroke-width="2" opacity=".55"/>
 </g>
-<!-- Raised, engraved fantasy title on the broad blade -->
+<!-- Guard, grip and pommel -->
+<g filter="url(#shadow)">
+ <path d="M1295 112 Q1334 145 1334 195 Q1334 245 1295 278 L1323 295 Q1375 252 1375 195 Q1375 138 1323 95Z" fill="url(#gold)" stroke="#392b35" stroke-width="9" stroke-linejoin="round"/>
+ <path d="M1340 177 L1382 177 L1382 213 L1340 213Z" fill="url(#blade)" stroke="#392b35" stroke-width="7"/>
+ <path d="M1347 179 L1361 211 M1365 179 L1379 211" stroke="#c49a55" stroke-width="5"/>
+ <path d="M1380 158 L1398 195 L1380 232Z" fill="url(#violet)" stroke="#392b35" stroke-width="6"/>
+</g>
+<!-- Symmetric arcane ornaments -->
+<g fill="none" stroke="url(#gold)" stroke-width="3" filter="url(#glow)">
+ <path d="M116 195 l28 -22 28 22 -28 22Z M1284 195 l-28 -22 -28 22 28 22Z"/>
+ <path d="M250 112 l-20 24 20 24 20 -24Z M1150 112 l20 24 -20 24 -20 -24Z"/>
+ <path d="M250 278 l-20 -24 20 -24 20 24Z M1150 278 l20 -24 -20 -24 -20 24Z"/>
+ <path d="M330 84 l14 -18 14 18 M1070 84 l-14 -18 -14 18"/>
+</g>
+<g fill="url(#violet)" stroke="#f0d69a" stroke-width="2" filter="url(#glow)">
+ <path d="M700 58 l13 21 -13 21 -13 -21Z"/>
+ <path d="M700 290 l11 17 -11 17 -11 -17Z"/>
+ <circle cx="144" cy="195" r="9"/><circle cx="1256" cy="195" r="9"/>
+</g>
+<!-- Raised title and engraved subtitle -->
 <g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900">
- <g fill="#263a49" stroke="#263a49" stroke-width="5" opacity=".9">
-  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
-  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
- </g>
- <g fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
-  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
-  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
- </g>
- <g fill="none" stroke="#fff2c9" stroke-width="1.8" opacity=".88">
-  <text x="530" y="166" font-size="76" letter-spacing="3">CHAN NHAU KHÔNG</text>
-  <text x="530" y="263" font-size="78" letter-spacing="4">BẠN ƠI</text>
- </g>
+ <text x="700" y="194" font-size="112" letter-spacing="8" fill="#111a36" stroke="#111a36" stroke-width="12" opacity=".9">AETHERBOUND</text>
+ <text x="700" y="187" font-size="112" letter-spacing="8" fill="url(#gold)" stroke="#513a28" stroke-width="3" paint-order="stroke fill">AETHERBOUND</text>
+ <text x="700" y="187" font-size="112" letter-spacing="8" fill="none" stroke="#fff4d2" stroke-width="1.3" opacity=".8">AETHERBOUND</text>
+ <text x="700" y="250" font-size="27" letter-spacing="8" fill="#f2e3c2" stroke="#1b2440" stroke-width="3" paint-order="stroke fill">CHRONICLES OF THE SIX REALMS</text>
 </g>
-<!-- Letter highlights and small rune ornaments -->
-<g fill="none" stroke="#f7e1a6" stroke-width="3" opacity=".9">
- <path d="M245 180 q-18 17 -32 2 M812 180 q18 17 32 2"/>
- <path d="M550 288 l10 14 10 -14 M600 288 l10 14 10 -14"/>
-</g>
-<g fill="#e6c47a"><path d="M95 180 l13 -8 13 8 -13 8Z"/><path d="M1079 180 l13 -8 13 8 -13 8Z"/></g>
 </svg>
