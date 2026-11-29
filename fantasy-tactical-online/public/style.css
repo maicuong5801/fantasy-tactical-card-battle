@@ -937,18 +937,19 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 
 
 
-/* Pixel-art grass pads: lower by another 10px and use the character sprite's bold outlines. */
+/* Grass is drawn as real clustered blades and leafy tufts, not stripe texture. */
 .pokemon-battlefield .fighter.character-card .character-art:before{
   top:auto!important;
   bottom:-15px!important;
   width:82%;
-  height:38px;
+  height:34px;
   border:2px solid #26382e;
   border-radius:50%;
-  background-color:#527b45;
-  background-image:
-    radial-gradient(ellipse at 50% 28%,#a5d58d 0 18%,transparent 19%),
-    repeating-linear-gradient(0deg,#6f9b55 0 5px,#527b45 5px 10px);
+  background:
+    radial-gradient(ellipse at 50% 35%,#8fbd68 0 18%,transparent 19%),
+    radial-gradient(ellipse at 30% 58%,#6f9b55 0 26%,transparent 27%),
+    radial-gradient(ellipse at 70% 58%,#527b45 0 27%,transparent 28%),
+    #527b45;
   box-shadow:0 3px 0 #26382e;
 }
 .pokemon-battlefield .fighter.character-card .character-art:after{
@@ -957,19 +958,22 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
   position:absolute;
   z-index:2;
   left:50%;
-  bottom:-17px;
+  bottom:-19px;
   transform:translateX(-50%);
-  width:86%;
-  height:28px;
+  width:88%;
+  height:34px;
   pointer-events:none;
-  background:
-    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#8fbd68 49% 59%,transparent 60%) 2% 100%/18px 25px no-repeat,
-    linear-gradient(108deg,transparent 0 43%,#26382e 44% 48%,#a5d58d 49% 59%,transparent 60%) 18% 100%/18px 23px no-repeat,
-    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#6f9b55 49% 59%,transparent 60%) 34% 100%/18px 20px no-repeat,
-    linear-gradient(108deg,transparent 0 43%,#26382e 44% 48%,#a5d58d 49% 59%,transparent 60%) 64% 100%/18px 22px no-repeat,
-    linear-gradient(72deg,transparent 0 43%,#26382e 44% 48%,#8fbd68 49% 59%,transparent 60%) 82% 100%/18px 25px no-repeat;
+  background:linear-gradient(145deg,#a5d58d 0%,#6f9b55 55%,#3e6a3c 100%);
+  clip-path:polygon(
+    0 100%, 3% 67%, 8% 82%, 12% 35%, 17% 76%,
+    22% 12%, 27% 73%, 33% 42%, 38% 88%,
+    44% 22%, 49% 75%, 55% 5%, 60% 72%,
+    66% 30%, 71% 84%, 77% 18%, 82% 76%,
+    88% 39%, 92% 80%, 97% 53%, 100% 100%
+  );
+  filter:drop-shadow(2px 0 #26382e) drop-shadow(-2px 0 #26382e) drop-shadow(0 2px #26382e);
 }
 @media(max-width:850px){
   .pokemon-battlefield .fighter.character-card .character-art:before{bottom:-18px!important}
-  .pokemon-battlefield .fighter.character-card .character-art:after{bottom:-20px}
+  .pokemon-battlefield .fighter.character-card .character-art:after{bottom:-22px}
 }
