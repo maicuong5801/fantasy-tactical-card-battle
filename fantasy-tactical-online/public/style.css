@@ -518,6 +518,19 @@ body.rules-open{overflow:hidden}
 .character-gear-card.gear-icon-only.rarity-gold .equipment-illustration{filter:drop-shadow(0 0 5px #ffd35c99) drop-shadow(0 3px 3px #0008)}
 .character-gear-card.gear-icon-only.rarity-red .equipment-illustration{filter:drop-shadow(0 0 5px #ff5d5d99) drop-shadow(0 3px 3px #0008)}
 
+/* One visible rarity frame only: inner catalog frame stays, outer tile supplies aura */
+button.character-gear-card.gear-icon-only.rarity-gray,
+button.character-gear-card.gear-icon-only.rarity-blue,
+button.character-gear-card.gear-icon-only.rarity-gold,
+button.character-gear-card.gear-icon-only.rarity-red{border-color:transparent!important}
+button.character-gear-card.gear-icon-only.rarity-gray{box-shadow:0 0 5px 1px #aeb6b633}
+button.character-gear-card.gear-icon-only.rarity-blue{box-shadow:0 0 8px 2px #268bdf88,0 0 18px 4px #268bdf55}
+button.character-gear-card.gear-icon-only.rarity-gold{box-shadow:0 0 9px 2px #e4ad2e99,0 0 20px 5px #e4ad2e66}
+button.character-gear-card.gear-icon-only.rarity-red{box-shadow:0 0 10px 3px #df4545bb,0 0 23px 6px #df454588}
+button.character-gear-card.gear-icon-only.selected.rarity-blue{box-shadow:0 0 8px 2px #268bdf88,0 0 18px 4px #268bdf55,0 0 0 2px #f0cb7044}
+button.character-gear-card.gear-icon-only.selected.rarity-gold{box-shadow:0 0 9px 2px #e4ad2e99,0 0 20px 5px #e4ad2e66,0 0 0 2px #f0cb7044}
+button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 10px 3px #df4545bb,0 0 23px 6px #df454588,0 0 0 2px #f0cb7044}
+
 /* Restore visible rarity aura around the whole character equipment tile */
 .character-gear-card.gear-icon-only.rarity-gray{border-color:#858b8e;box-shadow:inset 0 0 0 1px #c1c6c855,0 0 5px 1px #aeb6b633}
 .character-gear-card.gear-icon-only.rarity-blue{border-color:#398ed0;box-shadow:inset 0 0 0 1px #75c5ff66,0 0 8px 2px #268bdf88,0 0 18px 4px #268bdf55}
