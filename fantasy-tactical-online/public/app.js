@@ -17,7 +17,7 @@ socket.on('state',data=>{
  if(incoming)lastSeenRound=incoming.round;
  state=incoming;privateData=data.private;window.GameAudio?.setBattleMode(!!incoming&&incoming.status!=='lobby'&&incoming.phase!=='finished');render();queueBattleVisuals(state);
 });
-function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id));if(id==='lobbyView'||id==='gameView')$('combatScreen')?.classList.add('hidden')}
 function modeMax(mode){return Number(mode[0])*2}
 function currentCharacterLoadout(){return window.FTCB_GET_BATTLE_LOADOUT?.()||null}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
