@@ -26,15 +26,15 @@ function reply(socket, event, fn) {
   });
 }
 io.on('connection', socket => {
-  reply(socket, 'room:create', ({ name, mode }) => {
-    const room = createRoom(socket.id, name, mode);
+  reply(socket, 'room:create', ({ name, mode, warriorName }) => {
+    const room = createRoom(socket.id, name, mode, warriorName);
     rooms.set(room.code, room); socketRoom.set(socket.id, room.code); socket.join(room.code);
     emitRoom(room.code); return { code: room.code, playerId: room.players[0].id };
   });
-  reply(socket, 'room:join', ({ code, name }) => {
+  reply(socket, 'room:join', ({ code, name, warriorName }) => {
     code = String(code || '').trim().toUpperCase();
     const room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    const player = joinRoom(room, socket.id, name); socketRoom.set(socket.id, code); socket.join(code);
+    const player = joinRoom(room, socket.id, name, warriorName); socketRoom.set(socket.id, code); socket.join(code);
     emitRoom(code); return { code, playerId: player.id };
   });
   reply(socket, 'room:ready', ({ ready }) => {
