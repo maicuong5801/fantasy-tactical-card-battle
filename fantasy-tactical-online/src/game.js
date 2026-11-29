@@ -266,7 +266,9 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
   if(!Array.isArray(extras))throw new Error('Dữ liệu bài hỗ trợ không hợp lệ.');
   const unused=ps.hand.filter(card=>!cards.includes(card.id));
   if(room.mode==='1v1'&&extras.length)throw new Error('Ở chế độ 1v1, lá thứ tư phải được bỏ.');
-  if(room.mode!=='1v1'&&extras.length!==1)throw new Error('Ở chế độ đội, bạn phải đặt lá thứ tư hỗ trợ một đồng đội.');
+  const livingAllies=room.players.filter(x=>x.team===p.team&&x.id!==p.id&&room.state.players[x.id]?.alive&&!room.state.players[x.id]?.surrendered);
+  if(room.mode!=='1v1'&&livingAllies.length>0&&extras.length!==1)throw new Error('Ở chế độ đội, bạn phải đặt lá thứ tư hỗ trợ một đồng đội.');
+  if(room.mode!=='1v1'&&livingAllies.length===0&&extras.length!==0)throw new Error('Không còn đồng đội sống để nhận lá hỗ trợ.');
   if(extras.length>1)throw new Error('Mỗi người chỉ được đặt đúng 1 lá hỗ trợ mỗi lượt.');
   for(const ex of extras){
     const contributor=room.players.find(x=>x.id===ex.from), recipient=room.players.find(x=>x.id===ex.to);
