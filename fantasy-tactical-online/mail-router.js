@@ -3,14 +3,14 @@ const router = express.Router();
 const mails = require('./mail.json');
 
 function config() {
-  const base = String(process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co').replace(/\\/$/, '');
+  const base = String(process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co').replace(/\/$/, '');
   const key = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
   return { base, key };
 }
 async function authenticate(req, res) {
   const { base, key } = config();
   if (!key) { res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền xử lý thư.' }); return null; }
-  const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+  const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
   if (!token) { res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' }); return null; }
   const response = await fetch(base + '/auth/v1/user', { headers: { apikey: key, Authorization: 'Bearer ' + token } });
   const user = await response.json().catch(() => ({}));
