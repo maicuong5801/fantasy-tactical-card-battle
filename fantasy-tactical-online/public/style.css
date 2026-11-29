@@ -602,3 +602,10 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .account-settings-content .wide{width:100%}
 .account-divider{height:1px;background:#ffffff20;margin:8px 0}
 .account-settings-status{margin:4px 0 0;padding:10px 11px;background:#10191f;border-left:2px solid #b99a69;color:#b9c2bc;font-size:10px;line-height:1.6}
+
+
+/* Keep chest item frames the same compact physical size as equipped gear */
+.character-chest-grid{grid-template-columns:repeat(auto-fill,minmax(76px,94px));justify-content:start;gap:8px;}
+.character-chest-grid .character-gear-card.gear-icon-only{width:100%;height:auto;min-height:0;aspect-ratio:1;padding:6px;}
+.character-chest-grid .character-gear-card.gear-icon-only .equipment-catalog-art{width:100%;height:100%;min-height:0;}
+.character-chest-grid .character-gear-card.gear-icon-only .equipment-catalog-art .equipment-illustration{width:100%;height:100%;max-width:58px;max-height:58px;}
