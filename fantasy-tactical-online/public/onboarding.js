@@ -212,7 +212,7 @@
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     const art=['helmet','armor','boots','weapon'].includes(item.type)?item.type:'armor';
     const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';
-    return '<button type="button" aria-label="Xem '+htmlSafe(meta.name)+'" title="'+htmlSafe(meta.name)+'" class="character-gear-card gear-icon-only '+(selected?'selected':'')+'" data-gear-area="'+area+'" '+(area==='equipped'?'data-gear-slot="'+place+'"':'data-gear-index="'+place+'"')+'><div class="equipment-catalog-art rarity-'+rarity+'"><svg class="action-illustration equipment-illustration" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="/assets/pixel-art.svg?v=gear-icons-03#'+art+'"></use></svg></div></button>';
+    return '<button type="button" aria-label="Xem '+htmlSafe(meta.name)+'" title="'+htmlSafe(meta.name)+'" class="character-gear-card gear-icon-only rarity-'+rarity+' '+(selected?'selected':'')+'" data-gear-area="'+area+'" '+(area==='equipped'?'data-gear-slot="'+place+'"':'data-gear-index="'+place+'"')+'><div class="equipment-catalog-art rarity-'+rarity+'"><svg class="action-illustration equipment-illustration" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><use href="/assets/pixel-art.svg?v=gear-icons-03#'+art+'"></use></svg></div></button>';
   }
   function renderCharacterGearDetail(ref){
     const panel=$('characterGearDetail');if(!panel)return;
