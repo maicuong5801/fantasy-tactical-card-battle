@@ -121,6 +121,7 @@ function applyEquipmentEffects(room){
   }
   for(const p of room.players){
     const ps=states[p.id],ch=ps.character,targetId=ch.effectTargets.equalize,target=targetId&&states[targetId]?.character;
+    if(!ps.alive)continue;
     if(ch.effects.equalize&&target&&target.atk>ch.atk){ch.atk=target.atk;room.state.events.push(ch.name+' cân bằng ATK theo đối thủ.');}
     const poisonId=ch.effectTargets.poison,poisoned=poisonId&&states[poisonId];
     if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp;poisoned.character.hp=Math.max(0,before-2);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
@@ -164,7 +165,7 @@ function startGame(room,socketId){
   const deck=createDeck(room.players.length),players={};
   for(const p of room.players){players[p.id]={character:makeCharacter(p),hand:deck.splice(0,6),plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false,healsUsed:0};}
   room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:['Trận đấu bắt đầu. Nhân vật và trang bị đã được đồng bộ từ hồ sơ.'],visuals:[]};
-  applyEquipmentEffects(room);room.log.push('Trận đấu bắt đầu. Trang bị lấy trực tiếp từ phần Nhân vật.');
+  applyEquipmentEffects(room);const aliveTeams=[0,1].map(team=>room.players.some(player=>player.team===team&&room.state.players[player.id].alive));if(!aliveTeams[0]||!aliveTeams[1]){room.state.phase='finished';room.state.winner=aliveTeams[0]?0:aliveTeams[1]?1:null;room.status='finished';room.state.events.push('Hiệu ứng trang bị đã kết thúc trận ngay khi bắt đầu.');}room.log.push('Trận đấu bắt đầu. Trang bị lấy trực tiếp từ phần Nhân vật.');
 }
 function advanceEquipmentPhase(room){
   const states=Object.values(room.state.players),s=room.state;
