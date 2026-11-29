@@ -763,3 +763,9 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .gear-overlay-item.rarity-red{filter:drop-shadow(0 0 3px #ff9b9b) drop-shadow(0 0 8px #ed3434ee) drop-shadow(0 0 13px #b51f1f99)}
 .character-profile-art .character-equipped-avatar{display:block;width:100%;height:100%;overflow:visible;image-rendering:pixelated}
 .character-art .race-sprite{position:relative;z-index:1}
+
+
+/* Character equipment frame enlargement and fit correction */
+.fighter.character-card .character-art{height:clamp(185px,18vw,220px);}
+.fighter.character-card .character-illustration{width:100%;height:100%;max-width:100%;max-height:100%;}
+@media(max-width:650px){.fighter.character-card .character-art{height:165px}.fighter.character-card .character-illustration{width:100%;height:100%}}
