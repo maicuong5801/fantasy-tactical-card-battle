@@ -1,6 +1,38 @@
 (() => {
   const $ = id => document.getElementById(id);
   const KEY='ftcb_accounts_v1', SESSION='ftcb_session_v1';
+  const cloud = window.supabase?.createClient && window.FTCB_SUPABASE_URL && window.FTCB_SUPABASE_KEY
+    ? window.supabase.createClient(window.FTCB_SUPABASE_URL,window.FTCB_SUPABASE_KEY) : null;
+  let cloudUser=null, saveQueue=Promise.resolve();
+  const authEmail=username=>username.toLowerCase()+'@login.fantasy-tactical-game.com';
+  const safeState=a=>{const copy=JSON.parse(JSON.stringify(a));delete copy.password;return copy;};
+  async function cloudSave(){
+    if(!cloud||!cloudUser||!account)return;
+    const payload={user_id:cloudUser.id,username:account.username,game_state:safeState(account),updated_at:new Date().toISOString()};
+    saveQueue=saveQueue.then(async()=>{const {error}=await cloud.from('game_accounts').upsert(payload,{onConflict:'user_id'});if(error)throw error;});
+    try{await saveQueue;}catch(e){console.error('Cloud save failed:',e);$('accountError').textContent='Không thể đồng bộ dữ liệu lên máy chủ. Kiểm tra kết nối rồi thử lại.';}
+  }
+  async function cloudLoad(user){
+    const {data,error}=await cloud.from('game_accounts').select('username,game_state').eq('user_id',user.id).maybeSingle();
+    if(error)throw error;
+    if(!data)return null;
+    return {...(data.game_state||{}),username:data.username||data.game_state?.username};
+  }
+  async function cloudRegister(a){
+    const {data,error}=await cloud.auth.signUp({email:authEmail(a.username),password:a.password,options:{data:{username:a.username}}});
+    if(error)throw error;
+    let user=data.user,session=data.session;
+    if(!session){const result=await cloud.auth.signInWithPassword({email:authEmail(a.username),password:a.password});if(result.error)throw result.error;user=result.data.user;}
+    cloudUser=user;await cloudSave();
+  }
+  async function cloudLogin(username,password){
+    const {data,error}=await cloud.auth.signInWithPassword({email:authEmail(username),password});
+    if(error)throw error;cloudUser=data.user;
+    const remote=await cloudLoad(data.user);
+    if(remote){account=remote;account.username=username;}
+    else {const legacy=read()[username];if(!legacy)throw new Error('Tài khoản chưa có dữ liệu game trên máy chủ.');account=legacy;await cloudSave();}
+    localStorage.setItem(SESSION,username);enterAccount();
+  }
   const races={
     human:{name:'Nhân tộc',icon:'♙',skill:'Ý chí sinh tồn',desc:'Khi HP hiện tại ≤ 50% HP tối đa, hồi 1 HP.',look:'Chiến binh cân bằng, dáng người linh hoạt và trang bị kiểu hiệp sĩ.'},
     elf:{name:'Tinh linh',icon:'🏹',skill:'Linh tiễn',desc:'Đòn ATK tiếp theo trong vòng bỏ qua DEF.',look:'Chiến binh thanh mảnh, phong thái nhanh nhẹn, gắn với cung và thiên nhiên.'},
@@ -39,24 +71,34 @@
   ];
   let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null;
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
-  const save=()=>{const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
-  const persist=()=>{save();};
+  const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
+  const persist=()=>{save();if(cloudUser)cloudSave();};
   const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
   const random=a=>a[Math.floor(Math.random()*a.length)];
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
   function displayAccount(a){$('accountNameDisplay').textContent=a.username;$('accountPasswordDisplay').textContent=a.password;}
-  function createAccount(){
+  async function createAccount(){
+    if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ tài khoản. Hãy tải lại trang.';return;}
     const all=read();let username;do{username='PLAYER-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(all[username]);
     const password=Array.from(crypto.getRandomValues(new Uint8Array(9)),x=>(x%36).toString(36)).join('').toUpperCase();
     account={username,password,createdAt:Date.now(),gold:100,warrior:null,equipped:{},inventory:[],purchases:[],tutorialDone:false,refundUsed:false};
-    all[username]=account;localStorage.setItem(KEY,JSON.stringify(all));localStorage.setItem(SESSION,username);
-    displayAccount(account);$('credentialPanel').classList.remove('hidden');$('loginPanel').classList.add('hidden');$('accountContinueBtn').classList.remove('hidden');
+    $('createAccountBtn').disabled=true;$('accountError').textContent='Đang tạo tài khoản...';
+    try{
+      await cloudRegister(account);
+      save();localStorage.setItem(SESSION,username);
+      displayAccount(account);$('credentialPanel').classList.remove('hidden');$('loginPanel').classList.add('hidden');$('accountContinueBtn').classList.remove('hidden');$('accountError').textContent='';
+    }catch(e){console.error(e);account=null;$('accountError').textContent='Không tạo được tài khoản: '+(e.message||'Lỗi kết nối');}
+    finally{$('createAccountBtn').disabled=false;}
   }
-  function login(){
-    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim(),found=read()[username];
-    if(!found||found.password!==password){$('accountError').textContent='Tài khoản hoặc mật khẩu không chính xác.';return;}
-    account=found;localStorage.setItem(SESSION,username);enterAccount();
+  async function login(){
+    const username=$('loginUsername').value.trim().toUpperCase(),password=$('loginPassword').value.trim();
+    if(!username||!password){$('accountError').textContent='Nhập tài khoản và mật khẩu.';return;}
+    if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ.';return;}
+    $('loginBtn').disabled=true;$('accountError').textContent='Đang đăng nhập...';
+    try{await cloudLogin(username,password);$('accountError').textContent='';}
+    catch(e){console.error(e);$('accountError').textContent='Đăng nhập thất bại: '+(e.message||'Kiểm tra tài khoản và mật khẩu.');}
+    finally{$('loginBtn').disabled=false;}
   }
   function enterAccount(){
     account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;persist();
@@ -189,7 +231,19 @@
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
   $('shopContinueBtn').onclick=()=>account.refundUsed?enterMain():startAI();$('aiResolveBtn').onclick=resolveAI;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
-  const active=localStorage.getItem(SESSION),saved=active&&read()[active];
-  if(saved){account=saved;displayAccount(account);$('credentialPanel').classList.remove('hidden');$('accountContinueBtn').classList.add('hidden');enterAccount();}
-  else show('accountScreen');
+  async function restoreCloudSession(){
+    if(!cloud){$('accountError').textContent='Không tải được hệ thống tài khoản. Kiểm tra kết nối.';show('accountScreen');return;}
+    try{
+      const {data,error}=await cloud.auth.getSession();if(error)throw error;
+      if(data.session){
+        cloudUser=data.session.user;
+        const remote=await cloudLoad(cloudUser);
+        if(remote){account=remote;localStorage.setItem(SESSION,account.username);enterAccount();return;}
+      }
+      const active=localStorage.getItem(SESSION),legacy=active&&read()[active];
+      if(legacy){$('accountError').textContent='Tài khoản cũ đang lưu trên trình duyệt. Đăng nhập bằng mật khẩu để chuyển lên máy chủ.';}
+      show('accountScreen');
+    }catch(e){console.error(e);$('accountError').textContent='Không thể tải tài khoản: '+(e.message||'Lỗi kết nối');show('accountScreen');}
+  }
+  restoreCloudSession();
 })();
