@@ -19,7 +19,7 @@
  </g>
 </symbol>
 <symbol id="boots" viewBox="0 0 128 128">
- <g stroke="#302a26" stroke-width="2.4" stroke-linejoin="round">
+ <g transform="translate(0 -4)" stroke="#302a26" stroke-width="2.4" stroke-linejoin="round">
   <path fill="#76513c" d="M36 115L59 115L61 123L34 126L29 123Z M69 115L91 115L99 123L94 126L68 124Z"/>
   <path fill="#b8794f" d="M37 114L42 116L58 116L60 122L34 123L31 120Z M70 116L88 116L95 121L95 124L69 123Z"/>
   <path fill="#d8b56e" d="M34 119L60 119L60 124L31 126L29 123Z M69 119L95 120L100 124L97 126L68 125Z"/>
