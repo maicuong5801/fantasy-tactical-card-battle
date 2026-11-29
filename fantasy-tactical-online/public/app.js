@@ -18,7 +18,7 @@ socket.on('state',data=>{
  if(incoming)lastSeenRound=incoming.round;
  state=incoming;privateData=data.private;window.GameAudio?.setBattleMode(!!incoming&&incoming.status!=='lobby'&&incoming.phase!=='finished');render();queueBattleVisuals(state);
 });
-function showView(id){['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','combatScreen','aiScreen','tutorialResultScreen','homeView','lobbyView','gameView'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));document.body.classList.remove('menu-open');$('mainMenuPanel')?.classList.add('hidden');$('mainMenuBackdrop')?.classList.add('hidden');}
+function showView(id){['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','combatScreen','aiScreen','tutorialResultScreen','homeView','lobbyView','gameView'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));document.body.classList.remove('menu-open');document.body.classList.toggle('battle-view-active',id==='gameView');if(id!=='gameView'){closeBattleTools();$('battleToolsMenu')?.classList.add('hidden');$('battleToolsToggleBtn')?.setAttribute('aria-expanded','false');}$('mainMenuPanel')?.classList.add('hidden');$('mainMenuBackdrop')?.classList.add('hidden');}
 function modeMax(mode){return Number(mode[0])*2}
 function currentCharacterLoadout(){return window.FTCB_GET_BATTLE_LOADOUT?.()||null}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
@@ -35,6 +35,21 @@ $('backHomeBtn').onclick=()=>location.reload();
 $('replayBtn').onclick=async()=>{if(state?.hostSocketId!==socket.id)return toast('Chỉ chủ phòng có thể khởi tạo chơi lại.');if(!confirm('Chơi lại với đúng những người đang ở trong phòng này? Mọi người sẽ trở về phòng chờ và cần sẵn sàng lại.'))return;try{await rpc('game:replay');toast('Đã mở lại phòng. Hãy sẵn sàng để bắt đầu trận mới.')}catch(e){toast(e.message)}};
 $('surrenderBtn').onclick=async()=>{const me=state?.players.find(p=>p.id===playerId);if(me?.surrendered)return toast('Bạn đã bỏ phiếu đầu hàng.');if(!confirm('Xác nhận bỏ phiếu đầu hàng? Tất cả đồng đội còn sống phải cùng đầu hàng để kết thúc trận.'))return;try{await rpc('game:surrender');toast('Đã ghi nhận phiếu đầu hàng.')}catch(e){toast(e.message)}};
 $('nextRoundBtn').onclick=async()=>{try{selected=[];selectedHeals=[];targets={};fallbacks={};supportDraft=null;await rpc('game:next')}catch(e){toast(e.message)}};
+function closeBattleTools(){
+ const sidebar=$('battleSidebar');if(sidebar)sidebar.classList.remove('mobile-tool-open');
+ $('battleToolsCloseBtn')?.blur();
+}
+$('battleToolsToggleBtn')?.addEventListener('click',()=>{
+ const menu=$('battleToolsMenu'),button=$('battleToolsToggleBtn');if(!menu||!button)return;
+ const opening=menu.classList.contains('hidden');menu.classList.toggle('hidden',!opening);button.setAttribute('aria-expanded',String(opening));button.innerHTML=opening?'⌃ <span>Tuỳ chọn</span>':'⌄ <span>Tuỳ chọn</span>';
+});
+document.querySelectorAll('[data-battle-tool]').forEach(button=>button.addEventListener('click',()=>{
+ const sidebar=$('battleSidebar');if(!sidebar)return;
+ sidebar.dataset.activeTool=button.dataset.battleTool;sidebar.classList.add('mobile-tool-open');
+ $('battleToolsMenu')?.classList.add('hidden');$('battleToolsToggleBtn')?.setAttribute('aria-expanded','false');$('battleToolsToggleBtn').innerHTML='⌄ <span>Tuỳ chọn</span>';
+}));
+$('battleToolsCloseBtn')?.addEventListener('click',closeBattleTools);
+
 function queueBattleVisuals(nextState){
  if(!nextState||!Array.isArray(nextState.visuals))return;
  if(visualRound!==nextState.round){visualRound=nextState.round;visualIndex=0;}
