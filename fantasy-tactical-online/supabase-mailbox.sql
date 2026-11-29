@@ -40,7 +40,7 @@ begin
   v_state := jsonb_set(v_state, '{gold}',
     to_jsonb(greatest(0, coalesce(nullif(v_state->>'gold','')::bigint, 0)) + v_gold), true);
   v_state := jsonb_set(v_state, '{inventory}',
-    coalesce(v_state->'inventory', '[]'::jsonb) || v_items, true);
+    (case when jsonb_typeof(v_state->'inventory') = 'array' then v_state->'inventory' else '[]'::jsonb end) || v_items, true);
 
   update public.game_accounts
     set game_state = v_state, updated_at = now()
