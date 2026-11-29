@@ -125,6 +125,21 @@
   function displayAccount(a){$('accountNameDisplay').textContent=a.username;$('accountPasswordDisplay').textContent=a.password;}
   function setWarriorName(value){if(!account?.warrior)return;const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';account.warrior.name=name;window.FTCB_WARRIOR_NAME=name;persist();if($('warriorNameInput'))$('warriorNameInput').value=name;if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=name;if($('warriorNameStatus'))$('warriorNameStatus').textContent='Đã lưu tên chiến binh: '+name;if($('homeWarriorNameStatus'))$('homeWarriorNameStatus').textContent='Đã lưu: '+name;if($('characterWarriorName'))$('characterWarriorName').textContent=name;}
   window.FTCB_SET_WARRIOR_NAME=setWarriorName;
+  window.FTCB_GET_BATTLE_LOADOUT=()=>{
+    if(!account?.warrior)return null;
+    normalizeAccountGear();
+    return JSON.parse(JSON.stringify({name:account.warrior.name||'Chiến binh',race:account.warrior.race||'human',equipped:account.equipped||{}}));
+  };
+  window.FTCB_APPLY_BATTLE_TAX=matchId=>{
+    if(!account||!matchId)return 0;
+    account.battleTaxMatches=Array.isArray(account.battleTaxMatches)?account.battleTaxMatches:[];
+    if(account.battleTaxMatches.includes(String(matchId)))return 0;
+    account.gold=Math.max(0,Number(account.gold)||0);
+    const paid=Math.min(10,account.gold);
+    account.gold-=paid;account.battleTaxMatches.push(String(matchId));
+    if(account.battleTaxMatches.length>100)account.battleTaxMatches=account.battleTaxMatches.slice(-100);
+    persist();return paid;
+  };
   async function createAccount(){
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ tài khoản. Hãy tải lại trang.';return;}
     const all=read();let username;do{username='PLAYER-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(all[username]);
@@ -180,7 +195,7 @@
     const gear=Object.values(account.equipped||{}),w=account.warrior;
     let hp=10,spd=2,atk=1;
     for(const item of gear){if(!item||typeof item!=='object')continue;if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;if(item.type==='boots')spd+=Number(item.mainValue)||0;if(item.type==='weapon')atk+=Number(item.mainValue)||0;
-      for(const line of (Array.isArray(item.lines)?item.lines:[])){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+      for(const line of (Array.isArray(item.lines)?item.lines:[])){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='unarmed')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
     }
     if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
