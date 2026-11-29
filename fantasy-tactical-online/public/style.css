@@ -1634,3 +1634,4 @@ main{position:relative}
   .combat-mode-card{min-height:260px;padding:22px 17px}
   .combat-future-note{font-size:8px;letter-spacing:.1em;gap:7px}
 }
+\n/* Main menu logout action */\n.menu-logout-button{display:flex;align-items:center;gap:12px;width:100%;margin-top:10px;padding:13px 12px;background:linear-gradient(135deg,#39212b,#241923);border:1px solid #8d5964;color:#f0c6c6;font:600 12px var(--sans);text-align:left;cursor:pointer}\n.menu-logout-button span{flex:1}\n.menu-logout-button:hover{border-color:#d18a8a;background:linear-gradient(135deg,#4a2933,#30202b)}\n.menu-logout-button:disabled{opacity:.55;cursor:wait}\n
