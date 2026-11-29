@@ -7,7 +7,16 @@
 </head>
 <body>
   <header class="topbar"><div class="brand"><div class="brand-mark">✦</div><div><strong>FANTASY TACTICAL</strong><small>CARD BATTLE · PROTOTYPE 0.2</small></div></div><div class="topbar-actions"><button id="soundToggle" class="sound-toggle" type="button" aria-pressed="true">♫ Âm thanh: bật</button><button id="soundSettingsBtn" class="sound-settings-button" type="button" aria-haspopup="dialog">⚙ Cài đặt âm thanh</button><button id="rulesBtn" class="rules-button" type="button">📖 <span>Luật chơi</span></button><div class="connection"><i id="connectionDot"></i><span id="connectionText">Đang kết nối</span></div></div></header>
-  <main id="app">
+  <section id="accountScreen" class="onboarding-screen">
+  <div class="onboarding-card"><div class="eyebrow">NEW PLAYER · ACCOUNT</div><h1>Bắt đầu hành trình</h1><p>Tạo tài khoản nhanh. Không cần email.</p>
+    <div class="onboarding-actions"><button id="createAccountBtn" class="primary wide">Tạo tài khoản ngẫu nhiên ↗</button><button id="showLoginBtn" class="secondary wide">Tôi đã có tài khoản</button></div>
+    <div id="credentialPanel" class="credential-panel hidden"><p>Hãy lưu lại thông tin đăng nhập của bạn.</p><div><small>TÀI KHOẢN</small><b id="accountNameDisplay"></b></div><div><small>MẬT KHẨU NGẪU NHIÊN</small><b id="accountPasswordDisplay"></b></div><button id="copyCredentialsBtn" class="secondary wide">Sao chép thông tin</button><button id="accountContinueBtn" class="primary wide hidden">Tiếp tục tạo chiến binh →</button></div>
+    <div id="loginPanel" class="login-panel hidden"><label>Tài khoản</label><input id="loginUsername" placeholder="PLAYER-XXXXXX"><label>Mật khẩu</label><input id="loginPassword" type="password" placeholder="Mật khẩu"><button id="loginBtn" class="primary wide">Đăng nhập</button></div><p id="accountError" class="onboarding-error"></p>
+  </div>
+</section>
+<section id="rouletteScreen" class="onboarding-screen hidden"><div class="onboarding-card roulette-card"><div class="eyebrow">DESTINY SPIN</div><h1>Chọn chiến binh</h1><p>Chủng tộc được quyết định hoàn toàn bởi vận may. Bạn không thể tự chọn.</p><div id="raceWheel" class="race-wheel"><span id="wheelIcon">✦</span></div><div id="wheelResult" class="wheel-result">Sẵn sàng quay?</div><button id="spinBtn" class="primary wide">QUAY VÒNG MAY MẮN</button></div></section>
+<section id="raceScreen" class="onboarding-screen hidden"><div class="onboarding-card race-card"><div class="eyebrow">YOUR WARRIOR</div><div id="raceIcon" class="race-big-icon">♙</div><h1 id="raceName">Nhân tộc</h1><p id="raceLook"></p><div class="race-stat-row" id="raceStats"></div><div class="race-skill-box"><small>KỸ NĂNG CHỦNG TỘC</small><h3 id="raceSkillName"></h3><p id="raceSkillDesc"></p></div><p class="muted">Chiến binh có chỉ số cơ bản HP 10 · SPD 2 · ATK 1.</p><button id="raceContinueBtn" class="primary wide">Tiếp tục →</button></div></section>
+<section id="goldGuideScreen" class="onboarding-screen hidden"><div class="onboarding-card"><div class="eyebrow">FIRST STEPS</div><h1>100 vàng khởi đầu</h1><div class="gold-display" id="guideGold">100 vàng</div><p>Từ giờ, bạn là người quản lý và trang bị cho chiến binh. Hãy dùng vàng để mua trang bị, cải thiện chỉ số và tạo lợi thế trước trận đấu.</p><ul class="gold-guide-list"><li>Chọn phẩm chất trang bị phù hợp với ngân sách.</li><li>Vũ khí tăng ATK; trang bị phòng hộ tăng HP; giày tăng SPD.</li><li>Không nhất thiết tiêu hết vàng vào một món duy nhất.</li></ul><p class="muted">Sau bước này, chiến binh sẽ được đưa đến cửa hàng để mua sắm.</p><button id="goldGuideContinueBtn" class="primary wide">Đã hiểu, tiếp tục →</button><p id="onboardingNotice" class="onboarding-notice hidden"></p></div></section>\n  <main id="app">
     <section id="homeView" class="view home-view">
       <div class="hero"><div class="eyebrow">TACTICAL CARD ARENA</div><h1>Chiến thuật.<br><em>Đọc vị.</em> Sinh tồn.</h1><p>Chọn chủng tộc, phối hợp trang bị, úp bài và đánh bại đội đối thủ.</p></div>
       <div class="home-panels">
@@ -55,5 +64,5 @@
   </section>
 <div id="toast" class="toast"></div>
   <footer>FANTASY TACTICAL CARD BATTLE <span>·</span> PROTOTYPE 0.2 <span>·</span> ONLINE MULTIPLAYER</footer>
-  <script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=audio-settings-01"></script><script src="/app.js?v=heal-items-01"></script>
+  <script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=audio-settings-01"></script><script src="/onboarding.js?v=account-race-01"></script><script src="/app.js?v=heal-items-01"></script>
 </body></html>
