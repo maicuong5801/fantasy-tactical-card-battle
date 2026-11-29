@@ -370,6 +370,16 @@ function resolveRound(room){
   s.visuals=[];
   for(let pos=0;pos<3;pos++){
     s.position=pos;
+    // Stage defensive shields before any attacks at this position are animated.
+    for(const p of room.players){
+      const ps=s.players[p.id],main=ps?.plan?.cards?.[pos];
+      if(!ps?.alive||ps.surrendered||!main)continue;
+      for(const action of [main,...(main.support||[])]){
+        if(action.card.type==='DEF'&&s.players[action.ownerId]?.alive&&!s.players[action.ownerId]?.surrendered){
+          s.visuals.push({id:s.visuals.length,position:pos,order:-1,playerId:action.ownerId,type:'DEF'});
+        }
+      }
+    }
     const bundles=[];
     for(const p of room.players){
       const ps=s.players[p.id];
@@ -409,7 +419,7 @@ function resolveRound(room){
         if(type==='ATK')visual.targetId=resolveAttackTarget(room,action);
         if(type==='LOCK')visual.targetId=action.target||null;
         if(type==='SKILL'&&actor.lockedUntil===room.round)visual.blocked=true;
-        if(type!=='ATK'&&type!=='HEAL')s.visuals.push(visual);
+        if(type!=='ATK'&&type!=='HEAL'&&type!=='DEF')s.visuals.push(visual);
       }
       // Actions inside a teammate support bundle are simultaneous. Skills in the same bundle
       // are checked against locks already active before this group; locks from this group apply after.
