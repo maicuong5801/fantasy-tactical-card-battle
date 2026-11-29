@@ -56,18 +56,20 @@ app.post('/api/account/test-gold', async (req, res) => {
     const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
     const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
     if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp vàng thử nghiệm.' });
-    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
     const user = await verified.json().catch(() => ({}));
     if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ hoặc đã hết hạn.' });
+    const authUsername = String(user.user_metadata?.username || '').toUpperCase();
+    if (authUsername !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói vàng thử nghiệm chỉ dành cho PLAYER-5UFDHF.' });
     const headers = { apikey: serviceKey, 'Content-Type': 'application/json' };
-    const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
+    const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,username,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
     if (!query.ok) throw new Error('Không đọc được dữ liệu tài khoản: ' + await query.text());
     const rows = await query.json();
-    if (!rows.length) return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của tài khoản.' });
+    if (!rows.length || String(rows[0].username || '').toUpperCase() !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Tài khoản không khớp PLAYER-5UFDHF.' });
     const state = rows[0].game_state || {};
-    if (state.testGoldGrantV1) return res.status(409).json({ error: 'Tài khoản này đã nhận 1.000 vàng thử nghiệm.' });
+    if (state.testGoldGrantV1) return res.status(409).json({ error: 'Tài khoản PLAYER-5UFDHF đã nhận 1.000 vàng thử nghiệm.' });
     state.gold = Math.max(0, Number(state.gold) || 0) + 1000;
     state.testGoldGrantV1 = true;
     const saved = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
