@@ -240,14 +240,14 @@
     $('aiBattleLog').innerHTML='<p>Trận đấu bắt đầu. Chọn 3 lá hành động theo thứ tự từ trái sang phải.</p>';
     show('aiScreen');drawHand();
   }
-  function finishOnboarding(){show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');}
+  function finishOnboarding(){if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account?.warrior?.name||'Chiến binh';show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');}
   function enterMain(){account.tutorialDone=true;persist();finishOnboarding();}
   function refundAndReshop(){
     if(account.refundUsed)return;account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.refundUsed=true;account.tutorialDone=false;persist();enterShop();
   }
   if($('saveWarriorNameBtn'))$('saveWarriorNameBtn').onclick=()=>setWarriorName($('warriorNameInput').value);if($('saveHomeWarriorNameBtn'))$('saveHomeWarriorNameBtn').onclick=()=>setWarriorName($('homeWarriorNameInput').value);
   $('createAccountBtn').onclick=createAccount;$('loginBtn').onclick=login;$('accountContinueBtn').onclick=()=>show('rouletteScreen');$('spinBtn').onclick=spin;
-  $('raceContinueBtn').onclick=showGoldGuide;$('goldGuideContinueBtn').onclick=enterShop;
+  $('raceContinueBtn').onclick=()=>{setWarriorName($('warriorNameInput').value);showGoldGuide();};$('goldGuideContinueBtn').onclick=enterShop;
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
