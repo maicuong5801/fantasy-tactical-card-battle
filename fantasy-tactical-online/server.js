@@ -9,6 +9,7 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.CORS_ORIGIN ? process.env.CORS_ORIGIN.split(',') : true } });
 app.use(express.json({limit:'32kb'}));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/api', require('./mail-router'));
 
 // Username changes require the Supabase service-role key on the server (never expose it to the browser).
 app.post('/api/account/username', async (req, res) => {
