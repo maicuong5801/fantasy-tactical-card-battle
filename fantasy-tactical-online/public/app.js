@@ -22,7 +22,7 @@ function modeMax(mode){return Number(mode[0])*2}
 function currentCharacterLoadout(){return window.FTCB_GET_BATTLE_LOADOUT?.()||null}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
 $('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',mode:currentMode,loadout:currentCharacterLoadout()});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
-$('practiceBtn').onclick=async()=>{try{await rpc('practice:start',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:currentCharacterLoadout()});toast('Đã vào đấu tập với bù nhìn.')}catch(e){toast(e.message)}};
+$('practiceBtn').onclick=async()=>{try{const r=await rpc('practice:start',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:currentCharacterLoadout()});roomCode=r.code;playerId=r.playerId;toast('Đã vào đấu tập với bù nhìn.')}catch(e){toast(e.message)}};
 $('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',code:$('roomCode').value,loadout:currentCharacterLoadout()});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
 $('roomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
 $('copyCodeBtn').onclick=()=>{navigator.clipboard?.writeText(roomCode||'').then(()=>toast('Đã sao chép mã phòng.')).catch(()=>toast('Mã phòng: '+roomCode))};
@@ -281,10 +281,12 @@ function validateSupport(){
  return !needs||!!supportDraft.target;
 }
 function renderSupport(){
+ if(isSoloBattle()){$('supportControls').innerHTML='';supportDraft=null;return;}
  const me=state.players.find(p=>p.id===playerId);
+ if(!me){$('supportControls').innerHTML='';supportDraft=null;return;}
  const allies=state.players.filter(p=>p.team===me.team&&p.id!==me.id&&p.alive);
  const unused=(privateData?.hand||[]).filter(c=>!selected.some(x=>x.id===c.id));
- if(isSoloBattle()||!allies.length||unused.length!==1){$('supportControls').innerHTML='';supportDraft=null;return;}
+ if(!allies.length||unused.length!==1){$('supportControls').innerHTML='';supportDraft=null;return;}
  const card=unused[0],current=supportDraft?.cardId===card.id?supportDraft:{cardId:card.id,to:allies[0].id,position:0,target:'',fallbackTarget:''};
  supportDraft=current;
  $('supportControls').innerHTML=`<h4>HỖ TRỢ ĐỒNG ĐỘI · LÁ THỨ 4</h4><p class="muted">Lá còn lại: <b>${CARD[card.type][0]} · ${CARD[card.type][1]}</b>. Chọn đồng đội nhận lá và vị trí thi triển.</p><div class="support-row"><select id="supportTo"><option value="">Chọn đồng đội</option>${allies.map(p=>`<option value="${p.id}" ${current.to===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><select id="supportPos"><option value="0" ${current.position===0?'selected':''}>Vị trí 1</option><option value="1" ${current.position===1?'selected':''}>Vị trí 2</option><option value="2" ${current.position===2?'selected':''}>Vị trí 3</option></select></div><div id="supportTargetRow"></div><p class="muted">Mỗi người đều đặt lá thứ 4 vào một trong 3 vị trí của đồng đội. Nhiều đồng đội có thể hỗ trợ cùng một người và cùng một vị trí.</p>`;
