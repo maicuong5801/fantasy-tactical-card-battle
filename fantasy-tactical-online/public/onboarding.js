@@ -239,7 +239,7 @@
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
-    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=shopContext==='onboarding'&&gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
+    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=false;$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Vào đấu tập với bù nhìn →';
     const s=stats(),previewStats=$('shopPreviewStats');
     if(previewStats)previewStats.innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
@@ -468,7 +468,7 @@
     finally{$('accountChangePasswordBtn').disabled=false;}
   };
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
-  $('shopContinueBtn').onclick=async()=>{if(shopContext==='hub'){finishOnboarding();return;}if(account.refundUsed){enterMain();return;}if(window.FTCB_START_PRACTICE&&await window.FTCB_START_PRACTICE()){account.tutorialDone=true;persist();}};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
+  $('shopContinueBtn').onclick=async()=>{if(shopContext==='hub'){finishOnboarding();return;}if(account.refundUsed){enterMain();return;}if(typeof window.FTCB_START_PRACTICE!=='function'){$('accountError').textContent='Chế độ đấu tập chưa khởi tạo. Hãy tải lại trang rồi thử lại.';return;}const started=await window.FTCB_START_PRACTICE();if(started){account.tutorialDone=true;persist();}};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
   $('combatOpenBtn').onclick=openCombatScreen;$('combatBackBtn').onclick=finishOnboarding;
   $('showCreateFormBtn').onclick=()=>{$('createRoomForm').classList.remove('hidden');$('joinRoomForm').classList.add('hidden');};
   $('showJoinFormBtn').onclick=()=>{$('joinRoomForm').classList.remove('hidden');$('createRoomForm').classList.add('hidden');};
