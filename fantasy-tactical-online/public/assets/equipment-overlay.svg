@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-<symbol id="helmet" viewBox="0 0 128 128">
- <g transform="rotate(10 64 28) translate(15 6) scale(.77 .77)" stroke="#302b2b" stroke-width="2.8" stroke-linejoin="round">
+<symbol id="helmet" viewBox="0 0 128 128" overflow="visible">
+ <g transform="rotate(10 64 28) translate(15 -13) scale(.77 .77)" stroke="#302b2b" stroke-width="2.8" stroke-linejoin="round">
   <path fill="#647985" d="M35 40Q34 8 63 5Q94 6 94 39L88 45H40Z"/>
   <path fill="#c9d9dc" d="M41 35Q44 12 64 12Q84 12 88 35L80 39H48Z"/>
   <path fill="#b88a45" d="M34 36Q63 42 95 36L94 45Q65 51 35 44Z"/>
