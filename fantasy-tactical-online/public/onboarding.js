@@ -123,7 +123,7 @@
   const persist=()=>{normalizeAccountGear();save();if(cloudUser)cloudSave();};
   window.FTCB_MAIL_ACCESS_TOKEN=async()=>{if(!cloud)throw new Error('Chưa kết nối tài khoản.');const {data,error}=await cloud.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');return token;};
   window.FTCB_APPLY_MAIL_STATE=state=>{if(!state||typeof state!=='object')throw new Error('Dữ liệu tài khoản trả về không hợp lệ.');account=state;account.username=cloudUser?.user_metadata?.username||account.username;normalizeAccountGear();save();if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();};
-  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
+  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','combatScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
   const random=a=>a[Math.floor(Math.random()*a.length)];
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
@@ -284,6 +284,17 @@
       const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/3';
     }
   }
+  function openCombatScreen(){
+    $('homeView')?.classList.add('hidden');
+    $('mainMenuPanel')?.classList.add('hidden');
+    $('mainMenuPanel')?.setAttribute('aria-hidden','true');
+    $('mainMenuBackdrop')?.classList.add('hidden');
+    document.body.classList.remove('menu-open');
+    $('combatOptions')?.classList.remove('hidden');
+    $('createRoomForm')?.classList.add('hidden');
+    $('joinRoomForm')?.classList.add('hidden');
+    show('combatScreen');
+  }
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
     if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY',offhand:'TAY PHỤ'}[place])+'</small><b>Ô trống</b></button>';
@@ -428,7 +439,7 @@
   };
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
   $('shopContinueBtn').onclick=()=>{if(shopContext==='hub'){finishOnboarding();return;}account.refundUsed?enterMain():startAI();};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
-  $('combatOpenBtn').onclick=()=>{$('combatOptions').classList.toggle('hidden');$('combatOpenBtn').classList.toggle('active',!$('combatOptions').classList.contains('hidden'));};
+  $('combatOpenBtn').onclick=openCombatScreen;$('combatBackBtn').onclick=finishOnboarding;
   $('showCreateFormBtn').onclick=()=>{$('createRoomForm').classList.remove('hidden');$('joinRoomForm').classList.add('hidden');};
   $('showJoinFormBtn').onclick=()=>{$('joinRoomForm').classList.remove('hidden');$('createRoomForm').classList.add('hidden');};
   $('openShopBtn').onclick=openHubShop;$('openCharacterBtn').onclick=openCharacterScreen;$('characterBackBtn').onclick=finishOnboarding;$('characterShopBtn').onclick=openHubShop;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
