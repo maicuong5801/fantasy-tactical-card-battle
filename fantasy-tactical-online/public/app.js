@@ -144,7 +144,7 @@ function renderEquipmentSidebar(me){
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
   const meta=item?equipmentLabel(item):null;
-  return `<button type="button" class="loadout-slot ${item?'filled':''} ${key==='hand'||key==='offhand'?'hand-slot':''} ${selectedEquipCard?'slot-ready':''}" data-loadout-slot="${key}" title="${item?'Bấm để tháo trang bị và đưa về khay':selectedEquipCard?'Bấm để lắp trang bị đang chọn':'Chọn một lá rồi bấm vào đây'}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Bấm để lắp trang bị'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}${arranging&&item?'<em> Bấm để tháo ↶</em>':''}</button>`;
+  return `<button type="button" class="loadout-slot ${item?'filled':''} ${key==='hand'||key==='offhand'?'hand-slot':''} ${selectedEquipCard?'slot-ready':''}" data-loadout-slot="${key}" title="${item?'Bấm để tháo trang bị và đưa về khay':selectedEquipCard?'Bấm để lắp trang bị đang chọn':'Chọn một lá rồi bấm vào đây'}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Bấm để lắp trang bị'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}${item.disabled?' · VÔ HIỆU HÓA':''}</span>`:''}${arranging&&item?'<em> Bấm để tháo ↶</em>':''}</button>`;
  }).join('');
  const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,selectedEquipCard===item.id,false)).join(''):'';
  const allPlaced=items.length>0&&Object.keys(gearArrangement).filter(k=>gearArrangement[k]).length===items.length;
