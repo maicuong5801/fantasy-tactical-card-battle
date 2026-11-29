@@ -186,7 +186,7 @@ function renderBattleSidebar(me){
  if(!skillCards.length)$('enemySkillDetail').innerHTML='<p class="muted">Chọn một thẻ kỹ năng sau khi đối thủ sử dụng.</p>';
  $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>'<div class="event '+(i===0?'latest':'')+'">'+esc(e)+'</div>').join('')||'<div class="muted">Chưa có diễn biến.</div>';
 }
-function characterArt(id,cls='',hpPct=100){return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg?v=race-body-06#'+id+'"></use>'+injuryArt(hpPct)+'</svg>'}
+function characterArt(id,cls='',hpPct=100){return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg?v=race-body-07#'+id+'"></use>'+injuryArt(hpPct)+'</svg>'}
 function injuryArt(hpPct){
  if(hpPct>=80)return '';
  const nosebleed='<g fill="#c52f3b" stroke="none"><path d="M58 63Q60 65 59 69Q58 71 57 69Q56 66 58 63Z"/><path d="M69 63Q72 66 71 73Q70 78 68 77Q67 76 68 71Q68 66 69 63Z"/></g>';
@@ -195,7 +195,7 @@ function injuryArt(hpPct){
  const chaoticBandage=hpPct<30?'<g stroke-linecap="round" stroke-linejoin="round"><path fill="#e8d8b5" fill-rule="evenodd" stroke="#49302d" stroke-width="2.6" d="M34 27Q45 21 58 25Q73 20 91 28L96 44Q92 57 96 72L88 83Q63 88 39 80L31 67Q35 53 30 41Z M43 43Q50 37 59 42L60 56Q52 61 44 56Z M68 42Q77 36 85 42L86 56Q77 61 69 56Z"/><path d="M33 35Q48 42 61 29Q76 24 93 38" fill="none" stroke="#fff0d2" stroke-width="7"/><path d="M33 35Q48 42 61 29Q76 24 93 38" fill="none" stroke="#8e7963" stroke-width="1.5"/><path d="M34 58Q48 48 61 63Q76 73 94 57" fill="none" stroke="#d2bd98" stroke-width="8"/><path d="M34 58Q48 48 61 63Q76 73 94 57" fill="none" stroke="#49302d" stroke-width="1.5"/><path d="M39 75Q54 66 68 78Q82 83 91 72" fill="none" stroke="#fff0d2" stroke-width="6"/><path d="M39 75Q54 66 68 78Q82 83 91 72" fill="none" stroke="#8e7963" stroke-width="1.4"/><path d="M34 30L27 36 35 43M91 29L99 35 94 43M34 68L27 73 39 81M91 70L99 76 87 83" fill="#e8d8b5" stroke="#49302d" stroke-width="2.3"/></g>':'';
  return nosebleed+swollenEye+chaoticBandage;
 }
-function pixelArt(id,cls=''){return '<svg class="action-illustration '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/pixel-art.svg?v=race-body-06#'+id+'"></use></svg>'}
+function pixelArt(id,cls=''){return '<svg class="action-illustration '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/pixel-art.svg?v=race-body-07#'+id+'"></use></svg>'}
 function fighter(p){
  const c=p.character;
  if(!c)return `<div class="fighter"><div class="fighter-name">${esc(p.name)}</div><div class="muted">Chờ trận bắt đầu</div></div>`;
@@ -274,7 +274,7 @@ function setMainMenuOpen(open){
 }
 function renderRaceCatalog(){
  const root=$('raceCatalogGrid');if(!root)return;
- root.innerHTML=Object.entries(RACE).map(([key,info])=>`<article class="race-catalog-card race-${key}"><div class="race-catalog-art"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(info[0])}"><use href="/assets/pixel-art.svg?v=race-body-06#${key}"></use></svg></div><div class="race-catalog-info"><div class="race-catalog-name">${esc(info[0])}</div><div class="race-catalog-skill">${esc(info[2])}</div><p>${esc(info[3])}</p></div></article>`).join('');
+ root.innerHTML=Object.entries(RACE).map(([key,info])=>`<article class="race-catalog-card race-${key}"><div class="race-catalog-art"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(info[0])}"><use href="/assets/pixel-art.svg?v=race-body-07#${key}"></use></svg></div><div class="race-catalog-info"><div class="race-catalog-name">${esc(info[0])}</div><div class="race-catalog-skill">${esc(info[2])}</div><p>${esc(info[3])}</p></div></article>`).join('');
 }
 $('mainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen($('mainMenuPanel').classList.contains('hidden')));
 $('closeMainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen(false));
