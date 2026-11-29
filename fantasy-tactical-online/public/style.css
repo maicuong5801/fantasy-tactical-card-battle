@@ -773,3 +773,12 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 /* Widen the character portrait frame without changing the character scale */
 .fighter.character-card .character-art{width:calc(100% + 12px);height:clamp(220px,22vw,270px);margin-left:-6px;margin-right:-6px;overflow:visible}
 @media(max-width:650px){.fighter.character-card .character-art{width:calc(100% + 8px);height:195px;margin-left:-4px;margin-right:-4px}}
+
+
+/* Avatar-only equipment auras: glow follows the worn body region, not the item silhouette. */
+.character-equipped-avatar .avatar-equipment-overlay{pointer-events:none;filter:none!important}
+.character-equipped-avatar .avatar-gear-aura{fill:none;stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round;opacity:.88;pointer-events:none;vector-effect:non-scaling-stroke}
+.character-equipped-avatar .avatar-gear-aura.rarity-gray{stroke:#d7e0e4;filter:drop-shadow(0 0 2px #d7e0e4) drop-shadow(0 0 4px #aeb6b6)}
+.character-equipped-avatar .avatar-gear-aura.rarity-blue{stroke:#55baff;filter:drop-shadow(0 0 3px #55baff) drop-shadow(0 0 8px #238be8)}
+.character-equipped-avatar .avatar-gear-aura.rarity-gold{stroke:#ffe08a;filter:drop-shadow(0 0 3px #ffe08a) drop-shadow(0 0 9px #e7ad2d)}
+.character-equipped-avatar .avatar-gear-aura.rarity-red{stroke:#ff9b9b;filter:drop-shadow(0 0 3px #ff9b9b) drop-shadow(0 0 9px #ed3434) drop-shadow(0 0 14px #b51f1f)}
