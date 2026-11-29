@@ -123,8 +123,8 @@
   async function grantTestHelmetsAutomatically(){
     if(!account||account.username!=='PLAYER-5UFDHF'||!cloud||account.testHelmetPackV1)return;
     try{
-      const {data,error}=await cloud.auth.getSession();if(error)throw error;
-      const token=data.session?.access_token;if(!token)return;
+      const refreshed=await cloud.auth.refreshSession();if(refreshed.error)throw refreshed.error;
+      const token=refreshed.data.session?.access_token;if(!token)return;
       const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();
       if(response.status===409&&/đã nhận bộ mũ/i.test(result.error||'')){account.testHelmetPackV1=true;persist();return;}
@@ -331,14 +331,15 @@
     if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
     if(!/^PLAYER-[A-Z0-9]{4,12}$/.test(next)){status.textContent='Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).';return;}
     if(next===account.username){status.textContent='Tên đăng nhập mới trùng với tên hiện tại.';return;}
-    $('accountChangeUsernameBtn').disabled=true;status.textContent='Đang cập nhật tên đăng nhập...';
+    $('accountChangeUsernameBtn').disabled=true;status.textContent='Đang làm mới phiên và cập nhật tên đăng nhập...';
     try{
-      const {data,error}=await cloud.auth.getSession();if(error)throw error;
-      const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+      const refreshed=await cloud.auth.refreshSession();
+      if(refreshed.error)throw new Error('Không thể làm mới phiên đăng nhập. Hãy đăng xuất rồi đăng nhập lại: '+refreshed.error.message);
+      const token=refreshed.data.session?.access_token;
+      if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/username',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({username:next})});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể đổi tên đăng nhập.');
       const old=account.username;account.username=result.username;delete read()[old];localStorage.setItem(SESSION,result.username);
-      const refreshed=await cloud.auth.refreshSession();if(refreshed.error)throw refreshed.error;
       cloudUser=refreshed.data.session.user;persist();$('accountCurrentUsername').textContent=account.username;$('accountNewUsername').value='';
       status.textContent='Đã đổi tên đăng nhập thành '+account.username+'. Dùng tên mới cho lần đăng nhập tiếp theo.';
     }catch(e){status.textContent=e.message||'Không thể đổi tên đăng nhập.';}
@@ -350,8 +351,8 @@
     if(!account||account.username!=='PLAYER-5UFDHF'||!cloud){status.textContent='Chỉ tài khoản PLAYER-5UFDHF đang đăng nhập mới nhận được bộ mũ này.';return;}
     $('accountGrantTestGearBtn').disabled=true;status.textContent='Đang cấp 3 mũ thử nghiệm...';
     try{
-      const {data,error}=await cloud.auth.getSession();if(error)throw error;
-      const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');
+      const refreshed=await cloud.auth.refreshSession();if(refreshed.error)throw new Error('Không thể làm mới phiên đăng nhập. Hãy đăng xuất rồi đăng nhập lại: '+refreshed.error.message);
+      const token=refreshed.data.session?.access_token;if(!token)throw new Error('Không lấy được phiên đăng nhập mới. Hãy đăng xuất rồi đăng nhập lại.');
       const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị.');
       account=result.game_state;account.username='PLAYER-5UFDHF';persist();
