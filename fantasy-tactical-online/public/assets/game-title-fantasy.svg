@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
 <title id="title">CHAN NHAU KHÔNG BẠN ƠI</title>
-<desc id="desc">Fantasy game wordmark with ornate gold lettering, a winding dragon and crossed sword details.</desc>
+<desc id="desc">Fantasy game wordmark with centered ornate gold lettering and a decorative sword.</desc>
 <defs>
  <linearGradient id="gold" x1="0" y1="0" x2="0.15" y2="1"><stop stop-color="#fff2c9"/><stop offset=".28" stop-color="#e8c77e"/><stop offset=".62" stop-color="#b9843e"/><stop offset="1" stop-color="#f6dfa1"/></linearGradient>
  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".45" stop-color="#8ea8b6"/><stop offset="1" stop-color="#344b5b"/></linearGradient>
@@ -9,20 +9,7 @@
 <!-- Fine ornamental frame -->
 <path d="M105 72 Q600 4 1095 72 M120 292 Q600 350 1080 292" fill="none" stroke="#a87d43" stroke-width="2" opacity=".72"/>
 <path d="M105 72 l-28 -18 12 31 -30 8 37 8 M1095 72 l28 -18 -12 31 30 8 -37 8" fill="none" stroke="#d8b36c" stroke-width="3"/>
-<!-- Dragon: sinuous body winds behind and through the title -->
-<g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
- <path d="M180 214 C255 90 330 290 438 170 S620 92 690 194 S830 295 924 133" stroke="#5b3023" stroke-width="21"/>
- <path d="M180 214 C255 90 330 290 438 170 S620 92 690 194 S830 295 924 133" stroke="url(#gold)" stroke-width="12"/>
- <path d="M220 168 l-34 -32 12 46 M328 225 l-17 38 43 -25 M505 131 l-6 -42 34 32 M760 232 l18 40 19 -48" stroke="#e6c47a" stroke-width="5"/>
-</g>
-<!-- Dragon head and horns -->
-<g transform="translate(906 111) rotate(-25)">
- <path d="M-18 20 Q-8 -13 26 -17 L57 -8 42 8 65 17 38 30 12 27 0 44 -12 31Z" fill="#bd8d4c" stroke="#4d2c20" stroke-width="6" stroke-linejoin="round"/>
- <path d="M10 -9 Q-7 -38 -31 -43 Q-19 -17 -10 2 M35 -9 Q51 -38 76 -39 Q59 -18 48 1" fill="#d7b46f" stroke="#4d2c20" stroke-width="5"/>
- <path d="M42 7 l28 7 -23 12" fill="none" stroke="#f5d995" stroke-width="4"/>
- <circle cx="31" cy="3" r="4" fill="#fff2c9"/>
-</g>
-<!-- Sword integrated diagonally along the right side -->
+<!-- Decorative sword on the right side -->
 <g transform="translate(1000 82) rotate(29)">
  <path d="M0 0 L18 0 L30 184 L9 205 L-12 184Z" fill="url(#steel)" stroke="#263a49" stroke-width="5"/>
  <path d="M9 9 L9 184" stroke="#fff" stroke-width="3" opacity=".8"/>
@@ -32,8 +19,8 @@
 </g>
 <!-- Main lettering -->
 <g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900" fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
- <text x="560" y="166" font-size="104" letter-spacing="8">CHAN NHAU KHÔNG</text>
- <text x="560" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+ <text x="600" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
+ <text x="600" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
 </g>
 <!-- Letter highlights and small rune ornaments -->
 <g fill="none" stroke="#f7e1a6" stroke-width="3" opacity=".9">
