@@ -87,7 +87,7 @@
     ['tu đi con ơi','Đòn tấn công chỉ gây 1 sát thương.','weak',0],
     ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
   ];
-  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null;
+  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null,selectedGearDetail=null;
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{save();if(cloudUser)cloudSave();};
@@ -208,10 +208,16 @@
   function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
-    if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b><span>Click để chọn ô</span></button>';
+    if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
     const meta=typeMeta[item.type]||{icon:'✦',name:'Trang bị'};
-    const title=(item.lines||[]).map(l=>l.name+': '+l.desc).join('\n');
-    return '<button type="button" class="character-gear-card rarity-'+htmlSafe(item.tier)+' '+(selected?'selected':'')+'" title="'+htmlSafe(title)+'" data-gear-area="'+area+'" '+(area==='equipped'?'data-gear-slot="'+place+'"':'data-gear-index="'+place+'"')+'><span class="character-gear-icon">'+meta.icon+'</span><span class="character-gear-info"><b>'+htmlSafe(item.name)+'</b><small>'+meta.name+' · '+htmlSafe(item.tierName||'')+' · '+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</small><em>'+(item.lines||[]).map(l=>htmlSafe(l.name)).join(' · ')+'</em></span></button>';
+    return '<button type="button" aria-label="Xem '+htmlSafe(meta.name)+'" class="character-gear-card gear-icon-only rarity-'+htmlSafe(item.tier)+' '+(selected?'selected':'')+'" data-gear-area="'+area+'" '+(area==='equipped'?'data-gear-slot="'+place+'"':'data-gear-index="'+place+'"')+'><span class="character-gear-icon">'+meta.icon+'</span></button>';
+  }
+  function renderCharacterGearDetail(ref){
+    const panel=$('characterGearDetail');if(!panel)return;
+    const item=ref?(ref.area==='equipped'?account.equipped?.[ref.slot]:account.inventory?.[ref.index]):null;
+    if(!item){panel.innerHTML='<p class="character-gear-detail-empty">Chọn một biểu tượng trang bị để xem mô tả.</p>';return;}
+    const meta=typeMeta[item.type]||{name:'Trang bị'};
+    panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
   function renderCharacterScreen(){
     if(!account?.warrior)return;
@@ -225,11 +231,13 @@
     $('characterGearSlots').innerHTML=['head','body','legs','hand'].map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
     $('characterChestCount').textContent=inv.length+'/3';
     $('characterChest').innerHTML=inv.length?inv.map((item,index)=>gearCardMarkup(item,'inventory',index,selectedGearPlacement?.area==='inventory'&&selectedGearPlacement.index===index)).join(''):'<p class="character-chest-empty">Rương đồ đang trống.</p>';
-    $('characterSwapHint').textContent=selectedGearPlacement?'Đã chọn '+(selectedGearPlacement.area==='inventory'?'món trong rương':'ô trang bị')+'. Hãy chọn vị trí thứ hai.':'Chọn hai món đồ để hoán đổi vị trí.';
+    $('characterSwapHint').textContent=selectedGearPlacement?'Đã chọn một vị trí. Chọn vị trí thứ hai để hoán đổi.':'Chọn hai biểu tượng để hoán đổi trang bị.';
+    renderCharacterGearDetail(selectedGearDetail);
     document.querySelectorAll('[data-gear-area]').forEach(el=>el.onclick=()=>selectGearPlacement(el));
   }
   function selectGearPlacement(el){
     const next=el.dataset.gearArea==='equipped'?{area:'equipped',slot:el.dataset.gearSlot}:{area:'inventory',index:Number(el.dataset.gearIndex)};
+    selectedGearDetail=next;
     if(selectedGearPlacement&&selectedGearPlacement.area===next.area&&(next.area==='equipped'?selectedGearPlacement.slot===next.slot:selectedGearPlacement.index===next.index)){selectedGearPlacement=null;renderCharacterScreen();return;}
     if(!selectedGearPlacement){selectedGearPlacement=next;renderCharacterScreen();return;}
     const a=selectedGearPlacement,b=next,eq={...(account.equipped||{})},inv=[...(account.inventory||[])];
@@ -238,9 +246,9 @@
     const itemA=get(a),itemB=get(b);
     const valid=(ref,item)=>!item||ref.area!=='equipped'||typeMeta[item.type]?.slot===ref.slot;
     if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Mỗi loại trang bị chỉ có thể nằm ở đúng ô của nó. Hãy chọn món cùng loại với ô đang chọn.';return;}
-    put(a,itemB);put(b,itemA);account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;persist();renderCharacterScreen();
+    put(a,itemB);put(b,itemA);account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;selectedGearDetail=b;persist();renderCharacterScreen();
   }
-  function openCharacterScreen(){selectedGearPlacement=null;renderCharacterScreen();show('characterScreen');}
+  function openCharacterScreen(){selectedGearPlacement=null;selectedGearDetail=null;renderCharacterScreen();show('characterScreen');}
   const cardTypes=['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
   function drawHand(){const deck=[...cardTypes].sort(()=>Math.random()-.5);aiHand=deck.slice(0,6).map((type,i)=>({id:'C'+i,type}));aiSelected=[];renderAI();}
   function renderAI(){
