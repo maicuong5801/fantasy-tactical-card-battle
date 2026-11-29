@@ -120,7 +120,7 @@
     finally{$('createAccountBtn').disabled=false;}
   }
   async function login(){
-    const username=$('loginUsername').value.trim().replace(/\\s+/g,'').toUpperCase(),password=$('loginPassword').value.trim();
+    const username=$('loginUsername').value.trim().replace(/\s+/g,'').toUpperCase(),password=$('loginPassword').value.trim();
     if(!username||!password){$('accountError').textContent='Nhập tài khoản và mật khẩu.';return;}
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ.';return;}
     $('loginBtn').disabled=true;$('accountError').textContent='Đang đăng nhập...';
@@ -406,7 +406,7 @@
     if(opening)renderAccountSettings();
   };
   $('accountChangeUsernameBtn').onclick=async()=>{
-    const next=$('accountNewUsername').value.trim().replace(/\\s+/g,'').toUpperCase(),status=$('accountSettingsStatus');
+    const next=$('accountNewUsername').value.trim().replace(/\s+/g,'').toUpperCase(),status=$('accountSettingsStatus');
     if(!account||!cloud){status.textContent='Không tìm thấy phiên đăng nhập.';return;}
     if(!/^[A-Z0-9][A-Z0-9-]{3,19}$/.test(next)){status.textContent='Tên đăng nhập phải có 4–20 ký tự chữ/số hoặc dấu gạch ngang. Khoảng trắng sẽ tự động được bỏ.';return;}
     if(next===account.username){status.textContent='Tên đăng nhập mới trùng với tên hiện tại.';return;}
