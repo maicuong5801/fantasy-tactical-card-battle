@@ -1525,3 +1525,112 @@ main{position:relative}
 .action-card.selected,.plan-slot.filled{background:linear-gradient(145deg,#51452e,#292545);border-color:#f0d18a}
 @media(max-width:760px){.hub-logo-art{max-height:180px}}
 @media(max-width:520px){.hub-logo-art{max-height:120px}.brand strong{font-size:10px;letter-spacing:.04em}}
+
+
+/* === AETHERBOUND: dedicated battle gateway === */
+.combat-screen-shell{
+  width:min(1120px,100%);
+  margin:20px auto 42px;
+  padding:clamp(18px,3vw,34px);
+  border:1px solid #9c8055;
+  border-radius:9px;
+  background:
+    radial-gradient(ellipse at 50% 0%,#6a579033,transparent 48%),
+    linear-gradient(145deg,#202849f5,#11182ff5 72%);
+  box-shadow:inset 0 0 0 3px #0a1227,inset 0 0 0 4px #b69a6544,
+    0 20px 55px #02061199;
+  position:relative;
+  overflow:hidden;
+}
+.combat-screen-shell::before{
+  content:"";position:absolute;inset:9px;border:1px solid #c4a66b55;
+  border-radius:5px;pointer-events:none;
+}
+.combat-screen-shell>*{position:relative;z-index:1}
+.combat-screen-heading{
+  margin:0 0 28px;padding:4px 4px 22px;
+  border-bottom:1px solid #b99b5a55;
+  align-items:center;
+}
+.combat-screen-heading h1{
+  margin:7px 0 8px;font:700 clamp(27px,4vw,38px)/1.2 'Cinzel',Georgia,serif;
+  color:#f2e2bd;text-shadow:0 3px 0 #11172d,0 0 22px #a38cde44;
+}
+.combat-screen-heading p{margin:0;color:#aebbd5;font-size:13px}
+.combat-options-page{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:18px;
+  align-items:stretch;
+  width:100%;
+  margin:0;
+  padding:0;
+  border:0;
+}
+.combat-mode-card{
+  min-width:0;min-height:300px;padding:25px 20px 22px;
+  display:flex;flex-direction:column;align-items:center;text-align:center;
+  border:1px solid #887451;border-radius:6px;
+  background:
+    linear-gradient(145deg,#2a3155 0%,#1a2241 52%,#111a34 100%);
+  box-shadow:inset 0 0 0 3px #0a1227,inset 0 0 0 4px #b69a6533,
+    inset 0 18px 28px #ffffff08,0 10px 26px #0006;
+  position:relative;overflow:hidden;
+}
+.combat-mode-card::before{
+  content:"";position:absolute;inset:8px;border:1px solid #c4a66b44;
+  border-radius:3px;pointer-events:none;
+}
+.combat-mode-card>*{position:relative;z-index:1}
+.combat-mode-emblem{
+  width:68px;height:68px;margin:0 auto 17px;display:grid;place-items:center;
+  border:1px solid #d6b976;border-radius:50%;font-size:31px;color:#f4d994;
+  background:radial-gradient(circle at 45% 35%,#514777,#222747 70%);
+  box-shadow:0 0 0 5px #d4b56a12,0 0 22px #9e83d044,inset 0 0 16px #f1d58c20;
+}
+.combat-mode-card:nth-child(2) .combat-mode-emblem{
+  color:#9cdded;border-color:#7dbbd0;background:radial-gradient(circle,#315a79,#172b4b 70%);
+}
+.combat-mode-card:nth-child(3) .combat-mode-emblem{
+  color:#d2b5f4;border-color:#b69bdb;background:radial-gradient(circle,#594276,#282445 70%);
+}
+.combat-mode-card .panel-kicker{font-size:9px;letter-spacing:.2em}
+.combat-mode-card h2{
+  margin:8px 0 9px;color:#f3dfb0;font:700 21px 'Cinzel',Georgia,serif;
+}
+.combat-mode-card>p{
+  min-height:42px;margin:0 0 20px;color:#b8c4db;font-size:12px;line-height:1.7;
+}
+.combat-mode-card>.wide{width:100%;margin-top:auto}
+.combat-mode-card .combat-form{
+  width:100%;margin-top:15px;padding:15px;text-align:left;
+  border:1px solid #766b9b;border-radius:5px;
+  background:linear-gradient(145deg,#101831,#1b1e38);
+}
+.combat-mode-card .combat-form label{display:block;margin:10px 0 5px;color:#c6cce0;font-size:11px}
+.combat-mode-card .combat-form input{
+  width:100%;min-width:0;background:#0c1429;border-color:#4a5273;border-radius:4px;
+}
+.combat-mode-card .mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:9px 0 14px}
+.combat-mode-card .mode{min-width:0;padding:10px 4px}
+.combat-mode-card .mode small{display:block}
+.combat-future-note{
+  display:flex;justify-content:center;align-items:center;gap:12px;
+  margin:24px auto 0;padding:13px 10px;
+  border-top:1px solid #b99b5a33;border-bottom:1px solid #b99b5a33;
+  color:#a99bc8;font:600 9px 'Cinzel',Georgia,serif;letter-spacing:.18em;text-align:center;
+}
+.combat-future-note span{color:#e8ca83;text-shadow:0 0 10px #e8ca8377}
+@media(max-width:850px){
+  .combat-options-page{grid-template-columns:1fr 1fr}
+  .combat-mode-card:first-child{grid-column:1/-1;min-height:230px}
+}
+@media(max-width:560px){
+  .combat-screen-shell{margin:8px auto 28px;padding:16px 13px}
+  .combat-screen-heading{align-items:flex-start;gap:12px}
+  .combat-screen-heading .ghost{flex:0 0 auto}
+  .combat-options-page{grid-template-columns:1fr}
+  .combat-mode-card:first-child{grid-column:auto}
+  .combat-mode-card{min-height:260px;padding:22px 17px}
+  .combat-future-note{font-size:8px;letter-spacing:.1em;gap:7px}
+}
