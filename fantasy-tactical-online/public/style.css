@@ -370,3 +370,5 @@ body.rules-open{overflow:hidden}
 @media(max-width:480px){.shop-equip-grid{grid-template-columns:repeat(2,1fr)}.ai-fighters{grid-template-columns:1fr 30px 1fr;gap:6px}.ai-fighter{padding:10px}.ai-fighter h2{font-size:20px}.ai-fighter p{font-size:9px}.ai-shell{padding:18px}}
 
 .race-preview-art{width:180px;height:180px;margin:0 auto 10px;display:grid;place-items:center;background:radial-gradient(circle,#69734b55,#101916 70%);border:1px solid #76694d;box-shadow:inset 0 0 0 5px #101916}.race-preview-art svg{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 8px 0 #101713)}
+
+.reroll-line{padding:1px 5px;margin-left:2px;border:1px solid #9c8658;background:#26352e;color:#f0cb70;font:800 12px var(--mono);cursor:pointer}.reroll-line:hover{background:#4b4630}
