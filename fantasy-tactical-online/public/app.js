@@ -20,8 +20,8 @@ socket.on('state',data=>{
 function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classList.toggle('hidden',x!==id))}
 function modeMax(mode){return Number(mode[0])*2}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
-$('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,mode:currentMode});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
-$('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,code:$('roomCode').value});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
+$('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',mode:currentMode});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
+$('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',code:$('roomCode').value});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
 $('roomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
 $('copyCodeBtn').onclick=()=>{navigator.clipboard?.writeText(roomCode||'').then(()=>toast('Đã sao chép mã phòng.')).catch(()=>toast('Mã phòng: '+roomCode))};
 $('readyBtn').onclick=async()=>{try{const me=state?.players.find(p=>p.id===playerId);await rpc('room:ready',{ready:!me?.ready})}catch(e){toast(e.message)}};
@@ -63,7 +63,7 @@ async function playBattleVisual(action){
 
 function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textContent=state.code;$('lobbyMode').textContent=state.mode;$('lobbyCount').textContent=`${state.players.length} / ${modeMax(state.mode)}`;
  const lobby=state.status==='lobby';if(lobby)showView('lobbyView');else showView('gameView');
- if(lobby){$('playerList').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div class="player-avatar">${i+1}</div><div class="player-name">${esc(p.name)} ${p.id===playerId?'<small>(bạn)</small>':''}</div><span class="team-tag ${p.team===0?'a':'b'}">ĐỘI ${p.team===0?'A':'B'}</span><span class="ready-tag ${p.ready?'yes':''}">${p.ready?'SẴN SÀNG':'CHƯA SẴN SÀNG'}</span></div>`).join('');const me=state.players.find(p=>p.id===playerId);$('readyBtn').textContent=me?.ready?'Hủy sẵn sàng':'Sẵn sàng';$('startBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('lobbyHint').textContent=state.players.length<modeMax(state.mode)?`Đang chờ ${modeMax(state.mode)-state.players.length} người chơi nữa.`:'Đã đủ người. Tất cả cần sẵn sàng trước khi bắt đầu.';return;}
+ if(lobby){$('playerList').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div class="player-avatar">${i+1}</div><div class="player-name">${esc(c.name||'Chiến binh')} ${p.id===playerId?'<small>(bạn)</small>':''}</div><span class="team-tag ${p.team===0?'a':'b'}">ĐỘI ${p.team===0?'A':'B'}</span><span class="ready-tag ${p.ready?'yes':''}">${p.ready?'SẴN SÀNG':'CHƯA SẴN SÀNG'}</span></div>`).join('');const me=state.players.find(p=>p.id===playerId);$('readyBtn').textContent=me?.ready?'Hủy sẵn sàng':'Sẵn sàng';$('startBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('lobbyHint').textContent=state.players.length<modeMax(state.mode)?`Đang chờ ${modeMax(state.mode)-state.players.length} người chơi nữa.`:'Đã đủ người. Tất cả cần sẵn sàng trước khi bắt đầu.';return;}
  renderGame();}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderGame(){
