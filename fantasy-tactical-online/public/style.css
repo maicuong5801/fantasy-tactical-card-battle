@@ -718,3 +718,24 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .shop-item-icon{width:64px!important;height:64px!important;min-width:64px!important;min-height:64px!important;padding:0!important;display:grid!important;place-items:center!important;overflow:visible!important;background:transparent!important;border:0!important}
 .shop-item-icon .shop-gear-frame{margin:0!important}
 .shop-item{grid-template-columns:64px minmax(0,1fr)!important}
+
+/* FIX: Shop gear must render one rarity frame only. The outer shop-gear-frame
+   owns the border and aura; its wrapper and inner artwork stay borderless. */
+.shop-equip-art{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+.shop-gear-frame .equipment-catalog-art{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+.shop-gear-frame.rarity-gray .equipment-catalog-art,
+.shop-gear-frame.rarity-blue .equipment-catalog-art,
+.shop-gear-frame.rarity-gold .equipment-catalog-art,
+.shop-gear-frame.rarity-red .equipment-catalog-art{
+  border:0!important;
+  box-shadow:none!important;
+}
