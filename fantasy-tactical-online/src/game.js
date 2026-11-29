@@ -368,22 +368,6 @@ function resolveRound(room){
   const s=room.state;
   s.visuals=[];
   for(let pos=0;pos<3;pos++){
-    for(const p of room.players){
-      const ps=s.players[p.id];
-      const main=ps?.plan?.cards?.[pos];
-      if(!main)continue;
-      for(const action of [main,...(main.support||[])]){
-        if(action.card.type!=='ATK')continue;
-        const owner=action.ownerId;
-        attackCount[owner]=(attackCount[owner]||0)+1;
-        if(attackCount[owner]>2){
-          action.cancelled=true;
-          s.events.push(`${room.players.find(x=>x.id===owner)?.name||'Người chơi'} có ATK thứ 3 trong vòng; lá này bị bỏ lượt.`);
-        }
-      }
-    }
-  }
-  for(let pos=0;pos<3;pos++){
     s.position=pos;
     const bundles=[];
     for(const p of room.players){
