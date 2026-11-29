@@ -863,11 +863,8 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
   background:#17251fdc;color:#f3e8c8;
   font-size:11px;text-align:center;white-space:nowrap;
 }
-.pokemon-battlefield .fighter.character-card .hp-track{
-  width:72%;height:5px;margin:5px 0 0;
-  border:1px solid #17251f;background:#17251f;
-}
-.pokemon-battlefield .fighter.character-card.self .hp-track{display:none}
+/* Keep HP in the player HUD; remove the small bar beneath each battlefield character. */
+.pokemon-battlefield .fighter.character-card .hp-track{display:none!important}
 .pokemon-battlefield .fighter.character-card.dead{opacity:.38;filter:grayscale(1)}
 .own-battle-hud{
   position:absolute;z-index:4;left:22px;top:18px;
