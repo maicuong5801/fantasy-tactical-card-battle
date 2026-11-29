@@ -21,6 +21,7 @@ function showView(id){['homeView','lobbyView','gameView'].forEach(x=>$(x).classL
 function modeMax(mode){return Number(mode[0])*2}
 document.querySelectorAll('.mode').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.mode').forEach(x=>x.classList.remove('active'));btn.classList.add('active');currentMode=btn.dataset.mode}));
 $('createBtn').onclick=async()=>{try{const r=await rpc('room:create',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',mode:currentMode});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
+$('practiceBtn').onclick=async()=>{try{await rpc('practice:start',{name:$('createName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh'});toast('Đã vào đấu tập với bù nhìn.')}catch(e){toast(e.message)}};
 $('joinBtn').onclick=async()=>{try{const r=await rpc('room:join',{name:$('joinName').value,warriorName:window.FTCB_WARRIOR_NAME||'Chiến binh',code:$('roomCode').value});roomCode=r.code;playerId=r.playerId;showView('lobbyView');if(state)render()}catch(e){toast(e.message)}};
 $('roomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
 $('copyCodeBtn').onclick=()=>{navigator.clipboard?.writeText(roomCode||'').then(()=>toast('Đã sao chép mã phòng.')).catch(()=>toast('Mã phòng: '+roomCode))};
@@ -68,13 +69,14 @@ function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textConten
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function renderGame(){
  const me=state.players.find(p=>p.id===playerId);
- $('gameRoomCode').textContent=state.code;
+ $('gameRoomCode').textContent=state.practice?'ĐẤU TẬP':state.code;
+ $('roundTitle').textContent=state.practice?(state.phase==='finished'?'Đấu tập hoàn tất':`Đấu tập · Vòng ${state.round}`):$('roundTitle').textContent;
  $('roundTitle').textContent=state.phase==='finished'?'Trận đấu kết thúc':state.phase.startsWith('equipment-')?'Chuẩn bị trang bị':`Vòng ${state.round}`;
  $('phasePill').textContent=({ 'equipment-exchange':'ĐỔI VŨ KHÍ','equipment-choose':'CHỌN TRANG BỊ','equipment-pick':'ĐỐI THỦ CHỌN','equipment-arrange':'SẮP XẾP TRANG BỊ',planning:'CHỌN BÀI',resolving:'ĐANG GIẢI QUYẾT','round-end':'KẾT THÚC VÒNG',finished:'KẾT THÚC TRẬN'})[state.phase]||'TRẬN ĐẤU';
  $('surrenderBtn').classList.toggle('hidden',state.phase.startsWith('equipment-')||state.phase==='finished'||!me?.alive);
  $('surrenderBtn').disabled=!!me?.surrendered;$('surrenderBtn').textContent=me?.surrendered?'Đã bỏ phiếu':'Đầu hàng';
  const myTeam=me?.team??0,enemyTeam=1-myTeam,topPlayers=state.players.filter(p=>p.team===enemyTeam),bottomPlayers=state.players.filter(p=>p.team===myTeam);
- $('teamTopLabel').textContent='ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';$('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
+ $('teamTopLabel').textContent=topPlayers.some(p=>p.isDummy)?'BÙ NHÌN · ĐỐI THỦ':'ĐỘI '+(enemyTeam===0?'A':'B')+' · ĐỐI THỦ';$('teamBottomLabel').textContent='ĐỘI '+(myTeam===0?'A':'B')+' · ĐỘI CỦA BẠN';
  $('teamTopLabel').className='team-label '+(enemyTeam===0?'team-a-label':'team-b-label');$('teamBottomLabel').className='team-label '+(myTeam===0?'team-a-label':'team-b-label')+' team-own-label';
  const formationClass='fighters-'+(state.mode?.[0]||1);
  $('teamTop').className='fighter-grid '+formationClass;
@@ -87,7 +89,7 @@ function renderGame(){
  if(equipmentPhase)renderEquipmentPanel(me);
  if(planning){if(me?.submitted){$('planStatus').textContent=me?.surrendered?'Bạn đã bỏ phiếu đầu hàng.':'Đã úp bài. Đang chờ đồng đội và đối thủ.';$('submitPlanBtn').disabled=true;$('handCards').innerHTML='<div class="muted">Bài đã được úp. Chờ các người chơi khác xác nhận.</div>';$('planSlots').innerHTML='';$('targetControls').innerHTML='';$('supportControls').innerHTML='';}else renderHand();}
  if(state.phase==='round-end'){$('roundEndTitle').textContent=`Vòng ${state.round} hoàn tất`;$('roundEndText').textContent='Các hành động đã được xử lý. Chủ phòng có thể bắt đầu vòng tiếp theo.';$('nextRoundBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);}
- if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Kết quả trận này là hòa.':'Trận đấu đã kết thúc.';$('replayBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('replayWaitText').classList.toggle('hidden',state.hostSocketId===socket.id);}
+ if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Kết quả trận này là hòa.':'Trận đấu đã kết thúc.';$('replayBtn').classList.toggle('hidden',state.hostSocketId!==socket.id||!!state.practice);$('replayWaitText').classList.toggle('hidden',state.hostSocketId===socket.id||!!state.practice);}
  if(privateData?.peek){const msg=`Long nhãn: đối thủ ${state.players.find(p=>p.id===privateData.peek.target)?.name||''} có lá chưa lật là ${privateData.peek.card}.`;if(!$('eventLog').innerText.includes(msg))$('eventLog').insertAdjacentHTML('afterbegin',`<div class="event latest">${esc(msg)}</div>`);}
 }
 function renderHealItems(me){const root=$('healItems');if(!root)return;const remaining=privateData?.healsRemaining??me?.healsRemaining??2;const canUse=state.phase==='planning'&&!me?.submitted&&me?.alive&&remaining>0&&(me.character?.hp||0)<(me.character?.maxHp||0);root.innerHTML='<div class="heal-rail-title">VẬT PHẨM</div>'+[0,1].map(i=>{const available=i<remaining;const picked=selected.some(x=>x.id==='HEAL-'+(i+1));return '<button type="button" class="heal-item '+(available?'':'used')+' '+(picked?'selected':'')+'" data-heal="'+(i+1)+'" '+(canUse&&available?'':'disabled')+'><span class="heal-bottle">⚗</span><b>BÌNH HỒI</b><small>+2 HP</small><em>'+(available?'CÒN DÙNG':'ĐÃ DÙNG')+'</em></button>'}).join('')+'<p class="heal-rail-note">Mỗi bình chiếm 1 ô bài. Tối đa 2 bình/trận.</p>';root.querySelectorAll('[data-heal]').forEach(btn=>btn.onclick=()=>{const id='HEAL-'+btn.dataset.heal;const index=selected.findIndex(x=>x.id===id);if(index>=0)selected.splice(index,1);else if(selected.length<3&&canUse)selected.push({id,type:'HEAL'});renderHand();});}
@@ -207,6 +209,26 @@ function injuryArt(hpPct){
 function pixelArt(id,cls=''){return '<svg class="action-illustration '+cls+'" viewBox="0 0 64 64" aria-hidden="true"><use href="/assets/pixel-art.svg?v=race-body-10#'+id+'"></use></svg>'}
 function fighter(p){
  const c=p.character;
+ if(p.isDummy&&c){
+  const hpPct=Math.max(0,c.hp/c.maxHp*100);
+  const dummyArt=`<svg class="race-sprite dummy-sprite" viewBox="0 0 128 128" role="img" aria-label="Bù nhìn với gương mặt vô tri">
+   <g stroke="#4b3826" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M64 17V123" stroke="#6c482b" stroke-width="6"/>
+    <path d="M22 57L106 57" stroke="#6c482b" stroke-width="5"/>
+    <path d="M64 91L42 119M64 91L86 119" fill="none" stroke="#8a6037" stroke-width="5"/>
+    <path d="M28 53L15 45M100 53L113 45M38 60L23 77M90 60L105 77" fill="none" stroke="#c3a36a" stroke-width="4"/>
+    <path d="M39 59Q64 50 89 59L85 95Q64 105 43 95Z" fill="#b99a61" stroke-width="3"/>
+    <path d="M43 67L85 67M45 77L83 77M47 88L81 88" fill="none" stroke="#8d7048" stroke-width="1.8" stroke-dasharray="3 4"/>
+    <path d="M43 28Q64 16 85 28L88 51Q64 62 40 51Z" fill="#d0b477" stroke-width="3"/>
+    <path d="M34 31Q64 8 94 31L104 37Q64 44 24 37Z" fill="#a9844d" stroke-width="3"/>
+    <path d="M45 31L34 24M53 26L47 16M75 26L82 15M84 32L96 24M39 43L30 49M89 43L98 49" fill="none" stroke="#d6bd83" stroke-width="3"/>
+    <circle cx="54" cy="40" r="2.3" fill="#342c23" stroke="none"/><circle cx="74" cy="40" r="2.3" fill="#342c23" stroke="none"/>
+    <path d="M56 49H72" stroke="#342c23" stroke-width="2.5"/>
+    <path d="M44 62L36 58M84 62L92 58M48 97L39 106M80 97L89 106" fill="none" stroke="#e0c58b" stroke-width="3"/>
+    <path d="M57 58L64 63L71 58" fill="none" stroke="#745438" stroke-width="2"/>
+   </g></svg>`;
+  return `<div class="fighter character-card dummy-fighter ${p.alive?'':'dead'}" data-player-id="${p.id}"><div class="character-art">${dummyArt}</div><div class="fighter-name">Bù nhìn</div><div class="stats"><span>HP <b>${c.hp}/${c.maxHp}</b></span><span>SPD <b>${c.spd}</b></span><span>ATK <b>${c.atk}</b></span></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN ĐỨNG':'ĐỔ GỤC'}</span></div></div>`;
+ }
  if(!c)return `<div class="fighter"><div class="fighter-name">${esc(p.name)}</div><div class="muted">Chờ trận bắt đầu</div></div>`;
  const [race,icon,skill,desc]=RACE[c.race]||['?','✦','',''];
  const hpPct=Math.max(0,c.hp/c.maxHp*100);
