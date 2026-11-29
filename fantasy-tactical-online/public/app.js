@@ -228,6 +228,7 @@ $('submitPlanBtn').onclick=async()=>{try{const extras=supportDraft?[{from:player
 
 /* In-game quick rules */
 function setRulesOpen(open){
+ if(open&&!$('mainMenuPanel')?.classList.contains('hidden'))setMainMenuOpen(false);
  const modal=$('rulesModal');if(!modal)return;
  modal.classList.toggle('hidden',!open);modal.setAttribute('aria-hidden',String(!open));
  document.body.classList.toggle('rules-open',open);
@@ -237,6 +238,7 @@ function setRulesOpen(open){
 $('soundToggle').onclick=()=>window.GameAudio?.toggle();
 /* Independent audio volume settings */
 function setSoundSettingsOpen(open){
+ if(open&&!$('mainMenuPanel')?.classList.contains('hidden'))setMainMenuOpen(false);
  const modal=$('soundSettingsModal');if(!modal)return;
  modal.classList.toggle('hidden',!open);modal.setAttribute('aria-hidden',String(!open));
  document.body.classList.toggle('rules-open',open);
@@ -277,8 +279,5 @@ function renderRaceCatalog(){
 $('mainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen($('mainMenuPanel').classList.contains('hidden')));
 $('closeMainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen(false));
 $('mainMenuBackdrop')?.addEventListener('click',()=>setMainMenuOpen(false));
-$('menuSoundToggle')?.addEventListener('click',()=>window.GameAudio?.toggle());
-$('menuSoundSettingsBtn')?.addEventListener('click',()=>{setMainMenuOpen(false);setSoundSettingsOpen(true)});
-$('menuRulesBtn')?.addEventListener('click',()=>{setMainMenuOpen(false);setRulesOpen(true)});
 $('menuRacesBtn')?.addEventListener('click',()=>{const catalog=$('raceCatalog');const opening=catalog.classList.contains('hidden');catalog.classList.toggle('hidden',!opening);if(opening)renderRaceCatalog();$('menuRacesBtn').classList.toggle('active',opening)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mainMenuPanel')?.classList.contains('hidden'))setMainMenuOpen(false)});
