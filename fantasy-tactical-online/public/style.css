@@ -1076,3 +1076,31 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
   height:30px;background:#dff4ff;
   filter:drop-shadow(2px 2px 0 #234d68) drop-shadow(-1px -1px 0 #234d68);
 }
+
+
+/* Typography refresh: readable UI + fantasy display face for the game title. */
+:root{
+  --font-ui:"Inter","Segoe UI",system-ui,sans-serif;
+  --font-fantasy:"Cinzel Decorative","Cinzel","Times New Roman",serif;
+}
+html,body,button,input,select,textarea{
+  font-family:var(--font-ui);
+  font-feature-settings:"kern","liga";
+  text-rendering:optimizeLegibility;
+}
+button,input,select,textarea{letter-spacing:.01em}
+.brand strong,
+.brand h1,
+.brand .game-title,
+.hero h1,
+.hub-hero h1{
+  font-family:var(--font-fantasy);
+  font-weight:700;
+  letter-spacing:.075em;
+  text-transform:uppercase;
+}
+.brand strong{
+  font-size:clamp(14px,1.5vw,19px);
+  line-height:1.25;
+  text-shadow:0 1px 0 #080d12,0 0 12px rgba(214,183,116,.22);
+}
