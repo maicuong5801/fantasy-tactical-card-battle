@@ -506,7 +506,7 @@ body.rules-open{overflow:hidden}
 .character-chest-grid{grid-template-columns:repeat(3,minmax(0,1fr));min-height:100px}
 .character-chest-grid .character-gear-card{min-height:76px}
 .character-gear-card.gear-icon-only{min-height:72px;aspect-ratio:1;justify-content:center;padding:8px;border-width:2px}
-.character-gear-card.gear-icon-only .character-gear-icon{font-size:32px;flex:0 0 auto}
+.character-gear-card.gear-icon-only .character-gear-icon{font-size:32px;flex:0 0 auto}.character-gear-card.gear-icon-only .gear-item-art{display:block;width:100%;height:100%;max-width:58px;max-height:58px;overflow:visible;flex:0 0 auto}.character-gear-card.gear-icon-only .gear-item-art use{pointer-events:none}
 .character-gear-card.empty{min-height:72px;aspect-ratio:1;padding:6px;text-align:center}
 .character-gear-card.empty b{font-size:10px}
 .character-gear-detail{margin:14px 0 16px;padding:13px;background:#101916;border:1px solid #65705b;border-radius:3px;min-height:72px}
