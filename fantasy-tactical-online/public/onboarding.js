@@ -26,11 +26,29 @@
     cloudUser=user;await cloudSave();
   }
   async function cloudLogin(username,password){
-    const {data,error}=await cloud.auth.signInWithPassword({email:authEmail(username),password});
-    if(error)throw error;cloudUser=data.user;
-    const remote=await cloudLoad(data.user);
-    if(remote){account=remote;account.username=username;}
-    else {const legacy=read()[username];if(!legacy)throw new Error('Tài khoản chưa có dữ liệu game trên máy chủ.');account=legacy;await cloudSave();}
+    let result=await cloud.auth.signInWithPassword({email:authEmail(username),password});
+    if(result.error){
+      const legacy=read()[username];
+      if(!legacy||legacy.password!==password)throw result.error;
+      const migrated=await cloud.auth.signUp({email:authEmail(username),password,options:{data:{username}}});
+      if(migrated.error)throw migrated.error;
+      let user=migrated.data.user;
+      if(!migrated.data.session){
+        const retry=await cloud.auth.signInWithPassword({email:authEmail(username),password});
+        if(retry.error)throw retry.error;
+        user=retry.data.user;
+      }else user=migrated.data.session.user;
+      cloudUser=user;account=legacy;await cloudSave();
+    }else{
+      cloudUser=result.data.user;
+      const remote=await cloudLoad(result.data.user);
+      if(remote){account=remote;account.username=username;}
+      else{
+        const legacy=read()[username];
+        if(!legacy||legacy.password!==password)throw new Error('Tài khoản chưa có dữ liệu game trên máy chủ.');
+        account=legacy;await cloudSave();
+      }
+    }
     localStorage.setItem(SESSION,username);enterAccount();
   }
   const races={
