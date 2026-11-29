@@ -20,8 +20,13 @@ app.post('/api/account/username', async (req, res) => {
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ. Hãy đăng nhập lại.' });
     const authHeaders = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
-    const user = await verified.json();
-    if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.' });
+    const verifiedBody = await verified.json().catch(() => ({}));
+    const user = verifiedBody;
+    if (!verified.ok || !user.id) {
+      console.error('Supabase token verification failed:', verified.status, verifiedBody);
+      const detail = verifiedBody.msg || verifiedBody.message || verifiedBody.error_description || verifiedBody.error || 'Không có thông tin chi tiết từ Supabase.';
+      return res.status(401).json({ error: 'Supabase từ chối phiên đăng nhập (HTTP ' + verified.status + '): ' + String(detail).slice(0, 240) });
+    }
     const username = String(req.body?.username || '').trim().toUpperCase();
     if (!/^PLAYER-[A-Z0-9]{4,12}$/.test(username)) return res.status(400).json({ error: 'Tên đăng nhập phải có dạng PLAYER-XXXXXX (4–12 ký tự chữ/số phía sau).' });
     if (username.toLowerCase() === String(user.email || '').split('@')[0]) return res.json({ ok: true, username });
@@ -54,8 +59,13 @@ app.post('/api/account/test-gear', async (req, res) => {
     const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
-    const user = await verified.json();
-    if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn.' });
+    const verifiedBody = await verified.json().catch(() => ({}));
+    const user = verifiedBody;
+    if (!verified.ok || !user.id) {
+      console.error('Supabase test-gear token verification failed:', verified.status, verifiedBody);
+      const detail = verifiedBody.msg || verifiedBody.message || verifiedBody.error_description || verifiedBody.error || 'Không có thông tin chi tiết từ Supabase.';
+      return res.status(401).json({ error: 'Supabase từ chối phiên đăng nhập (HTTP ' + verified.status + '): ' + String(detail).slice(0, 240) });
+    }
     const username = String(user.user_metadata?.username || user.email || '').split('@')[0].toUpperCase();
     if (username !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói trang bị này chỉ dành cho PLAYER-5UFDHF.' });
     const headers = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
