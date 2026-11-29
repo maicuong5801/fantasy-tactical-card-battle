@@ -279,13 +279,12 @@
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
-  function accountEquipmentAura(eq,raceId){const tiers=[...new Set(['head','body','legs','hand'].map(slot=>eq?.[slot]?.tier).filter(tier=>['gray','blue','gold','red'].includes(tier)))];return tiers.map(tier=>'<use class="avatar-silhouette-aura rarity-'+tier+'" href="/assets/pixel-art.svg?v=race-body-10#'+raceId+'"></use>').join('');}
   function accountEquipmentOverlay(eq){const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([slot,shape])=>{if(!eq?.[slot])return '';return '<use class="avatar-equipment-overlay gear-'+shape+'" href="/assets/equipment-overlay.svg?v=gear-overlay-09#'+shape+'"></use>';}).join('');const hand=eq?.hand;const weapon=hand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';return overlays+weapon;}
   function renderCharacterScreen(){
     if(!account?.warrior)return;normalizeAccountGear();
     chosenRace=account.warrior.race||chosenRace||'human';
     const race=races[chosenRace]||races.human,s=stats(),eq=account.equipped||{},inv=account.inventory||[];
-    $('characterArt').innerHTML='<svg class="character-equipped-avatar" viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'">'+accountEquipmentAura(eq,chosenRace)+'<use class="avatar-base-sprite" href="/assets/pixel-art.svg?v=race-body-10#'+chosenRace+'"></use>'+accountEquipmentOverlay(eq)+'</svg>';
+    $('characterArt').innerHTML='<svg class="character-equipped-avatar" viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use class="avatar-base-sprite" href="/assets/pixel-art.svg?v=race-body-10#'+chosenRace+'"></use>'+accountEquipmentOverlay(eq)+'</svg>';
     $('characterWarriorName').textContent=account.warrior.name||'Chiến binh';$('characterRaceName').textContent=race.name;
     $('characterStats').innerHTML='<div><small>HP</small><b>'+s.hp+'</b></div><div><small>SPD</small><b>'+s.spd+'</b></div><div><small>ATK</small><b>'+s.atk+'</b></div>';
     $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
