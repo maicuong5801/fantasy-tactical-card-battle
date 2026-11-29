@@ -776,3 +776,146 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 
 
 .character-equipped-avatar .avatar-equipment-overlay{pointer-events:none;filter:none!important}
+
+
+/* Pokemon-inspired diagonal battlefield layout. Additive presentation layer only. */
+.team-board.pokemon-battlefield{
+  min-height:590px;
+  padding:0;
+  border:0;
+  border-radius:0;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 50% 52%,#426b42 0%,#31583c 44%,#203c32 100%);
+  box-shadow:inset 0 0 0 2px #b3a16c,0 10px 28px #0008;
+}
+.team-board.pokemon-battlefield:before{
+  content:"";
+  position:absolute;
+  z-index:0;
+  left:50%;top:50%;
+  width:46%;aspect-ratio:1;
+  transform:translate(-50%,-50%);
+  border:2px solid #b6ca8a55;border-radius:50%;
+  background:radial-gradient(circle,#83a95a1c 0 42%,transparent 43%);
+  box-shadow:0 0 0 10px #d6e5a00d,0 0 0 12px #b6ca8a30,0 0 0 24px #d6e5a00a;
+}
+.team-board.pokemon-battlefield:after{
+  content:"";
+  position:absolute;z-index:0;inset:12px;
+  border:1px solid #d8d8a833;border-radius:8px;
+  pointer-events:none;
+}
+.pokemon-battlefield>.team-label{
+  position:absolute;z-index:3;margin:0!important;
+  padding:5px 9px;font-size:9px;letter-spacing:.12em;
+  background:#17251fd9;border:1px solid #b7c18b66;border-radius:3px;
+}
+.pokemon-battlefield>#teamTopLabel{top:18px;right:22px}
+.pokemon-battlefield>#teamBottomLabel{left:22px;bottom:18px}
+.pokemon-battlefield>#teamTop,
+.pokemon-battlefield>#teamBottom{
+  position:absolute;z-index:2;display:grid;align-items:end;
+  width:min(43%,430px);gap:4px;
+}
+.pokemon-battlefield>#teamTop{top:62px;right:18px}
+.pokemon-battlefield>#teamBottom{left:18px;bottom:48px}
+.pokemon-battlefield .fighter-grid.fighters-1{grid-template-columns:minmax(0,1fr);max-width:220px}
+.pokemon-battlefield .fighter-grid.fighters-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pokemon-battlefield .fighter-grid.fighters-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pokemon-battlefield .fighter.character-card{
+  position:relative;min-height:0;padding:0;gap:0;
+  display:flex;flex-direction:column;align-items:center;
+  border:0;background:transparent;box-shadow:none;
+  overflow:visible;transform:none!important;
+}
+.pokemon-battlefield .fighter.character-card:hover{box-shadow:none}
+.pokemon-battlefield .fighter.character-card .character-art{
+  position:relative;isolation:isolate;
+  width:100%;height:178px;margin:0;
+  overflow:visible;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+}
+.pokemon-battlefield .fighter.character-card .character-art:before{
+  content:"";position:absolute;z-index:-1;
+  left:50%;bottom:8px;transform:translateX(-50%);
+  width:82%;height:38px;border-radius:50%;
+  border:2px solid #a7c978;background:
+   radial-gradient(ellipse at 50% 35%,#a3c96d 0%,#69964c 48%,#3c6b40 100%);
+  box-shadow:0 5px 0 #203d2c,0 8px 15px #07140d88;
+}
+.pokemon-battlefield .fighter.character-card .character-art:after{display:none}
+.pokemon-battlefield .fighter.character-card .race-sprite{
+  position:relative;z-index:1;
+  width:100%;height:100%;max-width:180px;max-height:180px;
+  filter:drop-shadow(0 8px 5px #07120dbb);
+}
+.pokemon-battlefield .fighter.character-card .card-ribbon,
+.pokemon-battlefield .fighter.character-card .fighter-top,
+.pokemon-battlefield .fighter.character-card .fighter-owner,
+.pokemon-battlefield .fighter.character-card .race-name,
+.pokemon-battlefield .fighter.character-card .stats,
+.pokemon-battlefield .fighter.character-card .gear-line,
+.pokemon-battlefield .fighter.character-card .hp-text{display:none}
+.pokemon-battlefield .fighter.character-card .fighter-name{
+  position:relative;z-index:2;margin:-1px 0 0;padding:3px 8px;
+  border:1px solid #b7c18b66;border-radius:3px;
+  background:#17251fdc;color:#f3e8c8;
+  font-size:11px;text-align:center;white-space:nowrap;
+}
+.pokemon-battlefield .fighter.character-card .hp-track{
+  width:72%;height:5px;margin:5px 0 0;
+  border:1px solid #17251f;background:#17251f;
+}
+.pokemon-battlefield .fighter.character-card.self .hp-track{display:none}
+.pokemon-battlefield .fighter.character-card.dead{opacity:.38;filter:grayscale(1)}
+.own-battle-hud{
+  position:absolute;z-index:4;left:22px;top:18px;
+  width:min(250px,43%);padding:11px 13px;
+  border:2px solid #d6c18b;border-radius:5px;
+  background:linear-gradient(135deg,#263d35f2,#111e1bf5);
+  box-shadow:0 5px 0 #15231c,0 10px 22px #0008;
+}
+.own-hud-heading{font:800 8px var(--mono);letter-spacing:.16em;color:#c6d69b}
+.own-hud-name{margin:4px 0 7px;color:#f5e8c8;font:600 15px var(--serif)}
+.own-hp-row{display:flex;align-items:center;justify-content:space-between;color:#e6e0c9;font:800 10px var(--mono)}
+.own-hp-track{height:9px;margin-top:5px;padding:1px;border:1px solid #d0c18c;background:#151b19;border-radius:8px}
+.own-hp-track span{display:block;width:100%;height:100%;border-radius:6px;background:linear-gradient(90deg,#9acb65,#d4db78);transition:width .25s}
+.own-hud-spd{margin-top:7px;color:#c6d69b;font:800 10px var(--mono)}
+.own-hud-spd b{color:#f4e6be;margin-left:5px}
+.battle-card-dock{
+  position:absolute;z-index:5;right:18px;bottom:16px;
+  width:min(46%,430px);padding:8px 10px;
+  border:1px solid #d1bd86;border-radius:5px;
+  background:linear-gradient(145deg,#1b2d27ed,#101b19f2);
+  box-shadow:0 5px 0 #101a16,0 10px 22px #0008;
+}
+.battle-card-dock-title{margin-bottom:6px;color:#d9c894;font:800 8px var(--mono);letter-spacing:.14em;text-align:right}
+.battle-plan-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+.battle-plan-slots .plan-slot{min-height:47px;padding:5px 4px;font-size:9px;background:#263c32;border-color:#83936b}
+.battle-plan-slots .plan-slot b{font-size:10px}
+@media(max-width:850px){
+ .team-board.pokemon-battlefield{min-height:540px}
+ .own-battle-hud{left:12px;top:12px;width:42%;padding:8px}
+ .pokemon-battlefield>#teamTop{right:8px;top:82px;width:48%}
+ .pokemon-battlefield>#teamBottom{left:8px;bottom:82px;width:48%}
+ .pokemon-battlefield>#teamTopLabel{right:12px;top:55px}
+ .pokemon-battlefield>#teamBottomLabel{left:12px;bottom:55px}
+ .pokemon-battlefield .fighter.character-card .character-art{height:140px}
+ .pokemon-battlefield .fighter.character-card .race-sprite{max-width:140px;max-height:140px}
+ .battle-card-dock{right:10px;bottom:9px;width:48%;padding:6px}
+}
+@media(max-width:520px){
+ .team-board.pokemon-battlefield{min-height:470px}
+ .own-battle-hud{width:48%;left:8px;top:8px}
+ .own-hud-name{font-size:12px}
+ .pokemon-battlefield>#teamTop{top:82px;right:3px;width:49%}
+ .pokemon-battlefield>#teamBottom{bottom:72px;left:3px;width:49%}
+ .pokemon-battlefield .fighter.character-card .character-art{height:112px}
+ .pokemon-battlefield .fighter.character-card .race-sprite{max-width:112px;max-height:112px}
+ .pokemon-battlefield .fighter.character-card .fighter-name{font-size:8px;padding:2px 4px}
+ .pokemon-battlefield .fighter-grid.fighters-3{gap:0}
+ .battle-card-dock{width:52%;right:6px;bottom:6px}
+ .battle-plan-slots{gap:3px}
+ .battle-plan-slots .plan-slot{min-height:38px;font-size:7px}
+}
