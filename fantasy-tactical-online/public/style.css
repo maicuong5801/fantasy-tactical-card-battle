@@ -1104,3 +1104,35 @@ button,input,select,textarea{letter-spacing:.01em}
   line-height:1.25;
   text-shadow:0 1px 0 #080d12,0 0 12px rgba(214,183,116,.22);
 }
+
+
+/* Custom illustrated fantasy wordmark: ornate lettering with a dragon and sword. */
+.brand strong{
+  display:block;
+  width:clamp(190px,24vw,310px);
+  height:54px;
+  overflow:hidden;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0;
+  letter-spacing:0;
+  background:url("/assets/game-title-fantasy.svg") center/contain no-repeat;
+  text-shadow:none!important;
+}
+.hub-hero h1{
+  display:block;
+  width:min(100%,860px);
+  height:clamp(150px,23vw,250px);
+  margin:18px auto;
+  overflow:hidden;
+  color:transparent!important;
+  font-size:0!important;
+  line-height:0;
+  letter-spacing:0;
+  background:url("/assets/game-title-fantasy.svg") center/100% 100% no-repeat;
+  text-shadow:none!important;
+}
+@media(max-width:600px){
+  .brand strong{width:clamp(155px,48vw,230px);height:43px}
+  .hub-hero h1{height:clamp(110px,31vw,170px)}
+}
