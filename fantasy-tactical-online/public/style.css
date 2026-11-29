@@ -622,3 +622,12 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .character-chest-grid button.character-gear-card.gear-icon-only.selected.rarity-blue,
 .character-chest-grid button.character-gear-card.gear-icon-only.selected.rarity-gold,
 .character-chest-grid button.character-gear-card.gear-icon-only.selected.rarity-red{border:3px solid #f0cb70!important;box-shadow:none!important;}
+
+
+/* Show the same pixel equipment artwork in the shop as on the character screen */
+.shop-equip-slot{align-content:start;text-align:center}
+.shop-equip-art{height:54px;display:grid;place-items:center;background:radial-gradient(circle,#62543b55,#101916 72%);border:1px solid #756448}
+.shop-equip-art .equipment-illustration{width:48px;height:48px;display:block}
+.shop-item-icon{width:48px;height:48px;align-self:start;background:radial-gradient(circle,#62543b55,#101916 72%);border:1px solid #756448;box-sizing:border-box}
+.shop-item-icon .equipment-illustration{width:44px;height:44px;display:block}
+.shop-item{grid-template-columns:48px minmax(0,1fr)}
