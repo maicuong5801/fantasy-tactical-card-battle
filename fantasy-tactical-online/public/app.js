@@ -261,3 +261,24 @@ $('closeRulesBtn').onclick=()=>setRulesOpen(false);
 $('rulesDoneBtn').onclick=()=>setRulesOpen(false);
 $('rulesModal').addEventListener('click',e=>{if(e.target===$('rulesModal'))setRulesOpen(false)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('rulesModal').classList.contains('hidden'))setRulesOpen(false)});
+
+/* Main navigation menu and six-race reference */
+function setMainMenuOpen(open){
+ const panel=$('mainMenuPanel'),backdrop=$('mainMenuBackdrop'),btn=$('mainMenuBtn');
+ if(!panel||!backdrop||!btn)return;
+ panel.classList.toggle('hidden',!open);backdrop.classList.toggle('hidden',!open);
+ panel.setAttribute('aria-hidden',String(!open));btn.setAttribute('aria-expanded',String(open));
+ btn.classList.toggle('active',open);document.body.classList.toggle('menu-open',open);
+}
+function renderRaceCatalog(){
+ const root=$('raceCatalogGrid');if(!root)return;
+ root.innerHTML=Object.entries(RACE).map(([key,info])=>`<article class="race-catalog-card race-${key}"><div class="race-catalog-art"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(info[0])}"><use href="/assets/pixel-art.svg#${key}"></use></svg></div><div class="race-catalog-info"><div class="race-catalog-name">${esc(info[0])}</div><div class="race-catalog-skill">${esc(info[2])}</div><p>${esc(info[3])}</p></div></article>`).join('');
+}
+$('mainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen($('mainMenuPanel').classList.contains('hidden')));
+$('closeMainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen(false));
+$('mainMenuBackdrop')?.addEventListener('click',()=>setMainMenuOpen(false));
+$('menuSoundToggle')?.addEventListener('click',()=>window.GameAudio?.toggle());
+$('menuSoundSettingsBtn')?.addEventListener('click',()=>{setMainMenuOpen(false);setSoundSettingsOpen(true)});
+$('menuRulesBtn')?.addEventListener('click',()=>{setMainMenuOpen(false);setRulesOpen(true)});
+$('menuRacesBtn')?.addEventListener('click',()=>{const catalog=$('raceCatalog');const opening=catalog.classList.contains('hidden');catalog.classList.toggle('hidden',!opening);if(opening)renderRaceCatalog();$('menuRacesBtn').classList.toggle('active',opening)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mainMenuPanel')?.classList.contains('hidden'))setMainMenuOpen(false)});
