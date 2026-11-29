@@ -403,7 +403,7 @@ function resolveRound(room){
       const main=ps.plan.cards[pos];if(!main)continue;
       const actions=[main,...(main.support||[])];
       const priority={LOCK:3,SKILL:2,HEAL:2,ATK:1,DEF:0};
-      const hasAttack=actions.some(a=>a.card.type==='ATK');const initiative=hasAttack&&ps.character.effects.slowstrike?-1:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Slowstrike forces ATK actions after normal actions.
+      const hasSlowAttack=actions.some(a=>a.card.type==='ATK'&&s.players[a.ownerId]?.character.effects.slowstrike);const initiative=hasSlowAttack?-1:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Slowstrike forces ATK actions after normal actions.
       const rank=Math.max(...actions.map(a=>priority[a.card.type]||0));
       bundles.push({ownerId:p.id,initiative,rank,actions});
     }
