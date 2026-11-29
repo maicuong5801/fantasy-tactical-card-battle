@@ -121,15 +121,15 @@
     finally{$('loginBtn').disabled=false;}
   }
   async function grantTestHelmetsAutomatically(){
-    if(!account||account.username!=='PLAYER-5UFDHF'||!cloud||account.testHelmetPackV1)return;
+    if(!account||!cloud||(account.username!=='PLAYER-5UFDHF'&&!account.testHelmetPackV1)||account.testHelmetPackV2)return;
     try{
       const refreshed=await cloud.auth.refreshSession();if(refreshed.error)throw refreshed.error;
       const token=refreshed.data.session?.access_token;if(!token)return;
       const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
       const result=await response.json();
-      if(response.status===409&&/đã nhận bộ mũ/i.test(result.error||'')){account.testHelmetPackV1=true;persist();return;}
+      if(response.status===409&&/đã (nhận bộ mũ|được cập nhật)/i.test(result.error||'')){account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();return;}
       if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị thử nghiệm.');
-      account=result.game_state;account.username='PLAYER-5UFDHF';persist();
+      account=result.game_state;account.username=cloudUser?.user_metadata?.username||account.username;account.testHelmetPackV1=true;account.testHelmetPackV2=true;persist();
       if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();
       const status=$('accountSettingsStatus');if(status)status.textContent='Đã tự động thêm 3 mũ thử nghiệm vào rương đồ.';
     }catch(e){console.error('Automatic test gear grant failed:',e);const status=$('accountSettingsStatus');if(status)status.textContent=e.message||'Không thể tự động cấp mũ thử nghiệm.';}
