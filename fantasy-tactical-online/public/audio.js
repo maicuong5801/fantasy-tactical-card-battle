@@ -20,7 +20,7 @@ function hornTone(freq,time,duration,volume=.1){
  [0,-7].forEach((detune,i)=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.setValueAtTime(freq,time);o.detune.value=detune;o.connect(filter);o.start(time);o.stop(time+duration+.19);});
 }
 function startMusic(){if(!ctx||started)return;started=true;nextStep=ctx.currentTime+.12;step=0;timer=setInterval(scheduleMusic,70);}
-function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.22;while(nextStep<look){const s=step%32,beat=s%8,t=nextStep;if(battleMode){scheduleBattleStep(s,beat,t);nextStep+=((60/108)/2);step++;continue;}
+function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.currentTime+.22;while(nextStep<look){const s=step%32,beat=s%8,t=nextStep;if(battleMode){scheduleBattleStep(s,beat,t);nextStep+=((60/132)/2);step++;continue;}
  // A deliberately goofy fairground oom-pah: plucked "woodwind" melody over bouncy bass.
  if(beat===0||beat===4){const n=bass[s%16];const f=130.81*Math.pow(2,n/12);tone(f/2,t,.075,'triangle',.085,.004,.12,musicGain);tone(f/2,t+.035,.055,'square',.025,.002,.09,musicGain);tone(95,t+.015,.035,'sine',.045,.002,.08,musicGain);}
  if(beat===2||beat===6){const n=bass[(s+2)%16];tone(65.4*Math.pow(2,n/12),t,.06,'triangle',.065,.003,.1,musicGain);}
@@ -33,22 +33,22 @@ function scheduleMusic(){if(!ctx||!musicOn||!started)return;const look=ctx.curre
  nextStep+=BEAT/2;step++;
  }}
 function scheduleBattleStep(s,beat,t){
- // Four-bar original brass fanfare: broad major-key intervals and long, breath-like notes.
- const fanfare=[0,7,12,16, 14,12,7,12, 0,7,12,19, 16,14,12,7];
- const note=fanfare[Math.floor(s/2)%16],root=293.66,frequency=root*Math.pow(2,note/12);
+ // Continuous 4-bar heroic brass charge: eighth-note calls overlap, with no mid-phrase rests.
+ const fanfare=[0,7,12,16, 14,12,7,12, 0,7,12,19, 16,14,12,7,
+                0,7,12,16, 19,16,14,12, 7,9,12,14, 16,14,7,0];
+ const root=293.66, note=fanfare[s%32], frequency=root*Math.pow(2,note/12);
+ const strong=(s%4===0), phrase=(s%8===0);
+ // Every eighth-note slot has a brass attack; longer tails overlap to create an unbroken fanfare.
+ hornTone(frequency,t,strong?.34:.29,strong?(phrase?.19:.16):.125);
+ // A second, lower horn answers on alternating slots, filling the spaces between the lead calls.
+ if(s%2===1)hornTone(root*.75*Math.pow(2,fanfare[(s+3)%32]/12),t,.27,.075);
+ // Continuous low-brass ostinato: four firm pulses per bar, with no silent bars.
  if(s%2===0){
-  const accent=(s%8===0||s%8===4);
-  hornTone(frequency,t,.25,accent?.125:.095);
-  // Lower answering brass gives the phrase a ceremonial, orchestral weight.
-  if(s%4===0)hornTone(root*.5*Math.pow(2,note/12),t,.29,.052);
+  const bassLine=[0,0,7,5, 0,0,5,7][Math.floor(s/2)%8];
+  hornTone(73.42*Math.pow(2/bassLine?bassLine/12:0),t,.30,strong?.14:.105);
  }
- // Deep sustained low-brass pulses anchor the fanfare like a marching battle call.
- if(beat===0||beat===4){
-  const bassNote=[0,0,7,0, 5,5,7,5][Math.floor(s/4)%8];
-  hornTone(73.42*Math.pow(2,bassNote/12),t,.34,.105);
- }
- // A restrained low thump marks the march without turning the track into electronic percussion.
- if(beat===0)tone(48,t,.075,'sine',.065,.008,.09,musicGain);
+ // Marching low drum reinforces the forward drive without interrupting the brass.
+ if(s%2===0)tone(48,t,.095,'sine',strong?.095:.07,.006,.12,musicGain);
 }
 function wake(){init();if(!ctx)return;ctx.resume();startMusic();}
 function play(type){if(!enabled)return;wake();if(!ctx)return;const t=ctx.currentTime+.005;
