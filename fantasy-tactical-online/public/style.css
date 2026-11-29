@@ -590,3 +590,15 @@ button.character-gear-card.gear-icon-only.selected.rarity-gray{box-shadow:0 0 6p
 button.character-gear-card.gear-icon-only.selected.rarity-blue{box-shadow:0 0 9px 2px #268bdf99,0 0 20px 5px #268bdf66,0 0 0 2px #f0cb7044!important}
 button.character-gear-card.gear-icon-only.selected.rarity-gold{box-shadow:0 0 10px 3px #e4ad2eaa,0 0 22px 6px #e4ad2e77,0 0 0 2px #f0cb7044!important}
 button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11px 3px #df4545cc,0 0 25px 7px #df454599,0 0 0 2px #f0cb7044!important}
+
+/* Account settings inside the three-line menu */
+.account-settings-content{display:grid;gap:9px;padding:4px 0 12px}
+.account-current{display:grid;gap:5px;padding:12px;background:#10191f;border:1px solid #756448}
+.account-current small{font:9px var(--mono);letter-spacing:.08em;color:#bca879}
+.account-current strong{font:700 15px var(--mono);color:#f0d9a8;overflow-wrap:anywhere}
+.account-settings-content>label{font-size:11px;color:#d7d2c3;margin-top:3px}
+.account-settings-content>input{width:100%;box-sizing:border-box;padding:11px;background:#0d171d;border:1px solid #46565b;border-radius:3px;color:#f2e7d0;font:12px var(--mono);outline:none}
+.account-settings-content>input:focus{border-color:#d5b477}
+.account-settings-content .wide{width:100%}
+.account-divider{height:1px;background:#ffffff20;margin:8px 0}
+.account-settings-status{margin:4px 0 0;padding:10px 11px;background:#10191f;border-left:2px solid #b99a69;color:#b9c2bc;font-size:10px;line-height:1.6}
