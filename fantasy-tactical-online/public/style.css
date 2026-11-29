@@ -739,3 +739,18 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* Mailbox UI - isolated from existing account, shop and inventory styles */
+.mailbox-panel{margin-top:18px;padding:16px;background:#111c24;border:1px solid var(--line);border-radius:4px}
+.mailbox-heading,.mail-card-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mailbox-heading h3{margin:6px 0 12px;font:600 21px var(--serif)}
+.mailbox-list{display:grid;gap:10px}
+.mail-card{padding:14px;background:#1a2933;border:1px solid #3b4c56;border-left:3px solid var(--gold)}
+.mail-card.mail-claimed{opacity:.72;border-left-color:#718b79}
+.mail-card-head strong{font-size:12px;color:var(--gold2)}
+.mail-card-head small{font:9px var(--mono);color:var(--muted)}
+.mail-card p{font-size:11px;line-height:1.8;color:#d1d9d5;white-space:normal;overflow-wrap:anywhere}
+.mail-rewards{font-size:10px;color:#a9c8ad;margin:10px 0}
+.mail-status{font:9px var(--mono);color:#9fc5a3}
+.mail-claim-btn{margin-top:10px}
