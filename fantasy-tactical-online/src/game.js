@@ -36,18 +36,20 @@ function sanitizeGearItem(item){
 function makeCharacter(p){
   const input=p.loadout&&typeof p.loadout==='object'?p.loadout:{},race=RACES[input.race]?input.race:'human',source=input.equipped&&typeof input.equipped==='object'?input.equipped:{},gear={};
   for(const [slot,item] of Object.entries(source)){const clean=sanitizeGearItem(item);if(clean)gear[slot]=clean;}
-  const ch={name:cleanWarriorName(input.name||p.warriorName),race,gear,maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,weaponDisabled:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false,guard:false,reflect:false,slowstrike:false,recoil:false,weak:false,dual:false,unarmed:false,equalize:false,poison:false,intimidated:false,tax:false,reflectUsed:false},effectTargets:{}};
+  if(gear.offhand){const dual=Object.values(gear).some(item=>item.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));if(!dual||['head','body','legs'].every(slot=>gear[slot]))delete gear.offhand;}
+  const ch={name:cleanWarriorName(input.name||p.warriorName),race,gear,maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,weaponDisabled:false,disabledGearSlots:[],effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false,guard:false,reflect:false,slowstrike:false,recoil:false,weak:false,dual:false,unarmed:false,equalize:false,poison:false,intimidated:false,tax:false,reflectUsed:false},effectTargets:{}};
   calculateCharacterStats(ch);return ch;
 }
 function gearLines(ch){return Object.values(ch.gear||{}).flatMap(item=>(Array.isArray(item.lines)?item.lines:[]).map(line=>({...line,gearType:item.type,item})));}
-function calculateCharacterStats(ch){
-  let hp=10,spd=2,atk=1;
+function calculateCharacterStats(ch,preserveHp=false){
+  const previousHp=Number(ch.hp)||0;let hp=10,spd=2,atk=1;
   for(const item of Object.values(ch.gear||{})){
     if(!item||typeof item!=='object')continue;
     if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
     if(item.type==='boots')spd+=Number(item.mainValue)||0;
     if(item.type==='weapon'&&!ch.weaponDisabled&&!ch.disabledGearSlots?.includes(Object.keys(ch.gear).find(slot=>ch.gear[slot]===item)))atk+=Number(item.mainValue)||0;
     for(const line of (Array.isArray(item.lines)?item.lines:[])){
+      const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===item);if(item.type==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
       if(line.kind==='buff'&&line.code==='speed')spd+=2;
       if(line.kind==='buff'&&line.code==='health')hp+=5;
       if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
@@ -59,7 +61,7 @@ function calculateCharacterStats(ch){
       if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;
     }
   }
-  ch.maxHp=Math.max(1,hp);ch.hp=ch.maxHp;ch.spd=Math.max(0,spd);ch.atk=Math.max(1,atk);
+  ch.maxHp=Math.max(1,hp);ch.hp=preserveHp?Math.min(previousHp,ch.maxHp):ch.maxHp;ch.spd=Math.max(0,spd);ch.atk=Math.max(1,atk);
 }
 function applyEquipmentEffects(room){
   const states=room.state.players;
@@ -110,7 +112,7 @@ function applyEquipmentEffects(room){
     const fearId=ch.effectTargets.intimidated,fear=fearId&&states[fearId]?.character;
     if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-1);room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
     const disarmId=ch.effectTargets.disarm,disarm=disarmId&&states[disarmId]?.character;
-    if(disarm&&disarm.gear?.offhand){disarm.disabledGearSlots=['offhand'];calculateCharacterStats(disarm);room.state.events.push(room.players.find(x=>x.id===p.id).name+' buộc '+room.players.find(x=>x.id===disarmId).name+' bỏ vũ khí tay phụ.');}
+    if(disarm&&disarm.gear?.offhand){disarm.disabledGearSlots=['offhand'];calculateCharacterStats(disarm,true);room.state.events.push(room.players.find(x=>x.id===p.id).name+' buộc '+room.players.find(x=>x.id===disarmId).name+' bỏ vũ khí tay phụ.');}
   }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
@@ -285,7 +287,7 @@ function dealNext(room){
     const ps=s.players[p.id];
     if(!ps.alive||ps.surrendered)continue;
     ps.character.usedSkill=false;
-    ps.character.effects={...ps.character.effects,elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false,reflectUsed:false};
+    ps.character.effects={...ps.character.effects,elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false};
     if(s.deck.length<6)s.deck.push(...createDeck(1));
     ps.hand=s.deck.splice(0,6);
   }
