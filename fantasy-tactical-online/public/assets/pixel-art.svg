@@ -28,7 +28,8 @@
 <!-- ELF -->
 <symbol id="elf" viewBox="0 0 128 128">
 <g filter="url(#shadow)" stroke="#26382e" stroke-width="2.2" stroke-linejoin="round">
-<path fill="#d9b47b" d="M43 39L8 23 31 57 45 54Z M82 39L119 20 96 58 81 54Z"/>
+<path fill="#d9b47b" d="M42 39L2 10 25 61 45 55Z M83 39L126 8 101 62 81 55Z"/>
+<path fill="#f1d6aa" d="M8 18L25 51 18 39Z M120 16L101 52 110 37Z" stroke="none"/>
 <path fill="#efd1aa" d="M40 30Q44 16 63 17Q84 17 88 34L83 67Q77 81 63 81Q47 79 41 65Z"/>
 <path fill="#d9e7d1" d="M39 31Q42 8 66 10Q91 11 91 37L82 30 75 22 58 28 43 41Z"/>
 <path fill="#fff6df" d="M47 48Q54 42 60 48L59 55 48 55Z M67 48Q75 42 81 48L79 55 68 55Z" stroke="none"/>
@@ -44,7 +45,7 @@
 </g></symbol>
 <!-- DWARF -->
 <symbol id="dwarf" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#382b25" stroke-width="2.5" stroke-linejoin="round">
+<g transform="translate(0 17) scale(1 .84)" filter="url(#shadow)" stroke="#382b25" stroke-width="2.5" stroke-linejoin="round">
 <path fill="#79462f" d="M35 39Q29 12 62 12Q93 12 91 43L84 61H38Z"/>
 <path fill="#e5b583" d="M39 31Q44 18 64 19Q83 19 87 36L83 59Q77 70 63 70Q46 69 40 56Z"/>
 <path fill="#8a4c32" d="M37 35Q28 17 49 14L49 25 69 18 88 33 90 21Q101 45 84 48L79 37 60 33 44 43Z"/>
@@ -61,7 +62,7 @@
 </g></symbol>
 <!-- ORC -->
 <symbol id="orc" viewBox="0 0 128 128">
-<g filter="url(#shadow)" stroke="#263b2a" stroke-width="2.5" stroke-linejoin="round">
+<g transform="translate(-5 0) scale(1.08 1)" filter="url(#shadow)" stroke="#263b2a" stroke-width="2.7" stroke-linejoin="round">
 <path fill="#56874d" d="M37 31L24 22 30 49 43 48Z M84 31L98 22 92 50 80 48Z"/>
 <path fill="#83b96f" d="M37 29Q41 13 63 14Q87 14 91 33L85 65Q78 81 63 81Q45 79 39 63Z"/>
 <path fill="#416f43" d="M38 31Q39 10 63 10Q88 10 91 34L82 30 72 24 55 27 43 39Z"/>
@@ -80,6 +81,9 @@
 <!-- DEMON -->
 <symbol id="demon" viewBox="0 0 128 128">
 <g filter="url(#shadow)" stroke="#392849" stroke-width="2.4" stroke-linejoin="round">
+<!-- paired curved horns, distinct from the dragon crown -->
+<path fill="#4b285e" d="M43 34Q27 27 25 8Q39 15 51 29L54 39Z M84 34Q101 27 103 8Q89 15 77 29L74 39Z"/>
+<path fill="#d9a6ef" d="M30 13Q38 20 47 31L40 27Z M98 13Q90 20 81 31L88 27Z" stroke="none"/>
 <path fill="#382344" d="M42 38Q16 8 8 25Q10 52 35 72L47 69Z M84 38Q112 8 120 25Q118 52 93 72L81 69Z"/>
 <path fill="#75428f" d="M42 42Q20 24 18 34Q27 54 43 61Z M85 42Q108 24 110 34Q101 54 85 61Z"/>
 <path fill="#e5a8ff" d="M42 24L29 4 52 16 63 10 75 16 98 4 84 29Z"/>
@@ -99,6 +103,9 @@
 <!-- DRAGON -->
 <symbol id="dragon" viewBox="0 0 128 128">
 <g filter="url(#shadow)" stroke="#24434a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round">
+<!-- broad folded wings behind the shoulders -->
+<path fill="#347b7e" stroke="#24434a" stroke-width="3" d="M43 75Q24 52 7 58L17 77 5 89 34 91 43 106 56 91Z M85 75Q104 52 121 58L111 77 123 89 94 91 85 106 72 91Z"/>
+<path fill="none" stroke="#a5d8c8" stroke-width="2.5" d="M12 63L34 84 18 84 M116 63L94 84 110 84"/>
 <!-- swept-back horns: unmistakably dragon, not demon -->
 <path fill="#e0c77d" d="M43 28Q30 21 29 7Q42 13 51 24L55 34Z M77 27Q88 13 103 9Q99 25 85 35Z"/>
 <path fill="#fff0bd" d="M35 14Q42 19 48 27L43 23Z M96 15Q88 22 84 29L91 23Z" stroke="none"/>
