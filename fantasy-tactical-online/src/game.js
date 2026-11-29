@@ -16,22 +16,95 @@ const sample = a => a[Math.floor(Math.random()*a.length)];
 const clamp = (n,min,max) => Math.max(min,Math.min(max,n));
 
 function cleanWarriorName(value){return String(value||'Chiến binh').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';}
-function createRoom(socketId, name, mode='1v1', warriorName='Chiến binh') {
+function createRoom(socketId, name, mode='1v1', warriorName='Chiến binh', loadout=null) {
   if (!['1v1','2v2','3v3'].includes(mode)) throw new Error('Chế độ không hợp lệ.');
   const code = crypto.randomBytes(3).toString('hex').toUpperCase();
-  return { code, mode, status:'lobby', hostSocketId:socketId, players:[{id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),team:0,ready:false}], round:0, log:[], state:null };
+  return { code, mode, status:'lobby', hostSocketId:socketId, players:[{id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),loadout,team:0,ready:false}], round:0, log:[], state:null };
 }
-function joinRoom(room, socketId, name, warriorName='Chiến binh') {
+function joinRoom(room, socketId, name, warriorName='Chiến binh', loadout=null) {
   const max = Number(room.mode[0])*2;
   if (room.status!=='lobby') throw new Error('Trận đấu đã bắt đầu.');
   if (room.players.length>=max) throw new Error('Phòng đã đủ người.');
-  const p={id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),team:room.players.length%2,ready:false};
+  const p={id:id(),socketId,name:String(name||'Người chơi').slice(0,20),warriorName:cleanWarriorName(warriorName),loadout,team:room.players.length%2,ready:false};
   room.players.push(p); return p;
 }
 function setReady(room,socketId,ready){ const p=room.players.find(x=>x.socketId===socketId); if(!p)throw new Error('Không tìm thấy người chơi.');p.ready=ready; }
-function makeCharacter(p) {
-  const race=sample(Object.keys(RACES));
-  return {name:cleanWarriorName(p.warriorName),race,gear:{},maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false}};
+function sanitizeGearItem(item){
+  if(!item||typeof item!=='object'||!['helmet','armor','boots','weapon'].includes(item.type))return null;
+  return {id:String(item.id||''),type:item.type,name:String(item.name||item.type),tier:String(item.tier||'gray'),mainValue:clamp(Number(item.mainValue)||0,0,100),sword:!!item.sword,lines:(Array.isArray(item.lines)?item.lines:[]).filter(x=>x&&typeof x==='object').map(x=>({kind:x.kind==='debuff'?'debuff':'buff',code:String(x.code||''),name:String(x.name||''),desc:String(x.desc||''),value:Number(x.value)||0}))};
+}
+function makeCharacter(p){
+  const input=p.loadout&&typeof p.loadout==='object'?p.loadout:{},race=RACES[input.race]?input.race:'human',source=input.equipped&&typeof input.equipped==='object'?input.equipped:{},gear={};
+  for(const [slot,item] of Object.entries(source)){const clean=sanitizeGearItem(item);if(clean)gear[slot]=clean;}
+  const ch={name:cleanWarriorName(input.name||p.warriorName),race,gear,maxHp:10,hp:10,spd:2,atk:1,usedSkill:false,weaponDisabled:false,effects:{elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false,guard:false,reflect:false,slowstrike:false,recoil:false,weak:false,dual:false,unarmed:false,equalize:false,poison:false,intimidated:false,tax:false,reflectUsed:false},effectTargets:{}};
+  calculateCharacterStats(ch);return ch;
+}
+function gearLines(ch){return Object.values(ch.gear||{}).flatMap(item=>(Array.isArray(item.lines)?item.lines:[]).map(line=>({...line,gearType:item.type,item})));}
+function calculateCharacterStats(ch){
+  let hp=10,spd=2,atk=1;
+  for(const item of Object.values(ch.gear||{})){
+    if(!item||typeof item!=='object')continue;
+    if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
+    if(item.type==='boots')spd+=Number(item.mainValue)||0;
+    if(item.type==='weapon'&&!ch.weaponDisabled)atk+=Number(item.mainValue)||0;
+    for(const line of (Array.isArray(item.lines)?item.lines:[])){
+      if(line.kind==='buff'&&line.code==='speed')spd+=2;
+      if(line.kind==='buff'&&line.code==='health')hp+=5;
+      if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
+      if(line.kind==='debuff'&&line.code==='limp')spd-=1;
+      if(line.kind==='debuff'&&line.code==='confused')atk-=1;
+      if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}
+      if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}
+      if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;
+    }
+  }
+  ch.maxHp=Math.max(1,hp);ch.hp=ch.maxHp;ch.spd=Math.max(0,spd);ch.atk=Math.max(1,atk);
+}
+function applyEquipmentEffects(room){
+  const states=room.state.players;
+  const enemies=id=>{const p=room.players.find(x=>x.id===id);return room.players.filter(x=>x.team!==p.team&&states[x.id]?.alive);};
+  const chooseEnemy=id=>{const list=enemies(id);return list.length?sample(list).id:null;};
+  for(const p of room.players){
+    const ch=states[p.id].character;
+    for(const line of gearLines(ch)){
+      if(line.kind==='buff'){
+        if(line.code==='guard')ch.effects.guard=true;
+        if(line.code==='reflect')ch.effects.reflect=true;
+        if(line.code==='slowstrike')ch.effects.slowstrike=true;
+        if(line.code==='recoil')ch.effects.recoil=true;
+        if(line.code==='weak')ch.effects.weak=true;
+        if(line.code==='dual')ch.effects.dual=true;
+        if(line.code==='unarmed')ch.effects.unarmed=true;
+        if(line.code==='equalize')ch.effects.equalize=true;
+        if(line.code==='poison')ch.effects.poison=true;
+      }else{
+        if(line.code==='slowstrike')ch.effects.slowstrike=true;
+        if(line.code==='tax')ch.effects.tax=true;
+        if(line.code==='recoil')ch.effects.recoil=true;
+        if(line.code==='intimidated')ch.effects.intimidated=true;
+        if(line.code==='weak')ch.effects.weak=true;
+        if(line.code==='unarmed'){ch.weaponDisabled=true;ch.effects.unarmed=true;}
+      }
+    }
+  }
+  for(const p of room.players){
+    const ch=states[p.id].character;
+    const hasUnarmedBuff=gearLines(ch).some(l=>l.kind==='buff'&&l.code==='unarmed');
+    if(hasUnarmedBuff){const targetId=chooseEnemy(p.id);ch.effectTargets.unarmed=targetId;ch.weaponDisabled=true;if(targetId)states[targetId].character.weaponDisabled=true;}
+  }
+  for(const p of room.players){const ch=states[p.id].character;calculateCharacterStats(ch);}
+  for(const p of room.players){
+    const ch=states[p.id].character;
+    for(const code of ['equalize','poison','intimidated','disarm'])if(ch.effects[code])ch.effectTargets[code]=chooseEnemy(p.id);
+  }
+  for(const p of room.players){
+    const ps=states[p.id],ch=ps.character,targetId=ch.effectTargets.equalize,target=targetId&&states[targetId]?.character;
+    if(ch.effects.equalize&&target&&target.atk>ch.atk){ch.atk=target.atk;room.state.events.push(ch.name+' cân bằng ATK theo đối thủ.');}
+    const poisonId=ch.effectTargets.poison,poisoned=poisonId&&states[poisonId];
+    if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp;poisoned.character.hp=Math.max(0,before-2);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
+    const fearId=ch.effectTargets.intimidated,fear=fearId&&states[fearId]?.character;
+    if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-1);room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
+  }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
 function createEquipmentDeck(n){
@@ -64,17 +137,12 @@ function updateCharacterStats(character,items){
 function startGame(room,socketId){
   if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được bắt đầu.');
   const max=Number(room.mode[0])*2;
-  if(room.players.length!==max)throw new Error(`Cần đủ ${max} người chơi mới bắt đầu.`);
+  if(room.players.length!==max)throw new Error('Cần đủ '+max+' người chơi mới bắt đầu.');
   if(room.players.some(p=>!p.ready))throw new Error('Tất cả người chơi phải sẵn sàng.');
-  const deck=createDeck(room.players.length), equipmentDeck=createEquipmentDeck(room.players.length), players={};
-  let needsExchange=false;
-  for(const p of room.players){
-    const character=makeCharacter(p), equipmentHand=equipmentDeck.splice(0,6);
-    const exchangeNeeded=!equipmentHand.some(x=>x.type==='weapon');if(exchangeNeeded)needsExchange=true;
-    players[p.id]={character,hand:deck.splice(0,6),equipmentHand,equipmentSelected:[],equipmentRemaining:[],equipmentToArrange:[],equipmentExchangeDone:!exchangeNeeded,equipmentChooseDone:false,equipmentPickDone:false,equipmentArrangeDone:false,plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false,healsUsed:0};
-  }
-  room.status='playing';room.round=1;room.state={players,deck,equipmentDeck,position:0,phase:needsExchange?'equipment-exchange':'equipment-choose',winner:null,events:[],visuals:[]};
-  room.log.push('Trận đấu bắt đầu. Giai đoạn chọn trang bị đã mở.');
+  const deck=createDeck(room.players.length),players={};
+  for(const p of room.players){players[p.id]={character:makeCharacter(p),hand:deck.splice(0,6),plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false,healsUsed:0};}
+  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:['Trận đấu bắt đầu. Nhân vật và trang bị đã được đồng bộ từ hồ sơ.'],visuals:[]};
+  applyEquipmentEffects(room);room.log.push('Trận đấu bắt đầu. Trang bị lấy trực tiếp từ phần Nhân vật.');
 }
 function advanceEquipmentPhase(room){
   const states=Object.values(room.state.players),s=room.state;
@@ -210,7 +278,7 @@ function dealNext(room){
     const ps=s.players[p.id];
     if(!ps.alive||ps.surrendered)continue;
     ps.character.usedSkill=false;
-    ps.character.effects={elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false};
+    ps.character.effects={...ps.character.effects,elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false,reflectUsed:false};
     if(s.deck.length<6)s.deck.push(...createDeck(1));
     ps.hand=s.deck.splice(0,6);
   }
@@ -233,32 +301,39 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false){
   if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&attacker.alive){target.character.effects.dwarfReflected=true;attacker.character.hp=Math.max(0,attacker.character.hp-1);s.events.push('Thạch phản gây lại 1 sát thương.');if(attacker.character.hp===0){attacker.alive=false;s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} bị loại.`);}}
   if(target.character.hp===0){target.alive=false;s.events.push(`${room.players.find(p=>p.id===targetId).name} bị loại.`);}
 }
-function applySimultaneousAttackGroup(room, group, pos, order){
-  const s=room.state, hits=[], reflected=new Set(), pendingDeaths=new Set(), logs=[];
+function applySimultaneousAttackGroup(room,group,pos,order){
+  const s=room.state,hits=[],pendingDeaths=new Set(),logs=[],reflected=new Set();
   for(const a of group){
-    const attacker=s.players[a.ownerId], targetId=resolveAttackTarget(room,a), target=s.players[targetId];
+    const attacker=s.players[a.ownerId],targetId=resolveAttackTarget(room,a),target=s.players[targetId];
     if(!attacker?.alive||attacker.surrendered||!target?.alive||!targetId)continue;
-    let amount=attacker.character.atk+(attacker.character.effects.orcBonus?1:0);
-    const ignore=attacker.character.effects.elfPierce;
-    attacker.character.effects.orcBonus=false;attacker.character.effects.elfPierce=false;
+    let amount=attacker.character.effects.weak?1:attacker.character.atk+(attacker.character.effects.orcBonus?1:0);
+    const ignore=attacker.character.effects.elfPierce;attacker.character.effects.orcBonus=false;attacker.character.effects.elfPierce=false;
     if(Object.values(s.players).some(x=>x.character.effects.demonTarget===a.ownerId))amount=Math.max(0,amount-1);
-    const targetAction=target.plan?.cards?.[pos];
-    const hasDef=(targetAction?[targetAction,...(targetAction.support||[])]:[]).some(x=>x.card.type==='DEF'&&s.players[x.ownerId]?.alive&&!s.players[x.ownerId]?.surrendered);
+    const targetAction=target.plan?.cards?.[pos],hasDef=(targetAction?[targetAction,...(targetAction.support||[])]:[]).some(x=>x.card.type==='DEF'&&s.players[x.ownerId]?.alive&&!s.players[x.ownerId]?.surrendered);
     if(hasDef&&!ignore)amount=Math.floor(amount/2);
-    hits.push({attackerId:a.ownerId,targetId,amount,type:'ATK'});
-    logs.push(`${room.players.find(p=>p.id===a.ownerId)?.name||'Người chơi'} gây ${amount} sát thương cho ${room.players.find(p=>p.id===targetId)?.name||'đối thủ'}.`);
-    if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&!reflected.has(targetId)){
-      reflected.add(targetId);target.character.effects.dwarfReflected=true;hits.push({attackerId:targetId,targetId:a.ownerId,amount:1,type:'REFLECT'});logs.push('Thạch phản gây lại 1 sát thương.');
+    if(target.character.effects.guard)amount=Math.max(0,amount-1);
+    let actual=amount;
+    if(amount>0&&amount>=target.character.hp&&target.character.effects.reflect&&!target.character.effects.reflectUsed&&!reflected.has(targetId)){
+      reflected.add(targetId);target.character.effects.reflectUsed=true;actual=Math.max(0,target.character.hp-1);
+      let counter=attacker.character.effects.guard?Math.max(0,amount-1):amount;
+      hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});
+      logs.push(target.character.name+' sống sót với 1 HP và phản lại '+counter+' sát thương.');
     }
+    hits.push({attackerId:a.ownerId,targetId,amount:actual,type:'ATK'});
+    logs.push(room.players.find(p=>p.id===a.ownerId).name+' gây '+actual+' sát thương cho '+room.players.find(p=>p.id===targetId).name+'.');
+    if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected){
+      target.character.effects.dwarfReflected=true;const counter=attacker.character.effects.guard?0:1;
+      hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});logs.push('Thạch phản gây lại '+counter+' sát thương.');
+    }
+    if(attacker.character.effects.recoil){const recoil=attacker.character.effects.guard?0:1;hits.push({attackerId:a.ownerId,targetId:a.ownerId,amount:recoil,type:'RECOIL'});logs.push(attacker.character.name+' chịu 1 sát thương phản lực khi tấn công.');}
   }
-  // Equal-speed hits remain logically simultaneous; HP is applied hit-by-hit for visible feedback.
   for(const hit of hits){
     const ps=s.players[hit.targetId];if(!ps)continue;
     const before=ps.character.hp;ps.character.hp=Math.max(0,before-hit.amount);
     s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp});
     if(ps.character.hp===0)pendingDeaths.add(hit.targetId);
   }
-  for(const pid of pendingDeaths){const ps=s.players[pid];ps.alive=false;logs.push(`${room.players.find(p=>p.id===pid).name} bị loại.`);}
+  for(const pid of pendingDeaths){s.players[pid].alive=false;logs.push(room.players.find(p=>p.id===pid).name+' bị loại.');}
   s.events.push(...logs);
 }
 
@@ -293,14 +368,14 @@ function resolveRound(room){
       const main=ps.plan.cards[pos];if(!main)continue;
       const actions=[main,...(main.support||[])];
       const priority={LOCK:3,SKILL:2,HEAL:2,ATK:1,DEF:0};
-      const initiative=Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Long Uy reduces effective SPD for this round.
+      const hasAttack=actions.some(a=>a.card.type==='ATK');const initiative=hasAttack&&ps.character.effects.slowstrike?-1:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Slowstrike forces ATK actions after normal actions.
       const rank=Math.max(...actions.map(a=>priority[a.card.type]||0));
       bundles.push({ownerId:p.id,initiative,rank,actions});
     }
     // 1v1 rule: when both players choose ATK at the same position, only the faster ATK resolves.
     if(room.mode==='1v1'){
       const attackBundles=bundles.filter(b=>b.actions[0].card.type==='ATK'&&!b.actions[0].cancelled);
-      if(attackBundles.length===2){
+      if(attackBundles.length===2&&!attackBundles.some(b=>s.players[b.ownerId].character.effects.slowstrike)){
         const [a,b]=attackBundles;
         if(a.initiative!==b.initiative){const slower=a.initiative<b.initiative?a:b;slower.actions[0].cancelled=true;s.events.push('Đòn ATK của người chơi có SPD thấp hơn bị mất ở vị trí này.');}
       }
@@ -388,16 +463,13 @@ function leaveRoom(room,socketId){
 }
 function publicState(room){
   const teamSupportUsed=[0,1].map(team=>room.players.filter(p=>p.team===team).flatMap(p=>room.state?.players[p.id]?.outgoing||[]).length);
-  const equipmentProgress=room.state?{exchange:room.players.filter(p=>room.state.players[p.id].equipmentExchangeDone).length,choose:room.players.filter(p=>room.state.players[p.id].equipmentChooseDone).length,pick:room.players.filter(p=>room.state.players[p.id].equipmentPickDone).length,arrange:room.players.filter(p=>room.state.players[p.id].equipmentArrangeDone).length,total:room.players.length}:null;
-  return {code:room.code,mode:room.mode,practice:!!room.practice,teamSupportUsed,equipmentProgress,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,isDummy:!!p.isDummy,ready:p.ready,alive:ps?.alive??true,healsRemaining:Math.max(0,2-(ps?.healsUsed||0)),character:ps?{name:ps.character.name,race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)),baseSpd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
+  const equipmentProgress=null;
+  return {code:room.code,mode:room.mode,practice:!!room.practice,teamSupportUsed,equipmentProgress,status:room.status,hostSocketId:room.hostSocketId,players:room.players.map(p=>{const ps=room.state?.players[p.id];return{id:p.id,name:p.name,team:p.team,isDummy:!!p.isDummy,ready:p.ready,alive:ps?.alive??true,taxDue:!!ps?.character?.effects?.tax,healsRemaining:Math.max(0,2-(ps?.healsUsed||0)),character:ps?{name:ps.character.name,race:ps.character.race,maxHp:ps.character.maxHp,hp:ps.character.hp,spd:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)),baseSpd:ps.character.spd,atk:ps.character.atk,gear:ps.character.gear,usedSkill:ps.character.usedSkill}:null,locked:!!ps&&ps.lockedUntil===room.round,submitted:ps?.submitted??false,surrendered:ps?.surrendered??false};}),round:room.round,phase:room.state?.phase||null,position:room.state?.position??null,winner:room.state?.winner??null,events:room.state?.events||[],visuals:room.state?.visuals||[],log:room.log};
 }
 function privateState(room,playerId){
   const ps=room.state?.players[playerId];if(!ps)return null;
   const opponent=directOpponent(room,playerId),opponentState=opponent&&room.state.players[opponent.id];
-  return {hand:ps.hand.map(c=>({...c})),healsRemaining:Math.max(0,2-(ps.healsUsed||0)),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek,
-    equipmentHand:ps.equipmentHand?.map(c=>({...c})),equipmentExchangeNeeded:!ps.equipmentExchangeDone,
-    equipmentSelected:ps.equipmentSelected?.map(c=>({...c})),equipmentPickOptions:room.state.phase==='equipment-pick'?opponentState?.equipmentRemaining?.map(c=>({...c}))||[]:[],
-    equipmentToArrange:ps.equipmentToArrange?.map(c=>({...c}))||[],equipmentArrangeDone:ps.equipmentArrangeDone,equipmentPickDone:ps.equipmentPickDone,equipmentChooseDone:ps.equipmentChooseDone,equipmentExchangeDone:ps.equipmentExchangeDone};
+  return {hand:ps.hand.map(c=>({...c})),healsRemaining:Math.max(0,2-(ps.healsUsed||0)),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek};
 }
 function replayGame(room,socketId){
   if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được khởi tạo lượt chơi lại.');
