@@ -782,3 +782,12 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .character-equipped-avatar .avatar-gear-aura.rarity-blue{fill:#45b8ff;opacity:.58;filter:blur(6px) drop-shadow(0 0 9px #238be8)}
 .character-equipped-avatar .avatar-gear-aura.rarity-gold{fill:#ffd45c;opacity:.58;filter:blur(6px) drop-shadow(0 0 10px #e7ad2d)}
 .character-equipped-avatar .avatar-gear-aura.rarity-red{fill:#ff4545;opacity:.62;filter:blur(7px) drop-shadow(0 0 11px #ed3434) drop-shadow(0 0 16px #b51f1f)}
+
+
+/* Avatar silhouette-only aura: duplicate the full sprite behind the original; glow remains outside its contour. */
+.character-equipped-avatar .avatar-silhouette-aura{pointer-events:none;mix-blend-mode:screen;opacity:.92}
+.character-equipped-avatar .avatar-silhouette-aura.rarity-gray{filter:drop-shadow(0 0 2px #e7f0f4) drop-shadow(0 0 5px #d7e0e4)}
+.character-equipped-avatar .avatar-silhouette-aura.rarity-blue{filter:drop-shadow(0 0 3px #45b8ff) drop-shadow(0 0 7px #238be8)}
+.character-equipped-avatar .avatar-silhouette-aura.rarity-gold{filter:drop-shadow(0 0 3px #ffd45c) drop-shadow(0 0 8px #e7ad2d)}
+.character-equipped-avatar .avatar-silhouette-aura.rarity-red{filter:drop-shadow(0 0 4px #ff4545) drop-shadow(0 0 9px #ed3434)}
+.character-equipped-avatar .avatar-gear-aura{display:none!important}
