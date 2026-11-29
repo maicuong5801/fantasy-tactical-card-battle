@@ -568,3 +568,25 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 10p
 .character-gear-detail-lines b{font-size:11px;color:#e8e1ce}
 .character-gear-detail-lines p{font-size:11px;line-height:1.45;color:#bfc2b3;margin:4px 0 0}
 @media(max-width:520px){.character-gear-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.character-chest-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* FINAL OVERRIDE: exactly one rarity frame inside the gear tile; outer tile is aura only */
+button.character-gear-card.gear-icon-only.rarity-gray,
+button.character-gear-card.gear-icon-only.rarity-blue,
+button.character-gear-card.gear-icon-only.rarity-gold,
+button.character-gear-card.gear-icon-only.rarity-red{border:2px solid transparent!important;background:transparent!important}
+button.character-gear-card.gear-icon-only.rarity-gray{box-shadow:0 0 6px 1px #aeb6b644!important}
+button.character-gear-card.gear-icon-only.rarity-blue{box-shadow:0 0 9px 2px #268bdf99,0 0 20px 5px #268bdf66!important}
+button.character-gear-card.gear-icon-only.rarity-gold{box-shadow:0 0 10px 3px #e4ad2eaa,0 0 22px 6px #e4ad2e77!important}
+button.character-gear-card.gear-icon-only.rarity-red{box-shadow:0 0 11px 3px #df4545cc,0 0 25px 7px #df454599!important}
+button.character-gear-card.gear-icon-only.rarity-gray .equipment-catalog-art,
+button.character-gear-card.gear-icon-only.rarity-blue .equipment-catalog-art,
+button.character-gear-card.gear-icon-only.rarity-gold .equipment-catalog-art,
+button.character-gear-card.gear-icon-only.rarity-red .equipment-catalog-art{border-width:2px!important;box-shadow:none!important}
+button.character-gear-card.gear-icon-only.rarity-gray .equipment-catalog-art{border-color:#858b8e!important}
+button.character-gear-card.gear-icon-only.rarity-blue .equipment-catalog-art{border-color:#398ed0!important}
+button.character-gear-card.gear-icon-only.rarity-gold .equipment-catalog-art{border-color:#d5a52d!important}
+button.character-gear-card.gear-icon-only.rarity-red .equipment-catalog-art{border-color:#d34b4b!important}
+button.character-gear-card.gear-icon-only.selected.rarity-gray{box-shadow:0 0 6px 1px #aeb6b644,0 0 0 2px #f0cb7044!important}
+button.character-gear-card.gear-icon-only.selected.rarity-blue{box-shadow:0 0 9px 2px #268bdf99,0 0 20px 5px #268bdf66,0 0 0 2px #f0cb7044!important}
+button.character-gear-card.gear-icon-only.selected.rarity-gold{box-shadow:0 0 10px 3px #e4ad2eaa,0 0 22px 6px #e4ad2e77,0 0 0 2px #f0cb7044!important}
+button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11px 3px #df4545cc,0 0 25px 7px #df454599,0 0 0 2px #f0cb7044!important}
