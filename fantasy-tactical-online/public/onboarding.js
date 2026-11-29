@@ -78,7 +78,6 @@
     const normalized={};
     for(const item of Object.values(account.equipped)){const clean=cleanItem(item);if(!clean)continue;const slot=typeMeta[clean.type].slot;if(!normalized[slot])normalized[slot]=clean;else account.inventory.push(clean);}
     account.equipped=normalized;
-    account.inventory=account.inventory.slice(0,3);
     account.purchases=Array.isArray(account.purchases)?account.purchases:[];
   }
   const buffs=[
