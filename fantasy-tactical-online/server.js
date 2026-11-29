@@ -215,9 +215,9 @@ io.on('connection', socket => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
     replayGame(room, socket.id); emitRoom(code); return {};
   });
-  reply(socket, 'game:submit', ({ cards, targets, fallbackTargets, extras }) => {
+  reply(socket, 'game:submit', ({ cards, targets, fallbackTargets, extras, heals }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    submitPlan(room, socket.id, { cards, targets, fallbackTargets, extras }); autoPracticeProgress(room); emitRoom(code); return {};
+    submitPlan(room, socket.id, { cards, targets, fallbackTargets, extras, heals }); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'equipment:exchange', ({ discardIds }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
