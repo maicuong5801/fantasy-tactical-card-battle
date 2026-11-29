@@ -88,6 +88,14 @@
     ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
   ];
   let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null,selectedGearDetail=null;
+  // Keep Shop navigation reliable from both the home and character screens.
+  document.addEventListener('click',event=>{
+    const button=event.target.closest('#openShopBtn, #characterShopBtn');
+    if(!button)return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    openHubShop();
+  },true);
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{save();if(cloudUser)cloudSave();};
@@ -226,7 +234,26 @@
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
-  function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
+  function openHubShop(){
+    shopContext='hub';
+    $('homeView')?.classList.add('hidden');
+    $('mainMenuPanel')?.classList.add('hidden');
+    $('mainMenuPanel')?.setAttribute('aria-hidden','true');
+    $('mainMenuBackdrop')?.classList.add('hidden');
+    document.body.classList.remove('menu-open');
+    show('shopScreen');
+    try{
+      if(!account)throw new Error('Chưa tải dữ liệu tài khoản. Hãy đăng nhập lại rồi mở Shop.');
+      renderShop();
+      console.info('[Shop] opened for',account.username);
+    }catch(error){
+      console.error('[Shop] open failed:',error);
+      const inventory=$('shopInventory');
+      if(inventory)inventory.innerHTML='<p class="muted">Không tải được Shop: '+htmlSafe(error.message||'Lỗi dữ liệu')+'</p>';
+      const gold=$('shopGold');if(gold)gold.textContent=money(Number(account?.gold)||0);
+      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/3';
+    }
+  }
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
     if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b></button>';
