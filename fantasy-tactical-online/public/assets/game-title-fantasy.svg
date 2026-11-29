@@ -32,8 +32,8 @@
 </g>
 <!-- Main lettering -->
 <g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900" fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
- <text x="560" y="166" font-size="104" letter-spacing="8">CHAN NHAU</text>
- <text x="560" y="267" font-size="74" letter-spacing="4">KHÔNG BẠN ƠI</text>
+ <text x="560" y="166" font-size="104" letter-spacing="8">CHAN NHAU KHÔNG</text>
+ <text x="560" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
 </g>
 <!-- Letter highlights and small rune ornaments -->
 <g fill="none" stroke="#f7e1a6" stroke-width="3" opacity=".9">
