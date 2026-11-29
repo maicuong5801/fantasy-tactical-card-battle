@@ -138,13 +138,13 @@ function renderEquipmentSidebar(me){
  if(!me?.character){root.innerHTML='<p class="muted">Nhân vật sẽ xuất hiện khi trận bắt đầu.</p>';return;}
  const phase=state.phase,arranging=phase==='equipment-arrange'&&!privateData.equipmentArrangeDone;
  const items=privateData?.equipmentToArrange||[];
- const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY']];
  const gear=me.character.gear||{};
+ const slots=[['head','ĐẦU'],['body','THÂN'],['legs','CHÂN'],['hand','TAY'],...(gear.offhand?[['offhand','TAY PHỤ']]:[])];
  const previewGear=arranging?{head:items.find(x=>gearArrangement.head===x.id),body:items.find(x=>gearArrangement.body===x.id),legs:items.find(x=>gearArrangement.legs===x.id),hand:items.find(x=>gearArrangement.hand===x.id)}:gear;
  const slotContent=slots.map(([key,label])=>{
   const item=arranging?items.find(x=>gearArrangement[key]===x.id):gear[key];
   const meta=item?equipmentLabel(item):null;
-  return `<button type="button" class="loadout-slot ${item?'filled':''} ${key==='hand'?'hand-slot':''} ${selectedEquipCard?'slot-ready':''}" data-loadout-slot="${key}" title="${item?'Bấm để tháo trang bị và đưa về khay':selectedEquipCard?'Bấm để lắp trang bị đang chọn':'Chọn một lá rồi bấm vào đây'}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Bấm để lắp trang bị'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}${arranging&&item?'<em> Bấm để tháo ↶</em>':''}</button>`;
+  return `<button type="button" class="loadout-slot ${item?'filled':''} ${key==='hand'||key==='offhand'?'hand-slot':''} ${selectedEquipCard?'slot-ready':''}" data-loadout-slot="${key}" title="${item?'Bấm để tháo trang bị và đưa về khay':selectedEquipCard?'Bấm để lắp trang bị đang chọn':'Chọn một lá rồi bấm vào đây'}"><small>${label}</small><b>${item?meta.icon+' '+meta.name:'Bấm để lắp trang bị'}</b>${item?`<span>${RACE[item.race]?.[0]||item.race} · ${meta.stat} ${item.tier}</span>`:''}${arranging&&item?'<em> Bấm để tháo ↶</em>':''}</button>`;
  }).join('');
  const tray=arranging?items.filter(item=>!Object.values(gearArrangement).includes(item.id)).map(item=>equipmentCard(item,selectedEquipCard===item.id,false)).join(''):'';
  const allPlaced=items.length>0&&Object.keys(gearArrangement).filter(k=>gearArrangement[k]).length===items.length;
