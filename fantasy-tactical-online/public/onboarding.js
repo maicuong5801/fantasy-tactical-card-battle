@@ -397,7 +397,7 @@
     $('accountConfirmPassword').value='';
     $('accountSettingsStatus').textContent=account?'Mật khẩu cũ không thể xem lại; hãy đặt mật khẩu mới nếu đã quên.':'Hãy đăng nhập để quản lý tài khoản.';
   }
-  $('menuAccountBtn').onclick=()=>{
+  $('menuLogoutBtn').onclick=async()=>{\n    const button=$('menuLogoutBtn');button.disabled=true;\n    try{if(cloud){const {error}=await cloud.auth.signOut();if(error)throw error;}\n      localStorage.removeItem(SESSION);account=null;cloudUser=null;\n      $('mainMenuPanel').classList.add('hidden');$('mainMenuPanel').setAttribute('aria-hidden','true');$('mainMenuBackdrop').classList.add('hidden');$('mainMenuBtn')?.classList.remove('active');$('mainMenuBtn')?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open');\n      $('homeView')?.classList.add('hidden');show('accountScreen');$('credentialPanel').classList.add('hidden');$('loginPanel').classList.add('hidden');$('accountError').textContent='';$('loginUsername').value='';$('loginPassword').value='';\n    }catch(e){$('accountSettingsStatus').textContent='Không thể đăng xuất: '+(e.message||'Lỗi kết nối.');}finally{button.disabled=false;}\n  };\n  $('menuAccountBtn').onclick=()=>{
     const panel=$('accountSettingsPanel'),opening=panel.classList.contains('hidden');
     $('equipmentCatalog').classList.add('hidden');$('raceCatalog').classList.add('hidden');
     panel.classList.toggle('hidden',!opening);
