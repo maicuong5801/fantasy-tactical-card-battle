@@ -117,7 +117,7 @@
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{normalizeAccountGear();save();if(cloudUser)cloudSave();};
   window.FTCB_MAIL_ACCESS_TOKEN=async()=>{if(!cloud)throw new Error('Chưa kết nối tài khoản.');const {data,error}=await cloud.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');return token;};
-  window.FTCB_APPLY_MAIL_STATE=state=>{if(!state||typeof state!=='object')throw new Error('Dữ liệu tài khoản trả về không hợp lệ.');account=state;account.username=cloudUser?.user_metadata?.username||account.username;persist();if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();};
+  window.FTCB_APPLY_MAIL_STATE=state=>{if(!state||typeof state!=='object')throw new Error('Dữ liệu tài khoản trả về không hợp lệ.');account=state;account.username=cloudUser?.user_metadata?.username||account.username;normalizeAccountGear();save();if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();};
   const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
   const random=a=>a[Math.floor(Math.random()*a.length)];
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
