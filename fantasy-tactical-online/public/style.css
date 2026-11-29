@@ -1801,3 +1801,89 @@ main{position:relative}
   #gameView #roundEndPanel button{width:100%;min-height:46px}
   #gameView #finishedPanel:not(.hidden){position:fixed;z-index:110;top:50%;left:50%;transform:translate(-50%,-50%);width:min(90vw,430px);max-height:75dvh;overflow:auto;margin:0;padding:22px 18px;background:linear-gradient(145deg,#29354b,#111a2b);border:1px solid #d5b777;box-shadow:0 18px 70px #000d}
 }
+
+
+/* Mobile battle visibility correction: keep the full arena readable. */
+@media(max-width:650px){
+  #gameView .arena-main{position:relative;min-height:0;height:100%}
+  #gameView .arena-board-wrap{position:relative;display:block;min-height:0;height:100%;overflow:hidden}
+  #gameView .team-board.pokemon-battlefield{
+    position:relative;display:block;width:100%;height:100%;min-height:0;
+    padding:6px;overflow:hidden;
+  }
+  #gameView .pokemon-battlefield>#teamTop,
+  #gameView .pokemon-battlefield>#teamBottom{
+    display:grid;align-items:center;min-height:0;
+    width:49%;gap:3px;
+  }
+  #gameView .pokemon-battlefield>#teamTop{top:24%;right:4px}
+  #gameView .pokemon-battlefield>#teamBottom{bottom:7%;left:4px}
+  #gameView .pokemon-battlefield .fighter.character-card{
+    min-width:0;min-height:0;overflow:visible;flex:0 1 auto;
+  }
+  #gameView .pokemon-battlefield .fighter.character-card .character-art{
+    display:flex;align-items:flex-end;justify-content:center;
+    width:100%;height:clamp(94px,15dvh,138px);min-height:94px;
+    margin:0;overflow:visible;flex:0 0 auto;
+  }
+  #gameView .pokemon-battlefield .fighter.character-card .race-sprite{
+    display:block;flex:0 0 auto;width:min(100%,112px);height:100%;
+    max-width:112px;max-height:100%;object-fit:contain;overflow:visible;
+  }
+  #gameView .pokemon-battlefield .dummy-fighter .dummy-sprite{
+    display:block;width:min(100%,112px);height:100%;max-width:112px;max-height:100%;
+    object-fit:contain;overflow:visible;
+  }
+  #gameView .pokemon-battlefield .fighter.character-card .fighter-name{
+    position:relative;z-index:5;max-width:100%;overflow:hidden;text-overflow:ellipsis;
+    font-size:8px;padding:2px 4px;margin-top:0;
+  }
+  /* Tiny item controls float at the upper-right edge instead of taking a column. */
+  #gameView .arena-board-wrap>.heal-items{
+    position:absolute;z-index:12;top:6px;right:6px;
+    display:flex;flex-direction:row;align-items:center;justify-content:flex-end;
+    width:auto;max-width:46%;gap:4px;padding:3px;
+    border:1px solid #766044;border-radius:5px;
+    background:#111b1be8;box-shadow:0 3px 10px #0008;
+  }
+  #gameView .heal-items .heal-rail-title,
+  #gameView .heal-items .heal-rail-note{display:none}
+  #gameView .heal-items .heal-item-wrap{display:flex;flex-direction:column;gap:2px;min-width:0}
+  #gameView .heal-items .heal-item{
+    display:flex;flex-direction:column;justify-content:center;gap:1px;
+    width:38px;min-width:38px;min-height:38px;height:38px;padding:2px;
+    border-radius:3px;box-shadow:none;
+  }
+  #gameView .heal-items .heal-bottle{font-size:13px;line-height:1}
+  #gameView .heal-items .heal-item b{font-size:6px;line-height:1}
+  #gameView .heal-items .heal-item small{font-size:7px;line-height:1}
+  #gameView .heal-items .heal-item em{display:none}
+  #gameView .heal-items .heal-item-wrap select{
+    width:38px;min-height:22px;padding:1px;font-size:7px;
+  }
+  /* Round transition is a modal placed over the arena, not below it. */
+  #gameView #roundEndPanel:not(.hidden){
+    position:absolute;z-index:115;top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    width:min(88%,390px);max-height:68%;overflow:auto;margin:0;
+    padding:18px 16px;border:1px solid #d5b777;border-radius:9px;
+    background:linear-gradient(145deg,#29354b,#111a2b);
+    box-shadow:0 18px 55px #000d,inset 0 0 0 2px #0a1227;
+  }
+  #gameView #roundEndPanel:not(.hidden)::before{display:none}
+  #gameView .arena-main:has(#roundEndPanel:not(.hidden)) .arena-board-wrap::after{
+    content:"";position:absolute;z-index:100;inset:0;
+    background:#050a10a8;backdrop-filter:blur(2px);pointer-events:none;
+  }
+  #gameView #roundEndPanel h2{font-size:21px}
+  #gameView #roundEndPanel button{width:100%;min-height:44px}
+}
+@media(max-width:390px){
+  #gameView .pokemon-battlefield .fighter.character-card .character-art{
+    height:clamp(88px,14dvh,120px);min-height:88px;
+  }
+  #gameView .pokemon-battlefield .fighter.character-card .race-sprite,
+  #gameView .pokemon-battlefield .dummy-fighter .dummy-sprite{max-width:100px}
+  #gameView .heal-items .heal-item{width:34px;min-width:34px;height:34px;min-height:34px}
+  #gameView .heal-items .heal-item-wrap select{width:34px}
+}
