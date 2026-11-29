@@ -123,7 +123,7 @@
   const persist=()=>{normalizeAccountGear();save();if(cloudUser)cloudSave();};
   window.FTCB_MAIL_ACCESS_TOKEN=async()=>{if(!cloud)throw new Error('Chưa kết nối tài khoản.');const {data,error}=await cloud.auth.getSession();if(error)throw error;const token=data.session?.access_token;if(!token)throw new Error('Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.');return token;};
   window.FTCB_APPLY_MAIL_STATE=state=>{if(!state||typeof state!=='object')throw new Error('Dữ liệu tài khoản trả về không hợp lệ.');account=state;account.username=cloudUser?.user_metadata?.username||account.username;normalizeAccountGear();save();if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();};
-  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','combatScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
+  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','combatScreen','aiScreen','tutorialResultScreen','homeView','lobbyView','gameView'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
   const random=a=>a[Math.floor(Math.random()*a.length)];
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
@@ -380,7 +380,7 @@
     $('aiBattleLog').innerHTML='<p>Trận đấu bắt đầu. Chọn 3 lá hành động theo thứ tự từ trái sang phải.</p>';
     show('aiScreen');drawHand();
   }
-  function finishOnboarding(){if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account?.warrior?.name||'Chiến binh';show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('characterScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');if($('createName'))$('createName').value=account?.username||'Người chơi';if($('joinName'))$('joinName').value=account?.username||'';}
+  function finishOnboarding(){if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account?.warrior?.name||'Chiến binh';show('homeView');if($('createName'))$('createName').value=account?.username||'Người chơi';if($('joinName'))$('joinName').value=account?.username||'';}
   function enterMain(){account.tutorialDone=true;persist();finishOnboarding();}
   function refundAndReshop(){
     if(account.refundUsed)return;account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.refundUsed=true;account.tutorialDone=false;persist();enterShop();
@@ -397,7 +397,37 @@
     $('accountConfirmPassword').value='';
     $('accountSettingsStatus').textContent=account?'Mật khẩu cũ không thể xem lại; hãy đặt mật khẩu mới nếu đã quên.':'Hãy đăng nhập để quản lý tài khoản.';
   }
-  $('menuLogoutBtn').onclick=async()=>{\n    const button=$('menuLogoutBtn');button.disabled=true;\n    try{if(cloud){const {error}=await cloud.auth.signOut();if(error)throw error;}\n      localStorage.removeItem(SESSION);account=null;cloudUser=null;\n      $('mainMenuPanel').classList.add('hidden');$('mainMenuPanel').setAttribute('aria-hidden','true');$('mainMenuBackdrop').classList.add('hidden');$('mainMenuBtn')?.classList.remove('active');$('mainMenuBtn')?.setAttribute('aria-expanded','false');document.body.classList.remove('menu-open');\n      $('homeView')?.classList.add('hidden');show('accountScreen');$('credentialPanel').classList.add('hidden');$('loginPanel').classList.add('hidden');$('accountError').textContent='';$('loginUsername').value='';$('loginPassword').value='';\n    }catch(e){$('accountSettingsStatus').textContent='Không thể đăng xuất: '+(e.message||'Lỗi kết nối.');}finally{button.disabled=false;}\n  };\n  $('menuAccountBtn').onclick=()=>{
+  $('menuLogoutBtn').onclick=async()=>{
+    const button=$('menuLogoutBtn');
+    button.disabled=true;
+    try{
+      if(cloud){
+        const {error}=await cloud.auth.signOut();
+        if(error)throw error;
+      }
+      localStorage.removeItem(SESSION);
+      account=null;
+      cloudUser=null;
+      $('mainMenuPanel').classList.add('hidden');
+      $('mainMenuPanel').setAttribute('aria-hidden','true');
+      $('mainMenuBackdrop').classList.add('hidden');
+      $('mainMenuBtn')?.classList.remove('active');
+      $('mainMenuBtn')?.setAttribute('aria-expanded','false');
+      document.body.classList.remove('menu-open');
+      show('accountScreen');
+      $('credentialPanel').classList.add('hidden');
+      $('loginPanel').classList.add('hidden');
+      $('accountContinueBtn').classList.add('hidden');
+      $('accountError').textContent='';
+      $('loginUsername').value='';
+      $('loginPassword').value='';
+    }catch(e){
+      $('accountSettingsStatus').textContent='Không thể đăng xuất: '+(e.message||'Lỗi kết nối.');
+    }finally{
+      button.disabled=false;
+    }
+  };
+  $('menuAccountBtn').onclick=()=>{
     const panel=$('accountSettingsPanel'),opening=panel.classList.contains('hidden');
     $('equipmentCatalog').classList.add('hidden');$('raceCatalog').classList.add('hidden');
     panel.classList.toggle('hidden',!opening);
