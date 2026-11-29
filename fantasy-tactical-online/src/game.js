@@ -347,7 +347,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
       hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});
       logs.push(target.character.name+' sống sót với 1 HP và phản lại '+counter+' sát thương.');
     }
-    hits.push({attackerId:a.ownerId,targetId,amount:actual,type:'ATK'});
+    hits.push({attackerId:a.ownerId,targetId,amount:actual,type:'ATK',blockedByDef:hasDef&&!ignore});
     logs.push(room.players.find(p=>p.id===a.ownerId).name+' gây '+actual+' sát thương cho '+room.players.find(p=>p.id===targetId).name+'.');
     if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected){
       target.character.effects.dwarfReflected=true;const counter=attacker.character.effects.guard?0:1;
@@ -358,7 +358,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
   for(const hit of hits){
     const ps=s.players[hit.targetId];if(!ps)continue;
     const before=ps.character.hp;ps.character.hp=Math.max(0,before-hit.amount);
-    s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp});
+    s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp,blockedByDef:!!hit.blockedByDef});
     if(ps.character.hp===0)pendingDeaths.add(hit.targetId);
   }
   for(const pid of pendingDeaths){s.players[pid].alive=false;logs.push(room.players.find(p=>p.id===pid).name+' bị loại.');}
