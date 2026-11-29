@@ -70,9 +70,7 @@ function applyEquipmentEffects(room){
   for(const p of room.players){
     const ch=states[p.id].character,lines=gearLines(ch);
     if(lines.some(l=>l.kind==='debuff'&&l.code==='unarmed'))ch.weaponDisabled=true;
-    if(lines.some(l=>l.kind==='buff'&&l.code==='dual'))ch.effects.dual=true;
     if(lines.some(l=>l.kind==='buff'&&l.code==='unarmed'))ch.effects.unarmed=true;
-    if(lines.some(l=>l.kind==='buff'&&l.code==='disarm'))ch.effects.disarm=true;
   }
   for(const p of room.players){
     const ch=states[p.id].character;
@@ -83,16 +81,29 @@ function applyEquipmentEffects(room){
   }
   for(const p of room.players){
     const ch=states[p.id].character;
+    for(const line of gearLines(ch)){
+      const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===line.item);
+      if(line.gearType==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
+      if(line.kind==='buff'&&line.code==='dual')ch.effects.dual=true;
+      if(line.kind==='buff'&&line.code==='disarm')ch.effects.disarm=true;
+    }
+  }
+  for(const p of room.players){
+    const ch=states[p.id].character;
     if(ch.effects.disarm){
       const targetId=chooseEnemy(p.id);ch.effectTargets.disarm=targetId;
       const target=targetId&&states[targetId]?.character;
       if(target?.gear?.offhand){
-        target.disabledGearSlots=['offhand'];calculateCharacterStats(target,true);
+        target.disabledGearSlots=['offhand'];
         room.state.events.push(room.players.find(x=>x.id===p.id).name+' buộc '+room.players.find(x=>x.id===targetId).name+' bỏ vũ khí tay phụ.');
       }
     }
   }
-  for(const p of room.players)calculateCharacterStats(states[p.id].character);
+  for(const p of room.players){
+    const ch=states[p.id].character;
+    if(ch.gear?.offhand&&!ch.effects.dual)ch.disabledGearSlots=['offhand'];
+    calculateCharacterStats(ch);
+  }
   for(const p of room.players){
     const ch=states[p.id].character;
     for(const line of gearLines(ch)){
