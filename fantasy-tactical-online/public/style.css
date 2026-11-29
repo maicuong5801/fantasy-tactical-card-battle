@@ -968,3 +968,19 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 /* Hide the redundant A/B team plaques on the battlefield; keep the player HP HUD. */
 .pokemon-battlefield>#teamTopLabel,
 .pokemon-battlefield>#teamBottomLabel{display:none!important}
+
+/* Place each battlefield character nameplate above the character sprite. */
+.pokemon-battlefield .fighter.character-card .fighter-name{
+  position:absolute!important;
+  z-index:5!important;
+  top:-25px!important;
+  left:50%!important;
+  transform:translateX(-50%)!important;
+  width:max-content;
+  max-width:160px;
+  margin:0!important;
+  pointer-events:none;
+}
+@media(max-width:760px){
+  .pokemon-battlefield .fighter.character-card .fighter-name{top:-21px!important;max-width:120px}
+}
