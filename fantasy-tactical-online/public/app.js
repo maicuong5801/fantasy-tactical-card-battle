@@ -284,8 +284,8 @@ $('menuRacesBtn')?.addEventListener('click',()=>{const catalog=$('raceCatalog');
 function renderEquipmentCatalog(){
  const root=$('equipmentCatalogGrid');if(!root)return;
  const bases=[['helmet','Mũ','+HP','Bảo vệ phần đầu, tăng khả năng sinh tồn.'],['armor','Giáp','+HP','Trang bị thân, bổ sung HP.'],['boots','Giày','+SPD','Tăng tốc độ hành động (SPD).'],['weapon','Vũ khí','+ATK','Tăng sức tấn công (ATK).']];
- const rarities=[['gray','Thường','Phẩm xám'],['blue','Lam','Phẩm lam'],['gold','Vàng','Phẩm vàng'],['red','Đỏ','Phẩm đỏ']];
- root.innerHTML=bases.map(([id,name,stat,desc])=>rarities.map(([rarity,label,grade])=>'<article class="race-catalog-card equipment-catalog-card rarity-'+rarity+'"><div class="equipment-catalog-art"><span class="equipment-rarity-label">'+label+'</span>'+pixelArt(id,'equipment-illustration')+'</div><div class="race-catalog-info"><div class="race-catalog-name">'+name+'</div><div class="race-catalog-skill">'+grade+' · '+stat+'</div><p>'+desc+'</p></div></article>').join('')).join('');
+ const rarities=['gray','blue','gold','red'];
+ root.innerHTML=bases.map(([id,name,stat,desc])=>rarities.map(rarity=>'<article class="race-catalog-card equipment-catalog-card rarity-'+rarity+'"><div class="equipment-catalog-art">'+pixelArt(id,'equipment-illustration')+'</div><div class="race-catalog-info"><div class="race-catalog-name">'+name+'</div><div class="race-catalog-skill">'+stat+'</div><p>'+desc+'</p></div></article>').join('')).join('');
 }
 $('menuEquipmentBtn')?.addEventListener('click',()=>{const catalog=$('equipmentCatalog');const opening=catalog.classList.contains('hidden');catalog.classList.toggle('hidden',!opening);if(opening)renderEquipmentCatalog();$('menuEquipmentBtn').classList.toggle('active',opening)});
 
