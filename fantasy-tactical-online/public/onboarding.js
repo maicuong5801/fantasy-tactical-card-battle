@@ -217,7 +217,7 @@
     if(!account?.warrior)return;
     chosenRace=account.warrior.race||chosenRace||'human';
     const race=races[chosenRace]||races.human,s=stats(),eq=account.equipped||{},inv=account.inventory||[];
-    $('characterArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use href="/assets/pixel-art.svg?v=race-body-09#'+chosenRace+'"></use></svg>';
+    $('characterArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+chosenRace+'"></use></svg>';
     $('characterWarriorName').textContent=account.warrior.name||'Chiến binh';$('characterRaceName').textContent=race.name;
     $('characterStats').innerHTML='<div><small>HP</small><b>'+s.hp+'</b></div><div><small>SPD</small><b>'+s.spd+'</b></div><div><small>ATK</small><b>'+s.atk+'</b></div>';
     $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
