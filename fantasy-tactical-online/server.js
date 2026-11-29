@@ -56,7 +56,7 @@ app.post('/api/account/test-gold', async (req, res) => {
     const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
     const serviceKey = String(process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim().replace(/^['"]|['"]$/g, '');
     if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp vàng thử nghiệm.' });
-    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    const token = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '');
     if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
     const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
     const user = await verified.json().catch(() => ({}));
