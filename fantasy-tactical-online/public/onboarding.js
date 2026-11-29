@@ -294,6 +294,9 @@
     $('createRoomForm')?.classList.add('hidden');
     $('joinRoomForm')?.classList.add('hidden');
     show('combatScreen');
+    // Reset the previous page's scroll offset so the first battle option is fully visible on mobile.
+    window.scrollTo(0,0);
+    requestAnimationFrame(()=>window.scrollTo(0,0));
   }
   function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
   function gearCardMarkup(item,area,place,selected=false){
