@@ -96,6 +96,8 @@
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
   function displayAccount(a){$('accountNameDisplay').textContent=a.username;$('accountPasswordDisplay').textContent=a.password;}
+  function setWarriorName(value){if(!account?.warrior)return;const name=String(value||'').trim().replace(/\s+/g,' ').slice(0,20)||'Chiến binh';account.warrior.name=name;window.FTCB_WARRIOR_NAME=name;persist();if($('warriorNameInput'))$('warriorNameInput').value=name;if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=name;if($('warriorNameStatus'))$('warriorNameStatus').textContent='Đã lưu tên chiến binh: '+name;if($('homeWarriorNameStatus'))$('homeWarriorNameStatus').textContent='Đã lưu: '+name;}
+  window.FTCB_SET_WARRIOR_NAME=setWarriorName;
   async function createAccount(){
     if(!cloud){$('accountError').textContent='Chưa kết nối được máy chủ tài khoản. Hãy tải lại trang.';return;}
     const all=read();let username;do{username='PLAYER-'+Math.random().toString(36).slice(2,8).toUpperCase()}while(all[username]);
@@ -119,7 +121,7 @@
     finally{$('loginBtn').disabled=false;}
   }
   function enterAccount(){
-    account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;persist();
+    account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;if(account.warrior){account.warrior.name=String(account.warrior.name||'Chiến binh').slice(0,20);window.FTCB_WARRIOR_NAME=account.warrior.name;}persist();
     $('accountError').textContent='';
     if(!account.warrior){show('rouletteScreen');return;}
     chosenRace=account.warrior.race;
@@ -130,7 +132,7 @@
   function renderRace(){
     const r=races[chosenRace];if(!r)return;
     $('raceIcon').textContent=r.icon;$('raceArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+r.name+'"><use href="/assets/pixel-art.svg#'+chosenRace+'"></use></svg>';$('raceName').textContent=r.name;$('raceLook').textContent=r.look;
-    $('raceSkillName').textContent=r.skill;$('raceSkillDesc').textContent=r.desc;
+    $('raceSkillName').textContent=r.skill;$('raceSkillDesc').textContent=r.desc;if($('warriorNameInput'))$('warriorNameInput').value=account?.warrior?.name||'Chiến binh';
     $('raceStats').innerHTML='<span><b>HP</b> 10</span><span><b>SPD</b> 2</span><span><b>ATK</b> 1</span>';
   }
   function spin(){
@@ -138,7 +140,7 @@
     const keys=Object.keys(races),winner=random(keys),wheel=$('raceWheel');let ticks=0;
     const timer=setInterval(()=>{const key=keys[ticks%keys.length];$('wheelIcon').textContent=races[key].icon;wheel.style.transform='rotate('+(ticks*57)+'deg)';ticks++;
       if(ticks>=28+keys.indexOf(winner)){clearInterval(timer);$('wheelIcon').textContent=races[winner].icon;chosenRace=winner;
-        account.warrior={id:'WARRIOR-'+id(),race:winner,hp:10,maxHp:10,spd:2,atk:1,wins:0,losses:0,reputation:10};
+        account.warrior={id:'WARRIOR-'+id(),name:'Chiến binh',race:winner,hp:10,maxHp:10,spd:2,atk:1,wins:0,losses:0,reputation:10};
         account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.tutorialDone=false;account.refundUsed=false;persist();
         $('wheelResult').textContent='Đã nhận được '+races[winner].name+'!';
         setTimeout(()=>{renderRace();show('raceScreen');spinning=false;$('spinBtn').disabled=false;},500);
@@ -243,6 +245,7 @@
   function refundAndReshop(){
     if(account.refundUsed)return;account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.refundUsed=true;account.tutorialDone=false;persist();enterShop();
   }
+  if($('saveWarriorNameBtn'))$('saveWarriorNameBtn').onclick=()=>setWarriorName($('warriorNameInput').value);if($('saveHomeWarriorNameBtn'))$('saveHomeWarriorNameBtn').onclick=()=>setWarriorName($('homeWarriorNameInput').value);
   $('createAccountBtn').onclick=createAccount;$('loginBtn').onclick=login;$('accountContinueBtn').onclick=()=>show('rouletteScreen');$('spinBtn').onclick=spin;
   $('raceContinueBtn').onclick=showGoldGuide;$('goldGuideContinueBtn').onclick=enterShop;
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
