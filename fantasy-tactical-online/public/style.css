@@ -507,6 +507,16 @@ body.rules-open{overflow:hidden}
 .character-chest-grid .character-gear-card{min-height:76px}
 .character-gear-card.gear-icon-only{min-height:72px;aspect-ratio:1;justify-content:center;padding:8px;border-width:2px}
 .character-gear-card.gear-icon-only .character-gear-icon{font-size:32px;flex:0 0 auto}.character-gear-card.gear-icon-only .gear-item-art{display:block;width:100%;height:100%;max-width:58px;max-height:58px;overflow:visible;flex:0 0 auto}.character-gear-card.gear-icon-only .gear-item-art use{pointer-events:none}
+/* Match character equipment rarity visuals to the equipment catalog */
+.character-gear-card.gear-icon-only{position:relative;isolation:isolate;transition:border-color .18s ease,box-shadow .18s ease}
+.character-gear-card.gear-icon-only.rarity-gray{border-color:#858b8e;box-shadow:inset 0 0 0 1px #c1c6c855}
+.character-gear-card.gear-icon-only.rarity-blue{border-color:#398ed0;box-shadow:inset 0 0 0 1px #75c5ff66,0 0 8px 2px #268bdf55,0 0 17px #268bdf22}
+.character-gear-card.gear-icon-only.rarity-gold{border-color:#d5a52d;box-shadow:inset 0 0 0 1px #ffe18a88,0 0 8px 2px #e4ad2e66,0 0 18px #e4ad2e2b}
+.character-gear-card.gear-icon-only.rarity-red{border-color:#d34b4b;box-shadow:inset 0 0 0 1px #ff999966,0 0 8px 2px #df454566,0 0 18px #df45452e}
+.character-gear-card.gear-icon-only.rarity-blue .gear-item-art{filter:drop-shadow(0 0 5px #48aaff99) drop-shadow(0 3px 3px #0008)}
+.character-gear-card.gear-icon-only.rarity-gold .gear-item-art{filter:drop-shadow(0 0 5px #ffd35c99) drop-shadow(0 3px 3px #0008)}
+.character-gear-card.gear-icon-only.rarity-red .gear-item-art{filter:drop-shadow(0 0 6px #ff5d5ddd) drop-shadow(0 0 12px #df454566) drop-shadow(0 3px 3px #0008)}
+
 .character-gear-card.empty{min-height:72px;aspect-ratio:1;padding:6px;text-align:center}
 .character-gear-card.empty b{font-size:10px}
 .character-gear-detail{margin:14px 0 16px;padding:13px;background:#101916;border:1px solid #65705b;border-radius:3px;min-height:72px}
