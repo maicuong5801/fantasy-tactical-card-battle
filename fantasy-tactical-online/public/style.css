@@ -1005,3 +1005,19 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 
 /* Battle-only: remove rarity glow from equipped gear overlays; keep rarity styling elsewhere. */
 .fighter.character-card .gear-overlay-item{filter:none!important}
+
+/* Battle impact FX: sword arcs and translucent front-facing guard */
+.character-art .battle-shield,.character-art .battle-slash,.character-art .battle-sparks{position:absolute;pointer-events:none}
+.character-art .battle-shield{z-index:5;left:50%;top:9%;width:43%;height:82%;opacity:0;transform:translateX(-50%) scale(.78);clip-path:polygon(50% 0,94% 15%,88% 63%,72% 84%,50% 100%,28% 84%,12% 63%,6% 15%);background:linear-gradient(115deg,#c9f1ff55 0%,#7fc8e755 38%,#d9f7ff66 52%,#5b9fcb66 100%);filter:drop-shadow(0 0 5px #8edbff99)}
+.character-art .battle-shield:after{content:"";position:absolute;inset:5px;clip-path:inherit;border:2px solid #d9f7ff;background:linear-gradient(130deg,#ffffff18,#4ba4d522)}
+.character-art.guard-active .battle-shield{animation:guard-materialize .24s ease-out forwards}
+@keyframes guard-materialize{0%{opacity:0;transform:translateX(-50%) scale(.65)}100%{opacity:.48;transform:translateX(-50%) scale(1)}}
+.character-art .battle-slash{z-index:7;left:-25%;top:48%;width:150%;height:5px;opacity:0;border-radius:99px;transform:translateX(-115%) rotate(-28deg);background:linear-gradient(90deg,transparent 0%,#fff 32%,#ffedc2 52%,#d8f5ff 70%,transparent 100%);filter:drop-shadow(0 0 5px #d8f5ff)}
+.character-art.fx-normal-slash .battle-slash{animation:sword-slash  .44s cubic-bezier(.15,.7,.2,1) both;background:linear-gradient(90deg,transparent,#fff4df 35%,#ffb58e 55%,#fff 72%,transparent);height:7px;filter:drop-shadow(0 0 7px #ff9b70)}
+.character-art.fx-blocked-slash .battle-shield{opacity:.48;transform:translateX(-50%) scale(1)}
+.character-art.fx-blocked-slash .battle-slash{animation:shield-slash .42s cubic-bezier(.2,.7,.25,1) both;height:6px}
+.character-art .battle-sparks{z-index:8;left:50%;top:48%;width:5px;height:5px;opacity:0;border-radius:50%;background:#fff8d7;box-shadow:0 0 7px 3px #bdeaff,12px -10px 0 -1px #fff, -13px 9px 0 -1px #d9f6ff}
+.character-art.fx-blocked-slash .battle-sparks{animation:shield-sparks .42s ease-out both}
+@keyframes sword-slash{0%{opacity:0;transform:translateX(-115%) rotate(-28deg)}22%{opacity:1}100%{opacity:0;transform:translateX(115%) rotate(-28deg)}}
+@keyframes shield-slash{0%{opacity:0;transform:translateX(-105%) rotate(-28deg) scale(.8)}25%{opacity:1;transform:translateX(-5%) rotate(-28deg) scale(1.1)}55%{opacity:1;transform:translateX(4%) rotate(-28deg) scale(1)}100%{opacity:0;transform:translateX(110%) rotate(-28deg) scale(.8)}}
+@keyframes shield-sparks{0%,100%{opacity:0;transform:scale(.3)}35%,65%{opacity:1;transform:scale(1.7)}}
