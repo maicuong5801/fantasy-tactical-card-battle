@@ -141,6 +141,7 @@ function applyEquipmentEffects(room){
   }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
+function createTurnHand(){ return shuffle(['ATK','DEF','SKILL','LOCK'].map(type=>({id:id(),type}))); }
 function createEquipmentDeck(n){
   const cards=[];
   // Reserve enough weapons in the same shared deck to cover every possible forced exchange
@@ -173,9 +174,9 @@ function startGame(room,socketId){
   const max=Number(room.mode[0])*2;
   if(room.players.length!==max)throw new Error('Cần đủ '+max+' người chơi mới bắt đầu.');
   if(room.players.some(p=>!p.ready))throw new Error('Tất cả người chơi phải sẵn sàng.');
-  const deck=createDeck(room.players.length),players={};
-  for(const p of room.players){players[p.id]={character:makeCharacter(p),hand:deck.splice(0,6),plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false,healsUsed:0};}
-  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:['Trận đấu bắt đầu. Nhân vật và trang bị đã được đồng bộ từ hồ sơ.'],visuals:[]};
+  const deck=[],players={};
+  for(const p of room.players){players[p.id]={character:makeCharacter(p),hand:createTurnHand(),plan:null,alive:true,submitted:false,privatePeek:null,lockUsed:false,surrendered:false,healsUsed:0,outgoing:[]};}
+  room.status='playing';room.round=1;room.state={players,deck,position:0,phase:'planning',winner:null,events:['Trận đấu bắt đầu. Nhân vật và trang bị đã được đồng bộ từ hồ sơ. Mỗi người nhận 4 lá: ATK, DEF, SKILL, LOCK.'],visuals:[]};
   applyEquipmentEffects(room);const aliveTeams=[0,1].map(team=>room.players.some(player=>player.team===team&&room.state.players[player.id].alive));if(!aliveTeams[0]||!aliveTeams[1]){room.state.phase='finished';room.state.winner=aliveTeams[0]?0:aliveTeams[1]?1:null;room.status='finished';room.state.events.push('Hiệu ứng trang bị đã kết thúc trận ngay khi bắt đầu.');}room.log.push('Trận đấu bắt đầu. Trang bị lấy trực tiếp từ phần Nhân vật.');
 }
 function advanceEquipmentPhase(room){
@@ -250,41 +251,35 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
   if(room.status!=='playing'||room.state.phase!=='planning')throw new Error('Không ở giai đoạn chọn bài.');
   const p=room.players.find(x=>x.socketId===socketId);if(!p)throw new Error('Không tìm thấy người chơi.');
   const ps=room.state.players[p.id];if(ps.surrendered)throw new Error('Bạn đã bỏ phiếu đầu hàng.');if(ps.submitted)throw new Error('Bạn đã xác nhận bài vòng này.');
-  if(!Array.isArray(cards)||cards.length!==3||new Set(cards).size!==3)throw new Error('Phải chọn đúng 3 lá khác nhau.');
+  if(!Array.isArray(ps.hand)||ps.hand.length!==4||['ATK','DEF','SKILL','LOCK'].some(type=>ps.hand.filter(card=>card.type===type).length!==1))throw new Error('Bộ bài lượt không hợp lệ: cần đúng 1 ATK, 1 DEF, 1 SKILL và 1 LOCK.');
+  if(!Array.isArray(cards)||cards.length!==3||new Set(cards).size!==3||cards.some(cid=>!ps.hand.some(card=>card.id===cid)))throw new Error('Phải chọn đúng 3 trong 4 lá bài của lượt này.');
   const healCount=cards.filter(cid=>String(cid).startsWith('HEAL-')).length;
   if(healCount+(ps.healsUsed||0)>2)throw new Error('Bạn chỉ được dùng tối đa 2 bình hồi máu trong cả trận.');
   if(healCount&&ps.character.hp>=ps.character.maxHp)throw new Error('HP đã đầy, không thể dùng bình hồi máu.');
-  if(cards.some(cid=>!String(cid).startsWith('HEAL-')&&!ps.hand.some(c=>c.id===cid)))throw new Error('Lá bài không thuộc tay bạn.');
   const autoTarget=room.mode==='1v1'?room.players.find(x=>x.team!==p.team&&room.state.players[x.id]?.alive)?.id||null:null;
-  const selected=cards.map((cid,i)=>({card:String(cid).startsWith('HEAL-')?{id:'heal-'+i,type:'HEAL'}:ps.hand.find(c=>c.id===cid),target:targets[i]||autoTarget,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
+  const selected=cards.map((cid,i)=>({card:ps.hand.find(c=>c.id===cid),target:targets[i]||autoTarget,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
   for(const action of selected){
     if(action.card.type==='ATK'||action.card.type==='LOCK') { if(!targetOk(room,p.id,action.target))throw new Error('ATK/LOCK phải chọn một đối thủ còn sống.'); }
     if(action.card.type==='SKILL' && ['demon','dragon'].includes(ps.character.race) && !targetOk(room,p.id,action.target))throw new Error('Kỹ năng chủng tộc cần chọn một đối thủ còn sống.');
     if(action.fallbackTarget && (!targetOk(room,p.id,action.fallbackTarget)||action.fallbackTarget===action.target))throw new Error('Mục tiêu dự phòng không hợp lệ.');
   }
   if(!Array.isArray(extras))throw new Error('Dữ liệu bài hỗ trợ không hợp lệ.');
-  const maxExtra=room.mode==='2v2'?1:room.mode==='3v3'?2:0;
-  if(extras.length>maxExtra)throw new Error(`Đội chỉ được đóng góp tối đa ${maxExtra} lá hỗ trợ mỗi vòng.`);
+  const unused=ps.hand.filter(card=>!cards.includes(card.id));
+  if(room.mode==='1v1'&&extras.length)throw new Error('Ở chế độ 1v1, lá thứ tư phải được bỏ.');
+  if(room.mode!=='1v1'&&extras.length!==1)throw new Error('Ở chế độ đội, bạn phải đặt lá thứ tư hỗ trợ một đồng đội.');
+  if(extras.length>1)throw new Error('Mỗi người chỉ được đặt đúng 1 lá hỗ trợ mỗi lượt.');
   for(const ex of extras){
     const contributor=room.players.find(x=>x.id===ex.from), recipient=room.players.find(x=>x.id===ex.to);
-    if(!contributor||!recipient||contributor.id!==p.id||contributor.team!==p.team||recipient.team!==p.team||contributor.id===recipient.id||!room.state.players[recipient.id]?.alive||room.state.players[recipient.id]?.surrendered)throw new Error('Bạn chỉ được đóng góp lá bài của chính mình cho đồng đội còn sống.');
-    const cstate=room.state.players[contributor.id];
-    if(!cstate.hand.some(c=>c.id===ex.cardId)||cards.includes(ex.cardId)||cstate.plan?.cards?.some(a=>a.card.id===ex.cardId))throw new Error('Lá hỗ trợ không hợp lệ hoặc đã dùng.');
+    if(!contributor||!recipient||contributor.id!==p.id||contributor.team!==p.team||recipient.team!==p.team||contributor.id===recipient.id||!room.state.players[recipient.id]?.alive||room.state.players[recipient.id]?.surrendered)throw new Error('Bạn chỉ được đặt lá hỗ trợ cho một đồng đội còn sống.');
+    if(unused.length!==1||unused[0].id!==ex.cardId)throw new Error('Lá hỗ trợ phải là lá thứ tư không được chọn trong 3 lá chính.');
     if(!Number.isInteger(ex.position)||ex.position<0||ex.position>2)throw new Error('Vị trí hỗ trợ không hợp lệ.');
-    if(extras.filter(x=>x.from===ex.from).length>1)throw new Error('Mỗi người chỉ được đóng góp tối đa 1 lá hỗ trợ.');
-    if(ex.cardType && ex.cardType!==cstate.hand.find(c=>c.id===ex.cardId).type)throw new Error('Loại bài không khớp.');
-    const supportType=cstate.hand.find(c=>c.id===ex.cardId).type;
-    const supportAutoTarget=room.mode==='1v1'?room.players.find(x=>x.team!==contributor.team&&room.state.players[x.id]?.alive)?.id||null:null;
-    ex.target=ex.target||supportAutoTarget;
+    const supportType=unused[0].type;
+    ex.target=ex.target||null;
     if(['ATK','LOCK'].includes(supportType) && !targetOk(room,contributor.id,ex.target))throw new Error('Lá ATK/LOCK hỗ trợ cần chọn mục tiêu đối thủ.');
     if(ex.fallbackTarget && (!targetOk(room,contributor.id,ex.fallbackTarget)||ex.fallbackTarget===ex.target))throw new Error('Mục tiêu dự phòng của bài hỗ trợ không hợp lệ.');
-    if(supportType==='SKILL' && ['demon','dragon'].includes(cstate.character.race) && !targetOk(room,contributor.id,ex.target))throw new Error('Kỹ năng hỗ trợ cần chọn mục tiêu đối thủ.');
+    if(supportType==='SKILL' && ['demon','dragon'].includes(ps.character.race) && !targetOk(room,contributor.id,ex.target))throw new Error('Kỹ năng hỗ trợ cần chọn mục tiêu đối thủ.');
   }
-  const teamLimit=room.mode==='2v2'?1:room.mode==='3v3'?2:0;
-  const already=room.players.filter(x=>x.team===p.team).flatMap(x=>room.state.players[x.id].outgoing||[]).length;
-  if(already+extras.length>teamLimit)throw new Error(`Đội chỉ được đóng góp tối đa ${teamLimit} lá hỗ trợ mỗi vòng.`);
   ps.plan={cards:selected,extras:extras.filter(x=>x.to===p.id)};ps.submitted=true;
-  // Extras are attached to their recipient's plan after both teammates have submitted; contributor plan stores outgoing contributions.
   ps.outgoing=extras;
   if(Object.values(room.state.players).every(x=>x.submitted)){
     let allExtras=[]; for(const st of Object.values(room.state.players)) allExtras.push(...(st.outgoing||[]));
@@ -295,11 +290,8 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
 function dealNext(room){
   const s=room.state;
   s.visuals=[];
-  // Return every dealt card to the shared deck, including unplayed cards and cards
-  // contributed to teammates. Clear every player's round state before redealing.
   for(const p of room.players){
     const ps=s.players[p.id];
-    if(ps.hand?.length)s.deck.push(...ps.hand);
     ps.hand=[];
     ps.plan=null;
     ps.outgoing=[];
@@ -307,16 +299,14 @@ function dealNext(room){
     ps.lockUsed=false;
     ps.submitted=!!ps.surrendered;
   }
-  s.deck=shuffle(s.deck);
   for(const p of room.players){
     const ps=s.players[p.id];
     if(!ps.alive||ps.surrendered)continue;
     ps.character.usedSkill=false;
     ps.character.effects={...ps.character.effects,elfPierce:false,orcBonus:false,demonTarget:null,dwarfReflected:false,dwarfActive:false,dragonSlow:false};
-    if(s.deck.length<6)s.deck.push(...createDeck(1));
-    ps.hand=s.deck.splice(0,6);
+    ps.hand=createTurnHand();
   }
-  room.round++;s.position=0;s.phase='planning';s.events=[];
+  room.round++;s.position=0;s.phase='planning';s.events=['Mỗi người nhận 4 lá mới: ATK, DEF, SKILL và LOCK.'];
 }
 function resolveAttackTarget(room, action){
   const attacker=room.state.players[action.ownerId];
@@ -375,9 +365,6 @@ function applySimultaneousAttackGroup(room,group,pos,order){
 function resolveRound(room){
   const s=room.state;
   s.visuals=[];
-  // Each character may resolve at most two ATK cards per round.
-  // Count main and teammate-contributed cards in slot order; any later ATK is discarded.
-  const attackCount={};
   for(let pos=0;pos<3;pos++){
     for(const p of room.players){
       const ps=s.players[p.id];
