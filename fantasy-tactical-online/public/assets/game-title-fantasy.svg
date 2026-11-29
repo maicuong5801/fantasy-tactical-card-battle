@@ -6,21 +6,43 @@
  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f4fbff"/><stop offset=".45" stop-color="#8ea8b6"/><stop offset="1" stop-color="#344b5b"/></linearGradient>
  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<!-- Fine ornamental frame -->
-<path d="M105 72 Q600 4 1095 72 M120 292 Q600 350 1080 292" fill="none" stroke="#a87d43" stroke-width="2" opacity=".72"/>
-<path d="M105 72 l-28 -18 12 31 -30 8 37 8 M1095 72 l28 -18 -12 31 30 8 -37 8" fill="none" stroke="#d8b36c" stroke-width="3"/>
-<!-- Decorative sword on the right side -->
-<g transform="translate(1000 82) rotate(29)">
- <path d="M0 0 L18 0 L30 184 L9 205 L-12 184Z" fill="url(#steel)" stroke="#263a49" stroke-width="5"/>
- <path d="M9 9 L9 184" stroke="#fff" stroke-width="3" opacity=".8"/>
- <path d="M-35 170 Q9 151 53 170 L48 185 Q9 174 -30 188Z" fill="#c99d59" stroke="#54371f" stroke-width="5"/>
- <path d="M8 185 L10 236" stroke="#d8b36c" stroke-width="12" stroke-linecap="round"/>
- <path d="M-3 235 L22 235 L9 259Z" fill="#b77c3e" stroke="#54371f" stroke-width="4"/>
+<!-- Oversized sword blade redesigned as a fantasy nameplate -->
+<g>
+ <path d="M66 180 L174 48 Q570 24 966 48 L1038 180 L966 312 Q570 336 174 312Z"
+       fill="url(#steel)" stroke="#263a49" stroke-width="10" stroke-linejoin="round"/>
+ <path d="M83 180 L185 62 Q570 43 954 62 L1018 180 L954 298 Q570 317 185 298Z"
+       fill="none" stroke="#d8b36c" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M112 180 L202 78 Q570 60 934 78 L989 180 L934 282 Q570 300 202 282Z"
+       fill="none" stroke="#f4fbff" stroke-width="3" opacity=".58" stroke-linejoin="round"/>
+ <!-- Blade facets -->
+ <path d="M66 180 L174 48 L205 78 L112 180 L205 282 L174 312Z"
+       fill="#d8b36c" opacity=".34"/>
+ <path d="M966 48 L1038 180 L966 312 L934 282 L989 180 L934 78Z"
+       fill="#263a49" opacity=".35"/>
+ <!-- Sword guard, grip and pommel -->
+ <path d="M1021 112 Q1050 142 1050 180 Q1050 218 1021 248 L1049 260 Q1090 225 1090 180 Q1090 135 1049 100Z"
+       fill="#c99d59" stroke="#54371f" stroke-width="7" stroke-linejoin="round"/>
+ <path d="M1067 164 L1150 164 L1150 196 L1067 196Z"
+       fill="url(#steel)" stroke="#263a49" stroke-width="6"/>
+ <path d="M1080 165 L1096 195 M1102 165 L1118 195 M1124 165 L1140 195"
+       stroke="#d8b36c" stroke-width="5"/>
+ <path d="M1148 151 L1180 180 L1148 209Z"
+       fill="#b77c3e" stroke="#54371f" stroke-width="6" stroke-linejoin="round"/>
 </g>
-<!-- Main lettering -->
-<g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900" fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
- <text x="600" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
- <text x="600" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+<!-- Raised, engraved fantasy title on the broad blade -->
+<g text-anchor="middle" font-family="'Cinzel Decorative','Cinzel',Georgia,serif" font-weight="900">
+ <g fill="#263a49" stroke="#263a49" stroke-width="5" opacity=".9">
+  <text x="555" y="172" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
+  <text x="555" y="273" font-size="86" letter-spacing="6">BẠN ƠI</text>
+ </g>
+ <g fill="url(#gold)" stroke="#39271e" stroke-width="2.6" paint-order="stroke fill">
+  <text x="550" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
+  <text x="550" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+ </g>
+ <g fill="none" stroke="#fff2c9" stroke-width="1.8" opacity=".88">
+  <text x="550" y="166" font-size="92" letter-spacing="5">CHAN NHAU KHÔNG</text>
+  <text x="550" y="267" font-size="86" letter-spacing="6">BẠN ƠI</text>
+ </g>
 </g>
 <!-- Letter highlights and small rune ornaments -->
 <g fill="none" stroke="#f7e1a6" stroke-width="3" opacity=".9">
