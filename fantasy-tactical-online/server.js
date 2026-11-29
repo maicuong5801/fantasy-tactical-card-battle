@@ -45,6 +45,46 @@ app.post('/api/account/username', async (req, res) => {
     res.status(500).json({ error: error.message || 'Không thể đổi tên đăng nhập lúc này.' });
   }
 });
+
+app.post('/api/account/test-gear', async (req, res) => {
+  try {
+    const base = process.env.SUPABASE_URL || 'https://lgeqwdiclodtmqjozire.supabase.co';
+    const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!serviceKey) return res.status(503).json({ error: 'Máy chủ chưa cấu hình quyền cấp trang bị thử nghiệm.' });
+    const token = String(req.headers.authorization || '').replace(/^Bearer\\s+/i, '');
+    if (!token) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
+    const verified = await fetch(base + '/auth/v1/user', { headers: { apikey: serviceKey, Authorization: 'Bearer ' + token } });
+    const user = await verified.json();
+    if (!verified.ok || !user.id) return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn.' });
+    const username = String(user.user_metadata?.username || user.email || '').split('@')[0].toUpperCase();
+    if (username !== 'PLAYER-5UFDHF') return res.status(403).json({ error: 'Gói trang bị này chỉ dành cho PLAYER-5UFDHF.' });
+    const headers = { apikey: serviceKey, Authorization: 'Bearer ' + serviceKey, 'Content-Type': 'application/json' };
+    const query = await fetch(base + '/rest/v1/game_accounts?select=user_id,username,game_state&user_id=eq.' + encodeURIComponent(user.id) + '&limit=1', { headers });
+    if (!query.ok) throw new Error('Không đọc được dữ liệu tài khoản: ' + await query.text());
+    const rows = await query.json();
+    if (!rows.length || rows[0].username !== 'PLAYER-5UFDHF') return res.status(404).json({ error: 'Không tìm thấy dữ liệu game của PLAYER-5UFDHF.' });
+    const state = rows[0].game_state || {};
+    if (state.testHelmetPackV1) return res.status(409).json({ error: 'Tài khoản này đã nhận bộ mũ thử nghiệm.' });
+    const now = Date.now();
+    const helmets = [
+      { id: 'TEST-GRAY-' + now, type: 'helmet', tier: 'gray', tierName: 'Xám', price: 20, mainValue: 2, mainStat: 'HP', lines: [], name: 'Mũ thử nghiệm · Xám', testItem: true },
+      { id: 'TEST-BLUE-' + now, type: 'helmet', tier: 'blue', tierName: 'Xanh', price: 50, mainValue: 3, mainStat: 'HP', lines: [], name: 'Mũ thử nghiệm · Xanh', testItem: true },
+      { id: 'TEST-GOLD-' + now, type: 'helmet', tier: 'gold', tierName: 'Vàng', price: 80, mainValue: 4, mainStat: 'HP', lines: [], name: 'Mũ thử nghiệm · Vàng', testItem: true }
+    ];
+    state.inventory = [...(Array.isArray(state.inventory) ? state.inventory : []), ...helmets];
+    state.testHelmetPackV1 = true;
+    const update = await fetch(base + '/rest/v1/game_accounts?user_id=eq.' + encodeURIComponent(user.id), {
+      method: 'PATCH', headers: { ...headers, Prefer: 'return=minimal' },
+      body: JSON.stringify({ game_state: state, updated_at: new Date().toISOString() })
+    });
+    if (!update.ok) throw new Error('Không lưu được trang bị: ' + await update.text());
+    res.json({ ok: true, items: helmets, game_state: state });
+  } catch (error) {
+    console.error('Test gear grant failed:', error);
+    res.status(500).json({ error: error.message || 'Không thể cấp trang bị thử nghiệm.' });
+  }
+});
+
 app.get('/health', (_req, res) => res.json({ ok: true, name: 'Fantasy Tactical Card Battle', version: '0.2.0' }));
 const rooms = new Map();
 const socketRoom = new Map();
