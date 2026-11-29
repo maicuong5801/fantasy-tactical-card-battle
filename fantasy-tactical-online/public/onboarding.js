@@ -438,7 +438,7 @@
     finally{$('accountChangePasswordBtn').disabled=false;}
   };
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
-  $('shopContinueBtn').onclick=()=>{if(shopContext==='hub'){finishOnboarding();return;}account.refundUsed?enterMain():startAI();};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
+  $('shopContinueBtn').onclick=async()=>{if(shopContext==='hub'){finishOnboarding();return;}if(account.refundUsed){enterMain();return;}if(window.FTCB_START_PRACTICE&&await window.FTCB_START_PRACTICE()){account.tutorialDone=true;persist();}};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
   $('combatOpenBtn').onclick=openCombatScreen;$('combatBackBtn').onclick=finishOnboarding;
   $('showCreateFormBtn').onclick=()=>{$('createRoomForm').classList.remove('hidden');$('joinRoomForm').classList.add('hidden');};
   $('showJoinFormBtn').onclick=()=>{$('joinRoomForm').classList.remove('hidden');$('createRoomForm').classList.add('hidden');};
