@@ -1401,3 +1401,127 @@ main{position:relative}
 @media(prefers-reduced-motion:reduce){
   .hub-tile,.hub-tile:hover,.hub-tile.active{transition:none;transform:none}
 }
+
+
+/* === AETHERBOUND: unified fantasy panels and engraved arena === */
+:root{
+ --fantasy-gold:#e8ca83;
+ --fantasy-gold-light:#fff0c4;
+ --fantasy-violet:#a38cde;
+ --fantasy-blue:#82c7e1;
+ --fantasy-deep:#0b1022;
+ --fantasy-panel:#171d39;
+}
+.hub-hero h1.hub-wordmark{margin:12px auto 14px;width:min(900px,100%);line-height:0}
+.hub-logo-art{display:block;width:100%;height:auto;max-height:245px;object-fit:contain;filter:drop-shadow(0 12px 20px #030611aa)}
+.brand strong{font-family:'Cinzel Decorative','Cinzel',Georgia,serif;font-size:15px;letter-spacing:.1em;color:#f6e6c2;text-shadow:0 2px 3px #000,0 0 16px #c5a2f044}
+.brand small{letter-spacing:.2em}
+.topbar{background:linear-gradient(90deg,#080e20,#171b38 48%,#080e20)}
+/* All functional panels share the same carved-metal frame language. */
+.panel,.onboarding-card,.shop-panel,.ai-shell,.character-shell,.rules-dialog,.sound-settings-dialog,.main-menu-panel,.race-catalog{
+ position:relative;
+ border:1px solid #9c8055;
+ border-radius:8px;
+ background:
+  linear-gradient(145deg,#242a4b 0%,#171e3b 48%,#11182f 100%);
+ box-shadow:inset 0 0 0 3px #0a1227,inset 0 0 0 4px #b69a6544,
+  inset 0 20px 34px #ffffff08,0 18px 48px #02061188;
+}
+.panel::before,.onboarding-card::before,.shop-panel::before,.ai-shell::before,.character-shell::before,.rules-dialog::before,.sound-settings-dialog::before,.main-menu-panel::before,.race-catalog::before{
+ content:"";position:absolute;inset:8px;border:1px solid #c4a66b55;border-radius:4px;pointer-events:none;z-index:0;
+}
+.panel::after,.onboarding-card::after,.shop-panel::after,.ai-shell::after,.character-shell::after,.rules-dialog::after,.sound-settings-dialog::after,.main-menu-panel::after,.race-catalog::after{
+ content:"";position:absolute;left:22%;right:22%;top:0;height:1px;
+ background:linear-gradient(90deg,transparent,#ffe6a6,transparent);box-shadow:0 0 12px #e8ca8377;pointer-events:none;
+}
+.panel>* ,.onboarding-card>* ,.shop-panel>* ,.ai-shell>* ,.character-shell>* ,.rules-dialog>* ,.sound-settings-dialog>* ,.main-menu-panel>* ,.race-catalog>*{position:relative;z-index:1}
+.panel h2,.panel h3,.onboarding-card h1,.shop-panel h2,.shop-panel h3,.character-shell h1,.character-shell h2,.rules-dialog h2,.sound-settings-dialog h2{
+ color:#f1dfb6;text-shadow:0 2px 4px #050916;
+}
+.panel-kicker,.eyebrow{color:#c4a8ed}
+.panel input,.combat-form input,.login-panel input,.credential-panel,.shop-wallet,.shop-item,.shop-equip-slot,.character-stat-grid>div,.character-gear-card,.race-catalog-card,.equipment-card,.equipment-progress,.tier-grid button{
+ background:linear-gradient(145deg,#111a35,#1a2140);
+ border-color:#59648c;
+ color:#e9e4d8;
+}
+.panel input:focus,.combat-form input:focus{border-color:#e8ca83;box-shadow:0 0 0 3px #e8ca8322}
+.panel .divider,.character-stats-block,.rules-section,.equipment-draft-footer{border-color:#ffffff22}
+.ghost{border-color:#716c91;color:#c7cce0;background:#151d38}
+.ghost:hover{border-color:#e8ca83;color:#ffe7ac}
+.onboarding-card{padding:34px}
+.credential-panel,.login-panel,.race-skill-box,.gold-display,.onboarding-notice{
+ background:linear-gradient(145deg,#101831,#1b2140);
+ border:1px solid #6a628d;
+}
+.race-skill-box{border-left:3px solid #d7b66f}
+.race-wheel{border-color:#d7b66f;background:repeating-conic-gradient(#564b7c 0 30deg,#20294b 30deg 60deg);box-shadow:0 0 0 7px #0b1227,0 0 34px #9b83df66}
+.shop-heading h1,.ai-shell h1,.view-heading h1,.game-head h1{font-family:'Cinzel','Georgia',serif;color:#f2e2bd;text-shadow:0 3px 0 #11172d,0 0 22px #a38cde33}
+.shop-panel{padding:22px}
+.shop-wallet{border-color:#c2a36a;box-shadow:inset 0 0 0 2px #0a1227,0 0 16px #e8ca8318}
+.tier-grid button{border-radius:5px;box-shadow:inset 0 0 0 2px #0a1227}
+.tier-grid button:hover:not(:disabled){border-color:#f2d796;box-shadow:0 0 16px #e8ca8333}
+.character-profile-panel,.character-chest-panel{
+ background:linear-gradient(145deg,#202849,#131b35);
+ border:1px solid #a28a5c;
+ box-shadow:inset 0 0 0 2px #0b1226,inset 0 0 0 3px #b99b5a33;
+}
+.character-profile-art{background:radial-gradient(circle,#5a4c7b 0%,#1a2342 68%,#0e152c 100%);border-color:#c2a46b;box-shadow:inset 0 0 0 5px #111a33,0 0 22px #9b83df2a}
+.character-skill-block{background:#111a34;border-left-color:#b99a62}
+.character-stat-grid>div{border-color:#59648c}
+.character-stat-grid small,.character-gear-info small{color:#d9bd7b}
+.character-gear-card{border-color:#5c678e}
+.character-gear-card.selected{border-color:#f1d48e;box-shadow:0 0 0 2px #f1d48e44,0 0 16px #b69bdb33}
+.rules-dialog-head,.sound-settings-head{background:linear-gradient(100deg,#39335b,#1a2445);border-bottom-color:#b99b5a44}
+.rules-dialog-head h2,.sound-settings-head h2{font-family:'Cinzel',Georgia,serif}
+.rules-dialog-foot{border-top:1px solid #b99b5a44;background:#111a34}
+.rules-close{background:#141d38;border-color:#80709c;color:#f3dfb0}
+.rules-section h3{color:#e6ca89}
+.main-menu-panel{background:radial-gradient(ellipse at 50% 0%,#51427455,transparent 48%),linear-gradient(155deg,#202746,#11182d 75%)}
+.race-catalog{border-top:1px solid #b99b5a66}
+.race-catalog-art,.equipment-catalog-art{background:radial-gradient(circle,#514778,#17233b 72%);border-color:#b99b5a}
+.race-catalog-name{color:#f1dfb6}
+/* The battle board becomes an enchanted royal-stone arena, framed symmetrically. */
+.team-board{
+ border:10px solid #4d3c5e;
+ border-radius:10px;
+ background-color:#17223c;
+ background-image:
+  radial-gradient(ellipse at 50% 50%,#8c75c733 0 17%,transparent 17.5% 100%),
+  radial-gradient(ellipse at 50% 50%,transparent 0 29%,#d5b56a44 29.3% 29.8%,transparent 30.2% 100%),
+  repeating-linear-gradient(0deg,transparent 0 46px,#a9a1cf0d 47px 49px),
+  repeating-linear-gradient(90deg,#263353 0 53px,#151e39 54px 58px,#202b4b 59px 111px,#141d36 112px 116px);
+ box-shadow:inset 0 0 0 3px #10162b,inset 0 0 0 6px #c4a66b,inset 0 0 55px #050916e8,0 12px 30px #000b;
+}
+.team-board:before{
+ content:"";position:absolute;z-index:0;left:50%;top:50%;
+ width:clamp(130px,24%,220px);height:clamp(130px,24%,220px);
+ transform:translate(-50%,-50%) rotate(45deg);
+ border:2px solid #e2c27b88;border-radius:26%;
+ background:
+  radial-gradient(circle,transparent 0 36%,#bba0e033 37% 38%,transparent 39%),
+  radial-gradient(circle,#a68bd522 0 4%,transparent 5% 100%);
+ box-shadow:0 0 0 8px #a38cde13,0 0 0 12px #d7b66f22,0 0 30px #9b83df33;
+ pointer-events:none;
+}
+.team-board:after{
+ content:"✦  AETHERBOUND  ✦";
+ position:absolute;z-index:0;left:50%;bottom:8px;top:auto;transform:translateX(-50%);
+ width:max-content;max-width:80%;height:18px;padding:0 16px;
+ display:grid;place-items:center;
+ border:1px solid #c4a66b88;border-radius:3px;
+ background:linear-gradient(90deg,#11182eea,#252345f2,#11182eea);
+ color:#f1d99e;font:700 8px 'Cinzel',Georgia,serif;letter-spacing:.2em;
+ text-shadow:0 0 8px #e8ca8377;pointer-events:none;
+}
+.team-label{
+ display:table;padding:5px 14px;
+ border:1px solid #b99b5a88;border-radius:3px;
+ background:linear-gradient(90deg,#11182ee8,#282346ee,#11182ee8);
+ color:#f0dfb6;text-shadow:0 2px 3px #000;
+}
+.fighter{border-color:#68739a;background:linear-gradient(150deg,#293456,#171f3b);box-shadow:inset 0 0 0 1px #0c142b,0 4px 12px #0004}
+.fighter.self{border-color:#e7c77e;box-shadow:inset 0 0 0 1px #e7c77e55,0 0 18px #d5b47722}
+.action-card,.plan-slot{background:linear-gradient(145deg,#1d2949,#111a34);border-color:#65719a}
+.action-card.selected,.plan-slot.filled{background:linear-gradient(145deg,#51452e,#292545);border-color:#f0d18a}
+@media(max-width:760px){.hub-logo-art{max-height:180px}}
+@media(max-width:520px){.hub-logo-art{max-height:120px}.brand strong{font-size:10px;letter-spacing:.04em}}
