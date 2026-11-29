@@ -2,7 +2,7 @@ const socket = io();
 const $ = id => document.getElementById(id);
 const RACE = {human:['Nhân tộc','♙','Ý chí sinh tồn','HP hiện tại ≤ 50% HP tối đa: hồi 1 HP.'],elf:['Tinh linh','🏹','Linh tiễn','Đòn ATK tiếp theo trong vòng bỏ qua DEF.'],dwarf:['Người lùn','🛡','Thạch phản','Sau khi kích hoạt, lần đầu nhận sát thương ATK trong vòng phản 1 sát thương.'],orc:['Orc','⚔','Cuồng nộ','Đòn ATK tiếp theo trong vòng +1 sát thương.'],demon:['Ma tộc','☠','Ma ấn','Chọn một đối thủ: mọi ATK của mục tiêu trong vòng -1 sát thương, tối thiểu 0.'],dragon:['Long tộc','🐉','Long uy','Chọn một đối thủ: SPD của mục tiêu giảm 1 trong vòng hiện tại.']};
 const CARD = {HEAL:['HEAL','Bình hồi máu','heal','Hồi 2 HP cho bản thân.'],ATK:['ATK','Tấn công','atk','Gây sát thương theo chỉ số ATK.'],DEF:['DEF','Phòng thủ','def','Giảm 50% sát thương ATK ở đúng vị trí này, làm tròn xuống.'],SKILL:['SKILL','Kỹ năng','skill','Kích hoạt kỹ năng chủng tộc; tối đa một lần mỗi vòng.'],LOCK:['LOCK','Khóa kỹ năng','lock','Khóa kỹ năng của một đối thủ trong vòng; mỗi người chỉ được khóa một mục tiêu mỗi vòng.']};
-let currentMode='1v1', roomCode=null, playerId=null, state=null, privateData=null, selected=[], targets={}, fallbacks={}, supportDraft=null, toastTimer;
+let currentMode='1v1', roomCode=null, playerId=null, state=null, privateData=null, selected=[], selectedHeals=[], targets={}, fallbacks={}, supportDraft=null, toastTimer;
 let equipmentDraftSelection=[],equipmentDiscardSelection=[],gearArrangement={},selectedEquipCard=null,lastEquipmentPhase=null;
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600)}
 function rpc(event,payload={}){return new Promise((resolve,reject)=>socket.emit(event,payload,result=>result?.ok?resolve(result):reject(new Error(result?.error||'Có lỗi xảy ra.'))))}
@@ -12,7 +12,7 @@ let visualRound=0,visualIndex=0,visualQueue=Promise.resolve();
 let lastSeenRound=null;
 socket.on('state',data=>{
  const incoming=data.public;
- if(incoming&&lastSeenRound!==null&&incoming.round!==lastSeenRound){selected=[];targets={};fallbacks={};supportDraft=null;}
+ if(incoming&&lastSeenRound!==null&&incoming.round!==lastSeenRound){selected=[];selectedHeals=[];targets={};fallbacks={};supportDraft=null;}
  if(incoming&&incoming.phase!==lastEquipmentPhase){equipmentDraftSelection=[];equipmentDiscardSelection=[];gearArrangement={};selectedEquipCard=null;lastEquipmentPhase=incoming.phase;}
  if(incoming)lastSeenRound=incoming.round;
  state=incoming;privateData=data.private;render();queueBattleVisuals(state);
@@ -32,7 +32,7 @@ $('leaveLobbyBtn').onclick=()=>{location.reload()};$('leaveGameBtn').onclick=()=
 $('backHomeBtn').onclick=()=>location.reload();
 $('replayBtn').onclick=async()=>{if(state?.hostSocketId!==socket.id)return toast('Chỉ chủ phòng có thể khởi tạo chơi lại.');if(!confirm('Chơi lại với đúng những người đang ở trong phòng này? Mọi người sẽ trở về phòng chờ và cần sẵn sàng lại.'))return;try{await rpc('game:replay');toast('Đã mở lại phòng. Hãy sẵn sàng để bắt đầu trận mới.')}catch(e){toast(e.message)}};
 $('surrenderBtn').onclick=async()=>{const me=state?.players.find(p=>p.id===playerId);if(me?.surrendered)return toast('Bạn đã bỏ phiếu đầu hàng.');if(!confirm('Xác nhận bỏ phiếu đầu hàng? Tất cả đồng đội còn sống phải cùng đầu hàng để kết thúc trận.'))return;try{await rpc('game:surrender');toast('Đã ghi nhận phiếu đầu hàng.')}catch(e){toast(e.message)}};
-$('nextRoundBtn').onclick=async()=>{try{selected=[];targets={};fallbacks={};supportDraft=null;await rpc('game:next')}catch(e){toast(e.message)}};
+$('nextRoundBtn').onclick=async()=>{try{selected=[];selectedHeals=[];targets={};fallbacks={};supportDraft=null;await rpc('game:next')}catch(e){toast(e.message)}};
 function queueBattleVisuals(nextState){
  if(!nextState||!Array.isArray(nextState.visuals))return;
  if(visualRound!==nextState.round){visualRound=nextState.round;visualIndex=0;}
@@ -93,7 +93,25 @@ function renderGame(){
  if(state.phase==='finished'){const winner=state.winner;$('winnerTitle').textContent=winner===null?'Kết quả chưa phân định':`ĐỘI ${winner===0?'A':'B'} CHIẾN THẮNG`;$('winnerText').textContent=winner===null?'Hai đội bị loại đồng thời. Kết quả trận này là hòa.':'Trận đấu đã kết thúc.';$('replayBtn').classList.toggle('hidden',state.hostSocketId!==socket.id||!!state.practice);$('replayWaitText').classList.toggle('hidden',state.hostSocketId===socket.id||!!state.practice);}
  if(privateData?.peek){const msg=`Long nhãn: đối thủ ${state.players.find(p=>p.id===privateData.peek.target)?.name||''} có lá chưa lật là ${privateData.peek.card}.`;if(!$('eventLog').innerText.includes(msg))$('eventLog').insertAdjacentHTML('afterbegin',`<div class="event latest">${esc(msg)}</div>`);}
 }
-function renderHealItems(me){const root=$('healItems');if(!root)return;const remaining=privateData?.healsRemaining??me?.healsRemaining??2;const canUse=state.phase==='planning'&&!me?.submitted&&me?.alive&&remaining>0&&(me.character?.hp||0)<(me.character?.maxHp||0);root.innerHTML='<div class="heal-rail-title">VẬT PHẨM</div>'+[0,1].map(i=>{const available=i<remaining;const picked=selected.some(x=>x.id==='HEAL-'+(i+1));return '<button type="button" class="heal-item '+(available?'':'used')+' '+(picked?'selected':'')+'" data-heal="'+(i+1)+'" '+(canUse&&available?'':'disabled')+'><span class="heal-bottle">⚗</span><b>BÌNH HỒI</b><small>+2 HP</small><em>'+(available?'CÒN DÙNG':'ĐÃ DÙNG')+'</em></button>'}).join('')+'<p class="heal-rail-note">Mỗi bình chiếm 1 ô bài. Tối đa 2 bình/trận.</p>';root.querySelectorAll('[data-heal]').forEach(btn=>btn.onclick=()=>{const id='HEAL-'+btn.dataset.heal;const index=selected.findIndex(x=>x.id===id);if(index>=0)selected.splice(index,1);else if(selected.length<3&&canUse)selected.push({id,type:'HEAL'});renderHand();});}
+function renderHealItems(me){
+ const root=$('healItems');if(!root)return;
+ const remaining=privateData?.healsRemaining??me?.healsRemaining??2;
+ const canUse=state.phase==='planning'&&!me?.submitted&&me?.alive&&remaining>0&&(me.character?.hp||0)<(me.character?.maxHp||0);
+ root.innerHTML='<div class="heal-rail-title">VẬT PHẨM</div>'+[0,1].map(i=>{
+  const id='HEAL-'+(i+1),available=i<remaining,picked=selectedHeals.find(x=>x.id===id);
+  const position=picked?'<select data-heal-position="'+id+'" aria-label="Vị trí dùng bình hồi máu"><option value="0" '+(picked.position===0?'selected':'')+'>Vị trí 1</option><option value="1" '+(picked.position===1?'selected':'')+'>Vị trí 2</option><option value="2" '+(picked.position===2?'selected':'')+'>Vị trí 3</option></select>':'';
+  return '<div class="heal-item-wrap"><button type="button" class="heal-item '+(available?'':'used')+' '+(picked?'selected':'')+'" data-heal="'+(i+1)+'" '+(canUse&&available?'':'disabled')+'><span class="heal-bottle">⚗</span><b>BÌNH HỒI</b><small>+2 HP</small><em>'+(available?'CÒN DÙNG':'ĐÃ DÙNG')+'</em></button>'+position+'</div>';
+ }).join('')+'<p class="heal-rail-note">Bình hồi máu là vật phẩm riêng, không chiếm 1 trong 4 lá bài. Tối đa 2 bình/trận.</p>';
+ root.querySelectorAll('[data-heal]').forEach(btn=>btn.onclick=()=>{
+  const id='HEAL-'+btn.dataset.heal,index=selectedHeals.findIndex(x=>x.id===id);
+  if(index>=0)selectedHeals.splice(index,1);
+  else if(selectedHeals.length<remaining&&canUse)selectedHeals.push({id,position:0});
+  renderHand();
+ });
+ root.querySelectorAll('[data-heal-position]').forEach(el=>el.onchange=()=>{
+  const item=selectedHeals.find(x=>x.id===el.dataset.healPosition);if(item)item.position=Number(el.value);
+ });
+}
 function equipmentLabel(item){const names={helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'};return {name:names[item.type]||item.type,icon:pixelArt(item.type,'equipment-illustration'),stat:item.type==='weapon'?'+ATK':item.type==='boots'?'+SPD':'+HP'};}
 function equipmentCard(item,selected=false,draggable=false){const meta=equipmentLabel(item),race=RACE[item.race]?.[0]||item.race;return `<button type="button" class="equipment-card ${selected?'selected':''}" data-equip-card="${item.id}" ${draggable?'draggable="true"':''}><span class="equipment-icon">${meta.icon}</span><b>${meta.name}</b><span>${race}</span><small>${meta.stat} ${item.tier}</small></button>`;}
 function renderEquipmentPanel(me){
@@ -281,7 +299,7 @@ function renderSupportTarget(){
  $('supportTarget').onchange=e=>{supportDraft.target=e.target.value;if(supportDraft.fallbackTarget===supportDraft.target)supportDraft.fallbackTarget='';renderSupportTarget();$('submitPlanBtn').disabled=selected.length!==3||!validateTargets()||!validateSupport();};
  if($('supportFallback'))$('supportFallback').onchange=e=>{supportDraft.fallbackTarget=e.target.value;$('submitPlanBtn').disabled=selected.length!==3||!validateTargets()||!validateSupport();};
 }
-$('submitPlanBtn').onclick=async()=>{try{const extras=supportDraft?[{from:playerId,to:supportDraft.to,cardId:supportDraft.cardId,position:supportDraft.position,target:supportDraft.target,fallbackTarget:supportDraft.fallbackTarget}]:[];await rpc('game:submit',{cards:selected.map(c=>c.id),targets:Object.fromEntries(selected.map((c,i)=>[i,targets[c.id]])),fallbackTargets:Object.fromEntries(selected.map((c,i)=>[i,fallbacks[c.id]])),extras});$('planStatus').textContent='Đã úp bài.';toast('Đã úp bài.')}catch(e){toast(e.message)}};
+$('submitPlanBtn').onclick=async()=>{try{const extras=supportDraft?[{from:playerId,to:supportDraft.to,cardId:supportDraft.cardId,position:supportDraft.position,target:supportDraft.target,fallbackTarget:supportDraft.fallbackTarget}]:[];await rpc('game:submit',{cards:selected.map(c=>c.id),targets:Object.fromEntries(selected.map((c,i)=>[i,targets[c.id]])),fallbackTargets:Object.fromEntries(selected.map((c,i)=>[i,fallbacks[c.id]])),extras,heals:selectedHeals});$('planStatus').textContent='Đã úp bài.';toast('Đã úp bài.')}catch(e){toast(e.message)}};
 
 /* In-game quick rules */
 function setRulesOpen(open){
