@@ -181,7 +181,7 @@ io.on('connection', socket => {
       const activeRoom=rooms.get(activeCode);
       if(activeRoom?.practice&&activeRoom.status==='playing'){
         const activePlayer=activeRoom.players.find(p=>p.socketId===socket.id);
-        if(activePlayer){socket.join(activeCode);emitRoom(activeCode);return {code:activeCode,playerId:activePlayer.id};}
+        if(activePlayer){socket.join(activeCode);emitRoom(activeCode);return {code:activeCode,playerId:activePlayer.id,public:publicState(activeRoom),private:privateState(activeRoom,activePlayer.id)};}
       }
       if(activeRoom&&!activeRoom.practice)throw new Error('Bạn đang ở trong một phòng khác.');
       if(activeRoom?.practice)rooms.delete(activeCode);
@@ -198,9 +198,9 @@ io.on('connection', socket => {
     rooms.set(room.code,room);
     socketRoom.set(socket.id,room.code);
     socket.join(room.code);
-    autoPracticeProgress(room);
+    try{autoPracticeProgress(room);}catch(error){console.error('[Practice] Dummy auto-play failed:',error);}
     emitRoom(room.code);
-    return {code:room.code,playerId:room.players[0].id};
+    return {code:room.code,playerId:room.players[0].id,public:publicState(room),private:privateState(room,room.players[0].id)};
   });
   reply(socket, 'room:create', ({ name, mode, warriorName, loadout }) => {
     const room = createRoom(socket.id, name, mode, warriorName, loadout);
