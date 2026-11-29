@@ -144,7 +144,7 @@
   }
   function enterAccount(){
     grantTestHelmetsAutomatically();
-    grantTestGoldAutomatically();
+
     account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;if(account.warrior){account.warrior.name=String(account.warrior.name||'Chiến binh').slice(0,20);window.FTCB_WARRIOR_NAME=account.warrior.name;}persist();
     $('accountError').textContent='';
     if(!account.warrior){show('rouletteScreen');return;}
@@ -239,48 +239,9 @@
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
-  let testGoldGrantInFlight=false;
-  async function grantTestGoldAutomatically(){
-    const status=$('shopGoldStatus');
-    const username=String(account?.username||'').trim().toUpperCase();
-    if(!['PLAYER-5UFDHF','TEST001'].includes(username)&&!account?.testGoldEligibleV1){
-      if(status)status.textContent='Không áp dụng gói thử nghiệm: tài khoản hiện tại là '+(username||'chưa xác định')+'.';
-      return;
-    }
-    if(testGoldGrantInFlight)return;
-    if(!cloud){
-      if(status)status.textContent='Chưa kết nối Supabase ở trình duyệt; chưa thể nhận vàng.';
-      return;
-    }
-    testGoldGrantInFlight=true;
-    if(status)status.textContent='Đang xác minh tài khoản và cấp vàng...';
-    try{
-      // Let any earlier client save finish before the server performs its authoritative update.
-      await saveQueue.catch(()=>{});
-      const sessionResult=await cloud.auth.getSession();
-      if(sessionResult.error)throw sessionResult.error;
-      const token=sessionResult.data.session?.access_token;
-      if(!token)throw new Error('Không tìm thấy phiên đăng nhập hợp lệ. Hãy đăng xuất rồi đăng nhập lại.');
-      const response=await fetch('/api/account/test-gold',{method:'POST',headers:{Authorization:'Bearer '+token}});
-      const result=await response.json().catch(()=>({}));
-      if(!response.ok)throw new Error(result.error||('Máy chủ trả về HTTP '+response.status+'.'));
-      if(!result.game_state||!Number.isFinite(Number(result.game_state.gold)))throw new Error('Máy chủ phản hồi nhưng không trả về số dư vàng hợp lệ.');
-      account={...result.game_state,username:account.username};
-      save();
-      if($('shopGold'))$('shopGold').textContent=money(account.gold);
-      if(status)status.textContent=result.alreadyGranted
-        ?'Gói 1.000 vàng đã được ghi nhận trước đó. Số dư hiện tại: '+money(account.gold)+'.'
-        :'Đã cộng 1.000 vàng thành công. Số dư hiện tại: '+money(account.gold)+'.';
-      if($('shopInventory'))renderShop();
-      console.info('[TestGold] server confirmed', {added:result.added, gold:account.gold, alreadyGranted:result.alreadyGranted});
-    }catch(error){
-      console.error('Automatic test gold grant failed:',error);
-      if(status)status.textContent='CHƯA NHẬN ĐƯỢC VÀNG: '+(error.message||'Lỗi không xác định');
-    }finally{testGoldGrantInFlight=false;}
-  }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
   function openHubShop(){
-    grantTestGoldAutomatically();
+
     shopContext='hub';
     $('homeView')?.classList.add('hidden');
     $('mainMenuPanel')?.classList.add('hidden');
