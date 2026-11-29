@@ -1001,3 +1001,7 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .pokemon-battlefield .dummy-fighter .fighter-hp-panel{border-color:#9e865c;background:linear-gradient(135deg,#493b29f2,#211b15f5)}
 .pokemon-battlefield .dummy-fighter .fighter-hp-track span{background:linear-gradient(90deg,#b5a16b,#e0c987)}
 @media(max-width:520px){.pokemon-battlefield .fighter.character-card .fighter-hp-panel{width:94%;margin-top:5px;padding:4px 5px}.pokemon-battlefield .fighter-hp-label{font-size:8px}.pokemon-battlefield .fighter-hp-track{height:6px}}
+
+
+/* Battle-only: remove rarity glow from equipped gear overlays; keep rarity styling elsewhere. */
+.fighter.character-card .gear-overlay-item{filter:none!important}
