@@ -129,6 +129,38 @@ app.get('/health', (_req, res) => res.json({ ok: true, name: 'Fantasy Tactical C
 const rooms = new Map();
 const socketRoom = new Map();
 
+function autoPracticeProgress(room) {
+  const dummy=room.players.find(p=>p.isDummy);
+  if(!dummy||!room.state)return;
+  let guard=0;
+  while(room.state.phase?.startsWith('equipment-')&&guard++<8){
+    const ps=room.state.players[dummy.id];
+    if(room.state.phase==='equipment-exchange'&&!ps.equipmentExchangeDone){
+      exchangeEquipment(room,dummy.socketId,(ps.equipmentHand||[]).slice(0,2).map(x=>x.id));
+    }else if(room.state.phase==='equipment-choose'&&!ps.equipmentChooseDone){
+      const hand=[...(ps.equipmentHand||[])].sort(()=>Math.random()-.5);
+      chooseEquipment(room,dummy.socketId,hand.slice(0,3).map(x=>x.id));
+    }else if(room.state.phase==='equipment-pick'&&!ps.equipmentPickDone){
+      const opponent=room.players.find(p=>p.team!==dummy.team);
+      const options=room.state.players[opponent.id].equipmentRemaining||[];
+      if(!options.length)break;
+      pickOpponentEquipment(room,dummy.socketId,options[Math.floor(Math.random()*options.length)].id);
+    }else if(room.state.phase==='equipment-arrange'&&!ps.equipmentArrangeDone){
+      const items=ps.equipmentToArrange||[];
+      const hand=items.find(x=>x.type==='weapon')||items[items.length-1];
+      const rest=items.filter(x=>x!==hand);
+      const arrangement={head:rest[0]?.id,body:rest[1]?.id,legs:rest[2]?.id,hand:hand?.id};
+      arrangeEquipment(room,dummy.socketId,arrangement);
+    }else break;
+  }
+  if(room.state.phase==='planning'){
+    const ps=room.state.players[dummy.id];
+    if(ps?.alive&&!ps.submitted){
+      const cards=(ps.hand||[]).slice(0,3).map(c=>c.id);
+      if(cards.length===3)submitPlan(room,dummy.socketId,{cards,targets:{},fallbackTargets:{},extras:[]});
+    }
+  }
+}
 function emitRoom(code) {
   const room = rooms.get(code); if (!room) return;
   for (const p of room.players) {
@@ -143,6 +175,23 @@ function reply(socket, event, fn) {
   });
 }
 io.on('connection', socket => {
+  reply(socket, 'practice:start', ({ name, warriorName }) => {
+    if(socketRoom.has(socket.id))throw new Error('Bạn đang ở trong một phòng khác.');
+    const room=createRoom(socket.id,name,'1v1',warriorName);
+    const dummySocketId='practice-dummy-'+room.code;
+    const dummy=joinRoom(room,dummySocketId,'Bù nhìn','Bù nhìn');
+    dummy.isDummy=true;
+    room.practice=true;
+    setReady(room,socket.id,true);
+    setReady(room,dummySocketId,true);
+    startGame(room,socket.id);
+    rooms.set(room.code,room);
+    socketRoom.set(socket.id,room.code);
+    socket.join(room.code);
+    autoPracticeProgress(room);
+    emitRoom(room.code);
+    return {code:room.code,playerId:room.players[0].id};
+  });
   reply(socket, 'room:create', ({ name, mode, warriorName }) => {
     const room = createRoom(socket.id, name, mode, warriorName);
     rooms.set(room.code, room); socketRoom.set(socket.id, room.code); socket.join(room.code);
@@ -168,23 +217,23 @@ io.on('connection', socket => {
   });
   reply(socket, 'game:submit', ({ cards, targets, fallbackTargets, extras }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    submitPlan(room, socket.id, { cards, targets, fallbackTargets, extras }); emitRoom(code); return {};
+    submitPlan(room, socket.id, { cards, targets, fallbackTargets, extras }); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'equipment:exchange', ({ discardIds }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    exchangeEquipment(room, socket.id, discardIds); emitRoom(code); return {};
+    exchangeEquipment(room, socket.id, discardIds); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'equipment:choose', ({ cardIds }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    chooseEquipment(room, socket.id, cardIds); emitRoom(code); return {};
+    chooseEquipment(room, socket.id, cardIds); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'equipment:pick', ({ cardId }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    pickOpponentEquipment(room, socket.id, cardId); emitRoom(code); return {};
+    pickOpponentEquipment(room, socket.id, cardId); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'equipment:arrange', ({ arrangement }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    arrangeEquipment(room, socket.id, arrangement); emitRoom(code); return {};
+    arrangeEquipment(room, socket.id, arrangement); autoPracticeProgress(room); emitRoom(code); return {};
   });
   reply(socket, 'game:surrender', () => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
@@ -192,11 +241,12 @@ io.on('connection', socket => {
   });
   reply(socket, 'game:next', () => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
-    nextRound(room, socket.id); emitRoom(code); return {};
+    nextRound(room, socket.id); autoPracticeProgress(room); emitRoom(code); return {};
   });
   socket.on('disconnect', () => {
     const code = socketRoom.get(socket.id); if (!code) return;
     const room = rooms.get(code); if (!room) return;
+    if(room.practice){rooms.delete(code);socketRoom.delete(socket.id);return;}
     leaveRoom(room, socket.id); socketRoom.delete(socket.id);
     if (!room.players.length) rooms.delete(code); else emitRoom(code);
   });
