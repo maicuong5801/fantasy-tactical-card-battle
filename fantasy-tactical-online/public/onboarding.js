@@ -11,6 +11,7 @@
   };
   const tiers={gray:{label:'Xám',price:20,main:1},blue:{label:'Xanh',price:50,main:2},gold:{label:'Vàng',price:80,main:3},red:{label:'Đỏ',price:100,main:4}};
   const gearTypes=['helmet','armor','boots','weapon'];
+  const gearNames={helmet:['Nồi gang','Xô sắt','Nón lá chiến binh','Mũ bảo hộ lệch','Vương miện giấy'],armor:['Giáp chắp vá','Áo giáp nồi niêu','Áo len bất tử','Giáp da cá sấu','Áo choàng rách'],boots:['Dép tổ ong','Ủng lội ruộng','Giày trái phải lộn','Ủng sắt','Guốc chiến binh'],weapon:['Kiếm rỉ','Chảo chống dính','Cây lau nhà','Rìu cụt','Giáo xiên cá']};
   const typeMeta={helmet:{name:'Mũ',slot:'head',stat:'HP',icon:'🪖'},armor:{name:'Giáp',slot:'body',stat:'HP',icon:'🛡️'},boots:{name:'Giày',slot:'legs',stat:'SPD',icon:'🥾'},weapon:{name:'Vũ khí',slot:'hand',stat:'ATK',icon:'⚔️'}};
   const buffs=[
     ['mày mạnh bằng tao không','Có thể cầm 2 vũ khí. Nếu dùng 2 vũ khí, phải bỏ trống một ô trang bị khác.','dual',0],
@@ -89,7 +90,7 @@
     const gear=Object.values(account.equipped||{}),w=account.warrior;
     let hp=10,spd=2,atk=1;
     for(const item of gear){if(item.type==='helmet'||item.type==='armor')hp+=item.mainValue;if(item.type==='boots')spd+=item.mainValue;if(item.type==='weapon')atk+=item.mainValue;
-      for(const line of item.lines||[]){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.type==='weapon')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+      for(const line of item.lines||[]){if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
     }
     if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed'&&l.kind==='debuff')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
@@ -106,7 +107,7 @@
     else lines.push(itemLine(random(['buff','debuff'])));
     lines.push(itemLine(random(['buff','debuff'])));
     if(lines[0].name===lines[1].name)lines[1]=itemLine('debuff');
-    return {id:id(),type,tier,tierName:t.label,price:t.price,mainValue,mainStat:typeMeta[type].stat,lines,name:typeMeta[type].name+' '+t.label};
+    const name=random(gearNames[type]);return {id:id(),type,tier,tierName:t.label,price:t.price,mainValue,mainStat:typeMeta[type].stat,lines,name:name+' · '+t.label,sword:type==='weapon'&&name.includes('Kiếm')};
   }
   function renderShop(){
     $('shopGold').textContent=money(account.gold);
