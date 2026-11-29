@@ -934,3 +934,15 @@ button.character-gear-card.gear-icon-only.selected.rarity-red{box-shadow:0 0 11p
 .pokemon-battlefield .dummy-fighter .hp-fill{background:linear-gradient(90deg,#b5a16b,#e0c987)}
 @media(max-width:850px){.pokemon-battlefield .dummy-fighter .dummy-sprite{max-width:140px;max-height:140px}}
 @media(max-width:520px){.pokemon-battlefield .dummy-fighter .dummy-sprite{max-width:112px;max-height:112px}}
+
+
+/* Align each grass pad with the feet of the fighter and practice dummy. */
+.pokemon-battlefield .fighter.character-card .character-art:before{
+  top:auto!important;
+  bottom:-5px!important;
+}
+@media(max-width:850px){
+  .pokemon-battlefield .fighter.character-card .character-art:before{
+    bottom:-8px!important;
+  }
+}
