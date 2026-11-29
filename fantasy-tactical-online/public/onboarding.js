@@ -120,7 +120,22 @@
     catch(e){console.error(e);$('accountError').textContent='Đăng nhập thất bại: '+(e.message||'Kiểm tra tài khoản và mật khẩu.');}
     finally{$('loginBtn').disabled=false;}
   }
+  async function grantTestHelmetsAutomatically(){
+    if(!account||account.username!=='PLAYER-5UFDHF'||!cloud||account.testHelmetPackV1)return;
+    try{
+      const {data,error}=await cloud.auth.getSession();if(error)throw error;
+      const token=data.session?.access_token;if(!token)return;
+      const response=await fetch('/api/account/test-gear',{method:'POST',headers:{Authorization:'Bearer '+token}});
+      const result=await response.json();
+      if(response.status===409&&/đã nhận bộ mũ/i.test(result.error||'')){account.testHelmetPackV1=true;persist();return;}
+      if(!response.ok)throw new Error(result.error||'Không thể cấp trang bị thử nghiệm.');
+      account=result.game_state;account.username='PLAYER-5UFDHF';persist();
+      if($('characterView')&&!$('characterView').classList.contains('hidden'))renderCharacterScreen();
+      const status=$('accountSettingsStatus');if(status)status.textContent='Đã tự động thêm 3 mũ thử nghiệm vào rương đồ.';
+    }catch(e){console.error('Automatic test gear grant failed:',e);const status=$('accountSettingsStatus');if(status)status.textContent=e.message||'Không thể tự động cấp mũ thử nghiệm.';}
+  }
   function enterAccount(){
+    grantTestHelmetsAutomatically();
     account.gold??=100;account.inventory??=[];account.equipped??={};account.purchases??=[];account.tutorialDone??=false;account.refundUsed??=false;if(account.warrior){account.warrior.name=String(account.warrior.name||'Chiến binh').slice(0,20);window.FTCB_WARRIOR_NAME=account.warrior.name;}persist();
     $('accountError').textContent='';
     if(!account.warrior){show('rouletteScreen');return;}
