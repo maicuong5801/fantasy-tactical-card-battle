@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
 <symbol id="helmet" viewBox="0 0 128 128">
- <g transform="translate(19 2) scale(.7)" stroke="#302b2b" stroke-width="2.8" stroke-linejoin="round">
+ <g transform="rotate(45 64 27) translate(19 2) scale(.7)" stroke="#302b2b" stroke-width="2.8" stroke-linejoin="round">
   <path fill="#647985" d="M35 40Q34 8 63 5Q94 6 94 39L88 45H40Z"/>
   <path fill="#c9d9dc" d="M41 35Q44 12 64 12Q84 12 88 35L80 39H48Z"/>
   <path fill="#b88a45" d="M34 36Q63 42 95 36L94 45Q65 51 35 44Z"/>
@@ -9,7 +9,7 @@
  </g>
 </symbol>
 <symbol id="armor" viewBox="0 0 128 128">
- <g transform="translate(19 25) scale(.7)" stroke="#292b2d" stroke-width="2.8" stroke-linejoin="round">
+ <g transform="rotate(-45 64 87) translate(19 25) scale(.7)" stroke="#292b2d" stroke-width="2.8" stroke-linejoin="round">
   <path fill="#5b7180" d="M42 69L55 73L63 79L72 73L86 69L98 82L90 97L87 108H40L37 97L29 82Z"/>
   <path fill="#c6d4d8" d="M43 72L55 76L63 84L72 76L85 72L91 83L81 91L64 88L47 92L36 83Z"/>
   <path fill="#435866" d="M47 91L63 87L81 91L85 105H42Z"/>
