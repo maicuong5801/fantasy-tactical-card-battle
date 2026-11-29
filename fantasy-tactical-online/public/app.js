@@ -80,7 +80,7 @@ function renderGame(){
  $('teamTop').className='fighter-grid '+formationClass;
  $('teamBottom').className='fighter-grid '+formationClass;
  $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');$('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
- renderBattleSidebar(me);renderEquipmentSidebar(me);renderHealItems(me);
+ renderBattleSidebar(me);renderEquipmentSidebar(me);renderHealItems(me);renderOwnBattleHud(me);$('battleCardDock').classList.toggle('hidden',state.phase!=='planning');
  const equipmentPhase=state.phase.startsWith('equipment-'),planning=state.phase==='planning';
  $('equipmentPanel').classList.toggle('hidden',!equipmentPhase);$('planningPanel').classList.toggle('hidden',!planning);
  $('roundEndPanel').classList.toggle('hidden',state.phase!=='round-end');$('finishedPanel').classList.toggle('hidden',state.phase!=='finished');
@@ -167,6 +167,14 @@ function renderEquipmentSidebar(me){
   });
   $('saveEquipmentBtn')?.addEventListener('click',async()=>{try{await rpc('equipment:arrange',{arrangement:gearArrangement});toast('Đã xác nhận trang bị.')}catch(e){toast(e.message)}});
  }
+}
+function renderOwnBattleHud(me){
+ const c=me?.character;if(!c)return;
+ const hp=Math.max(0,Math.min(c.maxHp,c.hp));
+ $('ownHudName').textContent=c.name||me.name||'Chiến binh';
+ $('ownHudHp').textContent=hp+'/'+c.maxHp;
+ $('ownHudHpFill').style.width=(c.maxHp>0?hp/c.maxHp*100:0)+'%';
+ $('ownHudSpd').textContent=c.spd;
 }
 function renderBattleSidebar(me){
  const own=me?.character, ownInfo=own?(RACE[own.race]||[]):[];
