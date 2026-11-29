@@ -98,7 +98,7 @@
     return {kind,name:entry[0],desc:entry[1],code:entry[2],value:entry[3]};
   }
   function makeGear(tier){
-    const type=random(gearTypes),t=tiers[tier],mainValue=type==='weapon'?t.main+1:type==='boots'?Math.max(1,t.main):t.main;
+    const type=random(gearTypes),t=tiers[tier],mainValue=(type==='weapon'||type==='helmet'||type==='armor')?t.main+1:Math.max(1,t.main);
     const guaranteed=tier==='gold'||tier==='red';
     let lines=[];
     if(guaranteed)lines.push(itemLine('buff'));
@@ -115,7 +115,7 @@
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
-    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot])&&!inv.length;
+    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot])&&!inv.length;$('shopContinueBtn').textContent=account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
     const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
@@ -180,7 +180,7 @@
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
-  $('shopContinueBtn').onclick=startAI;$('aiResolveBtn').onclick=resolveAI;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
+  $('shopContinueBtn').onclick=()=>account.refundUsed?enterMain():startAI();$('aiResolveBtn').onclick=resolveAI;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
   const active=localStorage.getItem(SESSION),saved=active&&read()[active];
   if(saved){account=saved;displayAccount(account);$('credentialPanel').classList.remove('hidden');$('accountContinueBtn').classList.add('hidden');enterAccount();}
   else show('accountScreen');
