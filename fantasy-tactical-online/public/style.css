@@ -500,3 +500,25 @@ body.rules-open{overflow:hidden}
 
 .brand strong{display:block;font-size:12px;letter-spacing:.025em;text-transform:none;white-space:nowrap}
 @media(max-width:520px){.brand strong{font-size:9px;letter-spacing:0}.brand small{font-size:7px;letter-spacing:.08em}}
+
+/* Character equipment: compact icons with click-to-view details */
+.character-gear-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.character-chest-grid{grid-template-columns:repeat(3,minmax(0,1fr));min-height:100px}
+.character-chest-grid .character-gear-card{min-height:76px}
+.character-gear-card.gear-icon-only{min-height:72px;aspect-ratio:1;justify-content:center;padding:8px;border-width:2px}
+.character-gear-card.gear-icon-only .character-gear-icon{font-size:32px;flex:0 0 auto}
+.character-gear-card.empty{min-height:72px;aspect-ratio:1;padding:6px;text-align:center}
+.character-gear-card.empty b{font-size:10px}
+.character-gear-detail{margin:14px 0 16px;padding:13px;background:#101916;border:1px solid #65705b;border-radius:3px;min-height:72px}
+.character-gear-detail-empty{margin:0;color:#9da99e;font-size:11px;text-align:center;padding:12px 4px}
+.character-gear-detail-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.character-gear-detail-head b{font:600 17px Georgia,serif;color:#f0e5cc}
+.character-gear-detail-head span{font:10px var(--mono);color:#d4c28d}
+.character-gear-detail-main{margin:8px 0;color:#e5c77b;font:700 12px var(--mono)}
+.character-gear-detail-lines{display:grid;gap:8px}
+.character-gear-detail-lines>div{padding:8px 9px;background:#ffffff08;border-left:2px solid #8d9b78}
+.character-gear-detail-lines>div.buff{border-color:#8fbd82}
+.character-gear-detail-lines>div.debuff{border-color:#ce7777}
+.character-gear-detail-lines b{font-size:11px;color:#e8e1ce}
+.character-gear-detail-lines p{font-size:11px;line-height:1.45;color:#bfc2b3;margin:4px 0 0}
+@media(max-width:520px){.character-gear-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.character-chest-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
