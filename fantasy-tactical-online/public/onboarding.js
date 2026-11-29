@@ -87,11 +87,11 @@
     ['tu đi con ơi','Đòn tấn công chỉ gây 1 sát thương.','weak',0],
     ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
   ];
-  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null;
+  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null;
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{save();if(cloudUser)cloudSave();};
-  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
+  const show=id=>{['accountScreen','rouletteScreen','raceScreen','goldGuideScreen','shopScreen','characterScreen','aiScreen','tutorialResultScreen'].forEach(x=>$(x)?.classList.toggle('hidden',x!==id));};
   const random=a=>a[Math.floor(Math.random()*a.length)];
   const id=()=>Math.random().toString(36).slice(2,10).toUpperCase();
   const money=n=>Number(n||0).toLocaleString('vi-VN')+' vàng';
@@ -172,6 +172,7 @@
     const name=random(gearNames[type]);return {id:id(),type,tier,tierName:t.label,price:t.price,mainValue,mainStat:typeMeta[type].stat,lines,name:name+' · '+t.label,sword:type==='weapon'&&name.includes('Kiếm')};
   }
   function renderShop(){
+    $('shopBackBtn')?.classList.toggle('hidden',shopContext!=='hub');
     $('shopGold').textContent=money(account.gold);
     const eq=account.equipped||{},inv=account.inventory||[];
     $('shopEquipment').innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
@@ -180,7 +181,7 @@
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
-    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
+    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=shopContext==='onboarding'&&gearTypes.every(t=>!eq[typeMeta[t].slot]);$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Bắt đầu trận làm quen với AI →';
     const s=stats();$('shopPreviewStats').innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
@@ -203,7 +204,43 @@
     const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
-  function enterShop(){renderShop();show('shopScreen');}
+  function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
+  function openHubShop(){shopContext='hub';renderShop();show('shopScreen');}
+  function htmlSafe(value){return String(value??'').replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+  function gearCardMarkup(item,area,place,selected=false){
+    if(!item)return '<button type="button" class="character-gear-card empty '+(selected?'selected':'')+'" data-gear-area="equipped" data-gear-slot="'+place+'"><small>'+({head:'ĐẦU',body:'THÂN',legs:'CHÂN',hand:'TAY'}[place])+'</small><b>Ô trống</b><span>Click để chọn ô</span></button>';
+    const meta=typeMeta[item.type]||{icon:'✦',name:'Trang bị'};
+    const title=(item.lines||[]).map(l=>l.name+': '+l.desc).join('\n');
+    return '<button type="button" class="character-gear-card rarity-'+htmlSafe(item.tier)+' '+(selected?'selected':'')+'" title="'+htmlSafe(title)+'" data-gear-area="'+area+'" '+(area==='equipped'?'data-gear-slot="'+place+'"':'data-gear-index="'+place+'"')+'><span class="character-gear-icon">'+meta.icon+'</span><span class="character-gear-info"><b>'+htmlSafe(item.name)+'</b><small>'+meta.name+' · '+htmlSafe(item.tierName||'')+' · '+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</small><em>'+(item.lines||[]).map(l=>htmlSafe(l.name)).join(' · ')+'</em></span></button>';
+  }
+  function renderCharacterScreen(){
+    if(!account?.warrior)return;
+    chosenRace=account.warrior.race||chosenRace||'human';
+    const race=races[chosenRace]||races.human,s=stats(),eq=account.equipped||{},inv=account.inventory||[];
+    $('characterArt').innerHTML='<svg viewBox="0 0 128 128" role="img" aria-label="'+htmlSafe(race.name)+'"><use href="/assets/pixel-art.svg?v=race-body-09#'+chosenRace+'"></use></svg>';
+    $('characterWarriorName').textContent=account.warrior.name||'Chiến binh';$('characterRaceName').textContent=race.name;
+    $('characterStats').innerHTML='<div><small>HP</small><b>'+s.hp+'</b></div><div><small>SPD</small><b>'+s.spd+'</b></div><div><small>ATK</small><b>'+s.atk+'</b></div>';
+    $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
+    if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account.warrior.name||'';
+    $('characterGearSlots').innerHTML=['head','body','legs','hand'].map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
+    $('characterChestCount').textContent=inv.length+'/3';
+    $('characterChest').innerHTML=inv.length?inv.map((item,index)=>gearCardMarkup(item,'inventory',index,selectedGearPlacement?.area==='inventory'&&selectedGearPlacement.index===index)).join(''):'<p class="character-chest-empty">Rương đồ đang trống.</p>';
+    $('characterSwapHint').textContent=selectedGearPlacement?'Đã chọn '+(selectedGearPlacement.area==='inventory'?'món trong rương':'ô trang bị')+'. Hãy chọn vị trí thứ hai.':'Chọn hai món đồ để hoán đổi vị trí.';
+    document.querySelectorAll('[data-gear-area]').forEach(el=>el.onclick=()=>selectGearPlacement(el));
+  }
+  function selectGearPlacement(el){
+    const next=el.dataset.gearArea==='equipped'?{area:'equipped',slot:el.dataset.gearSlot}:{area:'inventory',index:Number(el.dataset.gearIndex)};
+    if(selectedGearPlacement&&selectedGearPlacement.area===next.area&&(next.area==='equipped'?selectedGearPlacement.slot===next.slot:selectedGearPlacement.index===next.index)){selectedGearPlacement=null;renderCharacterScreen();return;}
+    if(!selectedGearPlacement){selectedGearPlacement=next;renderCharacterScreen();return;}
+    const a=selectedGearPlacement,b=next,eq={...(account.equipped||{})},inv=[...(account.inventory||[])];
+    const get=ref=>ref.area==='equipped'?eq[ref.slot]:inv[ref.index];
+    const put=(ref,item)=>{if(ref.area==='equipped'){if(item)eq[ref.slot]=item;else delete eq[ref.slot];}else inv[ref.index]=item;};
+    const itemA=get(a),itemB=get(b);
+    const valid=(ref,item)=>!item||ref.area!=='equipped'||(ref.slot==='hand'?item.type==='weapon':item.type!=='weapon');
+    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Vũ khí chỉ được đặt ở ô tay. Hãy chọn vị trí phù hợp.';return;}
+    put(a,itemB);put(b,itemA);account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;persist();renderCharacterScreen();
+  }
+  function openCharacterScreen(){selectedGearPlacement=null;renderCharacterScreen();show('characterScreen');}
   const cardTypes=['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
   function drawHand(){const deck=[...cardTypes].sort(()=>Math.random()-.5);aiHand=deck.slice(0,6).map((type,i)=>({id:'C'+i,type}));aiSelected=[];renderAI();}
   function renderAI(){
@@ -240,7 +277,7 @@
     $('aiBattleLog').innerHTML='<p>Trận đấu bắt đầu. Chọn 3 lá hành động theo thứ tự từ trái sang phải.</p>';
     show('aiScreen');drawHand();
   }
-  function finishOnboarding(){if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account?.warrior?.name||'Chiến binh';show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');}
+  function finishOnboarding(){if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account?.warrior?.name||'Chiến binh';show('accountScreen');$('accountScreen').classList.add('hidden');$('rouletteScreen').classList.add('hidden');$('raceScreen').classList.add('hidden');$('goldGuideScreen').classList.add('hidden');$('shopScreen').classList.add('hidden');$('characterScreen').classList.add('hidden');$('aiScreen').classList.add('hidden');$('tutorialResultScreen').classList.add('hidden');$('homeView').classList.remove('hidden');if($('createName'))$('createName').value=account?.username||'Người chơi';if($('joinName'))$('joinName').value=account?.username||'';}
   function enterMain(){account.tutorialDone=true;persist();finishOnboarding();}
   function refundAndReshop(){
     if(account.refundUsed)return;account.gold=100;account.inventory=[];account.equipped={};account.purchases=[];account.refundUsed=true;account.tutorialDone=false;persist();enterShop();
@@ -251,7 +288,11 @@
   $('copyCredentialsBtn').onclick=async()=>{const text='Tài khoản: '+account.username+'\nMật khẩu: '+account.password;try{await navigator.clipboard.writeText(text);$('copyCredentialsBtn').textContent='Đã sao chép';}catch{$('copyCredentialsBtn').textContent='Không thể sao chép';}};
   $('showLoginBtn').onclick=()=>{$('loginPanel').classList.toggle('hidden');$('credentialPanel').classList.add('hidden');$('accountContinueBtn').classList.add('hidden');};
   document.querySelectorAll('[data-buy-tier]').forEach(b=>b.onclick=()=>buy(b.dataset.buyTier));
-  $('shopContinueBtn').onclick=()=>account.refundUsed?enterMain():startAI();$('aiResolveBtn').onclick=resolveAI;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
+  $('shopContinueBtn').onclick=()=>{if(shopContext==='hub'){finishOnboarding();return;}account.refundUsed?enterMain():startAI();};$('shopBackBtn').onclick=()=>{if(shopContext==='hub')finishOnboarding();};$('aiResolveBtn').onclick=resolveAI;
+  $('combatOpenBtn').onclick=()=>{$('combatOptions').classList.toggle('hidden');$('combatOpenBtn').classList.toggle('active',!$('combatOptions').classList.contains('hidden'));};
+  $('showCreateFormBtn').onclick=()=>{$('createRoomForm').classList.remove('hidden');$('joinRoomForm').classList.add('hidden');};
+  $('showJoinFormBtn').onclick=()=>{$('joinRoomForm').classList.remove('hidden');$('createRoomForm').classList.add('hidden');};
+  $('openShopBtn').onclick=openHubShop;$('openCharacterBtn').onclick=openCharacterScreen;$('characterBackBtn').onclick=finishOnboarding;$('characterShopBtn').onclick=openHubShop;$('enterMainBtn').onclick=enterMain;$('refundOptionBtn').onclick=refundAndReshop;$('skipRefundBtn').onclick=enterMain;
   async function restoreCloudSession(){
     if(!cloud){$('accountError').textContent='Không tải được hệ thống tài khoản. Kiểm tra kết nối.';show('accountScreen');return;}
     try{
