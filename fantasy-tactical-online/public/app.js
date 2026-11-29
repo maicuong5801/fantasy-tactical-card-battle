@@ -280,4 +280,12 @@ $('mainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen($('mainMenuPanel'
 $('closeMainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen(false));
 $('mainMenuBackdrop')?.addEventListener('click',()=>setMainMenuOpen(false));
 $('menuRacesBtn')?.addEventListener('click',()=>{const catalog=$('raceCatalog');const opening=catalog.classList.contains('hidden');catalog.classList.toggle('hidden',!opening);if(opening)renderRaceCatalog();$('menuRacesBtn').classList.toggle('active',opening)});
+
+function renderEquipmentCatalog(){
+ const root=$('equipmentCatalogGrid');if(!root)return;
+ const items=[['helmet','Mũ','+HP','Bảo vệ phần đầu, tăng khả năng sinh tồn.'],['armor','Giáp','+HP','Trang bị thân, bổ sung HP.'],['boots','Giày','+SPD','Tăng tốc độ hành động (SPD).'],['weapon','Vũ khí','+ATK','Tăng sức tấn công (ATK).']];
+ root.innerHTML=items.map(([id,name,stat,desc])=>'<article class="race-catalog-card equipment-catalog-card"><div class="equipment-catalog-art">'+pixelArt(id,'equipment-illustration')+'</div><div class="race-catalog-info"><div class="race-catalog-name">'+name+'</div><div class="race-catalog-skill">'+stat+'</div><p>'+desc+'</p></div></article>').join('');
+}
+$('menuEquipmentBtn')?.addEventListener('click',()=>{const catalog=$('equipmentCatalog');const opening=catalog.classList.contains('hidden');catalog.classList.toggle('hidden',!opening);if(opening)renderEquipmentCatalog();$('menuEquipmentBtn').classList.toggle('active',opening)});
+
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mainMenuPanel')?.classList.contains('hidden'))setMainMenuOpen(false)});
