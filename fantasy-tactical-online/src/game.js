@@ -247,15 +247,15 @@ function arrangeEquipment(room,socketId,arrangement){
   ps.equipmentArrangeDone=true;advanceEquipmentPhase(room);return true;
 }
 function targetOk(room, actorId, targetId){ const a=room.players.find(p=>p.id===actorId),t=room.players.find(p=>p.id===targetId);return !!(a&&t&&a.team!==t.team&&room.state.players[targetId]?.alive); }
-function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]}){
+function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[],heals=[]}){
   if(room.status!=='playing'||room.state.phase!=='planning')throw new Error('Không ở giai đoạn chọn bài.');
   const p=room.players.find(x=>x.socketId===socketId);if(!p)throw new Error('Không tìm thấy người chơi.');
   const ps=room.state.players[p.id];if(ps.surrendered)throw new Error('Bạn đã bỏ phiếu đầu hàng.');if(ps.submitted)throw new Error('Bạn đã xác nhận bài vòng này.');
   if(!Array.isArray(ps.hand)||ps.hand.length!==4||['ATK','DEF','SKILL','LOCK'].some(type=>ps.hand.filter(card=>card.type===type).length!==1))throw new Error('Bộ bài lượt không hợp lệ: cần đúng 1 ATK, 1 DEF, 1 SKILL và 1 LOCK.');
   if(!Array.isArray(cards)||cards.length!==3||new Set(cards).size!==3||cards.some(cid=>!ps.hand.some(card=>card.id===cid)))throw new Error('Phải chọn đúng 3 trong 4 lá bài của lượt này.');
-  const healCount=cards.filter(cid=>String(cid).startsWith('HEAL-')).length;
-  if(healCount+(ps.healsUsed||0)>2)throw new Error('Bạn chỉ được dùng tối đa 2 bình hồi máu trong cả trận.');
-  if(healCount&&ps.character.hp>=ps.character.maxHp)throw new Error('HP đã đầy, không thể dùng bình hồi máu.');
+  if(!Array.isArray(heals)||heals.length+(ps.healsUsed||0)>2)throw new Error('Bạn chỉ được dùng tối đa 2 bình hồi máu trong cả trận.');
+  if(heals.length&&ps.character.hp>=ps.character.maxHp)throw new Error('HP đã đầy, không thể dùng bình hồi máu.');
+  if(heals.some(h=>!['HEAL-1','HEAL-2'].includes(h.id)||!Number.isInteger(h.position)||h.position<0||h.position>2)||new Set(heals.map(h=>h.id)).size!==heals.length)throw new Error('Vị trí bình hồi máu không hợp lệ.');
   const autoTarget=room.mode==='1v1'?room.players.find(x=>x.team!==p.team&&room.state.players[x.id]?.alive)?.id||null:null;
   const selected=cards.map((cid,i)=>({card:ps.hand.find(c=>c.id===cid),target:targets[i]||autoTarget,fallbackTarget:fallbackTargets[i]||null,ownerId:p.id,position:i,extra:false}));
   for(const action of selected){
@@ -281,6 +281,7 @@ function submitPlan(room,socketId,{cards,targets={},fallbackTargets={},extras=[]
     if(ex.fallbackTarget && (!targetOk(room,contributor.id,ex.fallbackTarget)||ex.fallbackTarget===ex.target))throw new Error('Mục tiêu dự phòng của bài hỗ trợ không hợp lệ.');
     if(supportType==='SKILL' && ['demon','dragon'].includes(ps.character.race) && !targetOk(room,contributor.id,ex.target))throw new Error('Kỹ năng hỗ trợ cần chọn mục tiêu đối thủ.');
   }
+  for(const h of heals){selected[h.position].support ||= [];selected[h.position].support.push({card:{id:'heal-'+h.id,type:'HEAL'},target:null,fallbackTarget:null,ownerId:p.id,position:h.position,extra:false});}
   ps.plan={cards:selected,extras:extras.filter(x=>x.to===p.id)};ps.submitted=true;
   ps.outgoing=extras;
   if(Object.values(room.state.players).every(x=>x.submitted)){
