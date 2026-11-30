@@ -177,7 +177,7 @@ function reply(socket, event, fn) {
     catch (e) { ack({ ok: false, error: e.message }); }
   });
 }
-function emitPveRoom(code){const room=pveRooms.get(code);if(!room)return;for(const p of room.players){const client=io.sockets.sockets.get(p.socketId);if(client)client.emit('pve:state',{code,kind:room.kind,floor:room.floor,battle:room.battle,playerId:p.id,hostSocketId:room.hostSocketId,players:room.players.map(x=>({id:x.id,name:x.name}))});}}
+function emitPveRoom(code){const room=pveRooms.get(code);if(!room)return;for(const p of room.players){const client=io.sockets.sockets.get(p.socketId);if(client)client.emit('pve:state',{code,kind:room.kind,floor:room.floor,battle:room.battle,playerId:p.id,submitted:!!room.pending?.[p.id],hostSocketId:room.hostSocketId,players:room.players.map(x=>({id:x.id,name:x.name}))});}}
 function pvePlayer(room,socketId){return room?.players.find(p=>p.socketId===socketId)||null;}
 io.on('connection', socket => {
   reply(socket,'pve:create',({kind='dungeon',floor=1,name='Người chơi',warriorName,loadout})=>{
