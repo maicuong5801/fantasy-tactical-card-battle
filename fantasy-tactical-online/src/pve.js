@@ -6,7 +6,7 @@ const DUNGEON = {
   1:{normal:3,elite:0,gold:30},
   2:{normal:3,elite:0,gold:40},
   3:{normal:3,elite:0,gold:50},
-  4:{normal:1,elite:2,gold:50,loot:'gold'},
+  4:{normal:1,elite:2,gold:60,loot:'gold'},
   5:{normal:0,elite:3,gold:80,loot:'red'}
 };
 const ENEMY = {
