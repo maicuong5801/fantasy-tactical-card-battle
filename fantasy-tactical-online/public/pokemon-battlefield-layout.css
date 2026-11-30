@@ -4,7 +4,7 @@
 .pokemon-battlefield .fighter.character-card {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
-  grid-template-rows: auto auto auto !important;
+  grid-template-rows: 1fr auto auto auto 1fr !important;
   align-items: center !important;
   justify-items: stretch !important;
   column-gap: clamp(4px, .8vw, 12px) !important;
@@ -14,7 +14,7 @@
 }
 
 .pokemon-battlefield .fighter.character-card > .character-art {
-  grid-row: 1 / 4 !important;
+  grid-row: 1 / 6 !important;
   width: 100% !important;
   min-width: 0 !important;
   align-self: center !important;
@@ -22,7 +22,7 @@
 }
 
 .pokemon-battlefield .fighter.character-card > .fighter-name {
-  grid-row: 1 !important;
+  grid-row: 2 !important;
   width: 100% !important;
   min-width: 0 !important;
   align-self: end !important;
@@ -30,14 +30,14 @@
 }
 
 .pokemon-battlefield .fighter.character-card > .fighter-hp-panel {
-  grid-row: 2 !important;
+  grid-row: 3 !important;
   width: 100% !important;
   min-width: 0 !important;
   align-self: stretch !important;
 }
 
 .pokemon-battlefield .fighter.character-card > .stats {
-  grid-row: 3 !important;
+  grid-row: 4 !important;
   width: 100% !important;
   min-width: 0 !important;
   align-self: start !important;
