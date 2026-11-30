@@ -12,7 +12,8 @@ test('Dungeon has exactly three enemies on every floor with correct elite distri
   assert.ok(elite.every(x=>x.hp===13&&x.atk===2&&x.spd===2));
  }
 });
-test('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
+
+test('Dungeon reward progression is 30, 40, 50, 60, then 80 gold with tiered loot on floors 4 and 5',()=>{\n const expected=[30,40,50,60,80];\n for(let floor=1;floor<=5;floor++){\n  const room=pve.createDungeonFloor(floor);\n  assert.equal(room.goldReward,expected[floor-1]);\n  assert.equal(room.lootTier,floor===4?'gold':floor===5?'red':null);\n }\n});\n\ntest('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
  const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
 });
 test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
@@ -29,8 +30,8 @@ test('Boss damage reward equals each player total damage and can be claimed once
  assert.equal(pve.claimBossReward(b,'p2').gold,8);
 });
 test('Dungeon floor four and five produce gold and gold/red random equipment tiers',()=>{
- const f4=pve.createBattle({kind:'dungeon',floor:4,players:[{id:'p'}]});f4.status='finished';f4.enemies.forEach(x=>x.alive=false);f4.reward={gold:50,lootTier:'gold'};
- const r4=pve.claimDungeonReward(f4,'p');assert.equal(r4.gold,50);assert.equal(r4.loot.tier,'gold');
+ const f4=pve.createBattle({kind:'dungeon',floor:4,players:[{id:'p'}]});f4.status='finished';f4.enemies.forEach(x=>x.alive=false);f4.reward={gold:pve.DUNGEON[4].gold,lootTier:pve.DUNGEON[4].loot};
+ const r4=pve.claimDungeonReward(f4,'p');assert.equal(r4.gold,60);assert.equal(r4.loot.tier,'gold');
  const f5=pve.createBattle({kind:'dungeon',floor:5,players:[{id:'p'}]});f5.status='finished';f5.enemies.forEach(x=>x.alive=false);f5.reward={gold:80,lootTier:'red'};
  const r5=pve.claimDungeonReward(f5,'p');assert.equal(r5.gold,80);assert.equal(r5.loot.tier,'red');
 });
