@@ -155,6 +155,7 @@ function renderGame(){
  $('teamTop').className='fighter-grid '+formationClass;
  $('teamBottom').className='fighter-grid '+formationClass;
  $('teamTop').innerHTML=topPlayers.map(p=>fighter(p)).join('');$('teamBottom').innerHTML=bottomPlayers.map(p=>fighter(p)).join('');
+ window.FTCB_SYNC_BATTLE_ENTRY?.($('teamTop'),$('teamBottom'),state.status==='playing'&&state.phase!=='finished'?state.code+':'+state.players.map(p=>p.id).join(','):null);
  renderBattleSidebar(me);renderEquipmentSidebar(me);renderHealItems(me);renderOwnBattleHud(me);$('battleCardDock').classList.toggle('hidden',state.phase!=='planning');
  const equipmentPhase=state.phase.startsWith('equipment-'),planning=state.phase==='planning',waitingForSubmit=planning&&(!!me?.submitted||localPlanSubmitted);
  $('equipmentPanel').classList.toggle('hidden',!equipmentPhase);$('planningPanel').classList.toggle('hidden',!planning||waitingForSubmit);$('pvpWaitingPanel').classList.toggle('hidden',!waitingForSubmit);
