@@ -68,17 +68,6 @@ function queueBattleVisuals(nextState){
 const BATTLE_ANIMATION_MS=1300;
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setFighterHp(el,hp){if(!el||!Number.isFinite(hp))return;const p=state?.players.find(x=>x.id===el.dataset.playerId);if(!p?.character)return;const c=p.character;const value=Math.max(0,Math.min(c.maxHp,hp));const stat=el.querySelector('.stats span:first-child b');const fill=el.querySelector('.hp-fill');if(stat)stat.textContent=value+'/'+c.maxHp;if(fill)fill.style.width=(value/c.maxHp*100)+'%';}
-async function fireLockBeam(source,target){
- const wrap=source.closest('.arena-board-wrap'),from=source.querySelector('.character-art'),to=target.querySelector('.character-art');
- if(!wrap||!from||!to)return;
- const box=wrap.getBoundingClientRect(),a=from.getBoundingClientRect(),b=to.getBoundingClientRect();
- const x1=a.left+a.width/2-box.left,y1=a.top+a.height/2-box.top,x2=b.left+b.width/2-box.left,y2=b.top+b.height/2-box.top;
- const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
- svg.setAttribute('viewBox',`0 0 ${Math.max(1,box.width)} ${Math.max(1,box.height)}`);
- svg.setAttribute('class','lock-beam-layer');svg.setAttribute('aria-hidden','true');
- svg.innerHTML=`<path class="lock-beam-glow" d="M${x1} ${y1} L${x2} ${y2}"/><path class="lock-beam-core" d="M${x1} ${y1} L${x2} ${y2}"/>`;
- wrap.appendChild(svg);await wait(560);svg.remove();
-}
 async function playBattleVisual(action){
  const source=document.querySelector("[data-player-id='"+action.playerId+"']");
  const target=action.targetId?document.querySelector("[data-player-id='"+action.targetId+"']"):null;
@@ -113,7 +102,6 @@ async function playBattleVisual(action){
   if(interceptsSkill){
    const targetSprite=target.querySelector('.race-sprite');
    if(targetSprite){targetSprite.classList.remove('lock-target-aura');void targetSprite.offsetWidth;targetSprite.classList.add('lock-target-aura');}
-   await fireLockBeam(source,target);
    targetSprite?.classList.remove('lock-target-aura');
    lockedVisualPlayers.add(action.targetId);
    target.classList.add('chains-active');
