@@ -20,7 +20,7 @@
 .fighter.fx-skill{box-shadow:0 0 24px #d5b47799;border-color:var(--gold2)}
 .fighter.fx-lock-cast{box-shadow:0 0 25px #c59cdbbb;border-color:#c59cdb}
 @keyframes card-ascend{0%,100%{transform:translateY(0) scale(1)}35%,65%{transform:translateY(-24px) scale(1.055);filter:brightness(1.4)}}
-.fighter.fx-skill::after,.fighter.fx-lock-cast::after{position:absolute;right:12px;top:8px;font-size:25px;animation:magic-spark .85s ease both}
+.fighter.fx-skill::after,.fighter.fx-lock-cast::after{position:absolute;right:12px;top:8px;font-size:25px;animation:magic-spark .85s ease both}.fighter.fx-skill::after{content:'✦';color:#ffe9a0;text-shadow:0 0 7px #fff2b8,0 0 15px #eec65c}
 .fighter.fx-lock-cast::after{content:"🔮";filter:drop-shadow(0 0 8px #c59cdb)}
 @keyframes magic-spark{0%{opacity:0;transform:scale(.3) rotate(-40deg)}35%,70%{opacity:1;transform:scale(1.2) rotate(20deg)}100%{opacity:0;transform:scale(.5) rotate(80deg)}}
 /* Pale-gold energy glow hugs the fighter's actual silhouette. */
