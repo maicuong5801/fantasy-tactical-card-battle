@@ -237,6 +237,7 @@
     const gear=entries.map(([,item])=>item);
     const dualActive=gear.some(item=>item.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
     const weaponDisabled=gear.some(item=>item.lines?.some(line=>line.code==='unarmed'));
+    const hasEquippedSword=entries.some(([slot,item])=>item.type==='weapon'&&item.sword&&!weaponDisabled&&(slot!=='offhand'||dualActive));
     let hp=10,spd=2,atk=1;
     for(const [slot,item] of entries){
       if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
@@ -245,7 +246,7 @@
       for(const line of (Array.isArray(item.lines)?item.lines:[])){
         if(line.kind==='buff'&&line.code==='speed')spd+=2;
         if(line.kind==='buff'&&line.code==='health')hp+=5;
-        if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
+        if(line.kind==='buff'&&line.code==='sword'&&hasEquippedSword)atk+=1;
         if(line.kind==='buff'&&line.code==='unarmed')atk+=1;
         if(line.kind==='debuff'&&line.code==='limp')spd-=1;
         if(line.kind==='debuff'&&line.code==='confused')atk-=1;
