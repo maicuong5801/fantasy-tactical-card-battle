@@ -139,3 +139,22 @@ test('Boss AOE visual events include cast cues and exact HP transitions',()=>{
  assert.deepEqual(aoe.map(e=>[e.hpBefore,e.hpAfter]),[[100,95],[95,90]]);
  assert.ok(result.events.some(e=>e.type==='SKILL'&&e.source===b.enemies[0].id));
 });
+
+
+test('PvE lethal reflect saves at 1 HP and reflects the full hit',()=>{
+ const old=Math.random;Math.random=()=>0.5;
+ try{const b=pve.createBattle({kind:'dungeon',floor:1,players:[{id:'p1',character:{hp:1,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'reflect'}]}}}}]});const enemy=b.enemies[0];enemy.kind='elite';enemy.atk=3;enemy.hp=3;for(const other of b.enemies.slice(1)){other.alive=false;other.hp=0;}const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'SKILL'},{type:'DEF'},{type:'LOCK'}]}]);assert.equal(b.members[0].character.hp,1);assert.equal(enemy.hp,0);assert.ok(result.events.some(e=>e.type==='REFLECT'&&e.damage===3));}finally{Math.random=old;}
+});
+
+test('PvE guard reduces boss AOE damage by one per hit',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:20,maxHp:20,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'guard'}]}}}}]});b.enemies[0].hp=10;const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'SKILL'},{type:'DEF'},{type:'LOCK'}]}]);const aoe=result.events.filter(e=>e.type==='AOE');assert.equal(aoe.length,2);assert.ok(aoe.every(e=>e.damage===4));assert.equal(b.members[0].character.hp,12);
+});
+
+test('PvE equalize, poison and intimidated apply their start-of-battle conditions',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:5,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'equalize'},{kind:'buff',code:'poison'}]},body:{type:'armor',lines:[{kind:'debuff',code:'intimidated'}]}}}}]});assert.equal(b.members[0].character.atk,4);assert.equal(b.enemies[0].hp,48);assert.equal(b.members[0].character.hp,4);
+});
+
+test('PvE slowstrike ATK is skipped if an enemy defeats the player first',()=>{
+ const old=Math.random;Math.random=()=>0.5;
+ try{const b=pve.createBattle({kind:'dungeon',floor:1,players:[{id:'p1',character:{hp:1,maxHp:10,atk:5,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'debuff',code:'slowstrike'}]}}}}]});const enemy=b.enemies[0];enemy.atk=1;for(const other of b.enemies.slice(1)){other.alive=false;other.hp=0;}const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'ATK',targetId:enemy.id},{type:'DEF'},{type:'LOCK'}]}]);assert.equal(b.members[0].alive,false);assert.equal(enemy.hp,10);assert.ok(!result.events.some(e=>e.type==='ATK'&&e.source==='p1'));}finally{Math.random=old;}
+});
