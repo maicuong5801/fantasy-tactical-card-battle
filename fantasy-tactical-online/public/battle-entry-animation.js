@@ -32,14 +32,8 @@
         clearGrid(enemyGrid);
         clearGrid(session.ownGrid);
         sessions.delete(enemyGrid);
+      document.body.classList.remove('battle-entry-menu-locked');
       }
-      return;
-    }
-
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      clearGrid(enemyGrid);
-      clearGrid(ownGrid);
-      sessions.set(enemyGrid, { key: battleKey, ownGrid, completed: true });
       return;
     }
 
@@ -49,14 +43,27 @@
       clearGrid(ownGrid);
       session = { key: battleKey, ownGrid, startedAt: Date.now(), completed: false };
       sessions.set(enemyGrid, session);
+      document.body.classList.add('battle-entry-menu-locked');
       const refresh = () => {
         if (sessions.get(enemyGrid)?.key === battleKey) sync(enemyGrid, ownGrid, battleKey);
       };
+      const unlockMenu = () => {
+        if (sessions.get(enemyGrid)?.key === battleKey) {
+          document.body.classList.remove('battle-entry-menu-locked');
+        }
+      };
       window.setTimeout(refresh, DURATION_MS + 20);
       window.setTimeout(refresh, DURATION_MS * 2 + 20);
+      window.setTimeout(unlockMenu, DURATION_MS * 2 + 1020);
     }
 
     session.ownGrid = ownGrid;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+      clearGrid(enemyGrid);
+      clearGrid(ownGrid);
+      session.completed = true;
+      return;
+    }
     if (session.completed) return;
 
     const elapsed = Date.now() - session.startedAt;
