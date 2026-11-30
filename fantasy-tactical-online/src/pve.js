@@ -92,6 +92,7 @@ function resolveTurn(battle,plans){
        const target=battle.enemies.find(e=>e.alive&&e.id===action.targetId)||battle.enemies.find(e=>e.alive);
        if(target){const dmg=Math.max(1,member.character.atk);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;}
      }else if(action.type==='SKILL'){
+       if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
        if(member.character.race==='human'&&member.character.hp<=member.character.maxHp/2)member.character.hp=Math.min(member.character.maxHp,member.character.hp+1);
        if(member.character.race==='orc')member.character.atkBonus=1;
        events.push({type:'SKILL',source:member.id});
@@ -106,7 +107,7 @@ function resolveTurn(battle,plans){
      const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
      if(action==='ATK'){
        const target=targets[Math.floor(Math.random()*targets.length)];
-       const dmg=enemy.atk;target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
+       const dmg=target.defending?Math.floor(enemy.atk/2):enemy.atk;target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
      }else if(action==='SKILL'){
        const effect=enemySkill(enemy);
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,amount:1});}
@@ -114,7 +115,7 @@ function resolveTurn(battle,plans){
      }
    }
  }
- for(const m of battle.members)m.defending=false;
+ for(const m of battle.members){m.defending=false;m.usedSkillThisRound=false;}
  battle.round++;battle.turn++;battle.log.push(...events);
  const allEnemiesDead=battle.enemies.every(e=>!e.alive),allPlayersDead=battle.members.every(p=>!p.alive);
  if(allEnemiesDead||allPlayersDead){
