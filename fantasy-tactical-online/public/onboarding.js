@@ -149,6 +149,7 @@
     normalizeAccountGear();
     return JSON.parse(JSON.stringify({name:account.warrior.name||'Chiến binh',race:account.warrior.race||'human',equipped:account.equipped||{}}));
   };
+  window.FTCB_PVE_INVENTORY_HAS_SPACE=()=>{if(!account)return false;normalizeAccountGear();return account.inventory.length<10;};
   window.FTCB_GRANT_PVE_REWARD=(rewardId,gold=0,item=null)=>{
     if(!account||!rewardId)throw new Error('Không tìm thấy tài khoản hoặc mã phần thưởng.');
     account.pveClaimedRewards=Array.isArray(account.pveClaimedRewards)?account.pveClaimedRewards:[];
