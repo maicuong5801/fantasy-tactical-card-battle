@@ -1,0 +1,140 @@
+/* Restore the classic Pokemon battlefield composition:
+   opponent HUD to the left of its sprite; own-team HUD to the right.
+   The HUD column is half the previous full-card width. Presentation only. */
+.pokemon-battlefield .fighter.character-card {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  column-gap: clamp(4px, .8vw, 12px) !important;
+  row-gap: 0 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+
+.pokemon-battlefield .fighter.character-card > .character-art {
+  grid-row: 1 / 4 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: center !important;
+  margin: 0 !important;
+}
+
+.pokemon-battlefield .fighter.character-card > .fighter-name {
+  grid-row: 1 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: end !important;
+  overflow-wrap: anywhere !important;
+}
+
+.pokemon-battlefield .fighter.character-card > .fighter-hp-panel {
+  grid-row: 2 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: stretch !important;
+}
+
+.pokemon-battlefield .fighter.character-card > .stats {
+  grid-row: 3 !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  align-self: start !important;
+}
+
+/* Opponents: name/HP/stat panel on the left, sprite on the right. */
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .character-art,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card > .character-art {
+  grid-column: 2 !important;
+  justify-self: end !important;
+}
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-name,
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-hp-panel,
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .stats,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card > .fighter-name,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card > .fighter-hp-panel,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card > .stats {
+  grid-column: 1 !important;
+}
+
+/* Own team: sprite on the left, name/HP/stat panel on the right. */
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .character-art,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .character-art {
+  grid-column: 1 !important;
+  justify-self: start !important;
+}
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-name,
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-hp-panel,
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .stats,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-name,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-hp-panel,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .stats {
+  grid-column: 2 !important;
+}
+
+/* The three-headed boss follows the same Pokemon side-by-side HUD layout,
+   retaining its phase label between HP and combat stats. */
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]) {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+  grid-template-rows: auto auto auto auto !important;
+  align-items: center !important;
+  justify-items: stretch !important;
+  column-gap: clamp(4px, .8vw, 12px) !important;
+  row-gap: 0 !important;
+}
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .character-art {
+  grid-column: 2 !important;
+  grid-row: 1 / 5 !important;
+  justify-self: end !important;
+  align-self: center !important;
+}
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .fighter-name {
+  grid-column: 1 !important;
+  grid-row: 1 !important;
+  align-self: end !important;
+  width: 100% !important;
+}
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .fighter-hp-panel {
+  grid-column: 1 !important;
+  grid-row: 2 !important;
+  align-self: stretch !important;
+  width: 100% !important;
+}
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .race-name {
+  grid-column: 1 !important;
+  grid-row: 3 !important;
+  width: 100% !important;
+}
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .stats {
+  grid-column: 1 !important;
+  grid-row: 4 !important;
+  width: 100% !important;
+}
+
+@media (max-width: 700px) {
+  .pokemon-battlefield .fighter.character-card {
+    column-gap: 4px !important;
+  }
+  .pokemon-battlefield .fighter.character-card > .fighter-name {
+    min-width: 0 !important;
+    overflow-wrap: anywhere !important;
+    white-space: normal !important;
+  }
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    grid-template-rows: auto auto auto auto !important;
+  }
+}
