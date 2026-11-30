@@ -2109,3 +2109,39 @@ main{position:relative}
 @media(max-width:650px){
  .character-art .damage-number{font-size:clamp(34px,8vw,46px);padding:2px 4px}
 }
+
+
+/* Isolated PvE screens and combat board. */
+.pve-shell{width:min(1180px,96vw);height:calc(100dvh - 105px);min-height:0;margin:12px auto;padding:clamp(12px,2vw,24px);overflow:auto;border:1px solid #b99b5a;border-radius:10px;background:linear-gradient(145deg,#202b49f5,#0d162bf7);box-shadow:inset 0 0 0 3px #0a1227,0 18px 50px #0008;color:#eee4cf}
+.pve-header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:1px solid #b99b5a66;padding-bottom:12px;margin-bottom:14px}
+.pve-header h1{margin:3px 0;font:700 clamp(22px,4vw,34px) var(--serif);color:#f1d49a}
+.pve-header p{margin:4px 0;color:#b9c0ce;font-size:12px}
+.pve-setup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:22px auto}
+.pve-setup-card{display:flex;flex-direction:column;gap:9px;padding:18px;border:1px solid #8d7956;border-radius:7px;background:#111b31}
+.pve-setup-card label{font-size:11px;color:#d7c49d}
+.pve-setup-card input,.pve-setup-card select{width:100%;min-height:40px;padding:8px;border:1px solid #766b56;border-radius:4px;background:#0b1427;color:#f4ead8}
+.pve-battle-meta{display:flex;justify-content:space-between;color:#f1d49a;font:700 11px var(--mono);margin-bottom:10px}
+.pve-enemy-grid,.pve-party-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pve-enemy,.pve-member{min-width:0;padding:10px;border:1px solid #8d7956;border-radius:7px;background:linear-gradient(155deg,#27334d,#10192b);text-align:center;transition:opacity .25s,filter .25s}
+.pve-enemy.elite{border-color:#b68ae9;background:linear-gradient(155deg,#44305d,#17152e)}
+.pve-enemy.defeated,.pve-member.defeated{opacity:.38;filter:grayscale(1)}
+.pve-enemy-art{height:130px;display:flex;align-items:center;justify-content:center}
+.pve-enemy-art svg{height:100%;width:100%;max-width:120px;image-rendering:pixelated}
+.pve-enemy.elite .pve-enemy-art svg{filter:hue-rotate(225deg) saturate(1.35)}
+.pve-enemy-art img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 0 12px #f54b27)}
+.pve-enemy b,.pve-member b{display:block;color:#f2d8a3;font-size:12px}
+.pve-enemy small,.pve-member small{display:block;margin-top:4px;color:#c2c8d3;font-size:9px}
+.pve-phase{color:#ff9b65!important;font-weight:800}
+.pve-hp{height:6px;margin-top:8px;border:1px solid #7e4b4b;background:#220f18;border-radius:9px;overflow:hidden}
+.pve-hp span{display:block;height:100%;background:linear-gradient(90deg,#a51f31,#ff6556);transition:width .4s ease}
+.pve-party-grid{margin:12px 0}
+.pve-member svg{display:block;width:100%;height:92px;object-fit:contain;image-rendering:pixelated}
+.pve-plan-panel,.pve-result-panel{margin-top:12px;padding:14px;border:1px solid #b99b5a88;border-radius:7px;background:#0d172aeF}
+.pve-plan-panel h2,.pve-result-panel h2{margin:0 0 10px;color:#f1d49a;font:700 17px var(--serif)}
+.pve-action-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.pve-action{min-height:74px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:1px solid #75664d;border-radius:5px;background:#18243b;color:#f0e5d1}
+.pve-action span{font-size:20px}.pve-action b{font:800 12px var(--mono)}.pve-action small{font-size:9px;color:#b9c0ce}
+.pve-action.selected{border-color:#e9c979;background:#443b2b;box-shadow:0 0 0 1px #e9c97966}
+.pve-log{max-height:100px;overflow:auto;margin-top:10px;padding:8px;background:#080f1d;border-radius:5px;color:#bfc6d2;font-size:10px}
+.pve-log-line{padding:3px 0;border-bottom:1px solid #ffffff12}
+@media(max-width:650px){.pve-shell{width:100%;height:calc(100dvh - 60px);margin:0;padding:10px;border:0;border-radius:0}.pve-setup{grid-template-columns:1fr;gap:9px;margin:10px auto}.pve-setup-card{padding:12px}.pve-enemy-grid,.pve-party-grid{gap:5px}.pve-enemy,.pve-member{padding:5px}.pve-enemy-art{height:clamp(65px,13dvh,105px)}.pve-member svg{height:65px}.pve-enemy b,.pve-member b{font-size:9px}.pve-enemy small,.pve-member small{font-size:7px}.pve-action-cards{gap:4px}.pve-action{min-height:60px}.pve-action span{font-size:16px}.pve-action b{font-size:10px}.pve-action small{font-size:7px}}
