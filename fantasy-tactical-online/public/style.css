@@ -2055,10 +2055,10 @@ main{position:relative}
 
 /* Purple lock beam and crossed chains: isolated to successful skill interceptions. */
 .lock-beam-layer{position:absolute;inset:0;width:100%;height:100%;z-index:90;overflow:visible;pointer-events:none}
-.lock-beam-layer path{fill:none;stroke-linecap:round}
-.lock-beam-glow{stroke:#a84cff;stroke-width:13;opacity:.9;filter:drop-shadow(0 0 9px #a43dff);stroke-dasharray:100%;stroke-dashoffset:100%;animation:lock-beam-fire .52s ease-out forwards}
-.lock-beam-core{stroke:#f0d9ff;stroke-width:3.5;filter:drop-shadow(0 0 5px #d49aff);stroke-dasharray:100%;stroke-dashoffset:100%;animation:lock-beam-fire .52s ease-out forwards}
-@keyframes lock-beam-fire{to{stroke-dashoffset:0}}
+.lock-beam-layer path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.lock-beam-glow{stroke:#a84cff;stroke-width:13;opacity:.95;filter:drop-shadow(0 0 9px #a43dff);stroke-dasharray:14 200;stroke-dashoffset:100;animation:lock-beam-bolt .52s cubic-bezier(.2,.7,.25,1) forwards}
+.lock-beam-core{stroke:#f0d9ff;stroke-width:3.5;filter:drop-shadow(0 0 5px #d49aff);stroke-dasharray:9 200;stroke-dashoffset:100;animation:lock-beam-bolt .52s cubic-bezier(.2,.7,.25,1) forwards}
+@keyframes lock-beam-bolt{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 .fighter.fx-lock-cast::after{display:none;content:none}
 .fighter .lock-chain-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:7;opacity:0;overflow:visible;pointer-events:none}
 .fighter.chains-active .lock-chain-overlay{opacity:1;animation:lock-chains-bind .42s cubic-bezier(.15,.8,.25,1) both}
