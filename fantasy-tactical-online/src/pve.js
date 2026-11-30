@@ -119,10 +119,11 @@ function resolveTurn(battle,plans){
        events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0)target.alive=false;
        if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
-       if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'LOCK',source:enemy.id});continue;}
+       if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'SKILL',source:enemy.id,blocked:true});continue;}
        const effect=enemySkill(enemy);
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,target:enemy.id,amount:effect.amount,hpBefore:enemy.hp-effect.amount,hpAfter:enemy.hp});}
        if(effect.type==='AOE'){
+         events.push({type:'SKILL',source:enemy.id});
          for(const target of battle.members.filter(p=>p.alive)){const hpBefore=target.character.hp;target.character.hp=Math.max(0,target.character.hp-5);events.push({type:'AOE',source:enemy.id,target:target.id,damage:5,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0)target.alive=false;}
        }
      }
