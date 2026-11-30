@@ -212,8 +212,8 @@ io.on('connection', socket => {
   });
   reply(socket,'pve:claim',({})=>{
     const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player)throw new Error('Bạn chưa ở trong phòng PvE.');
-    if(room.kind==='boss')return {reward:PVE.claimBossReward(room.battle,player.id)};
-    return {reward:PVE.claimDungeonReward(room.battle,player.id)};
+    const reward=room.kind==='boss'?PVE.claimBossReward(room.battle,player.id):PVE.claimDungeonReward(room.battle,player.id);
+    emitPveRoom(code);return {reward};
   });
   reply(socket,'pve:next-floor',()=>{
     const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player||player.socketId!==room.hostSocketId)throw new Error('Chỉ chủ phòng có thể chuyển tầng.');
