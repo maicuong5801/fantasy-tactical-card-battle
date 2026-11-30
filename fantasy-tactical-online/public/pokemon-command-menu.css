@@ -389,3 +389,82 @@
     font-size: 9px;
   }
 }
+
+/* Higher-specificity mobile overrides: supersede the previous four-column
+   mobile hand and the old rule that hid the selected-card dock. */
+@media (max-width: 650px) {
+  #gameView .pokemon-command-panel .hand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+  #gameView .pokemon-command-panel .action-card {
+    min-height: 76px;
+    padding: 6px 7px;
+  }
+  #gameView .pokemon-command-panel .action-card .action-art-frame {
+    display: grid;
+    width: 34px;
+    height: 34px;
+  }
+  #gameView .pokemon-command-panel .action-card .action-art {
+    width: 29px;
+    height: 29px;
+  }
+  #gameView .pokemon-command-panel .action-card .card-series {
+    display: block;
+  }
+  #gameView .pokemon-command-panel .battle-card-dock {
+    display: block;
+  }
+  #gameView .pokemon-command-panel .plan-footer {
+    position: sticky;
+    bottom: -8px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+    margin: 8px -2px 0;
+    padding: 8px 2px calc(5px + env(safe-area-inset-bottom));
+    background: linear-gradient(180deg, #e9e2c9 0%, #d9d0b1 60%);
+  }
+  #gameView .pokemon-command-panel .plan-footer .primary {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+  }
+  #gameView .pokemon-command-panel .target-row > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards .action-card {
+    min-height: 76px;
+    padding: 6px 7px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards .action-card .action-art-frame {
+    display: grid;
+    width: 34px;
+    height: 34px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards .action-card .action-art {
+    width: 29px;
+    height: 29px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards .action-card .card-series {
+    display: block;
+  }
+}
+@media (max-width: 420px) {
+  #gameView .pokemon-command-panel .action-card {
+    min-height: 70px;
+    gap: 2px 5px;
+  }
+  #pveScreen .pokemon-command-panel #pveActionCards .action-card {
+    min-height: 70px;
+  }
+}
