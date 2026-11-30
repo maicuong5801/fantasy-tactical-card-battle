@@ -90,13 +90,17 @@ function resolveTurn(battle,plans){
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
      if(action.type==='ATK'){
        const target=battle.enemies.find(e=>e.alive&&e.id===action.targetId)||battle.enemies.find(e=>e.alive);
-       if(target){const dmg=Math.max(1,member.character.atk);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;}
+       if(target){const dmg=Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;}
      }else if(action.type==='SKILL'){
        if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
        if(member.character.race==='human'&&member.character.hp<=member.character.maxHp/2)member.character.hp=Math.min(member.character.maxHp,member.character.hp+1);
-       if(member.character.race==='orc')member.character.atkBonus=1;
+       if(member.character.race==='orc')member.atkBonus=1;
+       if(member.character.race==='dwarf')member.reflectReady=true;
+       if(member.character.race==='demon')member.weakenEnemy=true;
+       if(member.character.race==='dragon')member.slowEnemy=true;
        events.push({type:'SKILL',source:member.id});
      }else if(action.type==='DEF')member.defending=true;
+     else if(action.type==='LOCK')battle.lockEnemySkill=(battle.lockEnemySkill||0)+1;
    }
    if(battle.enemies.every(e=>!e.alive))break;
  }
@@ -107,8 +111,9 @@ function resolveTurn(battle,plans){
      const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
      if(action==='ATK'){
        const target=targets[Math.floor(Math.random()*targets.length)];
-       const dmg=target.defending?Math.floor(enemy.atk/2):enemy.atk;target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
+       const dmg=Math.max(0,(target.defending?Math.floor(enemy.atk/2):enemy.atk)-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
+       if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'LOCK',source:enemy.id});continue;}
        const effect=enemySkill(enemy);
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,amount:1});}
        if(effect.type==='AOE'){for(const target of targets){const dmg=5;target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'AOE',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;}}
