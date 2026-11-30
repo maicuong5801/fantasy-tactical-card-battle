@@ -16,6 +16,12 @@ $('pveCreateBtn').onclick=()=>start('party');
 $('pveJoinBtn').onclick=async()=>{try{const r=await rpc('pve:join',{code:$('pveRoomCode').value.trim().toUpperCase(),...identity()});code=r.code;playerId=r.playerId;}catch(e){toast(e.message)}};
 $('pveRoomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
 socket.on('pve:state',data=>{if(playerId&&data.playerId!==playerId)return;code=data.code;kind=data.kind;battle=data.battle;playerId=data.playerId;players=data.players||[];render();});
+function avatarMarkup(m){
+ const gear=m.character.gear||{},race=safe(m.character.race||'human');
+ const overlays=[['head','helmet'],['body','armor'],['legs','boots']].map(([slot,type])=>gear[slot]?'<use href="/assets/equipment-overlay.svg#'+type+'"></use>':'').join('');
+ const weapon=gear.hand?'<use href="/assets/pixel-art.svg#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';
+ return '<svg viewBox="0 0 128 128" role="img" aria-label="'+safe(m.name)+'"><use href="/assets/pixel-art.svg#'+race+'"></use>'+overlays+weapon+'</svg>';
+}
 function render(){
  if(!battle)return;$('pveSetup').classList.add('hidden');$('pveBattle').classList.remove('hidden');
  $('pveRoomLabel').textContent=(kind==='dungeon'?'HẦM NGỤC · TẦNG '+battle.floor:'HỎA LONG TAM THỦ')+' · PHÒNG '+code;
