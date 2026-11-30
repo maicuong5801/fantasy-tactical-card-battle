@@ -349,6 +349,7 @@
 #pveScreen .pve-battlefield #pveEnemyGrid
   > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
   > .fighter-name {
+  position: relative !important;
   grid-row: 2 !important;
   display: block !important;
   min-height: 31px !important;
