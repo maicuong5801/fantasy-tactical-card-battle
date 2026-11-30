@@ -200,8 +200,9 @@ io.on('connection', socket => {
   });
   reply(socket,'pve:act',({actions})=>{
     const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player)throw new Error('Bạn chưa ở trong phòng PvE.');
+    if(room.battle.status!=='active')throw new Error('Trận đấu đã kết thúc.');
     room.pending=room.pending||{};if(room.pending[player.id])throw new Error('Bạn đã xác nhận lượt này.');
-    if(!Array.isArray(actions)||actions.length!==3)throw new Error('Chọn đúng 3 hành động.');
+    if(!Array.isArray(actions)||actions.length!==3||new Set(actions.map(a=>a?.type)).size!==3||actions.some(a=>!['ATK','DEF','SKILL','LOCK'].includes(a?.type)))throw new Error('Chọn đúng 3 lá khác nhau trong 4 lá.');
     room.pending[player.id]={playerId:player.id,actions};const living=room.players.filter(p=>room.battle.members.find(m=>m.id===p.id)?.alive);
     if(living.every(p=>room.pending[p.id])){
       const plans=room.players.map(p=>room.pending[p.id]||{playerId:p.id,actions:[{type:'ATK'},{type:'ATK'},{type:'ATK'}]});
