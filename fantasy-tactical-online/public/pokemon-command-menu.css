@@ -1,0 +1,391 @@
+/* Pokémon-style command frame shared by PvP and PvE.
+   Keep the four existing action cards and their selection logic intact;
+   this stylesheet only changes their presentation and groups the controls. */
+.pokemon-command-panel {
+  width: 100%;
+  min-width: 0;
+  margin-top: 12px;
+  padding: 16px;
+  border: 2px solid #c5ad72;
+  border-radius: 7px;
+  background:
+    linear-gradient(180deg, #f1e7c9 0%, #d9d0b1 100%);
+  color: #24332d;
+  box-shadow: inset 0 0 0 3px #fff8df, inset 0 0 0 4px #a18b5b,
+    0 5px 0 #101a22, 0 10px 22px #0007;
+}
+.pokemon-command-panel::before,
+.pokemon-command-panel::after {
+  display: none;
+}
+.pokemon-command-panel > * {
+  position: relative;
+  z-index: 1;
+}
+.pokemon-command-panel .plan-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 2px 10px;
+  border-bottom: 1px solid #a99a70;
+}
+.pokemon-command-panel .plan-head .panel-kicker {
+  color: #637b67;
+  font: 800 9px var(--mono, monospace);
+  letter-spacing: .14em;
+}
+.pokemon-command-panel .plan-head h2 {
+  margin: 2px 0 3px;
+  color: #243a31;
+  font: 800 16px var(--mono, monospace);
+  text-shadow: none;
+}
+.pokemon-command-panel .plan-head p {
+  margin: 0;
+  color: #59695d;
+  font-size: 11px;
+}
+.pokemon-command-panel .hand-count {
+  flex: 0 0 auto;
+  min-width: 58px;
+  border: 1px solid #9d8a5e;
+  border-radius: 4px;
+  background: #f8f0d8;
+  color: #334b3c;
+  text-align: center;
+  font: 800 22px var(--mono, monospace);
+}
+.pokemon-command-panel .hand-count small {
+  color: #687668;
+}
+.pokemon-command-panel .hand-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0 8px;
+}
+.pokemon-command-panel .action-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  gap: 3px 8px;
+  min-width: 0;
+  min-height: 94px;
+  padding: 8px 10px;
+  border: 2px solid #71816f;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #f9f5e6 0%, #e6e0c8 100%);
+  color: #263a31;
+  box-shadow: inset 0 0 0 2px #fff9e8, 0 2px 0 #a69b7b;
+  text-align: left;
+  transform: none;
+}
+.pokemon-command-panel .action-card:disabled {
+  opacity: .58;
+}
+.pokemon-command-panel .action-card.selected {
+  border-color: #b18a36;
+  background: linear-gradient(145deg, #fff2c5 0%, #e6c878 100%);
+  box-shadow: inset 0 0 0 2px #fff9df, 0 0 0 2px #b18a3655, 0 2px 0 #92702e;
+  transform: translateY(-1px);
+}
+.pokemon-command-panel .action-card .card-no {
+  top: 5px;
+  left: 7px;
+  color: #778171;
+  font-size: 8px;
+}
+.pokemon-command-panel .action-card .card-titlebar {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 7px;
+  min-width: 0;
+  padding-left: 12px;
+}
+.pokemon-command-panel .action-card .card-type {
+  color: #31483a;
+  font: 900 12px var(--mono, monospace);
+}
+.pokemon-command-panel .action-card.ATK .card-type { color: #a33f34; }
+.pokemon-command-panel .action-card.DEF .card-type { color: #376b8c; }
+.pokemon-command-panel .action-card.SKILL .card-type { color: #8c6b24; }
+.pokemon-command-panel .action-card.LOCK .card-type { color: #76508d; }
+.pokemon-command-panel .action-card .card-name {
+  margin: 0;
+  color: #667064;
+  font-size: 9px;
+  line-height: 1.25;
+}
+.pokemon-command-panel .action-card .action-art-frame {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  margin: 0;
+  border: 1px solid #a99b75;
+  border-radius: 4px;
+  background: #d8d3b9;
+}
+.pokemon-command-panel .action-card .action-art {
+  display: block;
+  width: 36px;
+  height: 36px;
+}
+.pokemon-command-panel .action-card .card-series {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  justify-self: start;
+  color: #7b806e;
+  font: 700 7px var(--mono, monospace);
+  letter-spacing: .08em;
+}
+.pokemon-command-panel .battle-card-dock {
+  position: static;
+  z-index: auto;
+  width: 100%;
+  max-width: none;
+  margin: 8px 0 0;
+  padding: 9px 0 0;
+  border: 0;
+  border-top: 1px solid #aa9a70;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.pokemon-command-panel .battle-card-dock-title {
+  margin: 0 0 6px;
+  color: #637b67;
+  font: 800 8px var(--mono, monospace);
+  letter-spacing: .14em;
+  text-align: left;
+}
+.pokemon-command-panel .battle-plan-slots {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+}
+.pokemon-command-panel .battle-plan-slots .plan-slot {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px;
+  border: 1px dashed #8b947b;
+  border-radius: 4px;
+  background: #eee8d3;
+  color: #6b7567;
+  font: 9px var(--mono, monospace);
+}
+.pokemon-command-panel .battle-plan-slots .plan-slot.filled {
+  border-style: solid;
+  border-color: #ad8b43;
+  background: #f6e8bb;
+  color: #394b3d;
+}
+.pokemon-command-panel .battle-plan-slots .plan-slot b {
+  color: #344b3b;
+  font: 900 10px var(--mono, monospace);
+}
+.pokemon-command-panel .target-controls:empty,
+.pokemon-command-panel .support-controls:empty {
+  display: none !important;
+}
+.pokemon-command-panel .target-controls:not(:empty),
+.pokemon-command-panel .support-controls:not(:empty) {
+  display: grid;
+  gap: 8px;
+  margin-top: 9px;
+  padding: 9px 10px;
+  border: 1px solid #a99a70;
+  border-radius: 4px;
+  background: #e9e2c9;
+}
+.pokemon-command-panel .target-row {
+  grid-template-columns: minmax(70px, 90px) minmax(0, 1fr);
+  color: #536454;
+}
+.pokemon-command-panel .target-row > div {
+  display: grid;
+  gap: 6px;
+}
+.pokemon-command-panel .target-row select,
+.pokemon-command-panel .support-row select,
+.pokemon-command-panel .support-controls select {
+  min-width: 0;
+  min-height: 36px;
+  border: 1px solid #89947b;
+  border-radius: 3px;
+  background: #fbf7e8;
+  color: #293c32;
+  font: 11px var(--sans, sans-serif);
+}
+.pokemon-command-panel .support-controls {
+  margin-top: 9px;
+  padding-top: 0;
+  border-top: 0;
+}
+.pokemon-command-panel .support-controls h4 {
+  color: #657a62;
+}
+.pokemon-command-panel .support-controls p {
+  color: #59695d;
+  font-size: 10px;
+}
+.pokemon-command-panel .support-row {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.pokemon-command-panel .plan-footer {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #aa9a70;
+}
+.pokemon-command-panel .plan-footer > span {
+  color: #536454;
+  font-size: 10px;
+  line-height: 1.45;
+}
+.pokemon-command-panel .plan-footer .primary {
+  min-width: 190px;
+  min-height: 42px;
+  border: 1px solid #665b3e;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #42634c, #243e31);
+  color: #fff4d5;
+  box-shadow: inset 0 1px #ffffff2b, 0 2px 0 #15251c;
+  font: 900 11px var(--mono, monospace);
+  letter-spacing: .04em;
+}
+.pokemon-command-panel .plan-footer .primary:disabled {
+  opacity: .48;
+  filter: saturate(.55);
+}
+.pokemon-command-panel .plan-footer .primary:not(:disabled):hover {
+  border-color: #e7ce8b;
+  background: linear-gradient(180deg, #527956, #31523b);
+}
+#pveScreen .pokemon-command-panel .plan-head .panel-kicker {
+  color: #637b67;
+}
+#pveScreen .pokemon-command-panel .plan-head h2 {
+  color: #243a31;
+}
+@media (max-width: 650px) {
+  #gameView:has(#planningPanel:not(.hidden)) .arena-main {
+    padding-bottom: 58dvh;
+  }
+  #gameView .pokemon-command-panel:not(.hidden) {
+    max-height: min(55dvh, 500px);
+    padding: 10px 10px calc(8px + env(safe-area-inset-bottom));
+  }
+  #gameView .pokemon-command-panel .plan-head .panel-kicker,
+  #gameView .pokemon-command-panel .plan-head p {
+    display: none;
+  }
+  #gameView .pokemon-command-panel .plan-head h2 {
+    font-size: 14px;
+  }
+  .pokemon-command-panel .action-card {
+    min-height: 76px;
+    padding: 6px 7px;
+  }
+  .pokemon-command-panel .action-card .action-art-frame {
+    width: 34px;
+    height: 34px;
+  }
+  .pokemon-command-panel .action-card .action-art {
+    width: 29px;
+    height: 29px;
+  }
+  .pokemon-command-panel .action-card .card-name {
+    font-size: 8px;
+  }
+  .pokemon-command-panel .battle-plan-slots .plan-slot {
+    min-height: 34px;
+    padding: 4px;
+    font-size: 8px;
+  }
+  .pokemon-command-panel .plan-footer {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+  .pokemon-command-panel .plan-footer .primary {
+    width: 100%;
+    min-width: 0;
+    min-height: 42px;
+  }
+  #pveScreen:has(#pveBattle:not(.hidden)) .pve-arena-layout .arena-main {
+    padding-bottom: 58dvh;
+  }
+  #pveScreen .pokemon-command-panel:not(.hidden) {
+    position: fixed;
+    z-index: 60;
+    left: 8px;
+    right: 8px;
+    bottom: calc(7px + env(safe-area-inset-bottom));
+    width: auto;
+    max-height: min(55dvh, 500px);
+    margin: 0;
+    padding: 10px 10px calc(8px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    border: 2px solid #c5ad72;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #f1e7c9 0%, #d9d0b1 100%);
+    box-shadow: 0 -8px 28px #0009, inset 0 0 0 3px #fff8df, inset 0 0 0 4px #a18b5b;
+  }
+  #pveScreen .pokemon-command-panel .plan-head .panel-kicker,
+  #pveScreen .pokemon-command-panel .plan-head p {
+    display: none;
+  }
+  #pveScreen .pokemon-command-panel .plan-head h2 {
+    font-size: 14px;
+  }
+}
+@media (max-width: 420px) {
+  .pokemon-command-panel .hand-grid {
+    gap: 6px;
+    margin: 8px 0 6px;
+  }
+  .pokemon-command-panel .action-card {
+    min-height: 70px;
+    gap: 2px 5px;
+  }
+  .pokemon-command-panel .action-card .card-titlebar {
+    gap: 2px 4px;
+  }
+  .pokemon-command-panel .action-card .card-type {
+    font-size: 11px;
+  }
+  .pokemon-command-panel .action-card .action-art-frame {
+    width: 30px;
+    height: 30px;
+  }
+  .pokemon-command-panel .action-card .action-art {
+    width: 26px;
+    height: 26px;
+  }
+  .pokemon-command-panel .battle-plan-slots {
+    gap: 4px;
+  }
+  .pokemon-command-panel .battle-plan-slots .plan-slot {
+    gap: 3px;
+    font-size: 7px;
+  }
+  .pokemon-command-panel .battle-plan-slots .plan-slot b {
+    font-size: 9px;
+  }
+}
