@@ -281,3 +281,12 @@
     right: 5px;
   }
 }
+
+
+/* The world-boss nameplate has a legacy static-position override; restore
+   positioning so it receives the same inset gold separator as every fighter. */
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .fighter-name {
+  position: relative !important;
+}
