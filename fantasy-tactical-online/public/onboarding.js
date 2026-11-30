@@ -233,12 +233,27 @@
   }
   function showGoldGuide(){$('guideGold').textContent=money(account.gold);show('goldGuideScreen');}
   function stats(){
-    const gear=Object.values(account.equipped||{}),w=account.warrior;
+    const entries=Object.entries(account.equipped||{}).filter(([,item])=>item&&typeof item==='object');
+    const gear=entries.map(([,item])=>item);
+    const dualActive=gear.some(item=>item.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
+    const weaponDisabled=gear.some(item=>item.lines?.some(line=>line.code==='unarmed'));
     let hp=10,spd=2,atk=1;
-    for(const item of gear){if(!item||typeof item!=='object')continue;const weaponForbidden=gear.some(g=>g?.lines?.some(l=>l.code==='unarmed'));if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;if(item.type==='boots')spd+=Number(item.mainValue)||0;if(item.type==='weapon'&&!weaponForbidden)atk+=Number(item.mainValue)||0;
-      for(const line of (Array.isArray(item.lines)?item.lines:[])){if(item.type==='weapon'&&weaponForbidden&&line.code!=='unarmed')continue;if(line.kind==='buff'&&line.code==='speed')spd+=2;if(line.kind==='buff'&&line.code==='health')hp+=5;if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;if(line.kind==='buff'&&line.code==='unarmed')atk+=1;if(line.kind==='buff'&&line.code==='overconfident'){}if(line.kind==='debuff'&&line.code==='limp')spd-=1;if(line.kind==='debuff'&&line.code==='confused')atk-=1;if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;}
+    for(const [slot,item] of entries){
+      if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
+      if(item.type==='boots')spd+=Number(item.mainValue)||0;
+      if(item.type==='weapon'&&!weaponDisabled&&(slot!=='offhand'||dualActive))atk+=Number(item.mainValue)||0;
+      for(const line of (Array.isArray(item.lines)?item.lines:[])){
+        if(line.kind==='buff'&&line.code==='speed')spd+=2;
+        if(line.kind==='buff'&&line.code==='health')hp+=5;
+        if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
+        if(line.kind==='buff'&&line.code==='unarmed')atk+=1;
+        if(line.kind==='debuff'&&line.code==='limp')spd-=1;
+        if(line.kind==='debuff'&&line.code==='confused')atk-=1;
+        if(line.kind==='debuff'&&line.code==='gay'){hp-=1;atk-=1;spd+=1;}
+        if(line.kind==='debuff'&&line.code==='overconfident'){hp+=4;spd-=1;atk-=1;}
+        if(line.kind==='debuff'&&line.code==='unarmed')atk+=1;
+      }
     }
-    if(gear.some(x=>x.lines?.some(l=>l.code==='unarmed')))atk=Math.max(1,atk);
     return {hp:Math.max(1,hp),spd:Math.max(0,spd),atk:Math.max(1,atk)};
   }
   function itemLine(kind,gearType){
