@@ -96,7 +96,7 @@
     </section>
 
     <section id="pveScreen" class="view hidden">
-      <div class="pve-shell">
+      <div class="pve-shell combat-screen-shell">
         <header class="pve-header"><div><div class="eyebrow">AETHERBOUND · PVE</div><h1 id="pveTitle">Hầm ngục</h1><p id="pveSubtitle">Tổ đội tối đa 3 người · Chọn chơi đơn hoặc lập đội</p></div><button id="pveBackBtn" class="ghost" type="button">← Quay lại</button></header>
         <div id="pveSetup" class="pve-setup">
           <div class="pve-setup-card"><label for="pveName">Tên hiển thị</label><input id="pveName" maxlength="20" placeholder="Tên người chơi"><label for="pveFloor">Tầng hầm ngục</label><select id="pveFloor"><option value="1">Tầng 1</option><option value="2">Tầng 2</option><option value="3">Tầng 3</option><option value="4">Tầng 4</option><option value="5">Tầng 5</option></select><button id="pveSoloBtn" class="primary wide">Chơi đơn</button><button id="pveCreateBtn" class="secondary wide">Tạo phòng cùng đồng đội</button></div>
@@ -104,13 +104,21 @@
         </div>
         <div id="pveBattle" class="pve-battle hidden">
           <div class="pve-battle-meta"><b id="pveRoomLabel"></b><span id="pveRoundLabel"></span></div>
-          <div id="pveEnemyGrid" class="pve-enemy-grid"></div>
-          <div id="pvePartyGrid" class="pve-party-grid"></div>
-          <div id="pvePlanPanel" class="pve-plan-panel"><h2>Chọn 3 hành động</h2><div id="pveActionCards" class="pve-action-cards"></div><div id="pveTargetControls" class="pve-target-controls"></div><p id="pvePlanStatus" class="muted">Chọn 3 lá theo thứ tự thi triển.</p><button id="pveSubmitBtn" class="primary wide" disabled>Xác nhận lượt</button></div>
-          <div id="pveResultPanel" class="pve-result-panel hidden"><h2 id="pveResultTitle">Trận đấu kết thúc</h2><p id="pveResultText"></p><button id="pveClaimBtn" class="primary wide">Nhận phần thưởng</button><button id="pveNextFloorBtn" class="secondary wide hidden">Tiến đến tầng tiếp theo</button><button id="pveExitBtn" class="ghost wide">Rời chiến trường</button></div>
-          <div id="pveLog" class="pve-log"></div>
-        </div>
-      </div>
+          <div class="arena-layout pve-arena-layout">
+            <section class="arena-main">
+              <div class="arena-board-wrap">
+                <div id="pveBattlefield" class="team-board pokemon-battlefield pve-battlefield">
+                  <div id="pveEnemyGrid" class="fighter-grid"></div>
+                  <div id="pvePartyGrid" class="fighter-grid"></div>
+                  <section id="pveCardDock" class="battle-card-dock" aria-label="Các lá bài đã chọn"><div class="battle-card-dock-title">BÀI ĐÃ CHỌN</div><div id="pvePlanSlots" class="plan-slots battle-plan-slots"></div></section>
+                </div>
+              </div>
+              <article id="pvePlanPanel" class="panel planning-panel pve-plan-panel"><div class="plan-head"><div><div class="panel-kicker">YOUR TURN · PVE</div><h2>Chọn 3 trong 4 lá hành động</h2><p class="muted">Chọn 3 lá theo thứ tự thi triển. Lá còn lại sẽ bị bỏ.</p></div><div class="hand-count"><b id="pveSelectedCount">0</b><small>/ 3</small></div></div><div id="pveActionCards" class="hand-grid"></div><div id="pveTargetControls" class="target-controls"></div><div class="plan-footer"><span id="pvePlanStatus" class="muted">Chọn 3 lá bài để phát động tấn công.</span><button id="pveSubmitBtn" class="primary" disabled>Phát động tấn công ↗</button></div></article>
+              <article id="pveResultPanel" class="panel round-end-panel pve-result-panel hidden"><div class="panel-kicker">BATTLE RESULT</div><h2 id="pveResultTitle">Trận đấu kết thúc</h2><p id="pveResultText" class="muted"></p><div class="replay-actions"><button id="pveClaimBtn" class="primary">Nhận phần thưởng</button><button id="pveNextFloorBtn" class="secondary hidden">Tiến đến tầng tiếp theo</button><button id="pveExitBtn" class="ghost">Rời chiến trường</button></div></article>
+            </section>
+            <aside class="battle-sidebar pve-sidebar"><section class="panel battle-log"><div class="panel-kicker">BATTLE LOG</div><h3>Diễn biến trận đấu</h3><div id="pveLog" class="event-log"></div><div class="legend"><div><i class="dot atk"></i> ATK</div><div><i class="dot def"></i> DEF</div><div><i class="dot skill"></i> SKILL</div><div><i class="dot lock"></i> LOCK</div></div></section></aside>
+          </div>
+        </div></div>
     </section>
     <section id="gameView" class="view hidden">
       <div class="game-head"><div><div class="eyebrow">LIVE MATCH · ROOM <span id="gameRoomCode"></span></div><h1 id="roundTitle">Vòng 1</h1></div><div class="game-head-right"><span class="phase-pill" id="phasePill">CHỌN BÀI</span><div class="battle-tools-control"><button id="battleToolsToggleBtn" class="battle-tools-toggle" type="button" aria-expanded="false">⌄ <span>Tuỳ chọn</span></button><div id="battleToolsMenu" class="battle-tools-menu hidden"><button type="button" data-battle-tool="characterEquipmentPanel">⚒ Trang bị</button><button type="button" data-battle-tool="ownSkillPanel">✦ Kỹ năng của bạn</button><button type="button" data-battle-tool="enemy-skills-panel">♜ Kỹ năng đối thủ</button><button type="button" data-battle-tool="battle-log">☷ Nhật ký trận đấu</button></div></div><button id="surrenderBtn" class="ghost">Đầu hàng</button><button id="leaveGameBtn" class="ghost">Rời trận</button></div></div>
@@ -145,5 +153,5 @@
   </section>
 <div id="toast" class="toast"></div>
   <footer>AETHERBOUND <span>·</span> ONLINE MULTIPLAYER</footer>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.FTCB_SUPABASE_URL="https://lgeqwdiclodtmqjozire.supabase.co";window.FTCB_SUPABASE_KEY="sb_publishable_kAH1qC9flmwQXt9tFNfYdw_H9GVsKqq";</script><script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=exclusive-music-switch-01"></script><script src="/onboarding.js?v=pve-inventory-10-02"></script><script src="/mail-client.js?v=mailbox-01"></script><script src="/app.js?v=pve-screen-nav-01"></script><script src="/pve.js?v=pve-engine-06"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script>window.FTCB_SUPABASE_URL="https://lgeqwdiclodtmqjozire.supabase.co";window.FTCB_SUPABASE_KEY="sb_publishable_kAH1qC9flmwQXt9tFNfYdw_H9GVsKqq";</script><script src="/socket.io/socket.io.js"></script><script src="/audio.js?v=exclusive-music-switch-01"></script><script src="/onboarding.js?v=pve-inventory-10-02"></script><script src="/mail-client.js?v=mailbox-01"></script><script src="/app.js?v=pve-screen-nav-01"></script><script src="/pve.js?v=pvp-combat-parity-01"></script>
 </body></html>
