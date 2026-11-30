@@ -41,3 +41,28 @@ test('Boss phase two cycles two ATK+SKILL rounds followed by two SKILL actions',
  assert.deepEqual(pve.bossActions(b),['ATK','SKILL']);
  assert.deepEqual(pve.bossActions(b),['SKILL','SKILL']);
 });
+
+test('Normal and elite enemy AI follow their assigned card frequencies',()=>{
+ const old=Math.random;
+ try{
+  Math.random=()=>0;
+  assert.deepEqual(pve.enemyActions(pve.createDungeonFloor(1).enemies[0]),['SKILL','ATK','ATK']);
+  assert.deepEqual(pve.enemyActions(pve.createDungeonFloor(4).enemies.find(x=>x.kind==='elite')),['ATK','ATK','SKILL']);
+  Math.random=()=>0.5;
+  assert.deepEqual(pve.enemyActions(pve.createDungeonFloor(1).enemies[0]),['ATK','ATK','ATK']);
+ }finally{Math.random=old;}
+});
+test('Boss fire breath deals five AOE damage and is not blocked by DEF',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:10,maxHp:10,atk:1,spd:2,race:'human'}}]});
+ b.enemies[0].hp=10;
+ const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'DEF'},{type:'DEF'}]}]);
+ assert.equal(result.events.filter(x=>x.type==='AOE').reduce((n,x)=>n+x.damage,0),10);
+ assert.equal(b.members[0].character.hp,0);
+});
+test('Boss gold reward counts actual HP removed, not overkill damage',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:100,maxHp:100,atk:5,spd:2,race:'human'}}]});
+ b.enemies[0].hp=2;
+ pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'ATK',targetId:b.enemies[0].id},{type:'DEF'},{type:'LOCK'}]}]);
+ assert.equal(b.reward.players[0].damage,2);
+ assert.equal(b.reward.players[0].gold,2);
+});
