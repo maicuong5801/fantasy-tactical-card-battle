@@ -53,9 +53,16 @@ function queueVisualEvents(events){
  visualQueue=visualQueue.then(async()=>{
   for(const ev of events){
    const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art');
-   if(['ATK','AOE','REFLECT','RECOIL'].includes(ev.type)&&target){
+   if(ev.type==='REFLECT'&&target){
     if(ev._hpBefore!==undefined)fighterHp(target,ev._hpBefore);
-    window.GameAudio?.play(ev.type==='AOE'?'skill':ev.type==='REFLECT'||ev.blockedByDef?'clang':'atk');
+    window.GameAudio?.play('punch');
+    target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
+    await wait(150);if(ev._hpAfter!==undefined)fighterHp(target,ev._hpAfter);damageNumber(target,ev.damage||0);
+    await wait(260);target.classList.remove('fx-hit');continue;
+   }
+   if(['ATK','AOE','RECOIL'].includes(ev.type)&&target){
+    if(ev._hpBefore!==undefined)fighterHp(target,ev._hpBefore);
+    window.GameAudio?.play(ev.type==='AOE'?'skill':ev.blockedByDef?'clang':'atk');
     if(art){art.classList.remove('guard-active','fx-normal-slash','fx-blocked-slash');void art.offsetWidth;if(ev.blockedByDef)art.classList.add('guard-active','fx-blocked-slash');else art.classList.add('fx-normal-slash');}
     target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
     const impact=ev.blockedByDef?420:440;await wait(impact);if(ev._hpAfter!==undefined)fighterHp(target,ev._hpAfter);damageNumber(target,ev.damage||0);
