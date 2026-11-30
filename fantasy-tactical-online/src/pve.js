@@ -71,7 +71,7 @@ function enemySkill(enemy){
 function createBattle({kind='dungeon',floor=1,players=[]}={}){
  if(!Array.isArray(players)||players.length<1||players.length>3)throw new Error('Đội cần từ 1 đến 3 người chơi.');
  const enemies=kind==='boss'?[createBoss()]:createDungeonFloor(floor).enemies;
- const members=players.map((p,i)=>({id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:Number(p.character?.hp??10)>0,damageDealt:0,character:{...(p.character||{}),hp:Number(p.character?.hp??10),maxHp:Number(p.character?.maxHp??10),atk:Number(p.character?.atk??1),spd:Number(p.character?.spd??2),race:p.character?.race||'human'}}));
+ const members=players.map((p,i)=>({id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:Number(p.character?.hp??10)>0,damageDealt:0,character:{...(p.character||{}),hp:Number(p.character?.hp??10),maxHp:Number(p.character?.maxHp??10),atk:Number(p.character?.atk??1),spd:Number(p.character?.spd??2),race:p.character?.race||'human'},effects:{...(p.character?.effects||{}),guard:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='guard')),reflect:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='reflect')),recoil:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.code==='recoil')),weak:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.code==='weak'))}}));
  return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log:[],status:'active',reward:null,createdAt:Date.now()};
 }
 function resolveTurn(battle,plans){
@@ -91,7 +91,7 @@ function resolveTurn(battle,plans){
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
      if(action.type==='ATK'){
        const target=battle.enemies.find(e=>e.alive&&e.id===action.targetId)||battle.enemies.find(e=>e.alive);
-       if(target){const dmg=Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;}
+       if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){member.character.hp=Math.max(0,member.character.hp-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:1});if(member.character.hp===0)member.alive=false;}}
      }else if(action.type==='SKILL'){
        if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
        if(member.character.race==='human'&&member.character.hp<=member.character.maxHp/2){const before=member.character.hp;member.character.hp=Math.min(member.character.maxHp,before+1);events.push({type:'HEAL',source:member.id,target:member.id,amount:member.character.hp-before});}
@@ -108,8 +108,9 @@ function resolveTurn(battle,plans){
      if(action==='ATK'){
        const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
        const target=targets[Math.floor(Math.random()*targets.length)];
-       const dmg=Math.max(0,(target.defending?Math.floor(enemy.atk/2):enemy.atk)-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
-       target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
+       const incoming=enemy.atk;let dmg=target.defending?Math.floor(incoming/2):incoming;if(target.character.effects?.guard)dmg=Math.max(0,dmg-1);dmg=Math.max(0,dmg-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
+       if(target.character.effects?.reflect&&incoming>0){if(dmg>=target.character.hp&&dmg>0)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-dmg);enemy.hp=Math.max(0,enemy.hp-incoming);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:incoming});if(enemy.hp===0)enemy.alive=false;}else{target.character.hp=Math.max(0,target.character.hp-dmg);}
+       events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
        if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
        if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'LOCK',source:enemy.id});continue;}
