@@ -75,7 +75,7 @@ function queueBattleVisuals(nextState){
 const BATTLE_ANIMATION_MS=1300;
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setFighterHp(el,hp){if(!el||!Number.isFinite(hp))return;const p=state?.players.find(x=>x.id===el.dataset.playerId);if(!p?.character)return;const c=p.character;const value=Math.max(0,Math.min(c.maxHp,hp));const stat=el.querySelector('.stats span:first-child b');const fill=el.querySelector('.hp-fill');if(stat)stat.textContent=value+'/'+c.maxHp;if(fill)fill.style.width=(value/c.maxHp*100)+'%';}
-function showDamageNumber(el,damage){if(!el||!Number.isFinite(damage)||damage<=0)return;const art=el.querySelector('.character-art')||el;const number=document.createElement('span');number.className='damage-number';number.textContent='-'+damage;number.setAttribute('aria-hidden','true');art.appendChild(number);number.addEventListener('animationend',()=>number.remove(),{once:true});}
+function showDamageNumber(el,damage){if(!el||!Number.isFinite(damage)||damage<=0)return;const art=el.querySelector('.character-art')||el;const targetPlayer=state?.players.find(p=>p.id===el.dataset.playerId);const myPlayer=state?.players.find(p=>p.id===playerId);const side=targetPlayer&&myPlayer&&targetPlayer.team===myPlayer.team?'own':'enemy';const number=document.createElement('span');number.className='damage-number damage-number-'+side;number.textContent='-'+damage;number.setAttribute('aria-hidden','true');art.appendChild(number);number.addEventListener('animationend',()=>number.remove(),{once:true});}
 async function playBattleVisual(action){
  const source=document.querySelector("[data-player-id='"+action.playerId+"']");
  const target=action.targetId?document.querySelector("[data-player-id='"+action.targetId+"']"):null;
