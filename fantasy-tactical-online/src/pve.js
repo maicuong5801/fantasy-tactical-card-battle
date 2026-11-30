@@ -106,8 +106,8 @@ function resolveTurn(battle,plans){
        if(member.character.race==='demon')member.weakenEnemy=true;
        if(member.character.race==='dragon')member.slowEnemy=true;
        events.push({type:'SKILL',source:member.id});
-     }else if(action.type==='DEF')member.defending=true;
-     else if(action.type==='LOCK')battle.lockEnemySkill=(battle.lockEnemySkill||0)+1;
+     }else if(action.type==='DEF'){member.defending=true;events.push({type:'DEF',source:member.id});}
+     else if(action.type==='LOCK'){battle.lockEnemySkill=(battle.lockEnemySkill||0)+1;events.push({type:'LOCK',source:member.id});}
    }
    for(const enemy of enemiesAtStart){
      const action=enemyPlans.get(enemy.id)?.[pos];if(!action)continue;
