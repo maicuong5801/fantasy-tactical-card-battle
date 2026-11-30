@@ -286,6 +286,10 @@
     padding-bottom: 58dvh;
   }
   #gameView .pokemon-command-panel:not(.hidden) {
+    border: 2px solid #c5ad72;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #f1e7c9 0%, #d9d0b1 100%);
+    box-shadow: 0 -8px 28px #0009, inset 0 0 0 3px #fff8df, inset 0 0 0 4px #a18b5b;
     max-height: min(55dvh, 500px);
     padding: 10px 10px calc(8px + env(safe-area-inset-bottom));
   }
