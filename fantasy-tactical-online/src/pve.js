@@ -70,15 +70,41 @@ function enemySkill(enemy){
 }
 function createPveMember(p){
  const source=p.character||{},character={...source,hp:Number(source.hp??10),maxHp:Number(source.maxHp??10),atk:Number(source.atk??1),spd:Number(source.spd??2),race:source.race||'human'};
- const gear=Object.values(character.gear||{});
- character.effects={...(source.effects||{}),guard:gear.some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='guard')),reflect:gear.some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='reflect')),recoil:gear.some(g=>g?.lines?.some(l=>l.code==='recoil')),weak:gear.some(g=>g?.lines?.some(l=>l.code==='weak'))};
+ const gear=Object.values(character.gear||{}),lines=gear.flatMap(g=>Array.isArray(g?.lines)?g.lines:[]);
+ const has=(kind,code)=>lines.some(line=>line.kind===kind&&line.code===code),hasEither=code=>has('buff',code)||has('debuff',code);
+ character.effects={...(source.effects||{}),guard:has('buff','guard'),reflect:has('buff','reflect'),reflectUsed:!!source.effects?.reflectUsed,recoil:hasEither('recoil'),weak:hasEither('weak'),slowstrike:has('debuff','slowstrike'),tax:has('debuff','tax'),intimidated:has('debuff','intimidated'),equalize:has('buff','equalize'),poison:has('buff','poison'),disarm:has('buff','disarm'),unarmed:hasEither('unarmed')};
+ if(character.effects.unarmed){character.weaponDisabled=true;const weaponValue=gear.filter(g=>g?.type==='weapon').reduce((sum,g)=>sum+(Number(g.mainValue)||0),0);character.atk=Math.max(1,character.atk-weaponValue);}
  return {id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:character.hp>0,damageDealt:0,character};
 }
 function createBattle({kind='dungeon',floor=1,players=[]}={}){
  if(!Array.isArray(players)||players.length<1||players.length>3)throw new Error('Đội cần từ 1 đến 3 người chơi.');
  const enemies=kind==='boss'?[createBoss()]:createDungeonFloor(floor).enemies;
- const members=players.map(createPveMember);
- return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log:[],status:'active',reward:null,createdAt:Date.now()};
+ const members=players.map(createPveMember),log=[];
+ for(const member of members){
+  const chooseTarget=()=>{const alive=enemies.filter(e=>e.alive);return alive.length?alive[Math.floor(Math.random()*alive.length)]:null;};
+  const equalizeTarget=member.character.effects.equalize?chooseTarget():null;
+  if(equalizeTarget&&equalizeTarget.atk>member.character.atk){const before=member.character.atk;member.character.atk=equalizeTarget.atk;log.push({type:'EFFECT',source:member.id,message:member.name+' cân bằng ATK theo '+equalizeTarget.name+': '+before+' → '+member.character.atk+'.'});}
+  const poisonTarget=member.character.effects.poison?chooseTarget():null;
+  if(poisonTarget){const before=poisonTarget.hp,poisonDamage=Math.max(0,2-(poisonTarget.guard?1:0));poisonTarget.hp=Math.max(0,poisonTarget.hp-poisonDamage);if(poisonTarget.hp===0)poisonTarget.alive=false;log.push({type:'EFFECT',source:member.id,message:member.name+' gây độc: '+poisonTarget.name+' mất '+(before-poisonTarget.hp)+' HP.'});}
+  const fearTarget=member.character.effects.intimidated?chooseTarget():null;
+  if(fearTarget&&fearTarget.hp>member.character.hp){const before=member.character.hp;member.character.hp=Math.max(0,before-(member.character.effects.guard?0:1));if(member.character.hp===0)member.alive=false;log.push({type:'EFFECT',source:fearTarget.id,target:member.id,message:member.name+' bị áp đảo tinh thần và mất '+(before-member.character.hp)+' HP.',hpBefore:before,hpAfter:member.character.hp});}
+  if(member.character.effects.disarm)log.push({type:'EFFECT',source:member.id,message:'Hiệu ứng giải giới không có mục tiêu mang vũ khí trong trận PvE.'});
+ }
+ return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log,status:members.some(m=>m.alive)&&enemies.some(e=>e.alive)?'active':'finished',reward:null,createdAt:Date.now()};
+}
+function applyIncomingMemberDamage(battle,member,source,rawDamage,events,type='ATK',blockedByDef=false){
+ const hpBefore=member.character.hp;
+ let damage=Math.max(0,Number(rawDamage)||0);
+ if(type==='ATK'&&member.defending)damage=Math.floor(damage/2);
+ if(member.character.effects?.guard)damage=Math.max(0,damage-1);
+ const lethal=damage>0&&damage>=hpBefore;
+ const reflected=!!member.character.effects?.reflect&&!member.character.effects?.reflectUsed&&lethal;
+ if(reflected){member.character.effects.reflectUsed=true;member.character.hp=1;}
+ else member.character.hp=Math.max(0,hpBefore-damage);
+ if(reflected&&source){const enemyBefore=source.hp,actual=Math.min(source.hp,rawDamage);source.hp=Math.max(0,source.hp-rawDamage);if(source.hp===0)source.alive=false;member.damageDealt+=actual;events.push({type:'REFLECT',source:member.id,target:source.id,damage:rawDamage,hpBefore:enemyBefore,hpAfter:source.hp});}
+ events.push({type,source:source?.id||null,target:member.id,damage:reflected?Math.max(0,hpBefore-1):damage,hpBefore,hpAfter:member.character.hp,blockedByDef});
+ if(member.character.hp===0)member.alive=false;
+ return {damage,lethal,reflected};
 }
 function cancelRemainingMemberActions(plans,playerId,position){
  const plan=plans.find(p=>String(p.playerId)===String(playerId));
@@ -96,6 +122,7 @@ function resolveTurn(battle,plans){
  }
  const enemyPlans=new Map(battle.enemies.filter(e=>e.alive).map(e=>[e.id,enemyActions(e)]));
  for(let pos=0;pos<3;pos++){
+   const deferredAttacks=[];
    const enemiesAtStart=battle.enemies.filter(e=>e.alive);
    for(const member of battle.members){
      if(battle.enemies.every(e=>!e.alive))break;
@@ -103,8 +130,9 @@ function resolveTurn(battle,plans){
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
      if(action.cancelled)continue;
      if(action.type==='ATK'){
-       const target=enemiesAtStart.find(e=>e.id===action.targetId)||enemiesAtStart[0];
-       if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;const hpBefore=target.hp,actual=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=actual;events.push({type:'ATK',source:member.id,target:target.id,damage:actual,hpBefore,hpAfter:target.hp});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){const hpBefore=member.character.hp;member.character.hp=Math.max(0,member.character.hp-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:1,hpBefore,hpAfter:member.character.hp});if(member.character.hp===0){member.alive=false;cancelRemainingMemberActions(plans,member.id,pos);}}}
+       if(member.character.effects?.slowstrike){deferredAttacks.push({member,action});continue;}
+       const target=enemiesAtStart.find(e=>e.id===action.targetId&&e.alive)||enemiesAtStart.find(e=>e.alive);
+       if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;const hpBefore=target.hp,actual=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=actual;events.push({type:'ATK',source:member.id,target:target.id,damage:actual,hpBefore,hpAfter:target.hp});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){const before=member.character.hp;member.character.hp=Math.max(0,before-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:before-member.character.hp,hpBefore:before,hpAfter:member.character.hp});if(member.character.hp===0){member.alive=false;cancelRemainingMemberActions(plans,member.id,pos);}}}
      }else if(action.type==='SKILL'){
        if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
        if(member.character.race==='human'&&member.character.hp<=member.character.maxHp/2){const before=member.character.hp;member.character.hp=Math.min(member.character.maxHp,before+1);events.push({type:'HEAL',source:member.id,target:member.id,amount:member.character.hp-before,hpBefore:before,hpAfter:member.character.hp});}
@@ -123,20 +151,30 @@ function resolveTurn(battle,plans){
      if(action==='ATK'){
        const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
        const target=targets[Math.floor(Math.random()*targets.length)];
-       const incoming=enemy.atk;let dmg=target.defending?Math.floor(incoming/2):incoming;if(target.character.effects?.guard)dmg=Math.max(0,dmg-1);dmg=Math.max(0,dmg-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
-       const gearReflect=!!target.character.effects?.reflect,racialReflect=!!target.reflectReady,hpBefore=target.character.hp;if(gearReflect&&incoming>0&&dmg>=target.character.hp&&dmg>0)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-dmg);if((gearReflect||racialReflect)&&incoming>0){const reflected=gearReflect?incoming:1,reflectedActual=Math.min(enemy.hp,reflected),hpBefore=enemy.hp;enemy.hp=Math.max(0,enemy.hp-reflected);target.damageDealt+=reflectedActual;events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:reflected,hpBefore,hpAfter:enemy.hp});if(enemy.hp===0)enemy.alive=false;}target.reflectReady=false;
-       events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg,hpBefore,hpAfter:target.character.hp,blockedByDef:!!target.defending});if(target.character.hp===0){target.alive=false;cancelRemainingMemberActions(plans,target.id,pos);}
-       if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
+       const incoming=Math.max(0,enemy.atk-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
+       applyIncomingMemberDamage(battle,target,enemy,incoming,events,'ATK',!!target.defending);
+       if(target.character.hp===0)cancelRemainingMemberActions(plans,target.id,pos);
+       if(target.reflectReady&&enemy.alive&&incoming>0){const before=enemy.hp,actual=Math.min(enemy.hp,1);enemy.hp=Math.max(0,enemy.hp-1);target.damageDealt+=actual;events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1,hpBefore:before,hpAfter:enemy.hp});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
        if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'SKILL',source:enemy.id,blocked:true});continue;}
        const effect=enemySkill(enemy);
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,target:enemy.id,amount:effect.amount,hpBefore:enemy.hp-effect.amount,hpAfter:enemy.hp});}
        if(effect.type==='AOE'){
          events.push({type:'SKILL',source:enemy.id});
-         for(const target of battle.members.filter(p=>p.alive)){const hpBefore=target.character.hp;target.character.hp=Math.max(0,target.character.hp-5);events.push({type:'AOE',source:enemy.id,target:target.id,damage:5,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0){target.alive=false;cancelRemainingMemberActions(plans,target.id,pos);}}
+         for(const target of battle.members.filter(p=>p.alive)){applyIncomingMemberDamage(battle,target,enemy,5,events,'AOE',false);if(target.character.hp===0)cancelRemainingMemberActions(plans,target.id,pos);}
        }
      }
      if(battle.members.every(p=>!p.alive))break;
+   }
+   for(const {member,action} of deferredAttacks){
+     if(!member.alive||member.character.hp<=0)continue;
+     const target=enemiesAtStart.find(e=>e.id===action.targetId&&e.alive)||enemiesAtStart.find(e=>e.alive);
+     if(!target)continue;
+     const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;
+     const before=target.hp,actual=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=actual;
+     events.push({type:'ATK',source:member.id,target:target.id,damage:actual,hpBefore:before,hpAfter:target.hp,delayed:true});
+     if(target.hp===0)target.alive=false;
+     if(member.character.effects?.recoil){const hpBefore=member.character.hp;member.character.hp=Math.max(0,hpBefore-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:hpBefore-member.character.hp,hpBefore,hpAfter:member.character.hp});if(member.character.hp===0){member.alive=false;cancelRemainingMemberActions(plans,member.id,pos);}}
    }
    for(const member of battle.members)member.defending=false;
    if(battle.enemies.every(e=>!e.alive)||battle.members.every(p=>!p.alive))break;
