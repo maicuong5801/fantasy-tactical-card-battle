@@ -117,7 +117,7 @@ async function playBattleVisual(action){
  }
  if(action.type==='HEAL'){setFighterHp(source,action.hpBefore);window.GameAudio?.play('skill');await pulse(source,'fx-skill');setFighterHp(source,action.hpAfter);return}
  if(action.type==='DEF'){window.GameAudio?.play('def');const art=source.querySelector('.character-art');if(art){art.classList.remove('guard-active');void art.offsetWidth;art.classList.add('guard-active');}await wait(BATTLE_ANIMATION_MS);return}
- if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked');return}await pulse(source,'fx-skill');return}
+ if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');const cls=action.blocked?'fx-skill-blocked':'fx-skill';source.classList.remove('fx-skill','fx-skill-blocked');void source.offsetWidth;await pulse(source,cls);return}
  if(action.type==='LOCK'){
   window.GameAudio?.play('lock');
   const interceptsSkill=!!target&&Array.isArray(state?.visuals)&&state.visuals.some(v=>v.type==='SKILL'&&v.playerId===action.targetId&&v.position===action.position&&v.blocked);
