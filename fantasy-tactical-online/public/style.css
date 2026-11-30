@@ -2154,3 +2154,9 @@ main{position:relative}
 @keyframes pve-impact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-4px);filter:brightness(1.8)}55%{transform:translateX(4px);filter:brightness(1.35)}}
 .pve-damage-pop{position:absolute;z-index:8;top:22%;left:50%;transform:translateX(-50%);color:#ff645d;font:900 25px var(--mono);text-shadow:0 2px 0 #350d12,0 0 10px #f33;pointer-events:none;animation:pve-damage-rise .95s ease-out forwards}
 @keyframes pve-damage-rise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-28px) scale(.95)}}
+
+
+.pve-target-controls{display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.pve-target-row{display:flex;align-items:center;gap:7px;color:#e4d3ae;font-size:10px}
+.pve-target-row select{min-height:32px;max-width:220px;padding:5px 8px;border:1px solid #8d7956;border-radius:4px;background:#101a2c;color:#f0e5d1;font-size:10px}
+.pve-action:disabled{opacity:.48;cursor:not-allowed}
