@@ -59,6 +59,24 @@ test('Dungeon floor four and five produce gold and gold/red random equipment tie
  const retry=pve.claimDungeonReward(f4,'p');assert.equal(retry.gold,60);assert.equal(retry.loot.id,r4.loot.id);assert.equal(retry.alreadyClaimed,true);
 });
 
+test('Dungeon gold and red loot always contain two valid stat lines',()=>{
+ const old=Math.random;
+ try{
+  for(const tier of ['gold','red']){
+   for(let i=0;i<100;i++){
+    const item=pve.randomLoot(tier);
+    assert.equal(item.tier,tier);
+    assert.equal(item.lines.length,2);
+    assert.equal(item.lines[0].kind,'buff');
+    assert.ok(item.lines.every(line=>['buff','debuff'].includes(line.kind)));
+    assert.ok(item.lines.every(line=>line.name&&line.desc&&line.code));
+    assert.notEqual(item.lines[0].name,item.lines[1].name);
+    if(item.type==='weapon')assert.notEqual(item.lines[0].code,'unarmed');
+   }
+  }
+ }finally{Math.random=old;}
+});
+
 test('Boss phase two cycles two ATK+SKILL rounds followed by two SKILL actions',()=>{
  const b=pve.createBoss();b.hp=25;
  assert.deepEqual(pve.bossActions(b),['ATK','SKILL']);
