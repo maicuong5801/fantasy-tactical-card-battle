@@ -1,0 +1,31 @@
+/* Sequential Pokemon-style battle entrance. Card layout and final positions are unchanged. */
+.pokemon-battlefield .fighter.character-card.battle-entry-slide-right {
+  animation-name: aetherbound-entry-from-right !important;
+  animation-timing-function: cubic-bezier(.18, .78, .24, 1) !important;
+  animation-fill-mode: both !important;
+}
+.pokemon-battlefield .fighter.character-card.battle-entry-slide-left {
+  animation-name: aetherbound-entry-from-left !important;
+  animation-timing-function: cubic-bezier(.18, .78, .24, 1) !important;
+  animation-fill-mode: both !important;
+}
+@keyframes aetherbound-entry-from-right {
+  0% { translate: 110vw 0; opacity: 0; }
+  72% { translate: -2.2vw 0; opacity: 1; }
+  86% { translate: .8vw 0; opacity: 1; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@keyframes aetherbound-entry-from-left {
+  0% { translate: -110vw 0; opacity: 0; }
+  72% { translate: 2.2vw 0; opacity: 1; }
+  86% { translate: -.8vw 0; opacity: 1; }
+  100% { translate: 0 0; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pokemon-battlefield .fighter.character-card.battle-entry-slide-right,
+  .pokemon-battlefield .fighter.character-card.battle-entry-slide-left {
+    animation: none !important;
+    translate: none !important;
+    opacity: 1 !important;
+  }
+}
