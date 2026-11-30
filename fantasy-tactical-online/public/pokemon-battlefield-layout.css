@@ -164,3 +164,15 @@
   grid-row: 3 !important;
   align-self: start !important;
 }
+
+
+/* Regular fighter nameplate: sit flush with the top edge of its own card frame.
+   Keep it inside the frame; leave the World Boss nameplate untouched. */
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-name {
+  align-self: start !important;
+  margin-top: 0 !important;
+  position: relative !important;
+  top: auto !important;
+  max-width: 100% !important;
+  box-sizing: border-box !important;
+}
