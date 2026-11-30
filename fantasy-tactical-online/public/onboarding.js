@@ -109,7 +109,7 @@
     ['tu đi con ơi','Đòn tấn công chỉ gây 1 sát thương.','weak',0],
     ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
   ];
-  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null,selectedGearDetail=null;
+  let account=null,chosenRace=null,spinning=false,selectedShopItem=null,aiHand=[],aiSelected=[],aiRound=1,aiState=null,shopContext='onboarding',selectedGearPlacement=null,selectedGearDetail=null,gearPreviewPlacement=null,shopPreviewItemId=null;
   // Keep Shop navigation reliable from both the home and character screens.
   document.addEventListener('click',event=>{
     const button=event.target.closest('#openShopBtn, #characterShopBtn');
@@ -234,8 +234,8 @@
     const eq=account.equipped||{},inv=account.inventory||[];
     const equipmentPanel=$('shopEquipment');
     if(equipmentPanel)equipmentPanel.innerHTML=gearTypes.map(type=>{const slot=typeMeta[type].slot,item=eq[slot];return '<div class="shop-equip-slot"><small>'+typeMeta[type].name.toUpperCase()+'</small><div class="shop-equip-art">'+(item?shopGearArt(item):'')+'</div><b>'+(item?item.name:'Chưa trang bị')+'</b><span>'+(item?item.mainStat+' +'+item.mainValue:'Ô trống')+'</span></div>';}).join('');
-    $('shopInventory').innerHTML=inv.length?inv.map(item=>{const lines=Array.isArray(item.lines)?item.lines:[];return '<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+htmlSafe(item.name)+'</b><small>'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+' · '+htmlSafe(item.tierName)+'</small><div class="item-lines">'+lines.map((l,n)=>'<span class="'+(l.kind==='debuff'?'debuff':'buff')+'" title="'+htmlSafe(l.desc)+'">'+htmlSafe(l.name)+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+htmlSafe(item.id)+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div></div><div class="shop-item-actions"><button data-equip="'+htmlSafe(item.id)+'" class="secondary">Trang bị</button><button data-sell="'+htmlSafe(item.id)+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>';}).join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
-    document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>equipItem(b.dataset.equip));
+    $('shopInventory').innerHTML=inv.length?inv.map(item=>{const lines=Array.isArray(item.lines)?item.lines:[];const preview=shopPreviewItemId===item.id;return '<article class="shop-item"><div class="shop-item-icon">'+shopGearArt(item)+'</div><div class="shop-item-info"><b>'+htmlSafe(item.name)+'</b><small>'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+' · '+htmlSafe(item.tierName)+'</small><div class="item-lines">'+lines.map((l,n)=>'<span class="'+(l.kind==='debuff'?'debuff':'buff')+'" title="'+htmlSafe(l.desc)+'">'+htmlSafe(l.name)+'</span>'+(item.tier==='red'?'<button class="reroll-line" data-reroll="'+htmlSafe(item.id)+'" data-line="'+n+'" title="Đổi dòng này · 100 vàng">↻</button>':'')).join('')+'</div>'+(preview?'<div class="shop-item-preview-detail"><b>Mô tả trang bị</b><p>'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+' · '+htmlSafe(item.tierName)+'</p>'+lines.map(l=>'<p><strong>'+htmlSafe(l.name)+'</strong> · '+htmlSafe(l.desc)+'</p>').join('')+'<small>Đang xem mô tả · Nhấn lần nữa vào “Xác nhận trang bị” để trang bị món này.</small></div>':'')+'</div><div class="shop-item-actions"><button data-equip="'+htmlSafe(item.id)+'" class="secondary">'+(preview?'Xác nhận trang bị':'Xem mô tả')+'</button><button data-sell="'+htmlSafe(item.id)+'" class="ghost">Bán '+money(Math.floor(item.price/2))+'</button></div></article>';}).join(''):'<p class="muted">Kho đang trống. Trang bị mới mua sẽ xuất hiện tại đây.</p>';
+    document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const id=b.dataset.equip;if(shopPreviewItemId!==id){shopPreviewItemId=id;renderShop();return;}shopPreviewItemId=null;equipItem(id);});
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
     document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
@@ -244,12 +244,12 @@
     if(previewStats)previewStats.innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
-    normalizeAccountGear();const t=tiers[tier];if(!t)return;if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
+    shopPreviewItemId=null;normalizeAccountGear();const t=tiers[tier];if(!t)return;if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
     if(account.inventory.length>=3){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
     const item=makeGear(tier);account.gold-=t.price;account.inventory.push(item);account.purchases.push(item.id);persist();renderShop();
   }
   function equipItem(itemId){
-    normalizeAccountGear();const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
+    shopPreviewItemId=null;normalizeAccountGear();const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const item=account.inventory[i],slot=typeMeta[item.type]?.slot;if(!slot)return;const old=account.equipped[slot];
     account.inventory.splice(i,1);if(old)account.inventory.push(old);
     account.equipped[slot]=item;persist();renderShop();
@@ -260,7 +260,7 @@
     account.gold-=100;item.lines[lineIndex]=itemLine(item.lines[lineIndex].kind);persist();renderShop();
   }
   function sellItem(itemId){
-    normalizeAccountGear();const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
+    normalizeAccountGear();shopPreviewItemId=null;const i=account.inventory.findIndex(x=>x.id===itemId);if(i<0)return;
     const [item]=account.inventory.splice(i,1);const refund=Math.floor(item.price/2);account.gold+=refund;persist();renderShop();
   }
   function enterShop(){shopContext='onboarding';renderShop();show('shopScreen');}
@@ -309,7 +309,7 @@
   function renderCharacterGearDetail(ref){
     const panel=$('characterGearDetail');if(!panel)return;
     const item=ref?(ref.area==='equipped'?account.equipped?.[ref.slot]:account.inventory?.[ref.index]):null;
-    if(!item){panel.innerHTML='<p class="character-gear-detail-empty">Chọn một biểu tượng trang bị để xem mô tả.</p>';return;}
+    if(!item){const slot=ref?.area==='equipped'?({head:'mũ',body:'giáp',legs:'giày',hand:'tay',offhand:'tay phụ'}[ref.slot]||'trang bị'):null;panel.innerHTML=slot?'<div class="character-gear-detail-head"><b>Ô '+htmlSafe(slot)+' đang trống</b><span>Vị trí trang bị</span></div><p class="character-gear-detail-empty">Chưa có món đồ nào được lắp ở vị trí này.</p>':'<p class="character-gear-detail-empty">Chọn một biểu tượng trang bị để xem mô tả.</p>';return;}
     const meta=typeMeta[item.type]||{name:'Trang bị'};
     panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
   }
@@ -326,27 +326,30 @@
     const dualActive=Object.values(eq).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));const visibleSlots=['head','body','legs','hand',...(dualActive?['offhand']:[])];$('characterGearSlots').innerHTML=visibleSlots.map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
     $('characterChestCount').textContent=inv.length+'/3';
     $('characterChest').innerHTML=inv.length?inv.map((item,index)=>gearCardMarkup(item,'inventory',index,selectedGearPlacement?.area==='inventory'&&selectedGearPlacement.index===index)).join(''):'<p class="character-chest-empty">Rương đồ đang trống.</p>';
-    $('characterSwapHint').textContent=selectedGearPlacement?'Đã chọn một vị trí. Chọn vị trí thứ hai để hoán đổi.':'Chọn hai biểu tượng để hoán đổi trang bị.';
+    $('characterSwapHint').textContent=selectedGearPlacement?'Đã xác nhận vị trí thứ nhất. Chọn món thứ hai; mỗi món cần nhấn 2 lần.':gearPreviewPlacement?'Đang xem mô tả. Nhấn lại đúng món này để xác nhận chọn.':'Nhấn một món để xem mô tả; nhấn lần hai để xác nhận chọn. Sau đó chọn món thứ hai theo cách tương tự.';
     renderCharacterGearDetail(selectedGearDetail);
     document.querySelectorAll('[data-gear-area]').forEach(el=>el.onclick=()=>selectGearPlacement(el));
   }
+  function sameGearPlacement(a,b){return !!a&&!!b&&a.area===b.area&&(a.area==='equipped'?a.slot===b.slot:a.index===b.index);}
   function selectGearPlacement(el){
     const next=el.dataset.gearArea==='equipped'?{area:'equipped',slot:el.dataset.gearSlot}:{area:'inventory',index:Number(el.dataset.gearIndex)};
     selectedGearDetail=next;
-    if(selectedGearPlacement&&selectedGearPlacement.area===next.area&&(next.area==='equipped'?selectedGearPlacement.slot===next.slot:selectedGearPlacement.index===next.index)){selectedGearPlacement=null;renderCharacterScreen();return;}
+    if(!sameGearPlacement(gearPreviewPlacement,next)){gearPreviewPlacement=next;renderCharacterScreen();return;}
+    gearPreviewPlacement=null;
     if(!selectedGearPlacement){selectedGearPlacement=next;renderCharacterScreen();return;}
+    if(sameGearPlacement(selectedGearPlacement,next)){selectedGearPlacement=null;renderCharacterScreen();return;}
     const a=selectedGearPlacement,b=next,eq={...(account.equipped||{})},inv=[...(account.inventory||[])];
     const get=ref=>ref.area==='equipped'?eq[ref.slot]:inv[ref.index];
     const put=(ref,item)=>{if(ref.area==='equipped'){if(item)eq[ref.slot]=item;else delete eq[ref.slot];}else inv[ref.index]=item;};
     const itemA=get(a),itemB=get(b);
     const dualActive=Object.values(eq).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
     const valid=(ref,item)=>!item||ref.area!=='equipped'||(ref.slot==='offhand'?dualActive&&item.type==='weapon':typeMeta[item.type]?.slot===ref.slot);
-    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Ô tay phụ chỉ nhận vũ khí khi đang có hiệu ứng cho phép cầm hai vũ khí.';return;}
+    if(!valid(a,itemB)||!valid(b,itemA)){$('characterSwapHint').textContent='Vị trí không phù hợp với loại trang bị này. Hãy chọn vị trí khác.';renderCharacterScreen();return;}
     put(a,itemB);put(b,itemA);
     if(eq.offhand&&(!dualActive||['head','body','legs'].every(slot=>eq[slot]))){$('characterSwapHint').textContent='Dùng hai vũ khí cần để trống ít nhất một ô mũ, giáp hoặc giày.';return;}
-    account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;selectedGearDetail=b;persist();renderCharacterScreen();
+    account.equipped=eq;account.inventory=inv;selectedGearPlacement=null;gearPreviewPlacement=null;selectedGearDetail=b;persist();renderCharacterScreen();
   }
-  function openCharacterScreen(){selectedGearPlacement=null;selectedGearDetail=null;renderCharacterScreen();show('characterScreen');}
+  function openCharacterScreen(){selectedGearPlacement=null;selectedGearDetail=null;gearPreviewPlacement=null;renderCharacterScreen();show('characterScreen');}
   const cardTypes=['ATK','ATK','ATK','ATK','ATK','DEF','DEF','DEF','SKILL','SKILL','LOCK','LOCK'];
   function drawHand(){const deck=[...cardTypes].sort(()=>Math.random()-.5);aiHand=deck.slice(0,6).map((type,i)=>({id:'C'+i,type}));aiSelected=[];renderAI();}
   function renderAI(){
