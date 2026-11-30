@@ -2052,3 +2052,20 @@ main{position:relative}
 .character-art.fx-normal-slash .battle-slash{animation-duration:1.3s!important}
 .character-art.fx-blocked-slash .battle-slash{animation-duration:1.3s!important}
 .character-art.fx-blocked-slash .battle-sparks{animation-duration:1.3s!important}
+
+/* Purple lock beam and crossed chains: isolated to successful skill interceptions. */
+.lock-beam-layer{position:absolute;inset:0;width:100%;height:100%;z-index:90;overflow:visible;pointer-events:none}
+.lock-beam-layer path{fill:none;stroke-linecap:round}
+.lock-beam-glow{stroke:#a84cff;stroke-width:13;opacity:.9;filter:drop-shadow(0 0 9px #a43dff);stroke-dasharray:100%;stroke-dashoffset:100%;animation:lock-beam-fire .52s ease-out forwards}
+.lock-beam-core{stroke:#f0d9ff;stroke-width:3.5;filter:drop-shadow(0 0 5px #d49aff);stroke-dasharray:100%;stroke-dashoffset:100%;animation:lock-beam-fire .52s ease-out forwards}
+@keyframes lock-beam-fire{to{stroke-dashoffset:0}}
+.fighter.fx-lock-cast::after{display:none;content:none}
+.fighter .lock-chain-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:7;opacity:0;overflow:visible;pointer-events:none}
+.fighter.chains-active .lock-chain-overlay{opacity:1;animation:lock-chains-bind .42s cubic-bezier(.15,.8,.25,1) both}
+.lock-chain-overlay path{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.lock-chain-overlay .chain-shadow{stroke:#29133f;stroke-width:10;filter:drop-shadow(0 0 5px #a34bff)}
+.lock-chain-overlay .chain-links{stroke:#d7b5ff;stroke-width:5;stroke-dasharray:3 3;filter:drop-shadow(0 0 3px #c17aff)}
+@keyframes lock-chains-bind{0%{opacity:0;transform:scale(.62)}65%{opacity:1;transform:scale(1.06)}100%{opacity:1;transform:scale(1)}}
+.fighter.lock-captured .character-art{animation:lock-capture-shake 1.25s ease-in-out 2}
+@keyframes lock-capture-shake{0%,100%{transform:translateX(0) rotate(0)}15%,45%,75%{transform:translateX(-4px) rotate(-1.2deg)}30%,60%,90%{transform:translateX(4px) rotate(1.2deg)}}
+.race-name.locked-skill::after{display:none;content:none}
