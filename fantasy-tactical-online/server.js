@@ -195,7 +195,7 @@ io.on('connection', socket => {
     if(room.battle?.round>1||room.battle?.status!=='active')throw new Error('Trận đã bắt đầu, không thể tham gia.');
     if(room.players.length>=3)throw new Error('Đội PvE tối đa 3 người.');
     const player={id:crypto.randomBytes(5).toString('hex'),socketId:socket.id,name:String(name).slice(0,20),warriorName,loadout};
-    room.players.push(player);room.battle.members.push({id:player.id,name:player.name,team:0,alive:true,damageDealt:0,character:makeCharacter({loadout,warriorName})});
+    room.players.push(player);room.battle.members.push(PVE.createPveMember({id:player.id,name:player.name,character:makeCharacter({loadout,warriorName})}));
     socketRoom.set(socket.id,room.code);socket.join(room.code);emitPveRoom(room.code);return {code:room.code,playerId:player.id};
   });
   reply(socket,'pve:act',({actions})=>{
