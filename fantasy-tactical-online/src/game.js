@@ -384,7 +384,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
 function resolveRound(room){
   const s=room.state;
   s.visuals=[];
-  for(let pos=0;pos<3;pos++){
+  roundPositions: for(let pos=0;pos<3;pos++){
     s.position=pos;
     // Stage defensive shields before any attacks at this position are animated.
     for(const p of room.players){
@@ -459,6 +459,8 @@ function resolveRound(room){
       }
       const attacks=actions.filter(a=>a.card.type==='ATK');
       if(attacks.length)applySimultaneousAttackGroup(room,attacks,pos,order);
+      const livingTeams=[0,1].map(team=>room.players.some(player=>player.team===team&&s.players[player.id]?.alive));
+      if(!livingTeams[0]||!livingTeams[1])break roundPositions;
     }
   }
   for(const team of [0,1]){const living=room.players.filter(p=>p.team===team&&s.players[p.id].alive);if(living.length&&living.every(p=>s.players[p.id].surrendered)){for(const p of living){s.players[p.id].alive=false;s.players[p.id].character.hp=0;}s.events.push(`Đội ${team===0?'A':'B'} đầu hàng.`);}}
