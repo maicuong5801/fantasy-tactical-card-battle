@@ -252,3 +252,32 @@
   border-bottom: 0 !important;
   box-shadow: none !important;
 }
+
+
+/* Subtle inset gold separator between the fighter name and HP section. */
+.pokemon-battlefield .fighter.character-card .fighter-name {
+  position: relative;
+}
+.pokemon-battlefield .fighter.character-card .fighter-name::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 0;
+  height: 1px;
+  background: #f5df83;
+  box-shadow: 0 0 2px rgba(245, 223, 131, .45);
+  pointer-events: none;
+}
+@media (max-width: 700px) {
+  .pokemon-battlefield .fighter.character-card .fighter-name::after {
+    left: 7px;
+    right: 7px;
+  }
+}
+@media (max-width: 420px) {
+  .pokemon-battlefield .fighter.character-card .fighter-name::after {
+    left: 5px;
+    right: 5px;
+  }
+}
