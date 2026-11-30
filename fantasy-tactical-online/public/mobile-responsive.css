@@ -853,3 +853,81 @@
     scroll-behavior: auto;
   }
 }
+
+
+/* PvE mobile battlefield: scale every fighter sprite to 60%, except the boss. */
+@media (max-width: 700px) {
+  #pveScreen .pve-battlefield #pvePartyGrid .pve-member-fighter .character-art > .race-sprite,
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]))
+    .character-art > .race-sprite {
+    width: 60% !important;
+    height: 60% !important;
+    max-width: 60% !important;
+    max-height: 60% !important;
+    object-fit: contain;
+  }
+
+  /* Boss keeps its original sprite size. Move its nameplate to the top edge:
+     battlefield top -> 0px; card border (2px) + label margin (3px) = 5px. */
+  #pveScreen .pve-battlefield #pveEnemyGrid:has(
+    > .pve-enemy-fighter .pve-enemy-sprite[src*="fire-dragon-three-heads"]
+  ) {
+    top: 0 !important;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]) {
+    padding-top: 0 !important;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .fighter-name {
+    order: -3;
+    margin: 3px 2px 4px !important;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .fighter-owner {
+    order: -2;
+    margin: 0 2px 4px !important;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .character-art {
+    order: -1;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .fighter-hp-panel {
+    order: 0;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .race-name {
+    order: 1;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .stats {
+    order: 2;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .hp-track {
+    order: 3;
+  }
+
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    > .hp-text {
+    order: 4;
+  }
+}
