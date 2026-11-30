@@ -9,7 +9,7 @@ $('openDungeonBtn')?.addEventListener('click',()=>open('dungeon'));
 $('openBossBtn')?.addEventListener('click',()=>open('boss'));
 $('pveBackBtn')?.addEventListener('click',()=>{$('pveScreen').classList.add('hidden');$('combatScreen').classList.remove('hidden')});
 function rpc(event,payload){return new Promise((resolve,reject)=>socket.emit(event,payload,r=>r?.ok?resolve(r):reject(new Error(r?.error||'Lỗi máy chủ'))));}
-function identity(){const l=window.FTCB_GET_BATTLE_LOADOUT?.()||{};return {name:window.FTCB_ACCOUNT_USERNAME||'Người chơi',warriorName:l.name||window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:l};}
+function identity(){const l=window.FTCB_GET_BATTLE_LOADOUT?.()||{};return {name:$('pveName')?.value.trim()||window.FTCB_ACCOUNT_USERNAME||'Người chơi',warriorName:l.name||window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:l};}
 async function start(mode){try{const who=identity();const r=await rpc('pve:create',{kind,floor:Number($('pveFloor').value),...who});code=r.code;playerId=r.playerId;claimed=false;toast('Đã tạo chiến trường PvE. Mã phòng: '+code);}catch(e){toast(e.message)}}
 $('pveSoloBtn').onclick=()=>start('solo');
 $('pveCreateBtn').onclick=()=>start('party');
