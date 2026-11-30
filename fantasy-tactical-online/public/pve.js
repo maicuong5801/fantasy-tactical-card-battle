@@ -1,0 +1,36 @@
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id),socket=io();
+let kind='dungeon',code=null,playerId=null,battle=null,players=[],selected=[],claimed=false,claimedReward=null;
+const cards=[['ATK','Tấn công','🗡'],['DEF','Phòng thủ','🛡'],['SKILL','Kỹ năng','✦'],['LOCK','Khóa kỹ năng','⛓']];
+const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function open(kindValue){kind=kindValue;code=null;playerId=null;battle=null;selected=[];claimed=false;claimedReward=null;$('combatScreen').classList.add('hidden');$('pveScreen').classList.remove('hidden');$('pveSetup').classList.remove('hidden');$('pveBattle').classList.add('hidden');$('pveTitle').textContent=kind==='dungeon'?'Hầm ngục':'Đánh Boss';$('pveSubtitle').textContent='Chơi đơn hoặc tạo phòng cùng đồng đội · Tối đa 3 người';$('pveFloor').disabled=kind!=='dungeon';}
+$('openDungeonBtn')?.addEventListener('click',()=>open('dungeon'));
+$('openBossBtn')?.addEventListener('click',()=>open('boss'));
+$('pveBackBtn')?.addEventListener('click',()=>{$('pveScreen').classList.add('hidden');$('combatScreen').classList.remove('hidden')});
+function rpc(event,payload){return new Promise((resolve,reject)=>socket.emit(event,payload,r=>r?.ok?resolve(r):reject(new Error(r?.error||'Lỗi máy chủ'))));}
+function identity(){const l=window.FTCB_GET_BATTLE_LOADOUT?.()||{};return {name:window.FTCB_ACCOUNT_USERNAME||'Người chơi',warriorName:l.name||window.FTCB_WARRIOR_NAME||'Chiến binh',loadout:l};}
+async function start(mode){try{const who=identity();const r=await rpc('pve:create',{kind,floor:Number($('pveFloor').value),...who});code=r.code;playerId=r.playerId;claimed=false;toast('Đã tạo chiến trường PvE. Mã phòng: '+code);}catch(e){toast(e.message)}}
+$('pveSoloBtn').onclick=()=>start('solo');
+$('pveCreateBtn').onclick=()=>start('party');
+$('pveJoinBtn').onclick=async()=>{try{const r=await rpc('pve:join',{code:$('pveRoomCode').value.trim().toUpperCase(),...identity()});code=r.code;playerId=r.playerId;}catch(e){toast(e.message)}};
+$('pveRoomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-F0-9]/g,'').slice(0,6));
+socket.on('pve:state',data=>{if(playerId&&data.playerId!==playerId)return;code=data.code;kind=data.kind;battle=data.battle;playerId=data.playerId;players=data.players||[];render();});
+function render(){
+ if(!battle)return;$('pveSetup').classList.add('hidden');$('pveBattle').classList.remove('hidden');
+ $('pveRoomLabel').textContent=(kind==='dungeon'?'HẦM NGỤC · TẦNG '+battle.floor:'HỎA LONG TAM THỦ')+' · PHÒNG '+code;
+ $('pveRoundLabel').textContent='VÒNG '+battle.round;
+ $('pveEnemyGrid').innerHTML=battle.enemies.map(e=>'<article class="pve-enemy '+(e.kind==='elite'?'elite':'')+' '+(!e.alive?'defeated':'')+'"><div class="pve-enemy-art">'+(e.kind==='boss'?'<img src="/assets/fire-dragon-three-heads.svg" alt="Hỏa Long Tam Thủ">':'<svg viewBox="0 0 128 128"><use href="/assets/pixel-art.svg#dummy"></use></svg>')+'</div><b>'+safe(e.name)+'</b><small>HP '+e.hp+'/'+e.maxHp+' · SPD '+e.spd+' · ATK '+e.atk+'</small><div class="pve-hp"><span style="width:'+Math.max(0,e.hp/e.maxHp*100)+'%"></span></div>'+(e.kind==='boss'?'<small class="pve-phase">GIAI ĐOẠN '+e.phase+'</small>':'')+'</article>').join('');
+ $('pvePartyGrid').innerHTML=battle.members.map(m=>'<article class="pve-member '+(!m.alive?'defeated':'')+'"><svg viewBox="0 0 128 128"><use href="/assets/pixel-art.svg#'+safe(m.character.race||'human')+'"></use></svg><b>'+safe(m.name)+'</b><small>HP '+m.character.hp+'/'+m.character.maxHp+' · SPD '+m.character.spd+' · ATK '+m.character.atk+'</small><small>Gây '+m.damageDealt+' sát thương</small><div class="pve-hp"><span style="width:'+Math.max(0,m.character.hp/m.character.maxHp*100)+'%"></span></div></article>').join('');
+ const finished=battle.status==='finished';$('pvePlanPanel').classList.toggle('hidden',finished);$('pveResultPanel').classList.toggle('hidden',!finished);
+ if(finished){const mine=battle.reward?.players?.find(x=>x.playerId===playerId);$('pveResultTitle').textContent=battle.enemies.every(e=>!e.alive)?'CHIẾN THẮNG':'TRẬN ĐẤU KẾT THÚC';$('pveResultText').textContent=kind==='boss'?'Sát thương của bạn: '+(mine?.damage||0)+' · Vàng nhận được: '+(mine?.gold||0):battle.enemies.every(e=>!e.alive)?'Phần thưởng tầng '+battle.floor+': '+battle.reward?.gold+' vàng'+(battle.reward?.lootTier?' và 1 trang bị ngẫu nhiên':''):'Đội đã bị hạ gục. Không nhận thưởng tầng này.';$('pveClaimBtn').classList.toggle('hidden',!battle.enemies.every(e=>!e.alive)||claimed);$('pveNextFloorBtn').classList.toggle('hidden',kind!=='dungeon'||battle.floor>=5||!battle.enemies.every(e=>!e.alive)||!claimed);$('pveExitBtn').classList.remove('hidden');}
+ else{renderActions();}
+ $('pveLog').innerHTML=(battle.log||[]).slice(-12).reverse().map(e=>'<div class="pve-log-line">'+safe(e.type+' · '+(e.damage??e.amount??''))+'</div>').join('');
+}
+function renderActions(){const types=cards.map(x=>x[0]);$('pveActionCards').innerHTML=cards.map(([type,label,icon])=>'<button type="button" class="pve-action '+(selected.includes(type)?'selected':'')+'" data-pve-card="'+type+'"><span>'+icon+'</span><b>'+type+'</b><small>'+label+'</small></button>').join('');document.querySelectorAll('[data-pve-card]').forEach(btn=>btn.onclick=()=>{const t=btn.dataset.pveCard;if(selected.includes(t))selected=selected.filter(x=>x!==t);else if(selected.length<3)selected.push(t);renderActions();});$('pvePlanStatus').textContent='Đã chọn '+selected.length+'/3 lá · Thứ tự: '+selected.join(' → ');$('pveSubmitBtn').disabled=selected.length!==3;}
+$('pveSubmitBtn').onclick=async()=>{try{const target=battle.enemies.find(e=>e.alive)?.id;await rpc('pve:act',{actions:selected.map(type=>({type,targetId:target}))});selected=[];render();}catch(e){toast(e.message)}};
+$('pveClaimBtn').onclick=async()=>{try{const r=await rpc('pve:claim',{}),reward=r.reward||{};const rewardId='PVE-'+battle.id+'-'+playerId;const granted=window.FTCB_GRANT_PVE_REWARD?.(rewardId,reward.gold||0,reward.loot||null);if(!granted)throw new Error('Không thể cập nhật tài khoản.');claimed=true;claimedReward=reward;toast('Đã nhận '+(reward.gold||0)+' vàng'+(reward.loot?' và trang bị '+reward.loot.name:''));render();}catch(e){toast(e.message)}};
+$('pveNextFloorBtn').onclick=async()=>{try{await rpc('pve:next-floor',{});claimed=false;selected=[];}catch(e){toast(e.message)}};
+$('pveExitBtn').onclick=()=>{socket.disconnect();$('pveScreen').classList.add('hidden');$('combatScreen').classList.remove('hidden');};
+function toast(message){const el=$('toast');if(el){el.textContent=message;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}else alert(message);}
+})();
