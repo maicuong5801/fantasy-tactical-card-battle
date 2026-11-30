@@ -68,10 +68,16 @@ function enemySkill(enemy){
  if(enemy.hp<enemy.maxHp/2){enemy.hp=Math.min(enemy.maxHp,enemy.hp+1);return {type:'HEAL',amount:1,name:'Hồi phục'};}
  return {type:'NONE',amount:0};
 }
+function createPveMember(p){
+ const source=p.character||{},character={...source,hp:Number(source.hp??10),maxHp:Number(source.maxHp??10),atk:Number(source.atk??1),spd:Number(source.spd??2),race:source.race||'human'};
+ const gear=Object.values(character.gear||{});
+ character.effects={...(source.effects||{}),guard:gear.some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='guard')),reflect:gear.some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='reflect')),recoil:gear.some(g=>g?.lines?.some(l=>l.code==='recoil')),weak:gear.some(g=>g?.lines?.some(l=>l.code==='weak'))};
+ return {id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:character.hp>0,damageDealt:0,character};
+}
 function createBattle({kind='dungeon',floor=1,players=[]}={}){
  if(!Array.isArray(players)||players.length<1||players.length>3)throw new Error('Đội cần từ 1 đến 3 người chơi.');
  const enemies=kind==='boss'?[createBoss()]:createDungeonFloor(floor).enemies;
- const members=players.map((p,i)=>({id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:Number(p.character?.hp??10)>0,damageDealt:0,character:{...(p.character||{}),hp:Number(p.character?.hp??10),maxHp:Number(p.character?.maxHp??10),atk:Number(p.character?.atk??1),spd:Number(p.character?.spd??2),race:p.character?.race||'human'},effects:{...(p.character?.effects||{}),guard:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='guard')),reflect:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.kind==='buff'&&l.code==='reflect')),recoil:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.code==='recoil')),weak:Object.values(p.character?.gear||{}).some(g=>g?.lines?.some(l=>l.code==='weak'))}}));
+ const members=players.map(createPveMember);
  return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log:[],status:'active',reward:null,createdAt:Date.now()};
 }
 function resolveTurn(battle,plans){
@@ -161,4 +167,4 @@ function claimBossReward(battle,playerId){
  if(battle.reward.claimed.includes(String(playerId)))throw new Error('Phần thưởng đã được nhận.');
  battle.reward.claimed.push(String(playerId));return reward;
 }
-module.exports={DUNGEON,ENEMY,createDungeonFloor,createBoss,bossPhase,bossActions,enemyActions,createBattle,resolveTurn,randomLoot,claimDungeonReward,claimBossReward};
+module.exports={DUNGEON,ENEMY,createDungeonFloor,createBoss,bossPhase,bossActions,enemyActions,createPveMember,createBattle,resolveTurn,randomLoot,claimDungeonReward,claimBossReward};
