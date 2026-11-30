@@ -2028,14 +2028,14 @@ main{position:relative}
 
 
 /* Unified two-second timing for every combat visual effect. */
-.fighter.fx-charge{animation-duration:2s!important}
-.fighter.fx-hit{animation-duration:2s!important}
-.fighter.fx-shield::after{animation-duration:2s!important}
-.fighter.fx-skill,.fighter.fx-lock-cast{animation-duration:2s!important}
-.fighter.fx-skill::after,.fighter.fx-lock-cast::after{animation-duration:2s!important}
-.fighter.fx-skill-blocked{animation-duration:2s!important}
-.race-name.locked-skill::after{animation-duration:2s!important}
-.character-art.guard-active .battle-shield{animation-duration:2s!important}
-.character-art.fx-normal-slash .battle-slash{animation-duration:2s!important}
-.character-art.fx-blocked-slash .battle-slash{animation-duration:2s!important}
-.character-art.fx-blocked-slash .battle-sparks{animation-duration:2s!important}
+.fighter.fx-charge{animation-duration:1.3s!important}
+.fighter.fx-hit{animation-duration:1.3s!important}
+.fighter.fx-shield::after{animation-duration:1.3s!important}
+.fighter.fx-skill,.fighter.fx-lock-cast{animation-duration:1.3s!important}
+.fighter.fx-skill::after,.fighter.fx-lock-cast::after{animation-duration:1.3s!important}
+.fighter.fx-skill-blocked{animation-duration:1.3s!important}
+.race-name.locked-skill::after{animation-duration:1.3s!important}
+.character-art.guard-active .battle-shield{animation-duration:1.3s!important}
+.character-art.fx-normal-slash .battle-slash{animation-duration:1.3s!important}
+.character-art.fx-blocked-slash .battle-slash{animation-duration:1.3s!important}
+.character-art.fx-blocked-slash .battle-sparks{animation-duration:1.3s!important}
