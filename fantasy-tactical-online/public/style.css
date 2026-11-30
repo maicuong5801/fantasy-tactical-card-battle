@@ -2258,3 +2258,20 @@ main{position:relative}
  .pve-battlefield .fighter.character-card .fighter-owner{font-size:8px}
  .pve-battlefield .fighter-hp-label{font-size:9px}
 }
+
+
+/* PvE desktop width: escape the global main max-width so the battlefield
+   can use the screen, and keep its frame close to the battle-log panel. */
+@media(min-width:851px){
+  #pveScreen{width:100vw;margin-left:calc(50% - 50vw)}
+  #pveScreen>.pve-shell.combat-screen-shell{
+    width:calc(100vw - 40px);max-width:1800px;
+    margin:12px auto;
+  }
+  #pveScreen .pve-arena-layout{
+    grid-template-columns:minmax(0,1fr) 300px;
+    gap:10px;
+  }
+  #pveScreen .pve-arena-layout>.arena-main{min-width:0;width:100%}
+  #pveScreen .pve-arena-layout>.pve-sidebar{min-width:0;width:300px}
+}
