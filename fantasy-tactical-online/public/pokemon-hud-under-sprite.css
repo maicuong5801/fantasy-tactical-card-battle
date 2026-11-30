@@ -290,3 +290,39 @@
   > .fighter-name {
   position: relative !important;
 }
+
+
+/* Make the world-boss nameplate match the shared fighter nameplate exactly.
+   The legacy boss-specific alignment rule must not shrink or restyle this panel. */
+#pveScreen .pve-battlefield #pveEnemyGrid
+  > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+  > .fighter-name {
+  position: relative !important;
+  grid-row: 2 !important;
+  display: block !important;
+  align-self: stretch !important;
+  justify-self: stretch !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-height: 31px;
+  margin: 0 !important;
+  padding: 7px 10px 5px !important;
+  transform: none !important;
+  box-sizing: border-box;
+  overflow: visible !important;
+  border: 2px solid #e9dfb7 !important;
+  border-bottom: 0 !important;
+  border-radius: 5px 5px 0 0 !important;
+  background: linear-gradient(180deg, #fff8df 0%, #e8dfbd 100%) !important;
+  color: #182b22 !important;
+  box-shadow: none !important;
+  font-family: var(--mono, monospace) !important;
+  font-size: 14px !important;
+  font-weight: 900 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .035em !important;
+  text-align: left !important;
+  text-shadow: none !important;
+  white-space: normal !important;
+  overflow-wrap: anywhere !important;
+}
