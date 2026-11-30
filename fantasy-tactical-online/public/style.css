@@ -2071,3 +2071,17 @@ main{position:relative}
  18%,72%{filter:drop-shadow(0 0 3px #fff4ff) drop-shadow(0 0 9px #d99cff) drop-shadow(0 0 17px #9f42f5)}
  42%{filter:drop-shadow(0 0 4px #fffaff) drop-shadow(0 0 12px #e6bdff) drop-shadow(0 0 21px #a64dff)}
 }
+
+/* Purple silhouette aura on the character casting LOCK. */
+.fighter.fx-lock-cast .character-art{overflow:visible}
+.fighter.fx-lock-cast .character-art>.race-sprite{
+ position:relative;z-index:2;
+ animation:lock-caster-silhouette-aura 1.3s ease-in-out both;
+}
+@keyframes lock-caster-silhouette-aura{
+ 0%,100%{filter:drop-shadow(0 0 1px #f8eaff) drop-shadow(0 0 3px #d9a5ff) drop-shadow(0 0 5px #9b45e8)}
+ 18%,72%{filter:drop-shadow(0 0 3px #fff4ff) drop-shadow(0 0 9px #d99cff) drop-shadow(0 0 17px #9f42f5)}
+ 42%{filter:drop-shadow(0 0 4px #fffaff) drop-shadow(0 0 12px #e6bdff) drop-shadow(0 0 21px #a64dff)}
+}
+.fighter.fx-lock-cast .character-art .card-ribbon{z-index:3}
+.fighter.fx-lock-cast .character-art .battle-shield,.fighter.fx-lock-cast .character-art .battle-slash,.fighter.fx-lock-cast .character-art .battle-sparks{z-index:4}
