@@ -1,7 +1,7 @@
 (()=>{
 'use strict';
 const $=id=>document.getElementById(id),socket=io();
-let kind='dungeon',code=null,playerId=null,battle=null,players=[],selected=[],claimed=false,claimedReward=null,submitted=false;
+let kind='dungeon',code=null,playerId=null,battle=null,players=[],selected=[],claimed=false,claimedReward=null,submitted=false,targets={};
 const cards=[['ATK','Tấn công','🗡'],['DEF','Phòng thủ','🛡'],['SKILL','Kỹ năng','✦'],['LOCK','Khóa kỹ năng','⛓']];
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function open(kindValue){if(!socket.connected)socket.connect();kind=kindValue;code=null;playerId=null;battle=null;selected=[];claimed=false;claimedReward=null;$('combatScreen').classList.add('hidden');$('pveScreen').classList.remove('hidden');$('pveSetup').classList.remove('hidden');$('pveBattle').classList.add('hidden');$('pveTitle').textContent=kind==='dungeon'?'Hầm ngục':'Đánh Boss';$('pveSubtitle').textContent='Chơi đơn hoặc tạo phòng cùng đồng đội · Tối đa 3 người';$('pveFloor').disabled=kind!=='dungeon';}
@@ -35,12 +35,15 @@ function render(){
  (battle.log||[]).slice(-8).forEach((event,index)=>{const target=event.target;const el=document.querySelector('[data-pve-enemy-id="'+target+'"]')||document.querySelector('[data-pve-member-id="'+target+'"]');if(el){el.classList.remove('pve-hit');void el.offsetWidth;el.classList.add('pve-hit');if(event.damage>0){const pop=document.createElement('span');pop.className='pve-damage-pop';pop.textContent='-'+event.damage;el.appendChild(pop);setTimeout(()=>pop.remove(),1000);}}});
 }
 function renderActions(){
+ const living=battle.enemies.filter(e=>e.alive);
  $('pveActionCards').innerHTML=cards.map(([type,label,icon])=>'<button type="button" class="pve-action '+(selected.includes(type)?'selected':'')+'" data-pve-card="'+type+'" '+(submitted?'disabled':'')+'><span>'+icon+'</span><b>'+type+'</b><small>'+label+'</small></button>').join('');
- document.querySelectorAll('[data-pve-card]').forEach(btn=>btn.onclick=()=>{const t=btn.dataset.pveCard;if(selected.includes(t))selected=selected.filter(x=>x!==t);else if(selected.length<3)selected.push(t);renderActions();});
+ document.querySelectorAll('[data-pve-card]').forEach(btn=>btn.onclick=()=>{const t=btn.dataset.pveCard;if(selected.includes(t)){selected=selected.filter(x=>x!==t);delete targets[t];}else if(selected.length<3){selected.push(t);if(t==='ATK'&&living[0])targets[t]=living[0].id;}renderActions();});
+ $('pveTargetControls').innerHTML=selected.filter(t=>t==='ATK').map((t,i)=>'<label class="pve-target-row">ATK '+(i+1)+'<select data-pve-target="'+t+'">'+living.map(e=>'<option value="'+safe(e.id)+'" '+((targets[t]||living[0]?.id)===e.id?'selected':'')+'>'+safe(e.name)+' · HP '+e.hp+'/'+e.maxHp+'</option>').join('')+'</select></label>').join('');
+ document.querySelectorAll('[data-pve-target]').forEach(select=>select.onchange=()=>{targets[select.dataset.pveTarget]=select.value;});
  $('pvePlanStatus').textContent=submitted?'Đã xác nhận lượt. Đang chờ đồng đội...':'Đã chọn '+selected.length+'/3 lá · Thứ tự: '+selected.join(' → ');
  $('pveSubmitBtn').disabled=submitted||selected.length!==3;
 }
-$('pveSubmitBtn').onclick=async()=>{try{const target=battle.enemies.find(e=>e.alive)?.id;await rpc('pve:act',{actions:selected.map(type=>({type,targetId:target}))});selected=[];render();}catch(e){toast(e.message)}};
+$('pveSubmitBtn').onclick=async()=>{try{const target=battle.enemies.find(e=>e.alive)?.id;await rpc('pve:act',{actions:selected.map(type=>({type,targetId:targets[type]||target}))});selected=[];targets={};render();}catch(e){toast(e.message)}};
 $('pveClaimBtn').onclick=async()=>{try{const r=await rpc('pve:claim',{}),reward=r.reward||{};const rewardId='PVE-'+battle.id+'-'+playerId;const granted=window.FTCB_GRANT_PVE_REWARD?.(rewardId,reward.gold||0,reward.loot||null);if(!granted)throw new Error('Không thể cập nhật tài khoản.');claimed=true;claimedReward=reward;toast('Đã nhận '+(reward.gold||0)+' vàng'+(reward.loot?' và trang bị '+reward.loot.name:''));render();}catch(e){toast(e.message)}};
 $('pveNextFloorBtn').onclick=async()=>{try{claimed=false;selected=[];await rpc('pve:next-floor',{});render();}catch(e){toast(e.message)}};
 $('pveExitBtn').onclick=()=>{socket.disconnect();$('pveScreen').classList.add('hidden');$('combatScreen').classList.remove('hidden');};
