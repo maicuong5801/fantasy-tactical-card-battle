@@ -33,18 +33,24 @@ function bossPhase(boss){
  return pct<=.2?3:pct<=.5?2:1;
 }
 function bossActions(boss){
- const phase=bossPhase(boss);boss.phase=phase;
+ const phase=bossPhase(boss);
+ if(phase!==boss.phase){
+   if(phase===2)boss.phase2Cycle=(boss.atkSinceSkill||0)%3;
+   boss.phase=phase;
+ }
  if(phase===3)return ['SKILL','SKILL'];
  if(phase===2){
-   // Carry the ATK counter across the phase-1/phase-2 boundary.
-   if(boss.atkSinceSkill>=2){boss.atkSinceSkill=0;return ['SKILL','SKILL'];}
-   const actions=['ATK','ATK'];
-   boss.atkSinceSkill++;
+   const step=boss.phase2Cycle||0;
+   boss.phase2Cycle=(step+1)%3;
+   if(step===2)return ['SKILL','SKILL'];
    return ['ATK','SKILL'];
  }
- if(boss.atkSinceSkill>=2){boss.atkSinceSkill=0;return ['SKILL','ATK'];}
- boss.atkSinceSkill++;
- return ['ATK','ATK'];
+ const actions=[];
+ for(let i=0;i<2;i++){
+   if((boss.atkSinceSkill||0)>=2){actions.push('SKILL');boss.atkSinceSkill=0;}
+   else{actions.push('ATK');boss.atkSinceSkill=(boss.atkSinceSkill||0)+1;}
+ }
+ return actions;
 }
 function enemyActions(enemy){
  if(enemy.kind==='normal'){
