@@ -143,11 +143,11 @@ test('Boss AOE visual events include cast cues and exact HP transitions',()=>{
 
 test('PvE lethal reflect saves at 1 HP and reflects the full hit',()=>{
  const old=Math.random;Math.random=()=>0.5;
- try{const b=pve.createBattle({kind:'dungeon',floor:1,players:[{id:'p1',character:{hp:1,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'reflect'}]}}}}]});const enemy=b.enemies[0];enemy.kind='elite';enemy.atk=3;enemy.hp=3;for(const other of b.enemies.slice(1)){other.alive=false;other.hp=0;}const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'LOCK'},{type:'DEF'},{type:'DEF'}]}]);assert.equal(b.members[0].character.hp,1);assert.equal(enemy.hp,0);assert.ok(result.events.some(e=>e.type==='REFLECT'&&e.damage===3));}finally{Math.random=old;}
+ try{const b=pve.createBattle({kind:'dungeon',floor:1,players:[{id:'p1',character:{hp:1,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'reflect'}]}}}}]});const enemy=b.enemies[0];enemy.kind='elite';enemy.atk=3;enemy.hp=3;for(const other of b.enemies.slice(1)){other.alive=false;other.hp=0;}const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'SKILL'},{type:'DEF'},{type:'LOCK'}]}]);assert.equal(b.members[0].character.hp,1);assert.equal(enemy.hp,0);assert.ok(result.events.some(e=>e.type==='REFLECT'&&e.damage===3));}finally{Math.random=old;}
 });
 
 test('PvE guard reduces boss AOE damage by one per hit',()=>{
- const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:20,maxHp:20,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'guard'}]}}}}]});b.enemies[0].hp=10;const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'DEF'},{type:'LOCK'}]}]);const aoe=result.events.filter(e=>e.type==='AOE');assert.equal(aoe.length,2);assert.ok(aoe.every(e=>e.damage===4));assert.equal(b.members[0].character.hp,12);
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:20,maxHp:20,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'guard'}]}}}}]});b.enemies[0].hp=10;const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'SKILL'},{type:'DEF'},{type:'LOCK'}]}]);const aoe=result.events.filter(e=>e.type==='AOE');assert.equal(aoe.length,2);assert.ok(aoe.every(e=>e.damage===4));assert.equal(b.members[0].character.hp,12);
 });
 
 test('PvE equalize, poison and intimidated apply their start-of-battle conditions',()=>{
