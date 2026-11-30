@@ -110,7 +110,7 @@ function resolveTurn(battle,plans){
      }else if(action==='SKILL'){
        const effect=enemySkill(enemy);
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,amount:1});}
-       if(effect.type==='AOE'){for(const target of targets){const dmg=Math.max(0,5-(target.defending?Math.floor(5/2):0));target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'AOE',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;}}
+       if(effect.type==='AOE'){for(const target of targets){const dmg=5;target.character.hp=Math.max(0,target.character.hp-dmg);events.push({type:'AOE',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;}}
      }
    }
  }
@@ -133,11 +133,15 @@ function randomLoot(tier){
  const mainValue=tier==='red'?4:3;
  return {id:'PVE-'+uid(),type,tier,mainValue,name:(tier==='red'?'Diễm Hồng':'Kim Sắc')+' '+({helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'}[type]),mainStat:type==='boots'?'SPD':type==='weapon'?'ATK':'HP',tierName:tier==='red'?'Đỏ':'Vàng',price:tier==='red'?100:80,lines:[],sword:type==='weapon'};
 }
-function claimDungeonReward(battle){
+function claimDungeonReward(battle,playerId){
  if(battle.kind!=='dungeon'||battle.status!=='finished'||battle.enemies.some(e=>e.alive))throw new Error('Chưa hoàn thành tầng hầm ngục.');
- if(battle.reward?.claimed)throw new Error('Phần thưởng đã được nhận.');
- battle.reward={...battle.reward,claimed:true,loot:battle.reward.lootTier?randomLoot(battle.reward.lootTier):null};
- return battle.reward;
+ const key=String(playerId||'');if(!battle.members.some(m=>m.id===key))throw new Error('Không tìm thấy người chơi.');
+ battle.reward=battle.reward||{gold:DUNGEON[battle.floor].goldReward,lootTier:DUNGEON[battle.floor].loot||null,claimed:[]};
+ battle.reward.claimed=Array.isArray(battle.reward.claimed)?battle.reward.claimed:[];
+ if(battle.reward.claimed.some(x=>x.playerId===key))throw new Error('Phần thưởng đã được nhận.');
+ const loot=battle.reward.lootTier?randomLoot(battle.reward.lootTier):null;
+ battle.reward.claimed.push({playerId:key,loot});
+ return {gold:battle.reward.gold,loot};
 }
 function claimBossReward(battle,playerId){
  if(battle.kind!=='boss'||battle.status!=='finished')throw new Error('Boss chưa kết thúc trận.');
