@@ -362,7 +362,7 @@
     const item=ref?(ref.area==='equipped'?account.equipped?.[ref.slot]:account.inventory?.[ref.index]):null;
     if(!item){const slot=ref?.area==='equipped'?({head:'mũ',body:'giáp',legs:'giày',hand:'tay',offhand:'tay phụ'}[ref.slot]||'trang bị'):null;panel.innerHTML=slot?'<div class="character-gear-detail-head"><b>Ô '+htmlSafe(slot)+' đang trống</b><span>Vị trí trang bị</span></div><p class="character-gear-detail-empty">Chưa có món đồ nào được lắp ở vị trí này.</p>':'<p class="character-gear-detail-empty">Chọn một biểu tượng trang bị để xem mô tả.</p>';return;}
     const meta=typeMeta[item.type]||{name:'Trang bị'};
-    panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>';
+    panel.innerHTML='<div class="character-gear-detail-head"><b>'+htmlSafe(item.name)+'</b><span>'+meta.name+' · '+htmlSafe(item.tierName||'')+'</span></div><p class="character-gear-detail-main">'+htmlSafe(item.mainStat)+' +'+Number(item.mainValue||0)+'</p><div class="character-gear-detail-lines">'+(item.lines||[]).map(l=>'<div class="'+htmlSafe(l.kind)+'"><b>'+htmlSafe(l.name)+'</b><p>'+htmlSafe(l.desc)+'</p></div>').join('')+'</div>'+(ref.area==='equipped'?'<button type="button" class="secondary wide character-unequip-btn" data-unequip-slot="'+htmlSafe(ref.slot)+'">Tháo trang bị</button>':'');
   }
   function accountEquipmentOverlay(eq){const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([slot,shape])=>{if(!eq?.[slot])return '';return '<use class="avatar-equipment-overlay gear-'+shape+'" href="/assets/equipment-overlay.svg?v=gear-overlay-10#'+shape+'"></use>';}).join('');const hand=eq?.hand;const weapon=hand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';const offhand=eq?.offhand?'<use class="avatar-equipment-overlay gear-weapon" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="64" y="63" width="48" height="48" transform="rotate(53 103 105)"></use>':'';return overlays+weapon+offhand;}
   function renderCharacterScreen(){
@@ -380,6 +380,26 @@
     $('characterSwapHint').textContent=selectedGearPlacement?'Đã xác nhận vị trí thứ nhất. Chọn món thứ hai; mỗi món cần nhấn 2 lần.':gearPreviewPlacement?'Đang xem mô tả. Nhấn lại đúng món này để xác nhận chọn.':'Nhấn một món để xem mô tả; nhấn lần hai để xác nhận chọn. Sau đó chọn món thứ hai theo cách tương tự.';
     renderCharacterGearDetail(selectedGearDetail);
     document.querySelectorAll('[data-gear-area]').forEach(el=>el.onclick=()=>selectGearPlacement(el));
+    document.querySelectorAll('[data-unequip-slot]').forEach(button=>button.onclick=()=>unequipCharacterItem(button.dataset.unequipSlot));
+  }
+  function unequipCharacterItem(slot){
+    normalizeAccountGear();
+    const item=account.equipped?.[slot];if(!item)return;
+    const inventory=account.inventory||[];
+    const anotherDualBuff=Object.entries(account.equipped||{}).some(([otherSlot,other])=>otherSlot!==slot&&other?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));
+    const releaseOffhand=slot!=='offhand'&&!anotherDualBuff&&!!account.equipped?.offhand;
+    const requiredSpace=1+(releaseOffhand?1:0);
+    if(inventory.length+requiredSpace>10){
+      $('characterSwapHint').textContent=releaseOffhand?'Kho cần ít nhất 2 ô trống để tháo món này và trả vũ khí phụ về rương.':'Rương đồ đã đầy (10/10). Hãy tạo chỗ trống trước khi tháo trang bị.';
+      return;
+    }
+    delete account.equipped[slot];
+    inventory.push(item);
+    if(releaseOffhand){inventory.push(account.equipped.offhand);delete account.equipped.offhand;}
+    account.inventory=inventory;
+    selectedGearPlacement=null;gearPreviewPlacement=null;selectedGearDetail={area:'equipped',slot};
+    persist();renderCharacterScreen();
+    $('characterSwapHint').textContent=releaseOffhand?'Đã tháo trang bị. Vũ khí phụ cũng được chuyển về rương vì không còn hiệu ứng Song vũ khí.':'Đã tháo trang bị và chuyển món đồ về rương.';
   }
   function sameGearPlacement(a,b){return !!a&&!!b&&a.area===b.area&&(a.area==='equipped'?a.slot===b.slot:a.index===b.index);}
   function selectGearPlacement(el){
