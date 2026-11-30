@@ -201,8 +201,10 @@ io.on('connection', socket => {
     const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player)throw new Error('Bạn chưa ở trong phòng PvE.');
     room.pending=room.pending||{};if(room.pending[player.id])throw new Error('Bạn đã xác nhận lượt này.');
     if(!Array.isArray(actions)||actions.length!==3)throw new Error('Chọn đúng 3 hành động.');
-    room.pending[player.id]={playerId:player.id,actions};if(room.players.every(p=>room.pending[p.id])){
-      PVE.resolveTurn(room.battle,Object.values(room.pending));room.pending={};
+    room.pending[player.id]={playerId:player.id,actions};const living=room.players.filter(p=>room.battle.members.find(m=>m.id===p.id)?.alive);
+    if(living.every(p=>room.pending[p.id])){
+      const plans=room.players.map(p=>room.pending[p.id]||{playerId:p.id,actions:[{type:'ATK'},{type:'ATK'},{type:'ATK'}]});
+      PVE.resolveTurn(room.battle,plans);room.pending={};
     }
     emitPveRoom(code);return {};
   });
@@ -213,7 +215,7 @@ io.on('connection', socket => {
   });
   reply(socket,'pve:next-floor',()=>{
     const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player||player.socketId!==room.hostSocketId)throw new Error('Chỉ chủ phòng có thể chuyển tầng.');
-    if(room.kind!=='dungeon'||room.floor>=5||room.battle.status!=='finished'||room.battle.enemies.some(e=>e.alive))throw new Error('Chưa thể sang tầng tiếp theo.');
+    if(room.kind!=='dungeon'||room.floor>=5||room.battle.status!=='finished'||room.battle.enemies.some(e=>e.alive)||!room.players.every(p=>room.battle.reward?.claimed?.some(x=>x.playerId===p.id)))throw new Error('Chưa thể sang tầng tiếp theo: cần hoàn thành và nhận thưởng của cả đội.');
     room.floor++;const members=room.battle.members.map(m=>({id:m.id,name:m.name,character:m.character}));
     room.battle=PVE.createBattle({kind:'dungeon',floor:room.floor,players:members});room.pending={};emitPveRoom(code);return {};
   });
