@@ -190,6 +190,7 @@ io.on('connection', socket => {
     pveRooms.set(id,room);socketRoom.set(socket.id,id);socket.join(id);emitPveRoom(id);return {code:id,playerId:player.id};
   });
   reply(socket,'pve:join',({code,name='Người chơi',warriorName,loadout})=>{
+    if(socketRoom.has(socket.id))throw new Error('Hãy rời trận hiện tại trước.');
     const room=pveRooms.get(String(code||'').toUpperCase());if(!room)throw new Error('Không tìm thấy phòng PvE.');
     if(room.battle?.round>1||room.battle?.status!=='active')throw new Error('Trận đã bắt đầu, không thể tham gia.');
     if(room.players.length>=3)throw new Error('Đội PvE tối đa 3 người.');
