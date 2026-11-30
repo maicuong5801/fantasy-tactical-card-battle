@@ -81,7 +81,7 @@ function resolveTurn(battle,plans){
  for(const member of battle.members){
    if(!member.alive)continue;
    const plan=plans.find(p=>String(p.playerId)===member.id);
-   if(!plan||!Array.isArray(plan.actions)||plan.actions.length!==3||plan.actions.some(x=>!['ATK','DEF','SKILL','LOCK'].includes(x.type)))throw new Error('Mỗi người chơi phải chọn 3 trong 4 lá hiện có.');
+   if(!plan||!Array.isArray(plan.actions)||plan.actions.length!==3||new Set(plan.actions.map(x=>x.type)).size!==3||plan.actions.some(x=>!['ATK','DEF','SKILL','LOCK'].includes(x.type)))throw new Error('Mỗi người chơi phải chọn 3 trong 4 lá hiện có.');
  }
  const enemyPlans=new Map(battle.enemies.filter(e=>e.alive).map(e=>[e.id,enemyActions(e)]));
  for(let pos=0;pos<3;pos++){
