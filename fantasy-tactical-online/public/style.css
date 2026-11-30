@@ -2275,3 +2275,15 @@ main{position:relative}
   #pveScreen .pve-arena-layout>.arena-main{min-width:0;width:100%}
   #pveScreen .pve-arena-layout>.pve-sidebar{min-width:0;width:300px}
 }
+
+
+/* PvE has no heal rail: let its battlefield wrapper use the full arena column. */
+#pveScreen .pve-arena-layout .arena-board-wrap{
+  display:block;
+  width:100%;
+  min-width:0;
+}
+#pveScreen .pve-arena-layout .pve-battlefield{
+  width:100%;
+  min-width:0;
+}
