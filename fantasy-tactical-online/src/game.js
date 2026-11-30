@@ -43,6 +43,8 @@ function makeCharacter(p){
 function gearLines(ch){return Object.values(ch.gear||{}).flatMap(item=>(Array.isArray(item.lines)?item.lines:[]).map(line=>({...line,gearType:item.type,item})));}
 function calculateCharacterStats(ch,preserveHp=false){
   const previousHp=Number(ch.hp)||0;let hp=10,spd=2,atk=1;
+  const gearEntries=Object.entries(ch.gear||{});
+  const hasEquippedSword=gearEntries.some(([slot,item])=>item?.type==='weapon'&&item.sword&&!ch.weaponDisabled&&!ch.disabledGearSlots?.includes(slot));
   for(const item of Object.values(ch.gear||{})){
     if(!item||typeof item!=='object')continue;
     if(item.type==='helmet'||item.type==='armor')hp+=Number(item.mainValue)||0;
@@ -52,7 +54,7 @@ function calculateCharacterStats(ch,preserveHp=false){
       const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===item);
       if(line.kind==='buff'&&line.code==='speed')spd+=2;
       if(line.kind==='buff'&&line.code==='health')hp+=5;
-      if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
+      if(line.kind==='buff'&&line.code==='sword'&&hasEquippedSword)atk+=1;
       if(line.kind==='buff'&&line.code==='unarmed')atk+=1;
       if(line.kind==='debuff'&&line.code==='limp')spd-=1;
       if(line.kind==='debuff'&&line.code==='confused')atk-=1;
