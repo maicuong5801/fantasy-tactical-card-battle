@@ -49,7 +49,7 @@ function calculateCharacterStats(ch,preserveHp=false){
     if(item.type==='boots')spd+=Number(item.mainValue)||0;
     if(item.type==='weapon'&&!ch.weaponDisabled&&!ch.disabledGearSlots?.includes(Object.keys(ch.gear).find(slot=>ch.gear[slot]===item)))atk+=Number(item.mainValue)||0;
     for(const line of (Array.isArray(item.lines)?item.lines:[])){
-      const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===item);if(item.type==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
+      const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===item);
       if(line.kind==='buff'&&line.code==='speed')spd+=2;
       if(line.kind==='buff'&&line.code==='health')hp+=5;
       if(line.kind==='buff'&&line.code==='sword'&&item.sword)atk+=1;
@@ -83,7 +83,7 @@ function applyEquipmentEffects(room){
     const ch=states[p.id].character;
     for(const line of gearLines(ch)){
       const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===line.item);
-      if(line.gearType==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
+      
       if(line.kind==='buff'&&line.code==='dual')ch.effects.dual=true;
       if(line.kind==='buff'&&line.code==='disarm')ch.effects.disarm=true;
     }
@@ -108,7 +108,7 @@ function applyEquipmentEffects(room){
     const ch=states[p.id].character;
     for(const line of gearLines(ch)){
       const slot=Object.keys(ch.gear).find(key=>ch.gear[key]===line.item);
-      if(line.gearType==='weapon'&&(ch.weaponDisabled||ch.disabledGearSlots?.includes(slot))&&line.code!=='unarmed')continue;
+      
       if(line.kind==='buff'){
         if(line.code==='guard')ch.effects.guard=true;
         if(line.code==='reflect')ch.effects.reflect=true;
@@ -353,7 +353,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
       target.character.effects.dwarfReflected=true;const counter=attacker.character.effects.guard?0:1;
       hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});logs.push('Thạch phản gây lại '+counter+' sát thương.');
     }
-    if(attacker.character.effects.recoil){const recoil=attacker.character.effects.guard?0:1;hits.push({attackerId:a.ownerId,targetId:a.ownerId,amount:recoil,type:'RECOIL'});logs.push(attacker.character.name+' chịu 1 sát thương phản lực khi tấn công.');}
+    if(attacker.character.effects.recoil){hits.push({attackerId:a.ownerId,targetId:a.ownerId,amount:1,type:'RECOIL'});logs.push(attacker.character.name+' chịu 1 sát thương phản lực khi tấn công.');}
   }
   for(const hit of hits){
     const ps=s.players[hit.targetId];if(!ps)continue;
