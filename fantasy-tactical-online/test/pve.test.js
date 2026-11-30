@@ -108,3 +108,34 @@ test('Boss gold reward counts actual HP removed, not overkill damage',()=>{
  assert.equal(b.reward.players[0].damage,2);
  assert.equal(b.reward.players[0].gold,2);
 });
+
+
+test('PvE combat emits visual-ready HP snapshots and DEF/LOCK action events',()=>{
+ const old=Math.random;
+ try{
+  Math.random=()=>0.5;
+  const b=pve.createBattle({kind:'dungeon',floor:1,players:[{id:'p1',character:{hp:20,maxHp:20,atk:2,spd:2,race:'human'}}]});
+  const enemy=b.enemies[0];
+  const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'ATK',targetId:enemy.id},{type:'DEF'},{type:'LOCK'}]}]);
+  const attack=result.events.find(e=>e.type==='ATK'&&e.source==='p1');
+  assert.equal(attack.damage,2);
+  assert.equal(attack.hpBefore,10);
+  assert.equal(attack.hpAfter,8);
+  assert.ok(result.events.some(e=>e.type==='DEF'&&e.source==='p1'));
+  assert.ok(result.events.some(e=>e.type==='LOCK'&&e.source==='p1'));
+  assert.ok(result.events.filter(e=>e.type==='ATK'&&e.source!=='p1').every(e=>Number.isFinite(e.hpBefore)&&Number.isFinite(e.hpAfter)));
+  const blocked=result.events.find(e=>e.type==='ATK'&&e.source!=='p1'&&e.blockedByDef);
+  assert.ok(blocked);
+  assert.equal(blocked.hpBefore,blocked.hpAfter);
+ }finally{Math.random=old;}
+});
+
+test('Boss AOE visual events include cast cues and exact HP transitions',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:100,maxHp:100,atk:1,spd:2,race:'human'}}]});
+ b.enemies[0].hp=10;
+ const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'SKILL'},{type:'LOCK'}]}]);
+ const aoe=result.events.filter(e=>e.type==='AOE');
+ assert.equal(aoe.length,2);
+ assert.deepEqual(aoe.map(e=>[e.hpBefore,e.hpAfter]),[[100,95],[95,90]]);
+ assert.ok(result.events.some(e=>e.type==='SKILL'&&e.source===b.enemies[0].id));
+});

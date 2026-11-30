@@ -2160,3 +2160,61 @@ main{position:relative}
 .pve-target-row{display:flex;align-items:center;gap:7px;color:#e4d3ae;font-size:10px}
 .pve-target-row select{min-height:32px;max-width:220px;padding:5px 8px;border:1px solid #8d7956;border-radius:4px;background:#101a2c;color:#f0e5d1;font-size:10px}
 .pve-action:disabled{opacity:.48;cursor:not-allowed}
+
+
+/* PvE combat presentation shares the PvP battlefield, fighter cards and combat effects. */
+.pve-shell.combat-screen-shell{width:min(1180px,96vw);height:auto;min-height:calc(100dvh - 105px);overflow:visible}
+.pve-arena-layout{align-items:start}
+.pve-arena-layout .arena-main{min-width:0}
+.pve-battlefield{min-height:590px}
+.pve-battlefield>#pveEnemyGrid,.pve-battlefield>#pvePartyGrid{position:absolute;z-index:2;display:grid;align-items:end;width:min(43%,430px);gap:4px}
+.pve-battlefield>#pveEnemyGrid{top:62px;right:18px}
+.pve-battlefield>#pvePartyGrid{left:18px;bottom:48px}
+.pve-battlefield #pveEnemyGrid.fighters-1,.pve-battlefield #pvePartyGrid.fighters-1{grid-template-columns:minmax(0,1fr);max-width:220px}
+.pve-battlefield #pveEnemyGrid.fighters-2,.pve-battlefield #pvePartyGrid.fighters-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.pve-battlefield #pveEnemyGrid.fighters-3,.pve-battlefield #pvePartyGrid.fighters-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.pve-battlefield .pve-enemy-fighter .pve-enemy-sprite{object-fit:contain;image-rendering:auto}
+.pve-battlefield .pve-enemy-fighter.elite .pve-enemy-sprite{filter:hue-rotate(225deg) saturate(1.5) drop-shadow(0 8px 5px #07120dbb)}
+.pve-battlefield .pve-enemy-fighter .fighter-name{border-color:#c0a06a;background:#34291c;color:#ead8ad}
+.pve-battlefield .pve-enemy-fighter .fighter-hp-track span{background:linear-gradient(90deg,#b5a16b,#e0c987)}
+.pve-battlefield .pve-member-fighter .fighter-name{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pve-battlefield .pve-member-fighter .fighter-owner{font-size:9px;color:#b9c0ce;text-align:center}
+.pve-battlefield .fighter.character-card .race-sprite{width:100%;height:100%;max-width:180px;max-height:180px;object-fit:contain}
+.pve-battlefield .fighter.character-card .character-art>.race-sprite{position:relative;z-index:1}
+.pve-battlefield .fighter.character-card .fighter-hp-panel{display:block}
+.pve-plan-panel{margin-top:14px}
+#pveActionCards.hand-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+#pveActionCards .action-card{cursor:pointer}
+#pveActionCards .action-card:disabled{opacity:.48;cursor:not-allowed}
+#pveActionCards .action-card.selected{border-color:var(--gold2);box-shadow:0 0 0 2px #e9c97966,0 0 18px #e9c97933;transform:translateY(-4px)}
+#pvePlanSlots .plan-slot{min-height:47px}
+.pve-sidebar .battle-log{position:sticky;top:12px}
+.pve-sidebar .event-log{max-height:360px;overflow:auto}
+.pve-result-panel .replay-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.pve-result-panel .replay-actions button{flex:1 1 140px}
+@media(max-width:850px){
+ .pve-arena-layout{grid-template-columns:1fr}
+ .pve-sidebar .battle-log{position:static}
+ .pve-battlefield{min-height:540px}
+ .pve-battlefield>#pveEnemyGrid{right:8px;top:82px;width:48%}
+ .pve-battlefield>#pvePartyGrid{left:8px;bottom:82px;width:48%}
+ .pve-battlefield .fighter.character-card .character-art{height:140px}
+ .pve-battlefield .fighter.character-card .race-sprite{max-width:140px;max-height:140px}
+}
+@media(max-width:520px){
+ .pve-shell.combat-screen-shell{width:100%;min-height:calc(100dvh - 60px);margin:0;padding:10px;border:0;border-radius:0}
+ .pve-battlefield{min-height:470px}
+ .pve-battlefield>#pveEnemyGrid{top:82px;right:3px;width:49%}
+ .pve-battlefield>#pvePartyGrid{bottom:72px;left:3px;width:49%}
+ .pve-battlefield .fighter.character-card .character-art{height:112px}
+ .pve-battlefield .fighter.character-card .race-sprite{max-width:112px;max-height:112px}
+ .pve-battlefield .fighter.character-card .fighter-name{font-size:8px;padding:2px 4px}
+ .pve-battlefield .fighter.character-card .fighter-owner{font-size:7px}
+ .pve-battlefield .fighter-hp-label{font-size:8px}
+ .pve-battlefield .fighter-hp-track{height:6px}
+ #pveActionCards.hand-grid{gap:4px}
+ #pveActionCards .action-card{min-height:118px;padding:5px}
+ #pveActionCards .action-art-frame{height:54px}
+ #pvePlanSlots .plan-slot{min-height:38px;font-size:7px}
+ .pve-sidebar .event-log{max-height:180px}
+}

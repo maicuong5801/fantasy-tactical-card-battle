@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),socket=io();
 let kind='dungeon',code=null,playerId=null,battle=null,players=[],selected=[],claimed=false,claimedReward=null,submitted=false,targets={},hostSocketId=null,lastVisualLogLength=0,lastBattleId=null;
-const cards=[['ATK','Tấn công','🗡'],['DEF','Phòng thủ','🛡'],['SKILL','Kỹ năng','✦'],['LOCK','Khóa kỹ năng','⛓']];
+const cards=[['ATK','Tấn công','atk'],['DEF','Phòng thủ','def'],['SKILL','Kỹ năng','skill'],['LOCK','Khóa kỹ năng','lock']];
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function open(kindValue){if(!socket.connected)socket.connect();kind=kindValue;code=null;playerId=null;battle=null;selected=[];targets={};submitted=false;claimed=false;claimedReward=null;$('combatScreen').classList.add('hidden');$('pveScreen').classList.remove('hidden');$('pveSetup').classList.remove('hidden');$('pveBattle').classList.add('hidden');$('pveTitle').textContent=kind==='dungeon'?'Hầm ngục':'Đánh Boss';$('pveSubtitle').textContent='Chơi đơn hoặc tạo phòng cùng đồng đội · Tối đa 3 người';$('pveFloor').disabled=kind!=='dungeon';}
 $('openDungeonBtn')?.addEventListener('click',()=>open('dungeon'));
@@ -19,29 +19,75 @@ socket.on('pve:state',data=>{if(playerId&&data.playerId!==playerId)return;code=d
 function avatarMarkup(m){
  const gear=m.character.gear||{},race=safe(m.character.race||'human');
  const overlays=[['head','helmet'],['body','armor'],['legs','boots']].map(([slot,type])=>gear[slot]?'<use href="/assets/equipment-overlay.svg#'+type+'"></use>':'').join('');
- const weapon=gear.hand?'<use href="/assets/pixel-art.svg#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';
- return '<svg viewBox="0 0 128 128" role="img" aria-label="'+safe(m.name)+'"><use href="/assets/pixel-art.svg#'+race+'"></use>'+overlays+weapon+'</svg>';
+ const weapon=(gear.hand||gear.weapon)?'<use href="/assets/pixel-art.svg#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';
+ return '<svg class="race-sprite" viewBox="0 0 128 128" role="img" aria-label="'+safe(m.character.name||m.name)+'"><use href="/assets/pixel-art.svg#'+race+'"></use>'+overlays+weapon+'</svg>';
+}
+const VISUAL_MS=1300;
+let visualQueue=Promise.resolve(),visualBusy=false;
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function fighterById(id){if(!id)return null;return Array.from(document.querySelectorAll('[data-player-id],[data-pve-enemy-id]')).find(el=>el.dataset.playerId===String(id)||el.dataset.pveEnemyId===String(id))||null;}
+function fighterHp(el,hp){
+ if(!el||!Number.isFinite(Number(hp)))return;const value=Math.max(0,Number(hp)),max=Number(el.dataset.maxHp||0),pct=max?Math.max(0,Math.min(100,value/max*100)):0;
+ const label=el.querySelector('.fighter-hp-label b'),fill=el.querySelector('.fighter-hp-track span'),stats=el.querySelector('.stats span:first-child b');
+ if(label)label.textContent=value+'/'+max;if(stats)stats.textContent=value+'/'+max;if(fill)fill.style.width=pct+'%';
+}
+function damageNumber(el,damage){
+ if(!el||!Number.isFinite(Number(damage))||Number(damage)<=0)return;const art=el.querySelector('.character-art');if(!art)return;
+ const pop=document.createElement('span');pop.className='damage-number '+(el.dataset.pveEnemyId?'damage-number-enemy':'damage-number-own');pop.textContent='-'+damage;pop.setAttribute('aria-hidden','true');art.appendChild(pop);pop.addEventListener('animationend',()=>pop.remove(),{once:true});
+}
+function enemyMarkup(e){
+ const pct=Math.max(0,e.hp/e.maxHp*100),elite=e.kind==='elite';
+ const sprite=e.kind==='boss'?'<img class="race-sprite pve-enemy-sprite" src="/assets/fire-dragon-three-heads.svg" alt="Hỏa Long Tam Thủ">':'<img class="race-sprite pve-enemy-sprite" src="/assets/scarecrow.svg" alt="Bù nhìn">';
+ return '<article class="fighter character-card pve-enemy-fighter '+(elite?'elite ':'')+(!e.alive?'dead':'')+'" data-pve-enemy-id="'+safe(e.id)+'" data-max-hp="'+e.maxHp+'"><div class="character-art">'+sprite+'<span class="battle-shield" aria-hidden="true"></span><span class="battle-slash" aria-hidden="true"></span><span class="battle-sparks" aria-hidden="true"></span></div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>'+e.hp+'/'+e.maxHp+'</b></div><div class="fighter-hp-track"><span style="width:'+pct+'%"></span></div></div><div class="fighter-name">'+safe(e.name)+'</div><div class="muted fighter-owner">'+(elite?'TINH ANH':e.kind==='boss'?'BOSS':'QUÁI VẬT')+'</div><div class="race-name">'+(e.kind==='boss'?'GIAI ĐOẠN '+e.phase:'SPD '+e.spd+' · ATK '+e.atk)+'</div><div class="stats"><span>HP <b>'+e.hp+'/'+e.maxHp+'</b></span><span>SPD <b>'+e.spd+'</b></span><span>ATK <b>'+e.atk+'</b></span></div><div class="hp-track"><div class="hp-fill" style="width:'+pct+'%"></div></div><div class="hp-text"><span>'+(e.alive?'CÒN SỐNG':'ĐÃ BỊ HẠ')+'</span></div></article>';
+}
+function memberMarkup(m){
+ const c=m.character,pct=Math.max(0,c.hp/c.maxHp*100);
+ const names={human:'Nhân tộc',dwarf:'Người lùn',elf:'Tinh linh',dark_elf:'Hắc tinh linh',orc:'Orc',demon:'Ma tộc',dragon:'Long tộc',merfolk:'Thủy tộc'};
+ return '<article class="fighter character-card pve-member-fighter '+(m.alive?'':'dead')+' '+(m.id===playerId?'self':'')+'" data-player-id="'+safe(m.id)+'" data-max-hp="'+c.maxHp+'"><div class="character-art">'+avatarMarkup(m)+'<span class="card-ribbon">'+safe(names[c.race]||c.race)+'</span><span class="battle-shield" aria-hidden="true"></span><span class="battle-slash" aria-hidden="true"></span><span class="battle-sparks" aria-hidden="true"></span></div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>'+c.hp+'/'+c.maxHp+'</b></div><div class="fighter-hp-track"><span style="width:'+pct+'%"></span></div></div><div class="fighter-name">'+safe(c.name||'Chiến binh')+'</div><div class="muted fighter-owner">'+safe(m.name)+(m.id===playerId?' (bạn)':'')+'</div><div class="race-name" data-skill-area>'+safe(names[c.race]||c.race)+' · Kỹ năng chủng tộc</div><div class="stats"><span>HP <b>'+c.hp+'/'+c.maxHp+'</b></span><span>SPD <b>'+c.spd+'</b></span><span>ATK <b>'+c.atk+'</b></span></div><div class="hp-track"><div class="hp-fill" style="width:'+pct+'%"></div></div><div class="hp-text"><span>'+(m.alive?'CÒN SỐNG':'ĐÃ BỊ LOẠI')+'</span><span>GÂY '+m.damageDealt+' ST</span></div></article>';
+}
+function queueVisualEvents(events){
+ if(!events.length)return;
+ const hp=new Map();battle.members.forEach(m=>hp.set(m.id,{value:m.character.hp,max:m.character.maxHp}));battle.enemies.forEach(e=>hp.set(e.id,{value:e.hp,max:e.maxHp}));
+ for(let i=events.length-1;i>=0;i--){const ev=events[i],id=String(ev.target||'');if(!id||!hp.has(id))continue;const cur=hp.get(id),d=Number(ev.damage||0),h=Number(ev.amount||0);if(Number.isFinite(ev.hpBefore)&&Number.isFinite(ev.hpAfter)){ev._hpBefore=ev.hpBefore;ev._hpAfter=ev.hpAfter;cur.value=ev.hpBefore;}else if(d>0){ev._hpAfter=cur.value;ev._hpBefore=Math.min(cur.max,cur.value+d);cur.value=ev._hpBefore;}else if(ev.type==='HEAL'&&h>0){ev._hpAfter=cur.value;ev._hpBefore=Math.max(0,cur.value-h);cur.value=ev._hpBefore;}}
+ visualBusy=true;renderActions();$('pveSubmitBtn').disabled=true;$('pveClaimBtn').disabled=true;$('pveNextFloorBtn').disabled=true;
+ visualQueue=visualQueue.then(async()=>{
+  for(const ev of events){
+   const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art');
+   if(['ATK','AOE','REFLECT','RECOIL'].includes(ev.type)&&target){
+    if(ev._hpBefore!==undefined)fighterHp(target,ev._hpBefore);
+    window.GameAudio?.play(ev.type==='AOE'?'skill':ev.type==='REFLECT'||ev.blockedByDef?'clang':'atk');
+    if(art){art.classList.remove('guard-active','fx-normal-slash','fx-blocked-slash');void art.offsetWidth;if(ev.blockedByDef)art.classList.add('guard-active','fx-blocked-slash');else art.classList.add('fx-normal-slash');}
+    target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
+    const impact=ev.type==='AOE'?180:ev.blockedByDef?110:220;await wait(impact);if(ev._hpAfter!==undefined)fighterHp(target,ev._hpAfter);damageNumber(target,ev.damage||0);
+    await wait(VISUAL_MS-impact);if(art)art.classList.remove('guard-active','fx-normal-slash','fx-blocked-slash');target.classList.remove('fx-hit');continue;
+   }
+   if(ev.type==='HEAL'){const healed=target||source;if(ev._hpBefore!==undefined)fighterHp(healed,ev._hpBefore);window.GameAudio?.play('skill');if(source)source.classList.add('fx-skill');await wait(850);if(ev._hpAfter!==undefined)fighterHp(healed,ev._hpAfter);if(source)source.classList.remove('fx-skill');continue;}
+   if(ev.type==='SKILL'){const cls=ev.blocked?'fx-skill-blocked':'fx-skill';window.GameAudio?.play(ev.blocked?'blocked':'skill');if(source){source.classList.remove(cls);void source.offsetWidth;source.classList.add(cls);}await wait(VISUAL_MS);if(source)source.classList.remove(cls);continue;}
+   if(ev.type==='DEF'){window.GameAudio?.play('def');if(sourceArt){sourceArt.classList.remove('guard-active');void sourceArt.offsetWidth;sourceArt.classList.add('guard-active');}await wait(VISUAL_MS);if(sourceArt)sourceArt.classList.remove('guard-active');continue;}
+   if(ev.type==='LOCK'){window.GameAudio?.play('lock');if(source){source.classList.remove('fx-lock-cast');void source.offsetWidth;source.classList.add('fx-lock-cast');}await wait(VISUAL_MS);if(source)source.classList.remove('fx-lock-cast');}
+  }
+ }).catch(()=>{}).then(()=>{visualBusy=false;$('pveClaimBtn').disabled=false;$('pveNextFloorBtn').disabled=false;if(battle?.status==='active')renderActions();});
 }
 function render(){
  if(!battle)return;$('pveSetup').classList.add('hidden');$('pveBattle').classList.remove('hidden');
- $('pveRoomLabel').textContent=(kind==='dungeon'?'HẦM NGỤC · TẦNG '+battle.floor:'HỎA LONG TAM THỦ')+' · PHÒNG '+code;
- $('pveRoundLabel').textContent='VÒNG '+battle.round;
- $('pveEnemyGrid').innerHTML=battle.enemies.map(e=>'<article class="pve-enemy '+(e.kind==='elite'?'elite':'')+' '+(!e.alive?'defeated':'')+'" data-pve-enemy-id="'+safe(e.id)+'"><div class="pve-enemy-art">'+(e.kind==='boss'?'<img src="/assets/fire-dragon-three-heads.svg" alt="Hỏa Long Tam Thủ">':'<img src="/assets/scarecrow.svg" alt="Bù nhìn">')+'</div><b>'+safe(e.name)+'</b><small>HP '+e.hp+'/'+e.maxHp+' · SPD '+e.spd+' · ATK '+e.atk+'</small><div class="pve-hp"><span style="width:'+Math.max(0,e.hp/e.maxHp*100)+'%"></span></div>'+(e.kind==='boss'?'<small class="pve-phase">GIAI ĐOẠN '+e.phase+'</small>':'')+'</article>').join('');
- $('pvePartyGrid').innerHTML=battle.members.map(m=>'<article class="pve-member '+(!m.alive?'defeated':'')+'" data-pve-member-id="'+safe(m.id)+'"><svg viewBox="0 0 128 128"><use href="/assets/pixel-art.svg#'+safe(m.character.race||'human')+'"></use></svg><b>'+safe(m.name)+'</b><small>HP '+m.character.hp+'/'+m.character.maxHp+' · SPD '+m.character.spd+' · ATK '+m.character.atk+'</small><small>Gây '+m.damageDealt+' sát thương</small><div class="pve-hp"><span style="width:'+Math.max(0,m.character.hp/m.character.maxHp*100)+'%"></span></div></article>').join('');
- const finished=battle.status==='finished';$('pvePlanPanel').classList.toggle('hidden',finished);$('pveResultPanel').classList.toggle('hidden',!finished);
- if(finished){const mine=battle.reward?.players?.find(x=>x.playerId===playerId);$('pveResultTitle').textContent=battle.enemies.every(e=>!e.alive)?'CHIẾN THẮNG':'TRẬN ĐẤU KẾT THÚC';$('pveResultText').textContent=kind==='boss'?'Sát thương của bạn: '+(mine?.damage||0)+' · Vàng nhận được: '+(mine?.gold||0):battle.enemies.every(e=>!e.alive)?'Phần thưởng tầng '+battle.floor+': '+battle.reward?.gold+' vàng'+(battle.reward?.lootTier?' và 1 trang bị ngẫu nhiên':''):'Đội đã bị hạ gục. Không nhận thưởng tầng này.';$('pveClaimBtn').classList.toggle('hidden',(kind==='dungeon'&&!battle.enemies.every(e=>!e.alive))||claimed);$('pveNextFloorBtn').classList.toggle('hidden',kind!=='dungeon'||battle.floor>=5||!battle.enemies.every(e=>!e.alive)||!claimed||hostSocketId!==socket.id||(battle.reward?.claimed?.length||0)<players.length);$('pveExitBtn').classList.remove('hidden');}
- else{renderActions();}
- $('pveLog').innerHTML=(battle.log||[]).slice(-12).reverse().map(e=>'<div class="pve-log-line">'+safe(e.type+' · '+(e.damage??e.amount??''))+'</div>').join('');
- const visualEvents=(battle.log||[]).slice(lastVisualLogLength);lastVisualLogLength=(battle.log||[]).length;visualEvents.forEach(event=>{const target=event.target;const el=document.querySelector('[data-pve-enemy-id="'+target+'"]')||document.querySelector('[data-pve-member-id="'+target+'"]');if(el){el.classList.remove('pve-hit');void el.offsetWidth;el.classList.add('pve-hit');if(event.damage>0){const pop=document.createElement('span');pop.className='pve-damage-pop';pop.textContent='-'+event.damage;el.appendChild(pop);setTimeout(()=>pop.remove(),1000);}}});
+ $('pveRoomLabel').textContent=(kind==='dungeon'?'HẦM NGỤC · TẦNG '+battle.floor:'HỎA LONG TAM THỦ')+' · PHÒNG '+code;$('pveRoundLabel').textContent='VÒNG '+battle.round;
+ $('pveEnemyGrid').className='fighter-grid fighters-'+Math.max(1,Math.min(3,battle.enemies.length));$('pvePartyGrid').className='fighter-grid fighters-'+Math.max(1,Math.min(3,battle.members.length));
+ $('pveEnemyGrid').innerHTML=battle.enemies.map(enemyMarkup).join('');$('pvePartyGrid').innerHTML=battle.members.map(memberMarkup).join('');
+ const finished=battle.status==='finished';$('pvePlanPanel').classList.toggle('hidden',finished);$('pveCardDock').classList.toggle('hidden',finished);$('pveResultPanel').classList.toggle('hidden',!finished);
+ if(finished){const mine=battle.reward?.players?.find(x=>x.playerId===playerId);$('pveResultTitle').textContent=battle.enemies.every(e=>!e.alive)?'CHIẾN THẮNG':'TRẬN ĐẤU KẾT THÚC';$('pveResultText').textContent=kind==='boss'?'Sát thương của bạn: '+(mine?.damage||0)+' · Vàng nhận được: '+(mine?.gold||0):battle.enemies.every(e=>!e.alive)?'Phần thưởng tầng '+battle.floor+': '+battle.reward?.gold+' vàng'+(battle.reward?.lootTier?' và 1 trang bị ngẫu nhiên':''):'Đội đã bị hạ gục. Không nhận thưởng tầng này.';$('pveClaimBtn').classList.toggle('hidden',(kind==='dungeon'&&!battle.enemies.every(e=>!e.alive))||claimed);$('pveNextFloorBtn').classList.toggle('hidden',kind!=='dungeon'||battle.floor>=5||!battle.enemies.every(e=>!e.alive)||!claimed||hostSocketId!==socket.id||(battle.reward?.claimed?.length||0)<players.length);$('pveExitBtn').classList.remove('hidden');}else renderActions();
+ $('pveLog').innerHTML=(battle.log||[]).slice(-12).reverse().map(e=>'<div class="event">'+safe(e.type+' · '+(e.damage??e.amount??''))+'</div>').join('');
+ const log=battle.log||[],events=log.slice(lastVisualLogLength);lastVisualLogLength=log.length;queueVisualEvents(events);
 }
 function renderActions(){
  const living=battle.enemies.filter(e=>e.alive);
- $('pveActionCards').innerHTML=cards.map(([type,label,icon])=>'<button type="button" class="pve-action '+(selected.includes(type)?'selected':'')+'" data-pve-card="'+type+'" '+(submitted?'disabled':'')+'><span>'+icon+'</span><b>'+type+'</b><small>'+label+'</small></button>').join('');
+ $('pveActionCards').innerHTML=cards.map(([type,label,art])=>'<button type="button" class="action-card '+type+' '+(selected.includes(type)?'selected':'')+'" data-pve-card="'+type+'" '+(submitted||visualBusy?'disabled':'')+'><span class="card-no">'+(cards.findIndex(c=>c[0]===type)+1)+'</span><div class="card-titlebar"><span class="card-type">'+type+'</span><span class="card-name">'+label+'</span></div><div class="action-art-frame"><svg class="action-art" viewBox="0 0 128 128" aria-hidden="true"><use href="/assets/pixel-art.svg#'+art+'"></use></svg></div><span class="card-series">AETHERBOUND · PVE</span></button>').join('');
  document.querySelectorAll('[data-pve-card]').forEach(btn=>btn.onclick=()=>{const t=btn.dataset.pveCard;if(selected.includes(t)){selected=selected.filter(x=>x!==t);delete targets[t];}else if(selected.length<3){selected.push(t);if(t==='ATK'&&living[0])targets[t]=living[0].id;}renderActions();});
- $('pveTargetControls').innerHTML=selected.filter(t=>t==='ATK').map((t,i)=>'<label class="pve-target-row">ATK '+(i+1)+'<select data-pve-target="'+t+'">'+living.map(e=>'<option value="'+safe(e.id)+'" '+((targets[t]||living[0]?.id)===e.id?'selected':'')+'>'+safe(e.name)+' · HP '+e.hp+'/'+e.maxHp+'</option>').join('')+'</select></label>').join('');
+ $('pveTargetControls').innerHTML=selected.filter(t=>t==='ATK').map((t,i)=>'<label class="target-row">ATK '+(i+1)+'<select data-pve-target="'+t+'">'+living.map(e=>'<option value="'+safe(e.id)+'" '+((targets[t]||living[0]?.id)===e.id?'selected':'')+'>'+safe(e.name)+' · HP '+e.hp+'/'+e.maxHp+'</option>').join('')+'</select></label>').join('');
  document.querySelectorAll('[data-pve-target]').forEach(select=>select.onchange=()=>{targets[select.dataset.pveTarget]=select.value;});
- $('pvePlanStatus').textContent=submitted?'Đã xác nhận lượt. Đang chờ đồng đội...':'Đã chọn '+selected.length+'/3 lá · Thứ tự: '+selected.join(' → ');
- $('pveSubmitBtn').disabled=submitted||selected.length!==3;
+ $('pvePlanSlots').innerHTML=[0,1,2].map(i=>{const t=selected[i],info=cards.find(c=>c[0]===t);return '<div class="plan-slot '+(t?'filled':'')+'"><span>'+(i+1)+'</span>'+(info?'<b>'+t+'</b><span>'+info[1]+'</span>':'Chọn lá thứ '+(i+1))+'</div>';}).join('');
+ $('pveSelectedCount').textContent=selected.length;
+ $('pvePlanStatus').textContent=submitted?'Đã úp bài. Đang chờ đồng đội...':visualBusy?'Đang thi triển animation chiến đấu...':'Đã chọn '+selected.length+'/3 lá · Thứ tự: '+selected.join(' → ');
+ $('pveSubmitBtn').disabled=submitted||visualBusy||selected.length!==3;
 }
 $('pveSubmitBtn').onclick=async()=>{try{const target=battle.enemies.find(e=>e.alive)?.id;await rpc('pve:act',{actions:selected.map(type=>({type,targetId:targets[type]||target}))});selected=[];targets={};render();}catch(e){toast(e.message)}};
 $('pveClaimBtn').onclick=async()=>{try{if(kind==='dungeon'&&battle.floor>=4&&!window.FTCB_PVE_INVENTORY_HAS_SPACE?.())throw new Error('Kho đồ đã đầy 10/10. Hãy dọn chỗ trước khi nhận trang bị.');const r=await rpc('pve:claim',{}),reward=r.reward||{};if(kind==='dungeon'&&(!Number.isFinite(Number(reward.gold))||Number(reward.gold)<=0))throw new Error('Dữ liệu vàng của phần thưởng không hợp lệ. Chưa ghi nhận nhận thưởng; hãy thử lại sau khi tải lại game.');const rewardId='PVE-'+battle.id+'-'+playerId;const granted=await window.FTCB_GRANT_PVE_REWARD?.(rewardId,reward.gold||0,reward.loot||null);if(!granted)throw new Error('Không thể cập nhật tài khoản.');claimed=true;claimedReward=reward;toast(granted.alreadyGranted?'Phần thưởng đã được cộng vào tài khoản trước đó.':'Đã nhận '+(reward.gold||0)+' vàng'+(reward.loot?' và trang bị '+reward.loot.name:''));render();}catch(e){toast(e.message)}};
