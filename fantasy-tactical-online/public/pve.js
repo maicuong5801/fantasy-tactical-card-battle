@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),socket=io();
 let kind='dungeon',code=null,playerId=null,battle=null,players=[],selected=[],claimed=false,claimedReward=null,submitted=false,targets={};
 const cards=[['ATK','Tấn công','🗡'],['DEF','Phòng thủ','🛡'],['SKILL','Kỹ năng','✦'],['LOCK','Khóa kỹ năng','⛓']];
 const safe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-function open(kindValue){if(!socket.connected)socket.connect();kind=kindValue;code=null;playerId=null;battle=null;selected=[];claimed=false;claimedReward=null;$('combatScreen').classList.add('hidden');$('pveScreen').classList.remove('hidden');$('pveSetup').classList.remove('hidden');$('pveBattle').classList.add('hidden');$('pveTitle').textContent=kind==='dungeon'?'Hầm ngục':'Đánh Boss';$('pveSubtitle').textContent='Chơi đơn hoặc tạo phòng cùng đồng đội · Tối đa 3 người';$('pveFloor').disabled=kind!=='dungeon';}
+function open(kindValue){if(!socket.connected)socket.connect();kind=kindValue;code=null;playerId=null;battle=null;selected=[];targets={};submitted=false;claimed=false;claimedReward=null;$('combatScreen').classList.add('hidden');$('pveScreen').classList.remove('hidden');$('pveSetup').classList.remove('hidden');$('pveBattle').classList.add('hidden');$('pveTitle').textContent=kind==='dungeon'?'Hầm ngục':'Đánh Boss';$('pveSubtitle').textContent='Chơi đơn hoặc tạo phòng cùng đồng đội · Tối đa 3 người';$('pveFloor').disabled=kind!=='dungeon';}
 $('openDungeonBtn')?.addEventListener('click',()=>open('dungeon'));
 $('openBossBtn')?.addEventListener('click',()=>open('boss'));
 $('pveBackBtn')?.addEventListener('click',()=>{$('pveScreen').classList.add('hidden');$('combatScreen').classList.remove('hidden')});
