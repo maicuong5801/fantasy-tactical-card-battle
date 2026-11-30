@@ -144,10 +144,42 @@ function resolveTurn(battle,plans){
  }else battle.phase='planning';
  return {events,reward:battle.reward,status:battle.status};
 }
+const LOOT_BUFFS=[
+ ['mày mạnh bằng tao không','Có thể cầm 2 vũ khí. Nếu dùng 2 vũ khí, phải bỏ trống một ô trang bị khác.','dual',0],
+ ['mày nghĩ mày mạnh à','Mọi sát thương nhận vào giảm 1.','guard',0],
+ ['đố anh bắt được em','SPD +2.','speed',2],
+ ['này thì đánh bố mày','Khi nhận đòn chí mạng khiến HP về 0, sống sót với 1 HP và phản toàn bộ sát thương của đòn đó.','reflect',0],
+ ['xem kiếm bố mày đây','Nếu vũ khí đang trang bị là kiếm, ATK +1.','sword',1],
+ ['vl ông nhìn máu tôi này','HP +5.','health',5],
+ ['vl bạn ơi bỏ kiếm xuống','Nếu đối thủ cầm 2 vũ khí, buộc họ bỏ một món do họ tự chọn.','disarm',0],
+ ['đấm nhau kh con chos','Cả hai vũ khí bị vô hiệu hóa toàn bộ chỉ số và hiệu ứng; chủ sở hữu buff này được +1 ATK. Không xuất hiện trên vũ khí.','unarmed',1],
+ ['bạn nghĩ tôi sợ bạn à','Nếu ATK đối thủ cao hơn, ATK của bạn tăng bằng đối thủ.','equalize',0],
+ ['ngờ thế deo nào được','Đối thủ mất 2 HP.','poison',0]
+];
+const LOOT_DEBUFFS=[
+ ['vl th què','SPD -1.','limp',-1],
+ ['mù rồi bu nó ơi','Các đòn ATK luôn được xử lý sau đối thủ.','slowstrike',0],
+ ['tôi bị ngoo','ATK -1.','confused',-1],
+ ['ăn hại nhưng tự tin','HP +4, SPD -1, ATK -1.','overconfident',0],
+ ['trắng dais','Thắng hoặc thua đều mất 10 vàng.','tax',0],
+ ['ngoo vượt thời đại','ATK +1 nhưng không thể trang bị vũ khí.','unarmed',1],
+ ['chắc deo gì m tày bằng t','Mỗi lần tấn công, bản thân cũng mất 1 HP.','recoil',0],
+ ['ui to thế','Nếu HP đối thủ cao hơn bạn, bạn mất 1 HP.','intimidated',0],
+ ['tu đi con ơi','Đòn tấn công chỉ gây 1 sát thương.','weak',0],
+ ['GAY','HP -1, ATK -1, SPD +1.','gay',0]
+];
+function lootLine(kind,type){
+ const pool=kind==='buff'?LOOT_BUFFS.filter(entry=>type!=='weapon'||entry[2]!=='unarmed'):LOOT_DEBUFFS;
+ const entry=pool[Math.floor(Math.random()*pool.length)];
+ return {kind,name:entry[0],desc:entry[1],code:entry[2],value:entry[3]};
+}
 function randomLoot(tier){
  const types=['helmet','armor','boots','weapon'],type=types[Math.floor(Math.random()*types.length)];
  const mainValue=tier==='red'?4:3;
- return {id:'PVE-'+uid(),type,tier,mainValue,name:(tier==='red'?'Diễm Hồng':'Kim Sắc')+' '+({helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'}[type]),mainStat:type==='boots'?'SPD':type==='weapon'?'ATK':'HP',tierName:tier==='red'?'Đỏ':'Vàng',price:tier==='red'?100:80,lines:[],sword:type==='weapon'};
+ const lines=[lootLine('buff',type),lootLine(Math.random()<0.5?'buff':'debuff',type)];
+ if(lines[0].name===lines[1].name)lines[1]=lootLine('debuff',type);
+ const name=(tier==='red'?'Diễm Hồng':'Kim Sắc')+' '+({helmet:'Mũ',armor:'Giáp',boots:'Giày',weapon:'Vũ khí'}[type]);
+ return {id:'PVE-'+uid(),type,tier,mainValue,name,mainStat:type==='boots'?'SPD':type==='weapon'?'ATK':'HP',tierName:tier==='red'?'Đỏ':'Vàng',price:tier==='red'?100:80,lines,sword:type==='weapon'};
 }
 function claimDungeonReward(battle,playerId){
  if(battle.kind!=='dungeon'||battle.status!=='finished'||battle.enemies.some(e=>e.alive))throw new Error('Chưa hoàn thành tầng hầm ngục.');
