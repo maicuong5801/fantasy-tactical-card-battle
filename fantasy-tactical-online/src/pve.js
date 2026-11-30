@@ -72,8 +72,8 @@ function createPveMember(p){
  const source=p.character||{},character={...source,hp:Number(source.hp??10),maxHp:Number(source.maxHp??10),atk:Number(source.atk??1),spd:Number(source.spd??2),race:source.race||'human'};
  const gear=Object.values(character.gear||{}),lines=gear.flatMap(g=>Array.isArray(g?.lines)?g.lines:[]);
  const has=(kind,code)=>lines.some(line=>line.kind===kind&&line.code===code),hasEither=code=>has('buff',code)||has('debuff',code);
- character.effects={...(source.effects||{}),guard:has('buff','guard'),reflect:has('buff','reflect'),reflectUsed:!!source.effects?.reflectUsed,recoil:hasEither('recoil'),weak:hasEither('weak'),slowstrike:has('debuff','slowstrike'),tax:has('debuff','tax'),intimidated:has('debuff','intimidated'),equalize:has('buff','equalize'),poison:has('buff','poison'),disarm:has('buff','disarm'),unarmed:hasEither('unarmed')};
- if(character.effects.unarmed){character.weaponDisabled=true;const weaponValue=gear.filter(g=>g?.type==='weapon').reduce((sum,g)=>sum+(Number(g.mainValue)||0),0);character.atk=Math.max(1,character.atk-weaponValue);}
+ character.effects={...(source.effects||{}),guard:has('buff','guard'),reflect:has('buff','reflect'),reflectUsed:false,recoil:hasEither('recoil'),weak:hasEither('weak'),slowstrike:has('debuff','slowstrike'),tax:has('debuff','tax'),intimidated:has('debuff','intimidated'),equalize:has('buff','equalize'),poison:has('buff','poison'),disarm:has('buff','disarm'),unarmed:hasEither('unarmed')};
+ if(character.effects.unarmed){character.weaponDisabled=true;const weapons=gear.filter(g=>g?.type==='weapon'),weaponValue=weapons.reduce((sum,g)=>sum+(Number(g.mainValue)||0),0),swordBonus=lines.some(line=>line.kind==='buff'&&line.code==='sword')&&weapons.some(g=>g.sword)?1:0;character.atk=Math.max(1,character.atk-weaponValue-swordBonus);}
  return {id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:character.hp>0,damageDealt:0,character};
 }
 function createBattle({kind='dungeon',floor=1,players=[]}={}){
@@ -87,7 +87,7 @@ function createBattle({kind='dungeon',floor=1,players=[]}={}){
   const poisonTarget=member.character.effects.poison?chooseTarget():null;
   if(poisonTarget){const before=poisonTarget.hp,poisonDamage=Math.max(0,2-(poisonTarget.guard?1:0));poisonTarget.hp=Math.max(0,poisonTarget.hp-poisonDamage);if(poisonTarget.hp===0)poisonTarget.alive=false;log.push({type:'EFFECT',source:member.id,message:member.name+' gây độc: '+poisonTarget.name+' mất '+(before-poisonTarget.hp)+' HP.'});}
   const fearTarget=member.character.effects.intimidated?chooseTarget():null;
-  if(fearTarget&&fearTarget.hp>member.character.hp){const before=member.character.hp;member.character.hp=Math.max(0,before-(member.character.effects.guard?0:1));if(member.character.hp===0)member.alive=false;log.push({type:'EFFECT',source:fearTarget.id,target:member.id,message:member.name+' bị áp đảo tinh thần và mất '+(before-member.character.hp)+' HP.',hpBefore:before,hpAfter:member.character.hp});}
+  if(fearTarget&&fearTarget.hp>member.character.hp){const before=member.character.hp;member.character.hp=Math.max(0,before-(member.character.effects.guard?0:1));if(member.character.hp===0)member.alive=false;log.push({type:'EFFECT',source:fearTarget.id,message:member.name+' bị áp đảo tinh thần và mất '+(before-member.character.hp)+' HP.'});}
   if(member.character.effects.disarm)log.push({type:'EFFECT',source:member.id,message:'Hiệu ứng giải giới không có mục tiêu mang vũ khí trong trận PvE.'});
  }
  return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log,status:members.some(m=>m.alive)&&enemies.some(e=>e.alive)?'active':'finished',reward:null,createdAt:Date.now()};
