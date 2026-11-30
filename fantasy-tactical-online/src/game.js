@@ -322,11 +322,27 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false,damageType=
   const targetPlan=target.plan?.cards?.[s.position];
   if(Object.values(s.players).some(x=>x.character.effects.demonTarget===attackerId))amount=Math.max(0,amount-1);
   const defCards=(targetPlan?[targetPlan,...(targetPlan.support||[])]:[]).filter(x=>x.card.type==='DEF'&&room.state.players[x.ownerId]?.alive&&!room.state.players[x.ownerId]?.surrendered);
-  if(damageType==='ATK'&&defCards.length&&!ignoreDef)amount=Math.floor(amount/2);
-  if(damageType==='ATK'&&target.character.effects.guard)amount=Math.max(0,amount-1);if(amount<=0)return;
-  const lethal=amount>=target.character.hp;if(lethal&&target.character.effects.reflect&&!target.character.effects.reflectUsed){target.character.effects.reflectUsed=true;target.character.hp=1;const counter=amount;attacker.character.hp=Math.max(0,attacker.character.hp-counter);if(attacker.character.hp===0)attacker.alive=false;s.events.push(target.character.name+' phản lại '+counter+' sát thương và sống sót với 1 HP.');}else target.character.hp=Math.max(0,target.character.hp-amount);
+  if(damageType==='ATK'){
+    const incomingAmount=amount;
+    if(defCards.length&&!ignoreDef)amount=Math.floor(amount/2);
+    if(target.character.effects.guard)amount=Math.max(0,amount-1);
+    const lethal=amount>=target.character.hp&&amount>0;
+    if(target.character.effects.reflect&&!target.character.effects.reflectUsed){
+      target.character.effects.reflectUsed=true;
+      if(lethal)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-amount);
+      attacker.character.hp=Math.max(0,attacker.character.hp-incomingAmount);
+      if(attacker.character.hp===0)attacker.alive=false;
+      s.events.push(target.character.name+' kích hoạt REFLECT và phản lại '+incomingAmount+' sát thương'+(lethal?' (sống sót với 1 HP).':'.'));
+    }else target.character.hp=Math.max(0,target.character.hp-amount);
+  }else{
+    if(amount<=0)return;
+    target.character.hp=Math.max(0,target.character.hp-amount);
+  }
   s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} gây ${amount} sát thương cho ${room.players.find(p=>p.id===targetId)?.name||'đối thủ'}.`);
-  if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&attacker.alive){target.character.effects.dwarfReflected=true;attacker.character.hp=Math.max(0,attacker.character.hp-1);s.events.push('Thạch phản gây lại 1 sát thương.');if(attacker.character.hp===0){attacker.alive=false;s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} bị loại.`);}}
+  if(damageType==='ATK'&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected&&attacker.alive){
+    target.character.effects.dwarfReflected=true;attacker.character.hp=Math.max(0,attacker.character.hp-1);s.events.push('Thạch phản kích hoạt và gây lại 1 sát thương.');
+    if(attacker.character.hp===0){attacker.alive=false;s.events.push(`${room.players.find(p=>p.id===attackerId)?.name||'Người chơi'} bị loại.`);}
+  }
   if(target.character.hp===0){target.alive=false;s.events.push(`${room.players.find(p=>p.id===targetId).name} bị loại.`);}
 }
 function applySimultaneousAttackGroup(room,group,pos,order){
@@ -337,21 +353,23 @@ function applySimultaneousAttackGroup(room,group,pos,order){
     let amount=attacker.character.effects.weak?1:attacker.character.atk+(attacker.character.effects.orcBonus?1:0);
     const ignore=attacker.character.effects.elfPierce;attacker.character.effects.orcBonus=false;attacker.character.effects.elfPierce=false;
     if(Object.values(s.players).some(x=>x.character.effects.demonTarget===a.ownerId))amount=Math.max(0,amount-1);
+    const incomingAmount=amount;
     const targetAction=target.plan?.cards?.[pos],hasDef=(targetAction?[targetAction,...(targetAction.support||[])]:[]).some(x=>x.card.type==='DEF'&&s.players[x.ownerId]?.alive&&!s.players[x.ownerId]?.surrendered);
     if(hasDef&&!ignore)amount=Math.floor(amount/2);
     if(target.character.effects.guard)amount=Math.max(0,amount-1);
     let actual=amount;
-    if(amount>0&&amount>=target.character.hp&&target.character.effects.reflect&&!target.character.effects.reflectUsed&&!reflected.has(targetId)){
-      reflected.add(targetId);target.character.effects.reflectUsed=true;actual=Math.max(0,target.character.hp-1);
-      let counter=amount;
-      hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});
-      logs.push(target.character.name+' sống sót với 1 HP và phản lại '+counter+' sát thương.');
+    const lethal=amount>0&&amount>=target.character.hp;
+    if(target.character.effects.reflect&&!target.character.effects.reflectUsed&&!reflected.has(targetId)){
+      reflected.add(targetId);target.character.effects.reflectUsed=true;
+      if(lethal)actual=Math.max(0,target.character.hp-1);
+      hits.push({attackerId:targetId,targetId:a.ownerId,amount:incomingAmount,type:'REFLECT'});
+      logs.push(target.character.name+' kích hoạt REFLECT và phản lại '+incomingAmount+' sát thương'+(lethal?' (sống sót với 1 HP).':'.'));
     }
     hits.push({attackerId:a.ownerId,targetId,amount:actual,type:'ATK',blockedByDef:hasDef&&!ignore});
     logs.push(room.players.find(p=>p.id===a.ownerId).name+' gây '+actual+' sát thương cho '+room.players.find(p=>p.id===targetId).name+'.');
-    if(amount>0&&target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected){
-      target.character.effects.dwarfReflected=true;const counter=1;
-      hits.push({attackerId:targetId,targetId:a.ownerId,amount:counter,type:'REFLECT'});logs.push('Thạch phản gây lại '+counter+' sát thương.');
+    if(target.character.race==='dwarf'&&target.character.effects.dwarfActive&&!target.character.effects.dwarfReflected){
+      target.character.effects.dwarfReflected=true;
+      hits.push({attackerId:targetId,targetId:a.ownerId,amount:1,type:'REFLECT'});logs.push('Thạch phản kích hoạt và gây lại 1 sát thương.');
     }
     if(attacker.character.effects.recoil){hits.push({attackerId:a.ownerId,targetId:a.ownerId,amount:1,type:'RECOIL'});logs.push(attacker.character.name+' chịu 1 sát thương phản lực khi tấn công.');}
   }
