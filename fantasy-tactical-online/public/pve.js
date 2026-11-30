@@ -49,7 +49,7 @@ function queueVisualEvents(events){
  if(!events.length)return;
  const hp=new Map();battle.members.forEach(m=>hp.set(m.id,{value:m.character.hp,max:m.character.maxHp}));battle.enemies.forEach(e=>hp.set(e.id,{value:e.hp,max:e.maxHp}));
  for(let i=events.length-1;i>=0;i--){const ev=events[i],id=String(ev.target||'');if(!id||!hp.has(id))continue;const cur=hp.get(id),d=Number(ev.damage||0),h=Number(ev.amount||0);if(d>0){ev._hpAfter=cur.value;ev._hpBefore=Math.min(cur.max,cur.value+d);cur.value=ev._hpBefore;}else if(ev.type==='HEAL'&&h>0){ev._hpAfter=cur.value;ev._hpBefore=Math.max(0,cur.value-h);cur.value=ev._hpBefore;}}
- visualBusy=true;renderActions();$('pveSubmitBtn').disabled=true;
+ visualBusy=true;renderActions();$('pveSubmitBtn').disabled=true;$('pveClaimBtn').disabled=true;$('pveNextFloorBtn').disabled=true;
  visualQueue=visualQueue.then(async()=>{
   for(const ev of events){
    const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art');
@@ -66,7 +66,7 @@ function queueVisualEvents(events){
    if(ev.type==='DEF'){window.GameAudio?.play('def');if(sourceArt){sourceArt.classList.remove('guard-active');void sourceArt.offsetWidth;sourceArt.classList.add('guard-active');}await wait(VISUAL_MS);if(sourceArt)sourceArt.classList.remove('guard-active');continue;}
    if(ev.type==='LOCK'){window.GameAudio?.play('lock');if(source){source.classList.remove('fx-lock-cast');void source.offsetWidth;source.classList.add('fx-lock-cast');}await wait(VISUAL_MS);if(source)source.classList.remove('fx-lock-cast');}
   }
- }).catch(()=>{}).then(()=>{visualBusy=false;if(battle?.status==='active')renderActions();});
+ }).catch(()=>{}).then(()=>{visualBusy=false;$('pveClaimBtn').disabled=false;$('pveNextFloorBtn').disabled=false;if(battle?.status==='active')renderActions();});
 }
 function render(){
  if(!battle)return;$('pveSetup').classList.add('hidden');$('pveBattle').classList.remove('hidden');
