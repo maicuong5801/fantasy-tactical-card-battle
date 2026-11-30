@@ -2014,3 +2014,14 @@ main{position:relative}
   #combatScreen .combat-mode-emblem{width:30px;height:30px;font-size:16px}
   #combatScreen .combat-future-note{margin-top:4px;padding:4px 1px;font-size:6px}
 }
+
+/* Equipment two-tap confirmation: previews never receive the selected outline. */
+.equipment-preview-detail,.shop-item-preview-detail{
+  margin-top:10px;padding:10px 12px;border:1px solid #8c7956;border-radius:5px;
+  background:linear-gradient(145deg,#202b34,#111a22);color:#e9dfc8;
+}
+.equipment-preview-detail>b,.shop-item-preview-detail>b{display:block;color:#f0d39c;font-size:12px}
+.equipment-preview-detail>span{display:block;margin-top:4px;color:#d7c49d;font-size:10px}
+.equipment-preview-detail p,.shop-item-preview-detail p{margin:5px 0;font-size:10px;line-height:1.45;color:#d2d8cf}
+.equipment-preview-detail small,.shop-item-preview-detail small{display:block;margin-top:7px;color:#e7c987;font-size:9px}
+.shop-item-preview-detail{grid-column:1/-1}
