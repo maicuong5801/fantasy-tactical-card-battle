@@ -1,0 +1,36 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const pve=require('../src/pve');
+
+test('Dungeon has exactly three enemies on every floor with correct elite distribution',()=>{
+ const expected=[[3,0],[3,0],[3,0],[1,2],[0,3]];
+ for(let floor=1;floor<=5;floor++){
+  const room=pve.createDungeonFloor(floor),normal=room.enemies.filter(x=>x.kind==='normal'),elite=room.enemies.filter(x=>x.kind==='elite');
+  assert.equal(room.enemies.length,3);assert.equal(normal.length,expected[floor-1][0]);assert.equal(elite.length,expected[floor-1][1]);
+  assert.ok(normal.every(x=>x.hp===10&&x.atk===1&&x.spd===2));
+  assert.ok(elite.every(x=>x.hp===13&&x.atk===2&&x.spd===2));
+ }
+});
+test('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
+ const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
+});
+test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
+ const b=pve.createBoss();assert.deepEqual(pve.bossActions(b),['ATK','ATK']);assert.deepEqual(pve.bossActions(b),['SKILL','ATK']);
+});
+test('Boss phase three always uses two skills',()=>{
+ const b=pve.createBoss();b.hp=10;assert.deepEqual(pve.bossActions(b),['SKILL','SKILL']);assert.deepEqual(pve.bossActions(b),['SKILL','SKILL']);
+});
+test('Boss damage reward equals each player total damage and can be claimed once',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',name:'One'},{id:'p2',name:'Two'}]});
+ b.status='finished';b.reward={players:[{playerId:'p1',damage:17,gold:17},{playerId:'p2',damage:8,gold:8}],totalDamage:25};
+ assert.deepEqual(pve.claimBossReward(b,'p1'),{playerId:'p1',damage:17,gold:17});
+ assert.throws(()=>pve.claimBossReward(b,'p1'),/đã được nhận/);
+ assert.equal(pve.claimBossReward(b,'p2').gold,8);
+});
+test('Dungeon floor four and five produce gold and gold/red random equipment tiers',()=>{
+ const f4=pve.createBattle({kind:'dungeon',floor:4,players:[{id:'p'}]});f4.status='finished';f4.enemies.forEach(x=>x.alive=false);f4.reward={gold:50,lootTier:'gold'};
+ const r4=pve.claimDungeonReward(f4,'p');assert.equal(r4.gold,50);assert.equal(r4.loot.tier,'gold');
+ const f5=pve.createBattle({kind:'dungeon',floor:5,players:[{id:'p'}]});f5.status='finished';f5.enemies.forEach(x=>x.alive=false);f5.reward={gold:80,lootTier:'red'};
+ const r5=pve.claimDungeonReward(f5,'p');assert.equal(r5.gold,80);assert.equal(r5.loot.tier,'red');
+});
