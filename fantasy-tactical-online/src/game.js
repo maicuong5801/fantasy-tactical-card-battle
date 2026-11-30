@@ -329,11 +329,12 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false,damageType=
     if(defCards.length&&!ignoreDef)amount=Math.floor(amount/2);
     if(target.character.effects.guard)amount=Math.max(0,amount-1);
     const lethal=amount>=target.character.hp&&amount>0;
-    if(target.character.effects.reflect){
-      if(lethal)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-amount);
-      attacker.character.hp=Math.max(0,attacker.character.hp-incomingAmount);
+    if(target.character.effects.reflect&&!target.character.effects.reflectUsed&&lethal){
+      target.character.effects.reflectUsed=true;target.character.hp=1;
+      const reflected=Math.max(0,incomingAmount-(attacker.character.effects.guard?1:0));
+      attacker.character.hp=Math.max(0,attacker.character.hp-reflected);
       if(attacker.character.hp===0)attacker.alive=false;
-      s.events.push(target.character.name+' kích hoạt REFLECT và phản lại '+incomingAmount+' sát thương'+(lethal?' (sống sót với 1 HP).':'.'));
+      s.events.push(target.character.name+' kích hoạt “Này thì đánh bố mày”: sống sót với 1 HP và phản lại '+reflected+' sát thương.');
     }else target.character.hp=Math.max(0,target.character.hp-amount);
   }else{
     if(amount<=0)return;
