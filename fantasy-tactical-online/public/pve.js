@@ -23,7 +23,7 @@ function avatarMarkup(m){
  return '<svg class="race-sprite" viewBox="0 0 128 128" role="img" aria-label="'+safe(m.character.name||m.name)+'"><use href="/assets/pixel-art.svg#'+race+'"></use>'+overlays+weapon+'</svg>';
 }
 const VISUAL_MS=1300;
-let visualQueue=Promise.resolve(),visualBusy=false;
+let visualQueue=Promise.resolve(),visualBusy=false,visualBatchCount=0;
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 function fighterById(id){if(!id)return null;return Array.from(document.querySelectorAll('[data-player-id],[data-pve-enemy-id]')).find(el=>el.dataset.playerId===String(id)||el.dataset.pveEnemyId===String(id))||null;}
 function fighterHp(el,hp){
@@ -53,7 +53,7 @@ function prepareVisualEvents(events){
 }
 function queueVisualEvents(events){
  if(!events.length)return;
- visualBusy=true;syncCommandMenu();renderActions();$('pveSubmitBtn').disabled=true;$('pveClaimBtn').disabled=true;$('pveNextFloorBtn').disabled=true;
+ visualBatchCount++;visualBusy=true;syncCommandMenu();renderActions();$('pveSubmitBtn').disabled=true;$('pveClaimBtn').disabled=true;$('pveNextFloorBtn').disabled=true;
  visualQueue=visualQueue.then(async()=>{
   for(const ev of events){
    const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art'),targetId=String(ev.target||'');
@@ -76,7 +76,7 @@ function queueVisualEvents(events){
    if(ev.type==='DEF'){window.GameAudio?.play('def');if(sourceArt){sourceArt.classList.remove('guard-active');void sourceArt.offsetWidth;sourceArt.classList.add('guard-active');}await wait(VISUAL_MS);if(sourceArt)sourceArt.classList.remove('guard-active');continue;}
    if(ev.type==='LOCK'){window.GameAudio?.play('lock');if(source){source.classList.remove('fx-lock-cast');void source.offsetWidth;source.classList.add('fx-lock-cast');}await wait(VISUAL_MS);if(source)source.classList.remove('fx-lock-cast');}
   }
- }).catch(()=>{}).then(()=>{visualBusy=false;$('pveClaimBtn').disabled=false;$('pveNextFloorBtn').disabled=false;syncCommandMenu();if(battle?.status==='active')renderActions();});
+ }).catch(()=>{}).then(()=>{visualBatchCount=Math.max(0,visualBatchCount-1);visualBusy=visualBatchCount>0;$('pveClaimBtn').disabled=false;$('pveNextFloorBtn').disabled=false;syncCommandMenu();if(battle?.status==='active')renderActions();});
 }
 function render(){
  if(!battle)return;$('pveSetup').classList.add('hidden');$('pveBattle').classList.remove('hidden');
