@@ -21,7 +21,8 @@ test('Dungeon reward progression is 30, 40, 50, 60, then 80 gold with tiered loo
   assert.equal(room.lootTier,floor===4?'gold':floor===5?'red':null);
  }
 });
-\ntest('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
+
+test('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
  const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
 });
 test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
