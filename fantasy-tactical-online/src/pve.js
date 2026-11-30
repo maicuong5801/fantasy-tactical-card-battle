@@ -90,7 +90,7 @@ function resolveTurn(battle,plans){
      if(!member.alive)continue;
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
      if(action.type==='ATK'){
-       const target=battle.enemies.find(e=>e.alive&&e.id===action.targetId)||battle.enemies.find(e=>e.alive);
+       const target=enemiesAtStart.find(e=>e.id===action.targetId)||enemiesAtStart[0];
        if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=dmg;events.push({type:'ATK',source:member.id,target:target.id,damage:dmg});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){member.character.hp=Math.max(0,member.character.hp-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:1});if(member.character.hp===0)member.alive=false;}}
      }else if(action.type==='SKILL'){
        if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
