@@ -58,7 +58,7 @@ function queueBattleVisuals(nextState){
  // Keep the last server-calculated HP hidden until each queued hit reaches its target.
  const stagedDamageTargets=new Set();
  for(const action of pending){
-  if(!['ATK','REFLECT'].includes(action.type)||!action.targetId||stagedDamageTargets.has(action.targetId))continue;
+  if(!['ATK','REFLECT','RECOIL'].includes(action.type)||!action.targetId||stagedDamageTargets.has(action.targetId))continue;
   stagedDamageTargets.add(action.targetId);
   setFighterHp(document.querySelector("[data-player-id='"+action.targetId+"']"),action.hpBefore);
  }
@@ -75,6 +75,7 @@ function queueBattleVisuals(nextState){
 const BATTLE_ANIMATION_MS=1300;
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setFighterHp(el,hp){if(!el||!Number.isFinite(hp))return;const p=state?.players.find(x=>x.id===el.dataset.playerId);if(!p?.character)return;const c=p.character;const value=Math.max(0,Math.min(c.maxHp,hp));const stat=el.querySelector('.stats span:first-child b');const fill=el.querySelector('.hp-fill');if(stat)stat.textContent=value+'/'+c.maxHp;if(fill)fill.style.width=(value/c.maxHp*100)+'%';}
+function showDamageNumber(el,damage){if(!el||!Number.isFinite(damage)||damage<=0)return;const art=el.querySelector('.character-art')||el;const number=document.createElement('span');number.className='damage-number';number.textContent='-'+damage;number.setAttribute('aria-hidden','true');art.appendChild(number);number.addEventListener('animationend',()=>number.remove(),{once:true});}
 async function playBattleVisual(action){
  const source=document.querySelector("[data-player-id='"+action.playerId+"']");
  const target=action.targetId?document.querySelector("[data-player-id='"+action.targetId+"']"):null;
@@ -97,17 +98,19 @@ async function playBattleVisual(action){
   const impactMs=action.blockedByDef?110:220;
   await wait(impactMs);
   setFighterHp(target,action.hpAfter);
+  showDamageNumber(target,action.damage);
   await wait(Math.max(0,BATTLE_ANIMATION_MS-impactMs));
   if(art)art.classList.remove('fx-blocked-slash','fx-normal-slash','guard-active');
   target.classList.remove('fx-hit');
   return;
  }
- if(action.type==='REFLECT'&&target){
+ if(['REFLECT','RECOIL'].includes(action.type)&&target){
   setFighterHp(target,action.hpBefore);
   target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
   const impactMs=100;
   await wait(impactMs);
   setFighterHp(target,action.hpAfter);
+  showDamageNumber(target,action.damage);
   await wait(Math.max(0,BATTLE_ANIMATION_MS-impactMs));
   target.classList.remove('fx-hit');
   return;
