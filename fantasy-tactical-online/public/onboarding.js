@@ -268,14 +268,14 @@
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const id=b.dataset.equip;if(shopPreviewItemId!==id){shopPreviewItemId=id;renderShop();return;}shopPreviewItemId=null;equipItem(id);});
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
-    document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
+    document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=10);
     $('shopInventoryCount').textContent=inv.length+'/10';$('shopContinueBtn').disabled=false;$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Vào đấu tập với bù nhìn →';
     const s=stats(),previewStats=$('shopPreviewStats');
     if(previewStats)previewStats.innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
     shopPreviewItemId=null;normalizeAccountGear();const t=tiers[tier];if(!t)return;if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
-    if(account.inventory.length>=3){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
+    if(account.inventory.length>=10){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
     const item=makeGear(tier);account.gold-=t.price;account.inventory.push(item);account.purchases.push(item.id);persist();renderShop();
   }
   function equipItem(itemId){
@@ -311,7 +311,7 @@
       const inventory=$('shopInventory');
       if(inventory)inventory.innerHTML='<p class="muted">Không tải được Shop: '+htmlSafe(error.message||'Lỗi dữ liệu')+'</p>';
       const gold=$('shopGold');if(gold)gold.textContent=money(Number(account?.gold)||0);
-      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/3';
+      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/10';
     }
   }
   function openCombatScreen(){
