@@ -109,7 +109,7 @@ function resolveTurn(battle,plans){
        const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
        const target=targets[Math.floor(Math.random()*targets.length)];
        const incoming=enemy.atk;let dmg=target.defending?Math.floor(incoming/2):incoming;if(target.character.effects?.guard)dmg=Math.max(0,dmg-1);dmg=Math.max(0,dmg-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
-       if(target.character.effects?.reflect&&incoming>0){if(dmg>=target.character.hp&&dmg>0)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-dmg);enemy.hp=Math.max(0,enemy.hp-incoming);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:incoming});if(enemy.hp===0)enemy.alive=false;}else{target.character.hp=Math.max(0,target.character.hp-dmg);}
+       const gearReflect=!!target.character.effects?.reflect,racialReflect=!!target.reflectReady;if(gearReflect&&incoming>0&&dmg>=target.character.hp&&dmg>0)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-dmg);if((gearReflect||racialReflect)&&incoming>0){const reflected=gearReflect?incoming:1;enemy.hp=Math.max(0,enemy.hp-reflected);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:reflected});if(enemy.hp===0)enemy.alive=false;}target.reflectReady=false;
        events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg});if(target.character.hp===0)target.alive=false;
        if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
