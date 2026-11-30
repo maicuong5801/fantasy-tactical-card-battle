@@ -169,7 +169,7 @@ function renderGame(){
 function renderHealItems(me){
  const root=$('healItems');if(!root)return;
  const remaining=privateData?.healsRemaining??me?.healsRemaining??2;
- const canUse=state.phase==='planning'&&!me?.submitted&&me?.alive&&remaining>0&&(me.character?.hp||0)<(me.character?.maxHp||0);
+ const canUse=state.phase==='planning'&&!me?.submitted&&!localPlanSubmitted&&me?.alive&&remaining>0&&(me.character?.hp||0)<(me.character?.maxHp||0);
  root.innerHTML='<div class="heal-rail-title">VẬT PHẨM</div>'+[0,1].map(i=>{
   const id='HEAL-'+(i+1),available=i<remaining,picked=selectedHeals.find(x=>x.id===id);
   const position=picked?'<select data-heal-position="'+id+'" aria-label="Vị trí dùng bình hồi máu"><option value="0" '+(picked.position===0?'selected':'')+'>Vị trí 1</option><option value="1" '+(picked.position===1?'selected':'')+'>Vị trí 2</option><option value="2" '+(picked.position===2?'selected':'')+'>Vị trí 3</option></select>':'';
