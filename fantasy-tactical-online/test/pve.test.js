@@ -13,7 +13,15 @@ test('Dungeon has exactly three enemies on every floor with correct elite distri
  }
 });
 
-test('Dungeon reward progression is 30, 40, 50, 60, then 80 gold with tiered loot on floors 4 and 5',()=>{\n const expected=[30,40,50,60,80];\n for(let floor=1;floor<=5;floor++){\n  const room=pve.createDungeonFloor(floor);\n  assert.equal(room.goldReward,expected[floor-1]);\n  assert.equal(room.lootTier,floor===4?'gold':floor===5?'red':null);\n }\n});\n\ntest('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
+test('Dungeon reward progression is 30, 40, 50, 60, then 80 gold with tiered loot on floors 4 and 5',()=>{
+ const expected=[30,40,50,60,80];
+ for(let floor=1;floor<=5;floor++){
+  const room=pve.createDungeonFloor(floor);
+  assert.equal(room.goldReward,expected[floor-1]);
+  assert.equal(room.lootTier,floor===4?'gold':floor===5?'red':null);
+ }
+});
+\ntest('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
  const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
 });
 test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
