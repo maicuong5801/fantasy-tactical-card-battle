@@ -327,8 +327,7 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false,damageType=
     if(defCards.length&&!ignoreDef)amount=Math.floor(amount/2);
     if(target.character.effects.guard)amount=Math.max(0,amount-1);
     const lethal=amount>=target.character.hp&&amount>0;
-    if(target.character.effects.reflect&&!target.character.effects.reflectUsed){
-      target.character.effects.reflectUsed=true;
+    if(target.character.effects.reflect){
       if(lethal)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-amount);
       attacker.character.hp=Math.max(0,attacker.character.hp-incomingAmount);
       if(attacker.character.hp===0)attacker.alive=false;
@@ -346,7 +345,7 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false,damageType=
   if(target.character.hp===0){target.alive=false;s.events.push(`${room.players.find(p=>p.id===targetId).name} bị loại.`);}
 }
 function applySimultaneousAttackGroup(room,group,pos,order){
-  const s=room.state,hits=[],pendingDeaths=new Set(),logs=[],reflected=new Set();
+  const s=room.state,hits=[],pendingDeaths=new Set(),logs=[];
   for(const a of group){
     const attacker=s.players[a.ownerId],targetId=resolveAttackTarget(room,a),target=s.players[targetId];
     if(!attacker?.alive||attacker.surrendered||!target?.alive||!targetId)continue;
@@ -359,8 +358,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
     if(target.character.effects.guard)amount=Math.max(0,amount-1);
     let actual=amount;
     const lethal=amount>0&&amount>=target.character.hp;
-    if(target.character.effects.reflect&&!target.character.effects.reflectUsed&&!reflected.has(targetId)){
-      reflected.add(targetId);target.character.effects.reflectUsed=true;
+    if(target.character.effects.reflect){
       if(lethal)actual=Math.max(0,target.character.hp-1);
       hits.push({attackerId:targetId,targetId:a.ownerId,amount:incomingAmount,type:'REFLECT'});
       logs.push(target.character.name+' kích hoạt REFLECT và phản lại '+incomingAmount+' sát thương'+(lethal?' (sống sót với 1 HP).':'.'));
