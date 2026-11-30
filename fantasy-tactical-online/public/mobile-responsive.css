@@ -1,0 +1,855 @@
+/* AETHERBOUND mobile usability layer
+   Additive overrides only. No gameplay, data, combat, or animation logic is changed. */
+@media (max-width: 700px) {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  body {
+    min-width: 320px;
+    overflow-x: hidden;
+  }
+
+  main {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 16px 12px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  button {
+    min-height: 42px;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  /* Account, onboarding, shop, character and tutorial screens:
+     the screen itself is the scroll container, not a clipped inner card. */
+  .onboarding-screen:not(.hidden) {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    inset: 58px 0 0;
+    min-height: 0;
+    padding: 12px 12px calc(18px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    scroll-padding-block: 12px;
+  }
+
+  .onboarding-card,
+  .shop-shell,
+  .ai-shell,
+  .character-shell {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    min-height: 0;
+    margin: 0 auto;
+    overflow: visible;
+    flex: 0 0 auto;
+  }
+
+  .onboarding-card {
+    padding: clamp(16px, 4vw, 22px);
+  }
+
+  .onboarding-card h1 {
+    font-size: clamp(27px, 8vw, 38px);
+    line-height: 1.12;
+    overflow-wrap: anywhere;
+  }
+
+  .race-stat-row {
+    flex-wrap: wrap;
+  }
+
+  .race-stat-row span {
+    flex: 1 1 90px;
+    min-width: 0;
+    text-align: center;
+  }
+
+  .race-wheel {
+    width: min(190px, 55vw);
+    height: min(190px, 55vw);
+  }
+
+  .race-wheel span {
+    font-size: clamp(42px, 14vw, 66px);
+  }
+
+  /* Combat mode picker: expanded forms and all five entries remain scrollable. */
+  #combatScreen:not(.hidden) {
+    display: block;
+    place-items: initial;
+    padding: 10px 10px calc(18px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  #combatScreen .combat-screen-shell {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    min-height: 0;
+    margin: 0 auto;
+    padding: 14px 12px;
+    overflow: visible;
+  }
+
+  #combatScreen .combat-screen-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  #combatScreen .combat-options-page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    grid-auto-rows: auto;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  #combatScreen .combat-mode-card,
+  #combatScreen .combat-mode-card:first-child {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 15px;
+    text-align: left;
+  }
+
+  #combatScreen .combat-mode-card .combat-mode-emblem {
+    width: 42px;
+    height: 42px;
+    margin: 0 0 8px;
+    flex: 0 0 auto;
+  }
+
+  #combatScreen .combat-mode-card h2 {
+    margin: 5px 0 7px;
+  }
+
+  #combatScreen .combat-mode-card > p {
+    min-height: 0;
+    margin: 0 0 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #combatScreen .combat-mode-card > .wide {
+    width: 100%;
+    min-height: 44px;
+    margin: 0;
+  }
+
+  #combatScreen .combat-mode-card .combat-form {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+  }
+
+  #combatScreen .combat-mode-card .combat-form input,
+  #combatScreen .combat-mode-card .combat-form select {
+    min-height: 44px;
+  }
+
+  #combatScreen .combat-future-note {
+    flex-wrap: wrap;
+    line-height: 1.5;
+  }
+
+  /* Lobby and all inventory/shop panels. */
+  .view-heading,
+  .game-head,
+  .shop-heading,
+  .character-screen-heading,
+  .character-chest-heading,
+  .pve-header {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .view-heading h1,
+  .game-head h1 {
+    font-size: clamp(26px, 7vw, 34px);
+  }
+
+  .lobby-layout,
+  .shop-columns,
+  .character-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .lobby-actions {
+    flex-wrap: wrap;
+  }
+
+  .lobby-actions button {
+    min-width: 0;
+    min-height: 46px;
+  }
+
+  .shop-shell,
+  .character-shell,
+  .ai-shell {
+    padding: 14px;
+  }
+
+  .shop-heading {
+    align-items: stretch;
+    flex-direction: column;
+    margin-bottom: 14px;
+  }
+
+  .shop-heading-actions {
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .shop-wallet {
+    min-width: 0;
+    flex: 1 1 140px;
+    width: auto;
+    padding: 10px 12px;
+    text-align: left;
+  }
+
+  .shop-panel,
+  .character-profile-panel,
+  .character-chest-panel {
+    min-width: 0;
+    padding: 13px;
+  }
+
+  .shop-panel h2,
+  .character-chest-heading h2 {
+    font-size: 20px;
+  }
+
+  .tier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tier-grid button {
+    min-width: 0;
+    min-height: 96px;
+    padding: 10px;
+  }
+
+  .tier-grid button strong {
+    font-size: 15px;
+  }
+
+  .shop-equip-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .shop-inventory {
+    min-height: 0;
+    max-height: none;
+    gap: 8px;
+  }
+
+  .shop-item {
+    grid-template-columns: 38px minmax(0, 1fr);
+    min-width: 0;
+    padding: 9px;
+  }
+
+  .shop-item-info,
+  .shop-item-info > b {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .shop-item-actions {
+    grid-column: 1 / -1;
+    flex-wrap: wrap;
+  }
+
+  .shop-item-actions button {
+    flex: 1 1 110px;
+    min-height: 42px;
+  }
+
+  .item-lines {
+    align-items: flex-start;
+  }
+
+  .item-lines span {
+    max-width: 100%;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+
+  .character-profile-art {
+    width: min(190px, 52vw);
+    height: min(190px, 52vw);
+  }
+
+  .character-stat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .character-stat-grid > div {
+    min-width: 0;
+    padding: 9px 5px;
+  }
+
+  .character-stat-grid b {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .character-gear-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .character-gear-card.gear-icon-only {
+    min-width: 0;
+    min-height: 64px;
+    padding: 5px;
+  }
+
+  .character-chest-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-height: 0;
+    gap: 7px;
+  }
+
+  .character-gear-detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .character-name-edit > div {
+    flex-wrap: wrap;
+  }
+
+  .character-name-edit input {
+    min-width: 0;
+    flex: 1 1 160px;
+    font-size: 16px;
+  }
+
+  .character-name-edit button {
+    min-height: 44px;
+  }
+
+  .ai-shell {
+    padding: 14px;
+  }
+
+  .ai-fighters {
+    grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .ai-fighter {
+    min-width: 0;
+    padding: 9px;
+    overflow-wrap: anywhere;
+  }
+
+  .ai-fighter h2 {
+    font-size: clamp(17px, 5vw, 22px);
+  }
+
+  .ai-hand {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ai-card {
+    min-width: 0;
+    min-height: 84px;
+  }
+
+  .ai-slots {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  /* PvE: let the document scroll through the full battlefield, action panel,
+     result panel and combat log instead of clipping a fixed-height shell. */
+  #pveScreen {
+    width: 100%;
+    min-width: 0;
+  }
+
+  #pveScreen > .pve-shell.combat-screen-shell,
+  .pve-shell.combat-screen-shell {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+    padding: 12px;
+    overflow: visible;
+  }
+
+  .pve-header {
+    align-items: flex-start;
+  }
+
+  .pve-header > div {
+    min-width: 0;
+    flex: 1 1 190px;
+  }
+
+  .pve-header h1 {
+    font-size: clamp(23px, 7vw, 32px);
+  }
+
+  .pve-header p {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .pve-header > button {
+    flex: 0 0 auto;
+    min-height: 42px;
+  }
+
+  .pve-setup {
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    margin: 12px auto;
+    gap: 10px;
+  }
+
+  .pve-setup-card {
+    min-width: 0;
+    padding: 13px;
+  }
+
+  .pve-setup-card input,
+  .pve-setup-card select {
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .pve-setup-card button {
+    min-height: 46px;
+  }
+
+  .pve-battle-meta {
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    line-height: 1.5;
+  }
+
+  .pve-arena-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .pve-arena-layout > .arena-main,
+  .pve-arena-layout > .pve-sidebar {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .pve-battlefield {
+    width: 100%;
+    min-height: clamp(560px, 68dvh, 700px);
+    height: auto;
+  }
+
+  .pve-battlefield > #pveEnemyGrid,
+  .pve-battlefield > #pvePartyGrid {
+    width: calc(100% - 12px);
+    max-width: none;
+    gap: 6px;
+  }
+
+  .pve-battlefield > #pveEnemyGrid {
+    top: 58px;
+    right: 6px;
+  }
+
+  .pve-battlefield > #pvePartyGrid {
+    bottom: 58px;
+    left: 6px;
+  }
+
+  .pve-battlefield .fighter.character-card {
+    min-width: 0;
+  }
+
+  .pve-battlefield .fighter.character-card .character-art {
+    height: clamp(112px, 17dvh, 155px);
+  }
+
+  .pve-battlefield .fighter.character-card .race-sprite {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .pve-battlefield .fighter.character-card .fighter-name,
+  .pve-battlefield .fighter.character-card .fighter-owner,
+  .pve-battlefield .fighter.character-card .race-name,
+  .pve-battlefield .fighter.character-card .stats,
+  .pve-battlefield .fighter.character-card .hp-text {
+    overflow-wrap: anywhere;
+  }
+
+  #pvePlanPanel,
+  #pveResultPanel {
+    width: 100%;
+    min-width: 0;
+    margin-top: 12px;
+    padding: 12px;
+  }
+
+  #pvePlanPanel .plan-head {
+    gap: 8px;
+  }
+
+  #pvePlanPanel .plan-head h2 {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+
+  #pveActionCards.hand-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 4px 2px 10px;
+  }
+
+  #pveActionCards .action-card {
+    min-width: 0;
+    min-height: 150px;
+  }
+
+  #pveActionCards .action-art-frame {
+    min-height: 68px;
+  }
+
+  #pveActionCards .action-art {
+    width: 58px;
+    height: 58px;
+  }
+
+  #pveTargetControls .target-row {
+    grid-template-columns: 58px minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  #pveTargetControls select {
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+    font-size: 16px;
+  }
+
+  #pvePlanPanel .plan-footer {
+    align-items: stretch;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  #pvePlanPanel .plan-footer button,
+  #pveResultPanel .replay-actions button {
+    width: 100%;
+    min-height: 46px;
+  }
+
+  .pve-result-panel .replay-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pve-sidebar .battle-log {
+    position: static;
+    width: 100%;
+    max-height: none;
+  }
+
+  .pve-sidebar .event-log {
+    max-height: 240px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  /* Rules and audio dialogs: fixed header/footer, independently scrollable body. */
+  .rules-modal,
+  .sound-settings-modal {
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: max(8px, env(safe-area-inset-top)) 8px
+      calc(8px + env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  .rules-dialog,
+  .sound-settings-dialog {
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    min-height: 0;
+    margin: auto 0;
+    flex: 0 0 auto;
+  }
+
+  .rules-dialog-head,
+  .sound-settings-head {
+    gap: 9px;
+    padding: 14px 13px 11px;
+  }
+
+  .rules-dialog-head h2,
+  .sound-settings-head h2 {
+    font-size: 21px;
+    line-height: 1.2;
+  }
+
+  .rules-dialog-head p,
+  .sound-settings-head p {
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .rules-content,
+  .sound-settings-content {
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 8px 13px 14px;
+  }
+
+  .rules-card-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rules-dialog-foot,
+  .sound-settings-modal .rules-dialog-foot {
+    gap: 8px;
+    padding: 10px 13px;
+  }
+
+  .rules-dialog-foot .primary,
+  .sound-settings-modal .rules-dialog-foot .primary {
+    min-height: 44px;
+  }
+
+  .volume-control {
+    margin-bottom: 18px;
+  }
+
+  .volume-control input {
+    min-height: 34px;
+  }
+
+  /* Main menu, race/equipment encyclopedia and account settings. */
+  .main-menu-panel {
+    top: max(8px, env(safe-area-inset-top));
+    left: 8px;
+    width: calc(100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 16px);
+    padding: 13px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  .main-menu-items button {
+    min-height: 46px;
+  }
+
+  .race-catalog,
+  .account-settings-content,
+  .mailbox-panel {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .race-catalog-grid,
+  .equipment-catalog-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .race-catalog-card,
+  .equipment-catalog-card {
+    grid-template-columns: 76px minmax(0, 1fr);
+    min-width: 0;
+  }
+
+  .race-catalog-art,
+  .equipment-catalog-art {
+    height: 76px;
+  }
+
+  .mailbox-list,
+  .mailbox-panel {
+    max-width: 100%;
+  }
+
+  /* Tables or wide data lists scroll inside their own region, never off-screen. */
+  .table-responsive,
+  .table-wrap,
+  .table-container,
+  [data-scrollable="table"] {
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+  }
+
+  table {
+    max-width: 100%;
+  }
+
+  th,
+  td {
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  /* Keep the existing mobile battle console, but make every opened tool usable. */
+  body.battle-view-active #gameView {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+
+  #gameView .planning-panel:not(.hidden) {
+    max-height: min(55dvh, 520px);
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    scroll-padding-bottom: calc(54px + env(safe-area-inset-bottom));
+  }
+
+  #gameView .battle-sidebar.mobile-tool-open {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+
+  #gameView .battle-sidebar > .panel {
+    width: 100%;
+    max-width: 520px;
+    max-height: calc(100dvh - 90px - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  #gameView #roundEndPanel:not(.hidden),
+  #gameView #finishedPanel:not(.hidden) {
+    width: min(94vw, 460px);
+    max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+
+  #gameView #roundEndPanel button,
+  #gameView #finishedPanel button {
+    min-height: 46px;
+  }
+}
+
+@media (max-width: 420px) {
+  .shop-shell,
+  .character-shell,
+  .ai-shell {
+    padding: 11px;
+  }
+
+  .character-profile-panel,
+  .character-chest-panel,
+  .shop-panel {
+    padding: 11px;
+  }
+
+  .character-gear-grid {
+    gap: 5px;
+  }
+
+  .character-chest-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pve-battlefield {
+    min-height: 560px;
+  }
+
+  .pve-battlefield .fighter.character-card .character-art {
+    height: clamp(100px, 15dvh, 135px);
+  }
+
+  #pveActionCards .action-card {
+    min-height: 138px;
+  }
+}
+
+@media (max-width: 700px) and (max-height: 740px) {
+  .onboarding-screen:not(.hidden) {
+    padding-top: 8px;
+  }
+
+  #combatScreen .combat-mode-card,
+  #combatScreen .combat-mode-card:first-child {
+    padding: 11px;
+  }
+
+  .pve-battlefield {
+    min-height: 540px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onboarding-screen,
+  .rules-modal,
+  .sound-settings-modal,
+  .main-menu-panel {
+    scroll-behavior: auto;
+  }
+}
