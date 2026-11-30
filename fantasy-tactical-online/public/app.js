@@ -64,7 +64,7 @@ function queueBattleVisuals(nextState){
   });
  }
 }
-const BATTLE_ANIMATION_MS=2000;
+const BATTLE_ANIMATION_MS=1300;
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setFighterHp(el,hp){if(!el||!Number.isFinite(hp))return;const p=state?.players.find(x=>x.id===el.dataset.playerId);if(!p?.character)return;const c=p.character;const value=Math.max(0,Math.min(c.maxHp,hp));const stat=el.querySelector('.stats span:first-child b');const fill=el.querySelector('.hp-fill');if(stat)stat.textContent=value+'/'+c.maxHp;if(fill)fill.style.width=(value/c.maxHp*100)+'%';}
 async function playBattleVisual(action){
