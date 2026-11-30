@@ -71,7 +71,7 @@ function enemySkill(enemy){
 function createBattle({kind='dungeon',floor=1,players=[]}={}){
  if(!Array.isArray(players)||players.length<1||players.length>3)throw new Error('Đội cần từ 1 đến 3 người chơi.');
  const enemies=kind==='boss'?[createBoss()]:createDungeonFloor(floor).enemies;
- const members=players.map((p,i)=>({id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:true,damageDealt:0,character:{...(p.character||{}),hp:Number(p.character?.hp||10),maxHp:Number(p.character?.maxHp||10),atk:Number(p.character?.atk||1),spd:Number(p.character?.spd||2),race:p.character?.race||'human'}}));
+ const members=players.map((p,i)=>({id:String(p.id||uid()),name:String(p.name||'Người chơi').slice(0,20),team:0,alive:Number(p.character?.hp??10)>0,damageDealt:0,character:{...(p.character||{}),hp:Number(p.character?.hp??10),maxHp:Number(p.character?.maxHp??10),atk:Number(p.character?.atk??1),spd:Number(p.character?.spd??2),race:p.character?.race||'human'}}));
  return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log:[],status:'active',reward:null,createdAt:Date.now()};
 }
 function resolveTurn(battle,plans){
