@@ -120,7 +120,7 @@ function resolveTurn(battle,plans){
      }
    }
  }
- for(const m of battle.members){m.defending=false;m.usedSkillThisRound=false;}
+ for(const m of battle.members){m.defending=false;m.usedSkillThisRound=false;m.weakenEnemy=false;m.slowEnemy=false;m.reflectReady=false;m.atkBonus=0;}
  battle.round++;battle.turn++;battle.log.push(...events);
  const allEnemiesDead=battle.enemies.every(e=>!e.alive),allPlayersDead=battle.members.every(p=>!p.alive);
  if(allEnemiesDead||allPlayersDead){
