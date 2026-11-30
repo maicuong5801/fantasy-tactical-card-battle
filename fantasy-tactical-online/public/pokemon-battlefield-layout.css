@@ -262,3 +262,21 @@
     padding: 3px 6px 5px !important;
   }
 }
+
+
+/* Corrected regular-fighter HUD: name above HP, then independent ATK and SPD panels. Boss excluded. */
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) { grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important; grid-template-rows:auto auto auto !important; align-items:stretch !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .character-art { grid-row:1 / 4 !important; align-self:end !important; justify-self:start !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate { grid-row:1 !important; align-self:start !important; justify-self:stretch !important; margin:0 !important; position:relative !important; top:0 !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stat { display:flex !important; align-items:center !important; justify-content:space-between !important; gap:6px !important; width:100% !important; min-width:0 !important; max-width:100% !important; margin:0 !important; padding:6px 9px !important; box-sizing:border-box !important; border:2px solid #e9dfb7 !important; border-radius:4px !important; background:linear-gradient(180deg,#f4edcf 0%,#d8d0ad 100%) !important; box-shadow:2px 2px 0 #253c31 !important; color:#354638 !important; font:800 10px var(--mono,monospace) !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stat.atk-stat { grid-column:2 !important; grid-row:2 !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stat.spd-stat { grid-column:2 !important; grid-row:3 !important; }
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stat b { color:#182b22 !important; font-size:12px !important; font-variant-numeric:tabular-nums; }
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-nameplate, #pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate { grid-column:1 !important; }
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-stat, #pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stat { grid-column:1 !important; }
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-nameplate, #pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-nameplate { grid-column:2 !important; }
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-stat, #pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-stat { grid-column:2 !important; }
+/* Own formation anchored at the lower-left; narrow solo width keeps the sprite out of mid-field. */
+#gameView .pokemon-battlefield > #teamBottom, #pveScreen .pve-battlefield > #pvePartyGrid { position:absolute !important; top:auto !important; right:auto !important; bottom:2% !important; left:2% !important; align-items:end !important; justify-items:start !important; }
+#gameView .pokemon-battlefield > #teamBottom.fighters-1, #pveScreen .pve-battlefield > #pvePartyGrid.fighters-1 { width:min(50%,500px) !important; max-width:500px !important; }
+@media (max-width:700px) { #gameView .pokemon-battlefield > #teamBottom, #pveScreen .pve-battlefield > #pvePartyGrid { bottom:2% !important; left:2% !important; } #gameView .pokemon-battlefield > #teamBottom.fighters-1, #pveScreen .pve-battlefield > #pvePartyGrid.fighters-1 { width:60% !important; max-width:320px !important; } }
