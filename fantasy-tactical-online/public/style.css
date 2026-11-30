@@ -2054,11 +2054,6 @@ main{position:relative}
 .character-art.fx-blocked-slash .battle-sparks{animation-duration:1.3s!important}
 
 /* Purple lock beam and crossed chains: isolated to successful skill interceptions. */
-.lock-beam-layer{position:absolute;inset:0;width:100%;height:100%;z-index:90;overflow:visible;pointer-events:none}
-.lock-beam-layer path{fill:none;stroke-linecap:round;vector-effect:non-scaling-stroke}
-.lock-beam-glow{stroke:#a84cff;stroke-width:13;opacity:.95;filter:drop-shadow(0 0 9px #a43dff);stroke-dasharray:14 200;stroke-dashoffset:100;animation:lock-beam-bolt .52s cubic-bezier(.2,.7,.25,1) forwards}
-.lock-beam-core{stroke:#f0d9ff;stroke-width:3.5;filter:drop-shadow(0 0 5px #d49aff);stroke-dasharray:9 200;stroke-dashoffset:100;animation:lock-beam-bolt .52s cubic-bezier(.2,.7,.25,1) forwards}
-@keyframes lock-beam-bolt{0%{stroke-dashoffset:100;opacity:0}8%{opacity:1}100%{stroke-dashoffset:0;opacity:1}}
 .fighter.fx-lock-cast::after{display:none;content:none}
 .fighter .lock-chain-overlay{position:absolute;inset:0;width:100%;height:100%;z-index:7;opacity:0;overflow:visible;pointer-events:none}
 .fighter.chains-active .lock-chain-overlay{opacity:1;animation:lock-chains-bind .42s cubic-bezier(.15,.8,.25,1) both}
@@ -2070,4 +2065,9 @@ main{position:relative}
 @keyframes lock-capture-shake{0%,100%{transform:translateX(0) rotate(0)}15%,45%,75%{transform:translateX(-4px) rotate(-1.2deg)}30%,60%,90%{transform:translateX(4px) rotate(1.2deg)}}
 .race-name.locked-skill::after{display:none;content:none}
 
-.fighter .race-sprite.lock-target-aura{animation:skill-silhouette-aura .56s ease-in-out both}
+.fighter .race-sprite.lock-target-aura{animation:lock-silhouette-aura .56s ease-in-out both}
+@keyframes lock-silhouette-aura{
+ 0%,100%{filter:drop-shadow(0 0 1px #f8eaff) drop-shadow(0 0 3px #d9a5ff) drop-shadow(0 0 5px #9b45e8)}
+ 18%,72%{filter:drop-shadow(0 0 3px #fff4ff) drop-shadow(0 0 9px #d99cff) drop-shadow(0 0 17px #9f42f5)}
+ 42%{filter:drop-shadow(0 0 4px #fffaff) drop-shadow(0 0 12px #e6bdff) drop-shadow(0 0 21px #a64dff)}
+}
