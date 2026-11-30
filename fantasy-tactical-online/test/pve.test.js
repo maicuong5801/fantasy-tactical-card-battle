@@ -43,6 +43,7 @@ test('Dungeon floor four and five produce gold and gold/red random equipment tie
  const r4=pve.claimDungeonReward(f4,'p');assert.equal(r4.gold,60);assert.equal(r4.loot.tier,'gold');
  const f5=pve.createBattle({kind:'dungeon',floor:5,players:[{id:'p'}]});f5.status='finished';f5.enemies.forEach(x=>x.alive=false);f5.reward={gold:80,lootTier:'red'};
  const r5=pve.claimDungeonReward(f5,'p');assert.equal(r5.gold,80);assert.equal(r5.loot.tier,'red');
+ const retry=pve.claimDungeonReward(f4,'p');assert.equal(retry.gold,60);assert.equal(retry.loot.id,r4.loot.id);assert.equal(retry.alreadyClaimed,true);
 });
 
 test('Boss phase two cycles two ATK+SKILL rounds followed by two SKILL actions',()=>{

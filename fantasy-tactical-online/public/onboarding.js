@@ -7,10 +7,10 @@
   const authEmail=username=>username.toLowerCase()+'@example.com';
   const safeState=a=>{const copy=JSON.parse(JSON.stringify(a));delete copy.password;return copy;};
   async function cloudSave(){
-    if(!cloud||!cloudUser||!account)return;
+    if(!cloud||!cloudUser||!account)return true;
     const payload={user_id:cloudUser.id,username:account.username,game_state:safeState(account),updated_at:new Date().toISOString()};
-    saveQueue=saveQueue.then(async()=>{const {error}=await cloud.from('game_accounts').upsert(payload,{onConflict:'user_id'});if(error)throw error;});
-    try{await saveQueue;}catch(e){console.error('Cloud save failed:',e);$('accountError').textContent='Không thể đồng bộ dữ liệu lên máy chủ. Kiểm tra kết nối rồi thử lại.';}
+    saveQueue=saveQueue.catch(()=>{}).then(async()=>{const {error}=await cloud.from('game_accounts').upsert(payload,{onConflict:'user_id'});if(error)throw error;});
+    try{await saveQueue;return true;}catch(e){console.error('Cloud save failed:',e);if($('accountError'))$('accountError').textContent='Không thể đồng bộ dữ liệu lên máy chủ. Kiểm tra kết nối rồi thử lại.';return false;}
   }
   async function cloudLoad(user){
     const {data,error}=await cloud.from('game_accounts').select('username,game_state').eq('user_id',user.id).maybeSingle();
@@ -150,21 +150,26 @@
     return JSON.parse(JSON.stringify({name:account.warrior.name||'Chiến binh',race:account.warrior.race||'human',equipped:account.equipped||{}}));
   };
   window.FTCB_PVE_INVENTORY_HAS_SPACE=()=>{if(!account)return false;normalizeAccountGear();return account.inventory.length<10;};
-  window.FTCB_GRANT_PVE_REWARD=(rewardId,gold=0,item=null)=>{
+  window.FTCB_GRANT_PVE_REWARD=async(rewardId,gold=0,item=null)=>{
     if(!account||!rewardId)throw new Error('Không tìm thấy tài khoản hoặc mã phần thưởng.');
     account.pveClaimedRewards=Array.isArray(account.pveClaimedRewards)?account.pveClaimedRewards:[];
-    if(account.pveClaimedRewards.includes(String(rewardId)))throw new Error('Phần thưởng này đã được nhận.');
+    if(account.pveClaimedRewards.includes(String(rewardId)))return {alreadyGranted:true,gold:0,item:null};
     const amount=Math.max(0,Math.floor(Number(gold)||0));
     const incoming=item&&typeof item==='object'?JSON.parse(JSON.stringify(item)):null;
     if(incoming&&account.inventory.length>=10)throw new Error('Kho đồ đã đầy (10/10). Hãy sắp xếp kho đồ trước khi nhận trang bị.');
+    const previous={gold:account.gold,inventory:account.inventory.slice(),claimed:account.pveClaimedRewards.slice()};
     account.gold=Math.max(0,Number(account.gold)||0)+amount;
     if(incoming)account.inventory.push(incoming);
     account.pveClaimedRewards.push(String(rewardId));
     if(account.pveClaimedRewards.length>300)account.pveClaimedRewards=account.pveClaimedRewards.slice(-300);
-    persist();
+    save();
+    if(cloud&&cloudUser){
+      const synced=await cloudSave();
+      if(!synced){account.gold=previous.gold;account.inventory=previous.inventory;account.pveClaimedRewards=previous.claimed;save();throw new Error('Chưa lưu được phần thưởng lên máy chủ. Hãy kiểm tra kết nối và bấm Nhận thưởng để thử lại.');}
+    }
     if(!$('characterScreen')?.classList.contains('hidden'))renderCharacterScreen();
     if(!$('shopScreen')?.classList.contains('hidden'))renderShop();
-    return {gold:amount,item:incoming};
+    return {alreadyGranted:false,gold:amount,item:incoming};
   };
   window.FTCB_APPLY_BATTLE_TAX=matchId=>{
     if(!account||!matchId)return 0;
