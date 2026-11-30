@@ -93,6 +93,7 @@ function resolveTurn(battle,plans){
  for(let pos=0;pos<3;pos++){
    const enemiesAtStart=battle.enemies.filter(e=>e.alive);
    for(const member of battle.members){
+     if(battle.enemies.every(e=>!e.alive))break;
      if(!member.alive)continue;
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
      if(action.type==='ATK'){
@@ -110,6 +111,8 @@ function resolveTurn(battle,plans){
      else if(action.type==='LOCK'){battle.lockEnemySkill=(battle.lockEnemySkill||0)+1;events.push({type:'LOCK',source:member.id});}
    }
    for(const enemy of enemiesAtStart){
+     if(battle.members.every(p=>!p.alive))break;
+     if(!enemy.alive)continue;
      const action=enemyPlans.get(enemy.id)?.[pos];if(!action)continue;
      if(action==='ATK'){
        const targets=battle.members.filter(p=>p.alive);if(!targets.length)break;
@@ -127,6 +130,7 @@ function resolveTurn(battle,plans){
          for(const target of battle.members.filter(p=>p.alive)){const hpBefore=target.character.hp;target.character.hp=Math.max(0,target.character.hp-5);events.push({type:'AOE',source:enemy.id,target:target.id,damage:5,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0)target.alive=false;}
        }
      }
+     if(battle.members.every(p=>!p.alive))break;
    }
    for(const member of battle.members)member.defending=false;
    if(battle.enemies.every(e=>!e.alive)||battle.members.every(p=>!p.alive))break;
