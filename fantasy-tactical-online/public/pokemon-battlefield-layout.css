@@ -176,3 +176,89 @@
   max-width: 100% !important;
   box-sizing: border-box !important;
 }
+
+
+/* Unified regular-fighter nameplate: name + HP are one physical panel.
+   The wrapper is a single grid item, so the two sections cannot drift apart
+   or escape the fighter card. World Boss markup and layout are excluded. */
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) {
+  grid-template-rows: auto auto !important;
+  align-items: center !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .character-art {
+  grid-row: 1 / 3 !important;
+  align-self: center !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate {
+  grid-row: 1 !important;
+  align-self: center !important;
+  display: flex !important;
+  flex-direction: column !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  border: 2px solid #e9dfb7 !important;
+  border-radius: 5px !important;
+  background: linear-gradient(180deg, #fff8df 0%, #d8d0ad 100%) !important;
+  box-shadow: 3px 3px 0 #253c31 !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate > .fighter-name {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 31px !important;
+  margin: 0 !important;
+  padding: 7px 10px 5px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: #182b22 !important;
+  overflow-wrap: anywhere !important;
+  white-space: normal !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate > .fighter-hp-panel {
+  display: block !important;
+  position: static !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 4px 10px 7px !important;
+  box-sizing: border-box !important;
+  border: 0 !important;
+  border-top: 1px solid rgba(86, 99, 74, .55) !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .stats {
+  grid-row: 2 !important;
+  align-self: start !important;
+}
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-nameplate,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate {
+  grid-column: 1 !important;
+}
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-nameplate,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-nameplate {
+  grid-column: 2 !important;
+}
+@media (max-width: 700px) {
+  .pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate {
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+  .pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate > .fighter-name {
+    min-height: 25px !important;
+    padding: 5px 6px 4px !important;
+    font-size: 10px !important;
+  }
+  .pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-nameplate > .fighter-hp-panel {
+    padding: 3px 6px 5px !important;
+  }
+}
