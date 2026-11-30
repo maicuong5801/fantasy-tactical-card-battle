@@ -64,38 +64,38 @@ function queueBattleVisuals(nextState){
   });
  }
 }
+const BATTLE_ANIMATION_MS=2000;
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms))}
 function setFighterHp(el,hp){if(!el||!Number.isFinite(hp))return;const p=state?.players.find(x=>x.id===el.dataset.playerId);if(!p?.character)return;const c=p.character;const value=Math.max(0,Math.min(c.maxHp,hp));const stat=el.querySelector('.stats span:first-child b');const fill=el.querySelector('.hp-fill');if(stat)stat.textContent=value+'/'+c.maxHp;if(fill)fill.style.width=(value/c.maxHp*100)+'%';}
 async function playBattleVisual(action){
  const source=document.querySelector("[data-player-id='"+action.playerId+"']");
  const target=action.targetId?document.querySelector("[data-player-id='"+action.targetId+"']"):null;
  if(!source)return;
- const pulse=async(el,cls,duration)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(duration);el.classList.remove(cls)};
+ const pulse=async(el,cls)=>{if(!el)return;el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);await wait(BATTLE_ANIMATION_MS);el.classList.remove(cls)};
  if(action.type==='ATK'&&target){
   setFighterHp(target,action.hpBefore);
   const art=target.querySelector('.character-art');
   if(action.blockedByDef){
-   if(art&&!art.classList.contains('guard-active')){art.classList.add('guard-active');await wait(180);}
+   if(art){art.classList.remove('guard-active','fx-blocked-slash');void art.offsetWidth;art.classList.add('guard-active','fx-blocked-slash');}
    window.GameAudio?.play('clang');
-   if(art){art.classList.remove('fx-blocked-slash');void art.offsetWidth;art.classList.add('fx-blocked-slash');}
    target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
-   await wait(620);
   }else{
    window.GameAudio?.play('atk');
    if(art){art.classList.remove('fx-normal-slash');void art.offsetWidth;art.classList.add('fx-normal-slash');}
-   await wait(440);await pulse(target,'fx-hit',360);
+   target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
   }
+  await wait(BATTLE_ANIMATION_MS);
   setFighterHp(target,action.hpAfter);
-  if(art){art.classList.remove('fx-blocked-slash','fx-normal-slash');if(action.blockedByDef)art.classList.remove('guard-active');}
+  if(art)art.classList.remove('fx-blocked-slash','fx-normal-slash','guard-active');
+  target.classList.remove('fx-hit');
   return;
  }
- if(action.type==='REFLECT'&&target){setFighterHp(target,action.hpBefore);await pulse(target,'fx-hit',300);setFighterHp(target,action.hpAfter);return}
- if(action.type==='HEAL'){setFighterHp(source,action.hpBefore);window.GameAudio?.play('skill');await pulse(source,'fx-skill',650);setFighterHp(source,action.hpAfter);return}
- if(action.type==='DEF'){window.GameAudio?.play('def');const art=source.querySelector('.character-art');if(art){art.classList.remove('guard-active');void art.offsetWidth;art.classList.add('guard-active');}await wait(260);return}
- if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked',780);return}await pulse(source,'fx-skill',850);return}
- if(action.type==='LOCK'){window.GameAudio?.play('lock');await pulse(source,'fx-lock-cast',850);if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
+ if(action.type==='REFLECT'&&target){setFighterHp(target,action.hpBefore);await pulse(target,'fx-hit');setFighterHp(target,action.hpAfter);return}
+ if(action.type==='HEAL'){setFighterHp(source,action.hpBefore);window.GameAudio?.play('skill');await pulse(source,'fx-skill');setFighterHp(source,action.hpAfter);return}
+ if(action.type==='DEF'){window.GameAudio?.play('def');const art=source.querySelector('.character-art');if(art){art.classList.remove('guard-active');void art.offsetWidth;art.classList.add('guard-active');}await wait(BATTLE_ANIMATION_MS);return}
+ if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked');return}await pulse(source,'fx-skill');return}
+ if(action.type==='LOCK'){window.GameAudio?.play('lock');await pulse(source,'fx-lock-cast');if(target){const area=target.querySelector('[data-skill-area]');if(area)area.classList.add('locked-skill')}}
 }
-
 function render(){if(!state)return;roomCode=state.code;$('lobbyCode').textContent=state.code;$('lobbyMode').textContent=state.mode;$('lobbyCount').textContent=`${state.players.length} / ${modeMax(state.mode)}`;
  const lobby=state.status==='lobby';if(lobby)showView('lobbyView');else showView('gameView');
  if(lobby){$('playerList').innerHTML=state.players.map((p,i)=>`<div class="player-row"><div class="player-avatar">${i+1}</div><div class="player-name">${esc(c.name||'Chiến binh')} ${p.id===playerId?'<small>(bạn)</small>':''}</div><span class="team-tag ${p.team===0?'a':'b'}">ĐỘI ${p.team===0?'A':'B'}</span><span class="ready-tag ${p.ready?'yes':''}">${p.ready?'SẴN SÀNG':'CHƯA SẴN SÀNG'}</span></div>`).join('');const me=state.players.find(p=>p.id===playerId);$('readyBtn').textContent=me?.ready?'Hủy sẵn sàng':'Sẵn sàng';$('startBtn').classList.toggle('hidden',state.hostSocketId!==socket.id);$('lobbyHint').textContent=state.players.length<modeMax(state.mode)?`Đang chờ ${modeMax(state.mode)-state.players.length} người chơi nữa.`:'Đã đủ người. Tất cả cần sẵn sàng trước khi bắt đầu.';return;}
