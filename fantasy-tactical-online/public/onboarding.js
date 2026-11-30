@@ -149,17 +149,18 @@
     normalizeAccountGear();
     return JSON.parse(JSON.stringify({name:account.warrior.name||'Chiến binh',race:account.warrior.race||'human',equipped:account.equipped||{}}));
   };
-  window.FTCB_PVE_INVENTORY_HAS_SPACE=()=>{if(!account)return false;normalizeAccountGear();return account.inventory.length<10;};
+  window.FTCB_PVE_INVENTORY_HAS_SPACE=(slots=1)=>{if(!account)return false;normalizeAccountGear();const required=Math.max(1,Math.floor(Number(slots)||1));return account.inventory.length+required<=10;};
   window.FTCB_GRANT_PVE_REWARD=async(rewardId,gold=0,item=null)=>{
     if(!account||!rewardId)throw new Error('Không tìm thấy tài khoản hoặc mã phần thưởng.');
     account.pveClaimedRewards=Array.isArray(account.pveClaimedRewards)?account.pveClaimedRewards:[];
     if(account.pveClaimedRewards.includes(String(rewardId)))return {alreadyGranted:true,gold:0,item:null};
     const amount=Math.max(0,Math.floor(Number(gold)||0));
     const incoming=item&&typeof item==='object'?JSON.parse(JSON.stringify(item)):null;
-    if(incoming&&account.inventory.length>=10)throw new Error('Kho đồ đã đầy (10/10). Hãy sắp xếp kho đồ trước khi nhận trang bị.');
+    const incomingItems=Array.isArray(incoming)?incoming:incoming?[incoming]:[];
+    if(account.inventory.length+incomingItems.length>10)throw new Error('Kho đồ không đủ chỗ để nhận '+incomingItems.length+' trang bị. Hãy sắp xếp kho đồ trước khi nhận thưởng.');
     const previous={gold:account.gold,inventory:account.inventory.slice(),claimed:account.pveClaimedRewards.slice()};
     account.gold=Math.max(0,Number(account.gold)||0)+amount;
-    if(incoming)account.inventory.push(incoming);
+    if(incomingItems.length)account.inventory.push(...incomingItems);
     account.pveClaimedRewards.push(String(rewardId));
     if(account.pveClaimedRewards.length>300)account.pveClaimedRewards=account.pveClaimedRewards.slice(-300);
     save();
@@ -169,7 +170,7 @@
     }
     if(!$('characterScreen')?.classList.contains('hidden'))renderCharacterScreen();
     if(!$('shopScreen')?.classList.contains('hidden'))renderShop();
-    return {alreadyGranted:false,gold:amount,item:incoming};
+    return {alreadyGranted:false,gold:amount,item:incoming,items:incomingItems};
   };
   window.FTCB_APPLY_BATTLE_TAX=matchId=>{
     if(!account||!matchId)return 0;

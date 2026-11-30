@@ -12,7 +12,7 @@ const DUNGEON = {
 const ENEMY = {
   normal:{name:'Bù nhìn',hp:10,atk:1,spd:2,skillChance:1/50,skill:'Khi HP dưới 50%, hồi 1 HP.'},
   elite:{name:'Bù nhìn tinh anh',hp:13,atk:2,spd:2,skillPattern:['ATK','ATK','SKILL'],skill:'Khi HP dưới 50%, hồi 1 HP.'},
-  boss:{name:'Hỏa Long Tam Thủ',hp:50,atk:4,spd:2,skill:'Phun lửa: gây 5 sát thương diện rộng.'}
+  boss:{name:'Hỏa Long Tam Thủ',hp:200,atk:4,spd:2,skill:'Phun lửa: gây 5 sát thương diện rộng.'}
 };
 function makeEnemy(kind,index=0){
  const base=ENEMY[kind];if(!base)throw new Error('Loại quái không hợp lệ.');
@@ -26,7 +26,7 @@ function createDungeonFloor(floor){
  return {floor:Number(floor),enemies,goldReward:cfg.gold,lootTier:cfg.loot||null,status:'active'};
 }
 function createBoss(){
- return {id:uid(),kind:'boss',name:ENEMY.boss.name,hp:50,maxHp:50,atk:4,spd:2,alive:true,phase:1,atkSinceSkill:0,skillCycle:0,actions:2,visual:'fire-dragon-three-heads'};
+ return {id:uid(),kind:'boss',name:ENEMY.boss.name,hp:200,maxHp:200,atk:4,spd:2,alive:true,phase:1,atkSinceSkill:0,skillCycle:0,actions:2,visual:'fire-dragon-three-heads'};
 }
 function bossPhase(boss){
  const pct=boss.hp/boss.maxHp;
@@ -186,7 +186,8 @@ function resolveTurn(battle,plans){
    battle.status='finished';battle.phase='finished';
    if(battle.kind==='boss'){
      const total=battle.members.reduce((sum,p)=>sum+p.damageDealt,0);
-     battle.reward={players:battle.members.map(p=>({playerId:p.id,damage:p.damageDealt,gold:p.damageDealt})),totalDamage:total};
+     const bossDefeated=allEnemiesDead;
+     battle.reward={bossDefeated,players:battle.members.map(p=>({playerId:p.id,damage:p.damageDealt,gold:p.damageDealt,loot:bossDefeated?Array.from({length:3},()=>randomLoot('red')):[]})),totalDamage:total};
    }else{
      battle.reward={gold:allEnemiesDead?DUNGEON[battle.floor].gold:0,lootTier:allEnemiesDead?DUNGEON[battle.floor].loot||null:null};
    }
@@ -246,7 +247,7 @@ function claimBossReward(battle,playerId){
  const reward=battle.reward?.players?.find(x=>x.playerId===String(playerId));
  if(!reward)throw new Error('Không tìm thấy phần thưởng của người chơi.');
  battle.reward.claimed=battle.reward.claimed||[];
- if(battle.reward.claimed.includes(String(playerId)))throw new Error('Phần thưởng đã được nhận.');
- battle.reward.claimed.push(String(playerId));return reward;
+ if(battle.reward.claimed.includes(String(playerId)))return {...reward,alreadyClaimed:true};
+ battle.reward.claimed.push(String(playerId));return {...reward,alreadyClaimed:false};
 }
 module.exports={DUNGEON,ENEMY,createDungeonFloor,createBoss,bossPhase,bossActions,enemyActions,createPveMember,createBattle,resolveTurn,randomLoot,claimDungeonReward,claimBossReward};
