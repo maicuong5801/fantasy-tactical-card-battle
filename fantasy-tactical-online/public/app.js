@@ -95,7 +95,7 @@ async function playBattleVisual(action){
   }
   // Apply damage on visual contact: shield impact is at ~25% of its 0.42s slash;
   // an unblocked blade reaches the target near the midpoint of its 0.44s travel.
-  const impactMs=action.blockedByDef?110:220;
+  const impactMs=action.blockedByDef?420:440;
   await wait(impactMs);
   setFighterHp(target,action.hpAfter);
   showDamageNumber(target,action.damage);
