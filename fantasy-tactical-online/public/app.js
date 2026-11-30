@@ -55,6 +55,13 @@ function queueBattleVisuals(nextState){
  if(!nextState||!Array.isArray(nextState.visuals))return;
  if(visualRound!==nextState.round){visualRound=nextState.round;visualIndex=0;}
  const pending=nextState.visuals.slice(visualIndex);visualIndex=nextState.visuals.length;
+ // Keep the last server-calculated HP hidden until each queued hit reaches its target.
+ const stagedDamageTargets=new Set();
+ for(const action of pending){
+  if(!['ATK','REFLECT'].includes(action.type)||!action.targetId||stagedDamageTargets.has(action.targetId))continue;
+  stagedDamageTargets.add(action.targetId);
+  setFighterHp(document.querySelector("[data-player-id='"+action.targetId+"']"),action.hpBefore);
+ }
  for(const action of pending)visualQueue=visualQueue.then(()=>playBattleVisual(action)).catch(()=>{});
  if(nextState.phase==='round-end'){
   const completedRound=nextState.round,completedCode=nextState.code;
@@ -85,13 +92,26 @@ async function playBattleVisual(action){
    if(art){art.classList.remove('fx-normal-slash');void art.offsetWidth;art.classList.add('fx-normal-slash');}
    target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
   }
-  await wait(BATTLE_ANIMATION_MS);
+  // Apply damage on visual contact: shield impact is at ~25% of its 0.42s slash;
+  // an unblocked blade reaches the target near the midpoint of its 0.44s travel.
+  const impactMs=action.blockedByDef?110:220;
+  await wait(impactMs);
   setFighterHp(target,action.hpAfter);
+  await wait(Math.max(0,BATTLE_ANIMATION_MS-impactMs));
   if(art)art.classList.remove('fx-blocked-slash','fx-normal-slash','guard-active');
   target.classList.remove('fx-hit');
   return;
  }
- if(action.type==='REFLECT'&&target){setFighterHp(target,action.hpBefore);await pulse(target,'fx-hit');setFighterHp(target,action.hpAfter);return}
+ if(action.type==='REFLECT'&&target){
+  setFighterHp(target,action.hpBefore);
+  target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
+  const impactMs=100;
+  await wait(impactMs);
+  setFighterHp(target,action.hpAfter);
+  await wait(Math.max(0,BATTLE_ANIMATION_MS-impactMs));
+  target.classList.remove('fx-hit');
+  return;
+ }
  if(action.type==='HEAL'){setFighterHp(source,action.hpBefore);window.GameAudio?.play('skill');await pulse(source,'fx-skill');setFighterHp(source,action.hpAfter);return}
  if(action.type==='DEF'){window.GameAudio?.play('def');const art=source.querySelector('.character-art');if(art){art.classList.remove('guard-active');void art.offsetWidth;art.classList.add('guard-active');}await wait(BATTLE_ANIMATION_MS);return}
  if(action.type==='SKILL'){window.GameAudio?.play(action.blocked?'blocked':'skill');if(action.blocked){await pulse(source,'fx-skill-blocked');return}await pulse(source,'fx-skill');return}
