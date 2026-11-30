@@ -124,6 +124,9 @@ test('PvE combat emits visual-ready HP snapshots and DEF/LOCK action events',()=
   assert.ok(result.events.some(e=>e.type==='DEF'&&e.source==='p1'));
   assert.ok(result.events.some(e=>e.type==='LOCK'&&e.source==='p1'));
   assert.ok(result.events.filter(e=>e.type==='ATK'&&e.source!=='p1').every(e=>Number.isFinite(e.hpBefore)&&Number.isFinite(e.hpAfter)));
+  const blocked=result.events.find(e=>e.type==='ATK'&&e.source!=='p1'&&e.blockedByDef);
+  assert.ok(blocked);
+  assert.equal(blocked.hpBefore,blocked.hpAfter);
  }finally{Math.random=old;}
 });
 
