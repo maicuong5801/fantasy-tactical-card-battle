@@ -149,6 +149,23 @@
     normalizeAccountGear();
     return JSON.parse(JSON.stringify({name:account.warrior.name||'Chiến binh',race:account.warrior.race||'human',equipped:account.equipped||{}}));
   };
+  window.FTCB_PVE_INVENTORY_HAS_SPACE=()=>{if(!account)return false;normalizeAccountGear();return account.inventory.length<10;};
+  window.FTCB_GRANT_PVE_REWARD=(rewardId,gold=0,item=null)=>{
+    if(!account||!rewardId)throw new Error('Không tìm thấy tài khoản hoặc mã phần thưởng.');
+    account.pveClaimedRewards=Array.isArray(account.pveClaimedRewards)?account.pveClaimedRewards:[];
+    if(account.pveClaimedRewards.includes(String(rewardId)))throw new Error('Phần thưởng này đã được nhận.');
+    const amount=Math.max(0,Math.floor(Number(gold)||0));
+    const incoming=item&&typeof item==='object'?JSON.parse(JSON.stringify(item)):null;
+    if(incoming&&account.inventory.length>=10)throw new Error('Kho đồ đã đầy (10/10). Hãy sắp xếp kho đồ trước khi nhận trang bị.');
+    account.gold=Math.max(0,Number(account.gold)||0)+amount;
+    if(incoming)account.inventory.push(incoming);
+    account.pveClaimedRewards.push(String(rewardId));
+    if(account.pveClaimedRewards.length>300)account.pveClaimedRewards=account.pveClaimedRewards.slice(-300);
+    persist();
+    if(!$('characterScreen')?.classList.contains('hidden'))renderCharacterScreen();
+    if(!$('shopScreen')?.classList.contains('hidden'))renderShop();
+    return {gold:amount,item:incoming};
+  };
   window.FTCB_APPLY_BATTLE_TAX=matchId=>{
     if(!account||!matchId)return 0;
     account.battleTaxMatches=Array.isArray(account.battleTaxMatches)?account.battleTaxMatches:[];
@@ -252,14 +269,14 @@
     document.querySelectorAll('[data-equip]').forEach(b=>b.onclick=()=>{const id=b.dataset.equip;if(shopPreviewItemId!==id){shopPreviewItemId=id;renderShop();return;}shopPreviewItemId=null;equipItem(id);});
     document.querySelectorAll('[data-sell]').forEach(b=>b.onclick=()=>sellItem(b.dataset.sell));
     document.querySelectorAll('[data-reroll]').forEach(b=>b.onclick=()=>rerollLine(b.dataset.reroll,Number(b.dataset.line)));
-    document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=3);
-    $('shopInventoryCount').textContent=inv.length+'/3';$('shopContinueBtn').disabled=false;$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Vào đấu tập với bù nhìn →';
+    document.querySelectorAll('[data-buy-tier]').forEach(b=>b.disabled=account.gold<tiers[b.dataset.buyTier].price||inv.length>=10);
+    $('shopInventoryCount').textContent=inv.length+'/10';$('shopContinueBtn').disabled=false;$('shopContinueBtn').textContent=shopContext==='hub'?'Quay lại menu':account.refundUsed?'Hoàn tất mua sắm, vào game chính →':'Vào đấu tập với bù nhìn →';
     const s=stats(),previewStats=$('shopPreviewStats');
     if(previewStats)previewStats.innerHTML='<span>HP <b>'+s.hp+'</b></span><span>SPD <b>'+s.spd+'</b></span><span>ATK <b>'+s.atk+'</b></span>';
   }
   function buy(tier){
     shopPreviewItemId=null;normalizeAccountGear();const t=tiers[tier];if(!t)return;if(account.gold<t.price){alert('Bạn không đủ vàng.');return;}
-    if(account.inventory.length>=3){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
+    if(account.inventory.length>=10){alert('Kho đã đầy. Hãy trang bị hoặc bán bớt ít nhất một món.');return;}
     const item=makeGear(tier);account.gold-=t.price;account.inventory.push(item);account.purchases.push(item.id);persist();renderShop();
   }
   function equipItem(itemId){
@@ -295,7 +312,7 @@
       const inventory=$('shopInventory');
       if(inventory)inventory.innerHTML='<p class="muted">Không tải được Shop: '+htmlSafe(error.message||'Lỗi dữ liệu')+'</p>';
       const gold=$('shopGold');if(gold)gold.textContent=money(Number(account?.gold)||0);
-      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/3';
+      const count=$('shopInventoryCount');if(count)count.textContent=(account?.inventory?.length||0)+'/10';
     }
   }
   function openCombatScreen(){
@@ -338,7 +355,7 @@
     $('characterSkillName').textContent=race.skill;$('characterSkillDesc').textContent=race.desc;
     if($('homeWarriorNameInput'))$('homeWarriorNameInput').value=account.warrior.name||'';
     const dualActive=Object.values(eq).some(item=>item?.lines?.some(line=>line.kind==='buff'&&line.code==='dual'));const visibleSlots=['head','body','legs','hand',...(dualActive?['offhand']:[])];$('characterGearSlots').innerHTML=visibleSlots.map(slot=>gearCardMarkup(eq[slot],'equipped',slot,selectedGearPlacement?.area==='equipped'&&selectedGearPlacement.slot===slot)).join('');
-    $('characterChestCount').textContent=inv.length+'/3';
+    $('characterChestCount').textContent=inv.length+'/10';
     $('characterChest').innerHTML=inv.length?inv.map((item,index)=>gearCardMarkup(item,'inventory',index,selectedGearPlacement?.area==='inventory'&&selectedGearPlacement.index===index)).join(''):'<p class="character-chest-empty">Rương đồ đang trống.</p>';
     $('characterSwapHint').textContent=selectedGearPlacement?'Đã xác nhận vị trí thứ nhất. Chọn món thứ hai; mỗi món cần nhấn 2 lần.':gearPreviewPlacement?'Đang xem mô tả. Nhấn lại đúng món này để xác nhận chọn.':'Nhấn một món để xem mô tả; nhấn lần hai để xác nhận chọn. Sau đó chọn món thứ hai theo cách tương tự.';
     renderCharacterGearDetail(selectedGearDetail);

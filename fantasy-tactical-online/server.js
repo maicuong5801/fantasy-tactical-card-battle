@@ -1,8 +1,10 @@
+const crypto = require('node:crypto');
 const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom } = require('./src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom, makeCharacter } = require('./src/game');
+const PVE = require('./src/pve');
 
 const app = express();
 const server = http.createServer(app);
@@ -128,6 +130,7 @@ app.post('/api/account/test-gear', async (req, res) => {
 app.get('/health', (_req, res) => res.json({ ok: true, name: 'Fantasy Tactical Card Battle', version: '0.2.0' }));
 const rooms = new Map();
 const socketRoom = new Map();
+const pveRooms = new Map();
 
 function autoPracticeProgress(room) {
   const dummy=room.players.find(p=>p.isDummy);
@@ -174,7 +177,51 @@ function reply(socket, event, fn) {
     catch (e) { ack({ ok: false, error: e.message }); }
   });
 }
+function emitPveRoom(code){const room=pveRooms.get(code);if(!room)return;for(const p of room.players){const client=io.sockets.sockets.get(p.socketId);if(client)client.emit('pve:state',{code,kind:room.kind,floor:room.floor,battle:room.battle,playerId:p.id,submitted:!!room.pending?.[p.id],hostSocketId:room.hostSocketId,players:room.players.map(x=>({id:x.id,name:x.name}))});}}
+function pvePlayer(room,socketId){return room?.players.find(p=>p.socketId===socketId)||null;}
 io.on('connection', socket => {
+  reply(socket,'pve:create',({kind='dungeon',floor=1,name='Người chơi',warriorName,loadout})=>{
+    if(socketRoom.has(socket.id))throw new Error('Hãy rời trận hiện tại trước.');
+    if(!['dungeon','boss'].includes(kind))throw new Error('Chế độ PvE không hợp lệ.');
+    const id=crypto.randomBytes(3).toString('hex').toUpperCase();
+    const player={id:crypto.randomBytes(5).toString('hex'),socketId:socket.id,name:String(name).slice(0,20),warriorName,loadout};
+    const room={code:id,kind,floor:Number(floor)||1,hostSocketId:socket.id,players:[player],battle:null};
+    const character=makeCharacter({loadout,warriorName});room.battle=PVE.createBattle({kind,floor:room.floor,players:[{id:player.id,name:player.name,character}]});
+    pveRooms.set(id,room);socketRoom.set(socket.id,id);socket.join(id);emitPveRoom(id);return {code:id,playerId:player.id};
+  });
+  reply(socket,'pve:join',({code,name='Người chơi',warriorName,loadout})=>{
+    if(socketRoom.has(socket.id))throw new Error('Hãy rời trận hiện tại trước.');
+    const room=pveRooms.get(String(code||'').toUpperCase());if(!room)throw new Error('Không tìm thấy phòng PvE.');
+    if(room.battle?.round>1||room.battle?.status!=='active')throw new Error('Trận đã bắt đầu, không thể tham gia.');
+    if(room.players.length>=3)throw new Error('Đội PvE tối đa 3 người.');
+    const player={id:crypto.randomBytes(5).toString('hex'),socketId:socket.id,name:String(name).slice(0,20),warriorName,loadout};
+    room.players.push(player);room.battle.members.push(PVE.createPveMember({id:player.id,name:player.name,character:makeCharacter({loadout,warriorName})}));
+    socketRoom.set(socket.id,room.code);socket.join(room.code);emitPveRoom(room.code);return {code:room.code,playerId:player.id};
+  });
+  reply(socket,'pve:act',({actions})=>{
+    const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player)throw new Error('Bạn chưa ở trong phòng PvE.');
+    if(room.battle.status!=='active')throw new Error('Trận đấu đã kết thúc.');
+    room.pending=room.pending||{};if(room.pending[player.id])throw new Error('Bạn đã xác nhận lượt này.');
+    if(!Array.isArray(actions)||actions.length!==3||new Set(actions.map(a=>a?.type)).size!==3||actions.some(a=>!['ATK','DEF','SKILL','LOCK'].includes(a?.type)))throw new Error('Chọn đúng 3 lá khác nhau trong 4 lá.');
+    room.pending[player.id]={playerId:player.id,actions};const living=room.players.filter(p=>room.battle.members.find(m=>m.id===p.id)?.alive);
+    if(living.every(p=>room.pending[p.id])){
+      const plans=room.players.map(p=>room.pending[p.id]||{playerId:p.id,actions:[{type:'ATK'},{type:'ATK'},{type:'ATK'}]});
+      PVE.resolveTurn(room.battle,plans);room.pending={};
+    }
+    emitPveRoom(code);return {};
+  });
+  reply(socket,'pve:claim',({})=>{
+    const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player)throw new Error('Bạn chưa ở trong phòng PvE.');
+    const reward=room.kind==='boss'?PVE.claimBossReward(room.battle,player.id):PVE.claimDungeonReward(room.battle,player.id);
+    emitPveRoom(code);return {reward};
+  });
+  reply(socket,'pve:next-floor',()=>{
+    const code=socketRoom.get(socket.id),room=pveRooms.get(code),player=pvePlayer(room,socket.id);if(!player||player.socketId!==room.hostSocketId)throw new Error('Chỉ chủ phòng có thể chuyển tầng.');
+    if(room.kind!=='dungeon'||room.floor>=5||room.battle.status!=='finished'||room.battle.enemies.some(e=>e.alive)||!room.players.every(p=>room.battle.reward?.claimed?.some(x=>x.playerId===p.id)))throw new Error('Chưa thể sang tầng tiếp theo: cần hoàn thành và nhận thưởng của cả đội.');
+    room.floor++;const members=room.battle.members.map(m=>({id:m.id,name:m.name,character:m.character}));
+    room.battle=PVE.createBattle({kind:'dungeon',floor:room.floor,players:members});room.pending={};emitPveRoom(code);return {};
+  });
+
   reply(socket, 'practice:start', ({ name, warriorName, loadout }) => {
     const activeCode=socketRoom.get(socket.id);
     if(activeCode){
@@ -256,8 +303,10 @@ io.on('connection', socket => {
   socket.on('disconnect', () => {
     const code = socketRoom.get(socket.id);
     if (!code) return;
-    const room = rooms.get(code);
     socketRoom.delete(socket.id);
+    const pveRoom=pveRooms.get(code);
+    if(pveRoom){pveRoom.players=pveRoom.players.filter(p=>p.socketId!==socket.id);if(pveRoom.battle)pveRoom.battle.members=pveRoom.battle.members.filter(m=>pveRoom.players.some(p=>p.id===m.id));if(!pveRoom.players.length)pveRooms.delete(code);else{if(pveRoom.hostSocketId===socket.id)pveRoom.hostSocketId=pveRoom.players[0].socketId;emitPveRoom(code);}return;}
+    const room = rooms.get(code);
     if (!room) return;
     if(room.practice){rooms.delete(code);return;}
     leaveRoom(room, socket.id);
