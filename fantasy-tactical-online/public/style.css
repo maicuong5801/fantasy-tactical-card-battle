@@ -23,19 +23,20 @@
 .fighter.fx-skill::after,.fighter.fx-lock-cast::after{position:absolute;right:12px;top:8px;font-size:25px;animation:magic-spark .85s ease both}
 .fighter.fx-lock-cast::after{content:"🔮";filter:drop-shadow(0 0 8px #c59cdb)}
 @keyframes magic-spark{0%{opacity:0;transform:scale(.3) rotate(-40deg)}35%,70%{opacity:1;transform:scale(1.2) rotate(20deg)}100%{opacity:0;transform:scale(.5) rotate(80deg)}}
-/* Racial skill charge: pale-gold Super-Saiyan-style aura surrounds the fighter silhouette. */
-.character-art .skill-aura{position:absolute;z-index:1;left:50%;bottom:2px;width:82px;height:102px;opacity:0;pointer-events:none;transform:translateX(-50%) scale(.72);transform-origin:50% 90%;background:radial-gradient(ellipse at 50% 72%,#fff6c9a8 0%,#ffe89b88 24%,#f5c95b55 48%,transparent 73%);filter:drop-shadow(0 0 8px #ffe8a0);clip-path:polygon(50% 100%,39% 84%,27% 100%,29% 76%,12% 87%,21% 62%,3% 69%,19% 48%,9% 34%,29% 42%,24% 12%,42% 32%,50% 0,58% 32%,76% 12%,71% 42%,91% 34%,81% 55%,97% 69%,79% 65%,88% 91%,69% 78%,62% 100%);}
-.fighter.fx-skill .character-art{overflow:visible;background:radial-gradient(ellipse at 50% 78%,#f8d97945,transparent 68%),radial-gradient(circle at 50% 40%,#526c65,#243b39 70%,#172b2b)}
-.fighter.fx-skill .character-art .skill-aura{animation:super-saiyan-aura 1.3s ease-in-out both}
-.fighter.fx-skill .character-art .race-sprite,.fighter.fx-skill .character-art .dummy-sprite{position:relative;z-index:2;filter:drop-shadow(0 0 5px #ffe8a0) drop-shadow(0 4px 0 #101b1a)}
+/* Pale-gold energy glow hugs the fighter's actual silhouette. */
+.fighter.fx-skill{box-shadow:none;border-color:var(--gold2)}
+.fighter.fx-skill .character-art{overflow:visible}
+.fighter.fx-skill .character-art>.race-sprite{
+ position:relative;z-index:2;
+ animation:skill-silhouette-aura 1.3s ease-in-out both;
+}
+@keyframes skill-silhouette-aura{
+ 0%,100%{filter:drop-shadow(0 0 1px #fff8d8) drop-shadow(0 0 3px #ffe9a0) drop-shadow(0 0 5px #eec65c)}
+ 18%,72%{filter:drop-shadow(0 0 3px #fffbe8) drop-shadow(0 0 9px #ffe79a) drop-shadow(0 0 17px #f4cf68)}
+ 42%{filter:drop-shadow(0 0 4px #fffdf0) drop-shadow(0 0 12px #ffebaa) drop-shadow(0 0 21px #f5cf65)}
+}
 .fighter.fx-skill .character-art .card-ribbon{z-index:3}
 .fighter.fx-skill .character-art .battle-shield,.fighter.fx-skill .character-art .battle-slash,.fighter.fx-skill .character-art .battle-sparks{z-index:4}
-@keyframes super-saiyan-aura{
-  0%{opacity:0;transform:translateX(-50%) scale(.68);filter:drop-shadow(0 0 2px #fff0b0) brightness(1)}
-  18%,72%{opacity:1;transform:translateX(-50%) scale(1.12,1.08);filter:drop-shadow(0 0 13px #ffe89b) brightness(1.3)}
-  42%{opacity:.82;transform:translateX(-50%) scale(.96,1.18);filter:drop-shadow(0 0 18px #fff0b8) brightness(1.45)}
-  100%{opacity:0;transform:translateX(-50%) scale(1.18,1.22);filter:drop-shadow(0 0 3px #ffe89b) brightness(1)}
-}
 .fighter.fx-skill-blocked{animation:blocked-shake .78s ease both}
 @keyframes blocked-shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
 .race-name{position:relative;display:inline-block}
