@@ -3,7 +3,7 @@ const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom } = require('./src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom, makeCharacter } = require('./src/game');
 const PVE = require('./src/pve');
 
 const app = express();
@@ -186,7 +186,7 @@ io.on('connection', socket => {
     const id=crypto.randomBytes(3).toString('hex').toUpperCase();
     const player={id:crypto.randomBytes(5).toString('hex'),socketId:socket.id,name:String(name).slice(0,20),warriorName,loadout};
     const room={code:id,kind,floor:Number(floor)||1,hostSocketId:socket.id,players:[player],battle:null};
-    const char=loadout||{};room.battle=PVE.createBattle({kind,floor:room.floor,players:[{id:player.id,name:player.name,character:{name:warriorName||char.name||'Chiến binh',race:char.race||'human',hp:10,maxHp:10,atk:1,spd:2}}]});
+    const character=makeCharacter({loadout,warriorName});room.battle=PVE.createBattle({kind,floor:room.floor,players:[{id:player.id,name:player.name,character}]});
     pveRooms.set(id,room);socketRoom.set(socket.id,id);socket.join(id);emitPveRoom(id);return {code:id,playerId:player.id};
   });
   reply(socket,'pve:join',({code,name='Người chơi',warriorName,loadout})=>{
@@ -194,7 +194,7 @@ io.on('connection', socket => {
     if(room.battle?.round>1||room.battle?.status!=='active')throw new Error('Trận đã bắt đầu, không thể tham gia.');
     if(room.players.length>=3)throw new Error('Đội PvE tối đa 3 người.');
     const player={id:crypto.randomBytes(5).toString('hex'),socketId:socket.id,name:String(name).slice(0,20),warriorName,loadout};
-    room.players.push(player);room.battle.members.push({id:player.id,name:player.name,team:0,alive:true,damageDealt:0,character:{name:warriorName||loadout?.name||'Chiến binh',race:loadout?.race||'human',hp:10,maxHp:10,atk:1,spd:2}});
+    room.players.push(player);room.battle.members.push({id:player.id,name:player.name,team:0,alive:true,damageDealt:0,character:makeCharacter({loadout,warriorName})});
     socketRoom.set(socket.id,room.code);socket.join(room.code);emitPveRoom(room.code);return {code:room.code,playerId:player.id};
   });
   reply(socket,'pve:act',({actions})=>{
@@ -299,8 +299,10 @@ io.on('connection', socket => {
   socket.on('disconnect', () => {
     const code = socketRoom.get(socket.id);
     if (!code) return;
-    const room = rooms.get(code);
     socketRoom.delete(socket.id);
+    const pveRoom=pveRooms.get(code);
+    if(pveRoom){pveRoom.players=pveRoom.players.filter(p=>p.socketId!==socket.id);if(pveRoom.battle)pveRoom.battle.members=pveRoom.battle.members.filter(m=>pveRoom.players.some(p=>p.id===m.id));if(!pveRoom.players.length)pveRooms.delete(code);else{if(pveRoom.hostSocketId===socket.id)pveRoom.hostSocketId=pveRoom.players[0].socketId;emitPveRoom(code);}return;}
+    const room = rooms.get(code);
     if (!room) return;
     if(room.practice){rooms.delete(code);return;}
     leaveRoom(room, socket.id);
