@@ -139,7 +139,7 @@ function resolveTurn(battle,plans){
      const total=battle.members.reduce((sum,p)=>sum+p.damageDealt,0);
      battle.reward={players:battle.members.map(p=>({playerId:p.id,damage:p.damageDealt,gold:p.damageDealt})),totalDamage:total};
    }else{
-     battle.reward={gold:allEnemiesDead?DUNGEON[battle.floor].goldReward:0,lootTier:allEnemiesDead?DUNGEON[battle.floor].loot||null:null};
+     battle.reward={gold:allEnemiesDead?DUNGEON[battle.floor].gold:0,lootTier:allEnemiesDead?DUNGEON[battle.floor].loot||null:null};
    }
  }else battle.phase='planning';
  return {events,reward:battle.reward,status:battle.status};
@@ -152,7 +152,7 @@ function randomLoot(tier){
 function claimDungeonReward(battle,playerId){
  if(battle.kind!=='dungeon'||battle.status!=='finished'||battle.enemies.some(e=>e.alive))throw new Error('Chưa hoàn thành tầng hầm ngục.');
  const key=String(playerId||'');if(!battle.members.some(m=>m.id===key))throw new Error('Không tìm thấy người chơi.');
- battle.reward=battle.reward||{gold:DUNGEON[battle.floor].goldReward,lootTier:DUNGEON[battle.floor].loot||null,claimed:[]};
+ battle.reward=battle.reward||{gold:DUNGEON[battle.floor].gold,lootTier:DUNGEON[battle.floor].loot||null,claimed:[]};
  battle.reward.claimed=Array.isArray(battle.reward.claimed)?battle.reward.claimed:[];
  const previous=battle.reward.claimed.find(x=>x.playerId===key);
  if(previous)return {gold:battle.reward.gold,loot:previous.loot||null,alreadyClaimed:true};
