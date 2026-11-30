@@ -2150,7 +2150,7 @@ main{position:relative}
 .pve-enemy,.pve-member{position:relative}
 .pve-enemy.elite .pve-enemy-art img{filter:hue-rotate(225deg) saturate(1.5) drop-shadow(0 0 8px #ad68ff)}
 .pve-enemy-art img{width:100%;height:100%;object-fit:contain}
-.pve-hit{animation:pve-impact .42s ease}
+.pve-hit{animation:pve-impact 1.3s ease}
 @keyframes pve-impact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-4px);filter:brightness(1.8)}55%{transform:translateX(4px);filter:brightness(1.35)}}
 .pve-damage-pop{position:absolute;z-index:8;top:22%;left:50%;transform:translateX(-50%);color:#ff645d;font:900 25px var(--mono);text-shadow:0 2px 0 #350d12,0 0 10px #f33;pointer-events:none;animation:pve-damage-rise .95s ease-out forwards}
 @keyframes pve-damage-rise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-28px) scale(.95)}}
