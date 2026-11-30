@@ -22,6 +22,19 @@ test('Dungeon reward progression is 30, 40, 50, 60, then 80 gold with tiered loo
  }
 });
 
+test('Dungeon victory creates and claims the configured gold reward on every floor',()=>{
+ const expected=[30,40,50,60,80];
+ for(let floor=1;floor<=5;floor++){
+  const b=pve.createBattle({kind:'dungeon',floor,players:[{id:'p1',character:{hp:100,maxHp:100,atk:1,spd:2,race:'human'}}]});
+  for(const enemy of b.enemies){enemy.hp=0;enemy.alive=false;}
+  const last=b.enemies[b.enemies.length-1];last.hp=1;last.alive=true;
+  const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'ATK',targetId:last.id},{type:'DEF'},{type:'LOCK'}]}]);
+  assert.equal(result.status,'finished');
+  assert.equal(b.reward.gold,expected[floor-1]);
+  assert.equal(pve.claimDungeonReward(b,'p1').gold,expected[floor-1]);
+ }
+});
+
 test('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
  const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
 });
