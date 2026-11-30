@@ -53,9 +53,9 @@ test('Normal and elite enemy AI follow their assigned card frequencies',()=>{
  }finally{Math.random=old;}
 });
 test('Boss fire breath deals five AOE damage and is not blocked by DEF',()=>{
- const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:10,maxHp:10,atk:1,spd:2,race:'human'}}]});
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:10,maxHp:10,atk:1,spd:2,race:'orc'}}]});
  b.enemies[0].hp=10;
- const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'DEF'},{type:'DEF'}]}]);
+ const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'SKILL'},{type:'LOCK'}]}]);
  assert.equal(result.events.filter(x=>x.type==='AOE').reduce((n,x)=>n+x.damage,0),10);
  assert.equal(b.members[0].character.hp,0);
 });
