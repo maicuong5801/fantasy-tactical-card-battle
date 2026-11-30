@@ -147,11 +147,11 @@ test('PvE lethal reflect saves at 1 HP and reflects the full hit',()=>{
 });
 
 test('PvE guard reduces boss AOE damage by one per hit',()=>{
- const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:20,maxHp:20,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'guard'}]}}}]});b.enemies[0].hp=10;const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'DEF'},{type:'LOCK'}]}]);const aoe=result.events.filter(e=>e.type==='AOE');assert.equal(aoe.length,2);assert.ok(aoe.every(e=>e.damage===4));assert.equal(b.members[0].character.hp,12);
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:20,maxHp:20,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'guard'}]}}}}]});b.enemies[0].hp=10;const result=pve.resolveTurn(b,[{playerId:'p1',actions:[{type:'DEF'},{type:'DEF'},{type:'LOCK'}]}]);const aoe=result.events.filter(e=>e.type==='AOE');assert.equal(aoe.length,2);assert.ok(aoe.every(e=>e.damage===4));assert.equal(b.members[0].character.hp,12);
 });
 
 test('PvE equalize, poison and intimidated apply their start-of-battle conditions',()=>{
- const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:5,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'equalize'},{kind:'buff',code:'poison'}]},body:{type:'armor',lines:[{kind:'debuff',code:'intimidated'}]}}}]});assert.equal(b.members[0].character.atk,4);assert.equal(b.enemies[0].hp,48);assert.equal(b.members[0].character.hp,4);
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',character:{hp:5,maxHp:10,atk:1,spd:2,race:'human',gear:{head:{type:'helmet',lines:[{kind:'buff',code:'equalize'},{kind:'buff',code:'poison'}]},body:{type:'armor',lines:[{kind:'debuff',code:'intimidated'}]}}}}]});assert.equal(b.members[0].character.atk,4);assert.equal(b.enemies[0].hp,48);assert.equal(b.members[0].character.hp,4);
 });
 
 test('PvE slowstrike ATK is skipped if an enemy defeats the player first',()=>{
