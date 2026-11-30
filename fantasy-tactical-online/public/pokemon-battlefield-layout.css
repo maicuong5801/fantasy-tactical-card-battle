@@ -138,3 +138,29 @@
     grid-template-rows: auto auto auto auto !important;
   }
 }
+
+
+/* Regular fighters: align the complete HUD beside the sprite, vertically
+   centered against the character, matching the World Boss side-by-side layout.
+   The battlefield/grid position of each fighter is unchanged. World Boss is
+   explicitly excluded so its already-correct layout remains untouched. */
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) {
+  grid-template-rows: auto auto auto !important;
+  align-items: center !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .character-art {
+  grid-row: 1 / 4 !important;
+  align-self: center !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-name {
+  grid-row: 1 !important;
+  align-self: end !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-hp-panel {
+  grid-row: 2 !important;
+  align-self: center !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .stats {
+  grid-row: 3 !important;
+  align-self: start !important;
+}
