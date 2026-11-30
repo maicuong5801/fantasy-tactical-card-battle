@@ -36,7 +36,7 @@ test('Dungeon victory creates and claims the configured gold reward on every flo
 });
 
 test('Boss phase thresholds are inclusive at 50 and 20 percent',()=>{
- const b=pve.createBoss();b.hp=26;assert.equal(pve.bossPhase(b),1);b.hp=25;assert.equal(pve.bossPhase(b),2);b.hp=11;assert.equal(pve.bossPhase(b),2);b.hp=10;assert.equal(pve.bossPhase(b),3);
+ const b=pve.createBoss();assert.equal(b.hp,200);assert.equal(b.maxHp,200);b.hp=101;assert.equal(pve.bossPhase(b),1);b.hp=100;assert.equal(pve.bossPhase(b),2);b.hp=41;assert.equal(pve.bossPhase(b),2);b.hp=40;assert.equal(pve.bossPhase(b),3);
 });
 test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
  const b=pve.createBoss();assert.deepEqual(pve.bossActions(b),['ATK','ATK']);assert.deepEqual(pve.bossActions(b),['SKILL','ATK']);
@@ -44,12 +44,23 @@ test('Boss phase one carries its two-ATK-then-SKILL card cycle',()=>{
 test('Boss phase three always uses two skills',()=>{
  const b=pve.createBoss();b.hp=10;assert.deepEqual(pve.bossActions(b),['SKILL','SKILL']);assert.deepEqual(pve.bossActions(b),['SKILL','SKILL']);
 });
-test('Boss damage reward equals each player total damage and can be claimed once',()=>{
+test('Boss kill awards three red equipment items to every participant; claims are retry-safe',()=>{
  const b=pve.createBattle({kind:'boss',players:[{id:'p1',name:'One'},{id:'p2',name:'Two'}]});
- b.status='finished';b.reward={players:[{playerId:'p1',damage:17,gold:17},{playerId:'p2',damage:8,gold:8}],totalDamage:25};
- assert.deepEqual(pve.claimBossReward(b,'p1'),{playerId:'p1',damage:17,gold:17});
- assert.throws(()=>pve.claimBossReward(b,'p1'),/đã được nhận/);
- assert.equal(pve.claimBossReward(b,'p2').gold,8);
+ b.enemies[0].hp=1;
+ const result=pve.resolveTurn(b,[
+  {playerId:'p1',actions:[{type:'ATK',targetId:b.enemies[0].id},{type:'DEF'},{type:'LOCK'}]},
+  {playerId:'p2',actions:[{type:'ATK',targetId:b.enemies[0].id},{type:'DEF'},{type:'LOCK'}]}
+ ]);
+ assert.equal(result.status,'finished');assert.equal(b.reward.bossDefeated,true);
+ for(const player of b.reward.players){assert.equal(player.loot.length,3);assert.ok(player.loot.every(item=>item.tier==='red'));}
+ const first=pve.claimBossReward(b,'p1');assert.equal(first.loot.length,3);assert.equal(first.alreadyClaimed,false);
+ const retry=pve.claimBossReward(b,'p1');assert.equal(retry.alreadyClaimed,true);assert.deepEqual(retry.loot,first.loot);
+ assert.equal(pve.claimBossReward(b,'p2').loot.length,3);
+});
+test('Boss wipe does not award red equipment',()=>{
+ const b=pve.createBattle({kind:'boss',players:[{id:'p1',name:'One'}]});
+ b.status='finished';b.reward={bossDefeated:false,players:[{playerId:'p1',damage:5,gold:5,loot:[]}]};
+ assert.deepEqual(pve.claimBossReward(b,'p1').loot,[]);
 });
 test('Dungeon floor four and five produce gold and gold/red random equipment tiers',()=>{
  const f4=pve.createBattle({kind:'dungeon',floor:4,players:[{id:'p'}]});f4.status='finished';f4.enemies.forEach(x=>x.alive=false);f4.reward={gold:pve.DUNGEON[4].gold,lootTier:pve.DUNGEON[4].loot};
