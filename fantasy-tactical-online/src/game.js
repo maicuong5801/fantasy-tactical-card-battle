@@ -346,6 +346,21 @@ function applyDamage(room,attackerId,targetId,amount,ignoreDef=false,damageType=
   }
   if(target.character.hp===0){target.alive=false;s.events.push(`${room.players.find(p=>p.id===targetId).name} bị loại.`);}
 }
+function cancelRemainingPlannedActions(room,playerId,position){
+  for(const player of room.players){
+    const plan=room.state.players[player.id]?.plan;
+    if(!Array.isArray(plan?.cards))continue;
+    for(let index=position+1;index<plan.cards.length;index++){
+      const main=plan.cards[index];
+      if(!main)continue;
+      if((main.ownerId||player.id)===playerId)main.cancelled=true;
+      for(const support of (Array.isArray(main.support)?main.support:[])){
+        if(support.ownerId===playerId)support.cancelled=true;
+      }
+    }
+  }
+}
+
 function applySimultaneousAttackGroup(room,group,pos,order){
   const s=room.state,hits=[],pendingDeaths=new Set(),logs=[];
   for(const a of group){
@@ -379,7 +394,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
     s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp,blockedByDef:!!hit.blockedByDef});
     if(ps.character.hp===0)pendingDeaths.add(hit.targetId);
   }
-  for(const pid of pendingDeaths){s.players[pid].alive=false;logs.push(room.players.find(p=>p.id===pid).name+' bị loại.');}
+  for(const pid of pendingDeaths){s.players[pid].alive=false;cancelRemainingPlannedActions(room,pid,pos);logs.push(room.players.find(p=>p.id===pid).name+' bị loại; toàn bộ bài chưa thi triển đã bị hủy.');}
   s.events.push(...logs);
 }
 
@@ -393,7 +408,7 @@ function resolveRound(room){
       const ps=s.players[p.id],main=ps?.plan?.cards?.[pos];
       if(!ps?.alive||ps.surrendered||!main)continue;
       for(const action of [main,...(main.support||[])]){
-        if(action.card.type==='DEF'&&s.players[action.ownerId]?.alive&&!s.players[action.ownerId]?.surrendered){
+        if(!action.cancelled&&action.card.type==='DEF'&&s.players[action.ownerId]?.alive&&!s.players[action.ownerId]?.surrendered){
           s.visuals.push({id:s.visuals.length,position:pos,order:-1,playerId:p.id,type:'DEF'});
         }
       }
@@ -402,7 +417,7 @@ function resolveRound(room){
     for(const p of room.players){
       const ps=s.players[p.id];
       if(!ps.alive||ps.surrendered||!ps.plan)continue;
-      const main=ps.plan.cards[pos];if(!main)continue;
+      const main=ps.plan.cards[pos];if(!main||main.cancelled)continue;
       const actions=[main,...(main.support||[])];
       const priority={LOCK:3,SKILL:2,HEAL:2,ATK:1,DEF:0};
       const hasSlowAttack=actions.some(a=>a.card.type==='ATK'&&s.players[a.ownerId]?.character.effects.slowstrike);const initiative=hasSlowAttack?-1:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Slowstrike forces ATK actions after normal actions.
