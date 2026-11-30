@@ -55,11 +55,11 @@ function queueVisualEvents(events){
    const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art');
    if(['ATK','AOE','REFLECT','RECOIL'].includes(ev.type)&&target){
     if(ev._hpBefore!==undefined)fighterHp(target,ev._hpBefore);
-    window.GameAudio?.play(ev.type==='AOE'?'skill':ev.type==='REFLECT'?'clang':'atk');
-    if(art){art.classList.remove('fx-normal-slash','fx-blocked-slash');void art.offsetWidth;art.classList.add('fx-normal-slash');}
+    window.GameAudio?.play(ev.type==='AOE'?'skill':ev.type==='REFLECT'||ev.blockedByDef?'clang':'atk');
+    if(art){art.classList.remove('guard-active','fx-normal-slash','fx-blocked-slash');void art.offsetWidth;art.classList.add(ev.blockedByDef?'guard-active':'');art.classList.add(ev.blockedByDef?'fx-blocked-slash':'fx-normal-slash');}
     target.classList.remove('fx-hit');void target.offsetWidth;target.classList.add('fx-hit');
-    const impact=ev.type==='AOE'?180:220;await wait(impact);if(ev._hpAfter!==undefined)fighterHp(target,ev._hpAfter);damageNumber(target,ev.damage||0);
-    await wait(VISUAL_MS-impact);if(art)art.classList.remove('fx-normal-slash','fx-blocked-slash');target.classList.remove('fx-hit');continue;
+    const impact=ev.type==='AOE'?180:ev.blockedByDef?110:220;await wait(impact);if(ev._hpAfter!==undefined)fighterHp(target,ev._hpAfter);damageNumber(target,ev.damage||0);
+    await wait(VISUAL_MS-impact);if(art)art.classList.remove('guard-active','fx-normal-slash','fx-blocked-slash');target.classList.remove('fx-hit');continue;
    }
    if(ev.type==='HEAL'){const healed=target||source;if(ev._hpBefore!==undefined)fighterHp(healed,ev._hpBefore);window.GameAudio?.play('skill');if(source)source.classList.add('fx-skill');await wait(850);if(ev._hpAfter!==undefined)fighterHp(healed,ev._hpAfter);if(source)source.classList.remove('fx-skill');continue;}
    if(ev.type==='SKILL'){const cls=ev.blocked?'fx-skill-blocked':'fx-skill';window.GameAudio?.play(ev.blocked?'blocked':'skill');if(source){source.classList.remove(cls);void source.offsetWidth;source.classList.add(cls);}await wait(VISUAL_MS);if(source)source.classList.remove(cls);continue;}
