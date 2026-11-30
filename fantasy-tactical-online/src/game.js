@@ -139,7 +139,7 @@ function applyEquipmentEffects(room){
     const poisonId=ch.effectTargets.poison,poisoned=poisonId&&states[poisonId];
     if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp,poisonDamage=Math.max(0,2-(poisoned.character.effects.guard?1:0));poisoned.character.hp=Math.max(0,before-poisonDamage);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
     const fearId=ch.effectTargets.intimidated,fear=fearId&&states[fearId]?.character;
-    if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-(ch.effects.guard?0:1));room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
+    if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){const before=ch.hp;ch.hp=Math.max(0,before-(ch.effects.guard?0:1));room.state.events.push(ch.name+' bị áp đảo tinh thần và mất '+(before-ch.hp)+' HP.');if(ch.hp===0)ps.alive=false;}
   }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
@@ -392,7 +392,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
   for(const hit of hits){
     const ps=s.players[hit.targetId];if(!ps)continue;
     const before=ps.character.hp,damage=(hit.type==='REFLECT'||hit.type==='RECOIL')&&ps.character.effects.guard?Math.max(0,hit.amount-1):hit.amount;ps.character.hp=Math.max(0,before-damage);
-    s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp,blockedByDef:!!hit.blockedByDef});
+    s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage,hpBefore:before,hpAfter:ps.character.hp,blockedByDef:!!hit.blockedByDef});
     if(ps.character.hp===0)pendingDeaths.add(hit.targetId);
   }
   for(const pid of pendingDeaths){s.players[pid].alive=false;cancelRemainingPlannedActions(room,pid,pos);logs.push(room.players.find(p=>p.id===pid).name+' bị loại; toàn bộ bài chưa thi triển đã bị hủy.');}
