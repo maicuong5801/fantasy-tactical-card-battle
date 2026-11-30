@@ -2085,3 +2085,20 @@ main{position:relative}
 }
 .fighter.fx-lock-cast .character-art .card-ribbon{z-index:3}
 .fighter.fx-lock-cast .character-art .battle-shield,.fighter.fx-lock-cast .character-art .battle-slash,.fighter.fx-lock-cast .character-art .battle-sparks{z-index:4}
+
+
+/* Floating damage number appears exactly when HP is reduced. */
+.character-art .damage-number{
+  position:absolute;z-index:20;left:50%;top:12%;
+  color:#ff655d;font:900 25px/1 var(--mono);
+  letter-spacing:-.06em;white-space:nowrap;pointer-events:none;
+  text-shadow:0 2px 0 #4a1717,0 0 5px #ff443d,0 0 12px #e62e28;
+  transform:translate(-50%,0);animation:damage-number-float .9s cubic-bezier(.16,.72,.28,1) forwards;
+}
+@keyframes damage-number-float{
+  0%{opacity:0;transform:translate(-50%,10px) scale(.72)}
+  16%{opacity:1;transform:translate(-50%,0) scale(1.12)}
+  34%{transform:translate(-50%,-3px) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-38px) scale(.92)}
+}
+@media(max-width:650px){.character-art .damage-number{font-size:20px}}
