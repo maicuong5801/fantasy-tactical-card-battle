@@ -80,6 +80,11 @@ function createBattle({kind='dungeon',floor=1,players=[]}={}){
  const members=players.map(createPveMember);
  return {id:uid(),kind,floor:Number(floor),round:1,phase:'planning',members,enemies,turn:0,log:[],status:'active',reward:null,createdAt:Date.now()};
 }
+function cancelRemainingMemberActions(plans,playerId,position){
+ const plan=plans.find(p=>String(p.playerId)===String(playerId));
+ if(!Array.isArray(plan?.actions))return;
+ for(let index=position+1;index<plan.actions.length;index++)plan.actions[index].cancelled=true;
+}
 function resolveTurn(battle,plans){
  if(battle.status!=='active')throw new Error('Trận đã kết thúc.');
  if(!Array.isArray(plans)||plans.length!==battle.members.length)throw new Error('Thiếu lựa chọn của người chơi.');
@@ -94,11 +99,12 @@ function resolveTurn(battle,plans){
    const enemiesAtStart=battle.enemies.filter(e=>e.alive);
    for(const member of battle.members){
      if(battle.enemies.every(e=>!e.alive))break;
-     if(!member.alive)continue;
+     if(!member.alive||member.character.hp<=0){member.alive=false;cancelRemainingMemberActions(plans,member.id,pos-1);continue;}
      const action=plans.find(p=>String(p.playerId)===member.id).actions[pos];
+     if(action.cancelled)continue;
      if(action.type==='ATK'){
        const target=enemiesAtStart.find(e=>e.id===action.targetId)||enemiesAtStart[0];
-       if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;const hpBefore=target.hp,actual=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=actual;events.push({type:'ATK',source:member.id,target:target.id,damage:actual,hpBefore,hpAfter:target.hp});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){const hpBefore=member.character.hp;member.character.hp=Math.max(0,member.character.hp-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:1,hpBefore,hpAfter:member.character.hp});if(member.character.hp===0)member.alive=false;}}
+       if(target){const dmg=member.character.effects?.weak?1:Math.max(1,member.character.atk+(member.atkBonus||0));member.atkBonus=0;const hpBefore=target.hp,actual=Math.min(target.hp,dmg);target.hp=Math.max(0,target.hp-dmg);member.damageDealt+=actual;events.push({type:'ATK',source:member.id,target:target.id,damage:actual,hpBefore,hpAfter:target.hp});if(target.hp===0)target.alive=false;if(member.character.effects?.recoil){const hpBefore=member.character.hp;member.character.hp=Math.max(0,member.character.hp-1);events.push({type:'RECOIL',source:member.id,target:member.id,damage:1,hpBefore,hpAfter:member.character.hp});if(member.character.hp===0){member.alive=false;cancelRemainingMemberActions(plans,member.id,pos);}}}
      }else if(action.type==='SKILL'){
        if(member.usedSkillThisRound)continue;member.usedSkillThisRound=true;
        if(member.character.race==='human'&&member.character.hp<=member.character.maxHp/2){const before=member.character.hp;member.character.hp=Math.min(member.character.maxHp,before+1);events.push({type:'HEAL',source:member.id,target:member.id,amount:member.character.hp-before,hpBefore:before,hpAfter:member.character.hp});}
@@ -119,7 +125,7 @@ function resolveTurn(battle,plans){
        const target=targets[Math.floor(Math.random()*targets.length)];
        const incoming=enemy.atk;let dmg=target.defending?Math.floor(incoming/2):incoming;if(target.character.effects?.guard)dmg=Math.max(0,dmg-1);dmg=Math.max(0,dmg-(target.weakenEnemy?1:0)-(target.slowEnemy?1:0));
        const gearReflect=!!target.character.effects?.reflect,racialReflect=!!target.reflectReady,hpBefore=target.character.hp;if(gearReflect&&incoming>0&&dmg>=target.character.hp&&dmg>0)target.character.hp=1;else target.character.hp=Math.max(0,target.character.hp-dmg);if((gearReflect||racialReflect)&&incoming>0){const reflected=gearReflect?incoming:1,reflectedActual=Math.min(enemy.hp,reflected),hpBefore=enemy.hp;enemy.hp=Math.max(0,enemy.hp-reflected);target.damageDealt+=reflectedActual;events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:reflected,hpBefore,hpAfter:enemy.hp});if(enemy.hp===0)enemy.alive=false;}target.reflectReady=false;
-       events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg,hpBefore,hpAfter:target.character.hp,blockedByDef:!!target.defending});if(target.character.hp===0)target.alive=false;
+       events.push({type:'ATK',source:enemy.id,target:target.id,damage:dmg,hpBefore,hpAfter:target.character.hp,blockedByDef:!!target.defending});if(target.character.hp===0){target.alive=false;cancelRemainingMemberActions(plans,target.id,pos);}
        if(target.reflectReady){enemy.hp=Math.max(0,enemy.hp-1);events.push({type:'REFLECT',source:target.id,target:enemy.id,damage:1});if(enemy.hp===0)enemy.alive=false;target.reflectReady=false;}
      }else if(action==='SKILL'){
        if((battle.lockEnemySkill||0)>0){battle.lockEnemySkill--;events.push({type:'SKILL',source:enemy.id,blocked:true});continue;}
@@ -127,7 +133,7 @@ function resolveTurn(battle,plans){
        if(effect.type==='HEAL'){events.push({type:'HEAL',source:enemy.id,target:enemy.id,amount:effect.amount,hpBefore:enemy.hp-effect.amount,hpAfter:enemy.hp});}
        if(effect.type==='AOE'){
          events.push({type:'SKILL',source:enemy.id});
-         for(const target of battle.members.filter(p=>p.alive)){const hpBefore=target.character.hp;target.character.hp=Math.max(0,target.character.hp-5);events.push({type:'AOE',source:enemy.id,target:target.id,damage:5,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0)target.alive=false;}
+         for(const target of battle.members.filter(p=>p.alive)){const hpBefore=target.character.hp;target.character.hp=Math.max(0,target.character.hp-5);events.push({type:'AOE',source:enemy.id,target:target.id,damage:5,hpBefore,hpAfter:target.character.hp});if(target.character.hp===0){target.alive=false;cancelRemainingMemberActions(plans,target.id,pos);}}
        }
      }
      if(battle.members.every(p=>!p.alive))break;
