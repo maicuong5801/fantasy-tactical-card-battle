@@ -931,3 +931,274 @@
     order: 4;
   }
 }
+
+
+/* Shared mobile Pokémon-style battlefield layout for PvP and PvE.
+   Additive overrides only: combat rules, FX, assets and desktop layout stay intact. */
+@media (max-width: 700px) {
+  .team-board.pokemon-battlefield,
+  #pveScreen .pve-battlefield {
+    position: relative;
+    min-height: 700px !important;
+    height: 700px;
+    overflow: hidden;
+    isolation: isolate;
+  }
+
+  /* Two independent formations with fixed lanes; cards never overlap each other. */
+  .pokemon-battlefield > #teamTop,
+  .pokemon-battlefield > #teamBottom,
+  #pveScreen .pve-battlefield > #pveEnemyGrid,
+  #pveScreen .pve-battlefield > #pvePartyGrid {
+    position: absolute !important;
+    z-index: 2;
+    display: grid !important;
+    width: calc(100% - 16px) !important;
+    max-width: none !important;
+    left: 8px !important;
+    right: 8px !important;
+    gap: 7px !important;
+    align-items: end;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+
+  .pokemon-battlefield > #teamTop,
+  #pveScreen .pve-battlefield > #pveEnemyGrid {
+    top: 42px !important;
+    bottom: auto !important;
+  }
+
+  .pokemon-battlefield > #teamBottom,
+  #pveScreen .pve-battlefield > #pvePartyGrid {
+    top: auto !important;
+    bottom: 112px !important;
+  }
+
+  .pokemon-battlefield .fighter-grid.fighters-1,
+  #pveScreen .pve-battlefield .fighter-grid.fighters-1 {
+    grid-template-columns: minmax(0, 1fr) !important;
+    width: min(54%, 220px) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+
+  .pokemon-battlefield .fighter-grid.fighters-2,
+  #pveScreen .pve-battlefield .fighter-grid.fighters-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    width: min(78%, 420px) !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%);
+  }
+
+  /* Each fighter is a self-contained information tile. The name, sprite,
+     HP and combat stats occupy separate rows instead of floating over neighbours. */
+  .pokemon-battlefield .fighter.character-card,
+  #pveScreen .pve-battlefield .fighter.character-card {
+    min-width: 0;
+    width: 100%;
+    display: flex !important;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-end;
+    gap: 2px !important;
+    padding: 3px 2px 4px !important;
+    overflow: visible !important;
+    background: linear-gradient(180deg, #17291fd9, #0d1b17e8) !important;
+    border: 1px solid #9db17a66 !important;
+    border-radius: 5px;
+    box-shadow: 0 3px 8px #0006 !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .fighter-name,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-name {
+    position: relative !important;
+    inset: auto !important;
+    order: 0;
+    display: block !important;
+    width: 100%;
+    max-width: 100%;
+    min-height: 20px;
+    margin: 0 !important;
+    padding: 3px 2px !important;
+    transform: none !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 9px !important;
+    line-height: 1.2;
+    border: 0 !important;
+    border-radius: 3px;
+    background: #263c2c !important;
+    color: #f4e8c8 !important;
+    text-align: center;
+  }
+
+  .pokemon-battlefield .fighter.character-card .character-art,
+  #pveScreen .pve-battlefield .fighter.character-card .character-art {
+    order: 1;
+    width: 100% !important;
+    height: 92px !important;
+    min-height: 92px;
+    margin: 0 !important;
+    overflow: visible !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .character-art:before,
+  #pveScreen .pve-battlefield .fighter.character-card .character-art:before {
+    bottom: -5px !important;
+    width: 76% !important;
+    height: 29px !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .character-art > .race-sprite,
+  .pokemon-battlefield .fighter.character-card .dummy-sprite,
+  #pveScreen .pve-battlefield #pvePartyGrid .pve-member-fighter .character-art > .race-sprite,
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]))
+    .character-art > .race-sprite {
+    width: 68% !important;
+    height: 68% !important;
+    max-width: 68% !important;
+    max-height: 68% !important;
+    object-fit: contain;
+  }
+
+  /* Boss remains full-size and retains its top nameplate treatment. */
+  #pveScreen .pve-battlefield #pveEnemyGrid
+    > .pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])
+    .character-art > .race-sprite {
+    width: 100% !important;
+    height: 100% !important;
+    max-width: 100% !important;
+    max-height: 100% !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .fighter-hp-panel,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-hp-panel {
+    order: 2;
+    position: relative !important;
+    z-index: 3;
+    width: 100% !important;
+    margin: 1px 0 0 !important;
+    padding: 3px 4px !important;
+    border: 1px solid #9eaa78 !important;
+    border-radius: 3px;
+    background: #17271feF !important;
+    box-shadow: none !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .fighter-hp-label,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-hp-label {
+    font-size: 7px !important;
+    line-height: 1.2;
+  }
+
+  .pokemon-battlefield .fighter.character-card .fighter-hp-track,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-hp-track {
+    height: 5px !important;
+    margin-top: 3px !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .race-name,
+  #pveScreen .pve-battlefield .fighter.character-card .race-name {
+    order: 3;
+    display: block !important;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    margin: 1px 0 0;
+    color: #cbd6ae;
+    font: 7px/1.2 var(--mono);
+    text-align: center;
+  }
+
+  .pokemon-battlefield .fighter.character-card .stats,
+  #pveScreen .pve-battlefield .fighter.character-card .stats {
+    order: 4;
+    display: flex !important;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 3px 6px !important;
+    margin: 1px 0 0 !important;
+    font: 7px/1.2 var(--mono) !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .stats span,
+  #pveScreen .pve-battlefield .fighter.character-card .stats span {
+    color: #cbd6ae;
+    white-space: nowrap;
+  }
+
+  .pokemon-battlefield .fighter.character-card .stats b,
+  #pveScreen .pve-battlefield .fighter.character-card .stats b {
+    color: #f4e8c8;
+    margin-left: 1px;
+  }
+
+  .pokemon-battlefield .fighter.character-card .fighter-owner,
+  .pokemon-battlefield .fighter.character-card .fighter-top,
+  .pokemon-battlefield .fighter.character-card .gear-line,
+  .pokemon-battlefield .fighter.character-card .hp-track,
+  .pokemon-battlefield .fighter.character-card .hp-text,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-owner,
+  #pveScreen .pve-battlefield .fighter.character-card .fighter-top,
+  #pveScreen .pve-battlefield .fighter.character-card .gear-line,
+  #pveScreen .pve-battlefield .fighter.character-card .hp-track,
+  #pveScreen .pve-battlefield .fighter.character-card .hp-text {
+    display: none !important;
+  }
+
+  .pokemon-battlefield .fighter.character-card .card-ribbon {
+    display: none !important;
+  }
+
+  /* Keep the selected-card dock in its own bottom lane, away from the player row. */
+  .pokemon-battlefield .battle-card-dock,
+  #pveScreen .pve-battlefield .battle-card-dock {
+    z-index: 5;
+    right: 6px !important;
+    bottom: 6px !important;
+    width: min(58%, 300px) !important;
+    padding: 5px !important;
+  }
+
+  .pokemon-battlefield .battle-plan-slots .plan-slot,
+  #pveScreen .pve-battlefield .battle-plan-slots .plan-slot {
+    min-height: 32px !important;
+    font-size: 7px !important;
+  }
+
+  /* PvE has no separate player HUD; the individual cards carry the information. */
+  #pveScreen .pve-battlefield > #pveEnemyGrid {
+    top: 30px !important;
+  }
+
+  #pveScreen .pve-battlefield > #pvePartyGrid {
+    bottom: 112px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .team-board.pokemon-battlefield,
+  #pveScreen .pve-battlefield {
+    min-height: 680px !important;
+    height: 680px;
+  }
+
+  .pokemon-battlefield .fighter.character-card .character-art,
+  #pveScreen .pve-battlefield .fighter.character-card .character-art {
+    height: 82px !important;
+    min-height: 82px;
+  }
+
+  .pokemon-battlefield > #teamBottom,
+  #pveScreen .pve-battlefield > #pvePartyGrid {
+    bottom: 108px !important;
+  }
+}
