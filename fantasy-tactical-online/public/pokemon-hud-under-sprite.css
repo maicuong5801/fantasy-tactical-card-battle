@@ -245,3 +245,10 @@
     font-size: 8px;
   }
 }
+
+
+/* Remove the distracting divider/shadow directly beneath the fighter name. */
+.pokemon-battlefield .fighter.character-card .fighter-name {
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+}
