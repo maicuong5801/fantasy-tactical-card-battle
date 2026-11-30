@@ -18,8 +18,8 @@ $('pveRoomCode').addEventListener('input',e=>e.target.value=e.target.value.toUpp
 socket.on('pve:state',data=>{if(playerId&&data.playerId!==playerId)return;code=data.code;kind=data.kind;if(lastBattleId!==data.battle.id){lastBattleId=data.battle.id;lastVisualLogLength=0;}battle=data.battle;playerId=data.playerId;players=data.players||[];submitted=!!data.submitted;hostSocketId=data.hostSocketId;render();});
 function avatarMarkup(m){
  const gear=m.character.gear||{},race=safe(m.character.race||'human');
- const overlays=[['helmet','helmet'],['armor','armor'],['boots','boots']].map(([slot,type])=>gear[slot]?'<use href="/assets/equipment-overlay.svg#'+type+'"></use>':'').join('');
- const weapon=gear.weapon?'<use href="/assets/pixel-art.svg#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';
+ const overlays=[['head','helmet'],['body','armor'],['legs','boots']].map(([slot,type])=>gear[slot]?'<use href="/assets/equipment-overlay.svg#'+type+'"></use>':'').join('');
+ const weapon=(gear.hand||gear.weapon)?'<use href="/assets/pixel-art.svg#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';
  return '<svg class="race-sprite" viewBox="0 0 128 128" role="img" aria-label="'+safe(m.character.name||m.name)+'"><use href="/assets/pixel-art.svg#'+race+'"></use>'+overlays+weapon+'</svg>';
 }
 const VISUAL_MS=1300;
@@ -49,7 +49,7 @@ function queueVisualEvents(events){
  if(!events.length)return;
  const hp=new Map();battle.members.forEach(m=>hp.set(m.id,{value:m.character.hp,max:m.character.maxHp}));battle.enemies.forEach(e=>hp.set(e.id,{value:e.hp,max:e.maxHp}));
  for(let i=events.length-1;i>=0;i--){const ev=events[i],id=String(ev.target||'');if(!id||!hp.has(id))continue;const cur=hp.get(id),d=Number(ev.damage||0),h=Number(ev.amount||0);if(d>0){ev._hpAfter=cur.value;ev._hpBefore=Math.min(cur.max,cur.value+d);cur.value=ev._hpBefore;}else if(ev.type==='HEAL'&&h>0){ev._hpAfter=cur.value;ev._hpBefore=Math.max(0,cur.value-h);cur.value=ev._hpBefore;}}
- visualBusy=true;$('pveSubmitBtn').disabled=true;
+ visualBusy=true;renderActions();$('pveSubmitBtn').disabled=true;
  visualQueue=visualQueue.then(async()=>{
   for(const ev of events){
    const source=fighterById(ev.source),target=fighterById(ev.target),art=target?.querySelector('.character-art'),sourceArt=source?.querySelector('.character-art');
