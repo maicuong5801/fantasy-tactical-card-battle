@@ -137,9 +137,9 @@ function applyEquipmentEffects(room){
     if(!ps.alive)continue;
     if(ch.effects.equalize&&target&&target.atk>ch.atk){ch.atk=target.atk;room.state.events.push(ch.name+' cân bằng ATK theo đối thủ.');}
     const poisonId=ch.effectTargets.poison,poisoned=poisonId&&states[poisonId];
-    if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp;poisoned.character.hp=Math.max(0,before-2);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
+    if(ch.effects.poison&&poisoned?.alive){const before=poisoned.character.hp,poisonDamage=Math.max(0,2-(poisoned.character.effects.guard?1:0));poisoned.character.hp=Math.max(0,before-poisonDamage);room.state.events.push(room.players.find(x=>x.id===p.id).name+' gây độc: '+room.players.find(x=>x.id===poisonId).name+' mất '+(before-poisoned.character.hp)+' HP.');if(poisoned.character.hp===0)poisoned.alive=false;}
     const fearId=ch.effectTargets.intimidated,fear=fearId&&states[fearId]?.character;
-    if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-1);room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
+    if(ch.effects.intimidated&&fear&&fear.hp>ch.hp){ch.hp=Math.max(0,ch.hp-(ch.effects.guard?0:1));room.state.events.push(ch.name+' bị áp đảo tinh thần và mất 1 HP.');if(ch.hp===0)ps.alive=false;}
   }
 }
 function createDeck(n){ return shuffle(Array.from({length:n*12},(_,i)=>({id:id(),type:CARD_TYPES[i%12]}))); }
@@ -375,10 +375,10 @@ function applySimultaneousAttackGroup(room,group,pos,order){
     if(target.character.effects.guard)amount=Math.max(0,amount-1);
     let actual=amount;
     const lethal=amount>0&&amount>=target.character.hp;
-    if(target.character.effects.reflect){
-      if(lethal)actual=Math.max(0,target.character.hp-1);
+    if(target.character.effects.reflect&&!target.character.effects.reflectUsed&&lethal){
+      actual=Math.max(0,target.character.hp-1);target.character.effects.reflectUsed=true;
       hits.push({attackerId:targetId,targetId:a.ownerId,amount:incomingAmount,type:'REFLECT'});
-      logs.push(target.character.name+' kích hoạt REFLECT và phản lại '+incomingAmount+' sát thương'+(lethal?' (sống sót với 1 HP).':'.'));
+      logs.push(target.character.name+' kích hoạt “Này thì đánh bố mày”: sống sót với 1 HP và phản lại '+incomingAmount+' sát thương.');
     }
     hits.push({attackerId:a.ownerId,targetId,amount:actual,type:'ATK',blockedByDef:hasDef&&!ignore});
     logs.push(room.players.find(p=>p.id===a.ownerId).name+' gây '+actual+' sát thương cho '+room.players.find(p=>p.id===targetId).name+'.');
@@ -390,7 +390,7 @@ function applySimultaneousAttackGroup(room,group,pos,order){
   }
   for(const hit of hits){
     const ps=s.players[hit.targetId];if(!ps)continue;
-    const before=ps.character.hp;ps.character.hp=Math.max(0,before-hit.amount);
+    const before=ps.character.hp,damage=(hit.type==='REFLECT'||hit.type==='RECOIL')&&ps.character.effects.guard?Math.max(0,hit.amount-1):hit.amount;ps.character.hp=Math.max(0,before-damage);
     s.visuals.push({id:s.visuals.length,position:pos,order,playerId:hit.attackerId,targetId:hit.targetId,type:hit.type,damage:hit.amount,hpBefore:before,hpAfter:ps.character.hp,blockedByDef:!!hit.blockedByDef});
     if(ps.character.hp===0)pendingDeaths.add(hit.targetId);
   }
@@ -413,14 +413,18 @@ function resolveRound(room){
         }
       }
     }
-    const bundles=[];
+    const bundles=[],slowAttacks=[];
     for(const p of room.players){
       const ps=s.players[p.id];
       if(!ps.alive||ps.surrendered||!ps.plan)continue;
       const main=ps.plan.cards[pos];if(!main||main.cancelled)continue;
-      const actions=[main,...(main.support||[])];
+      const allActions=[main,...(main.support||[])].filter(a=>!a.cancelled);
+      const delayed=allActions.filter(a=>a.card.type==='ATK'&&s.players[a.ownerId]?.character.effects.slowstrike);
+      slowAttacks.push(...delayed);
+      const actions=allActions.filter(a=>!delayed.includes(a));
+      if(!actions.length)continue;
       const priority={LOCK:3,SKILL:2,HEAL:2,ATK:1,DEF:0};
-      const hasSlowAttack=actions.some(a=>a.card.type==='ATK'&&s.players[a.ownerId]?.character.effects.slowstrike);const initiative=hasSlowAttack?-1:Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0)); // Slowstrike forces ATK actions after normal actions.
+      const initiative=Math.max(0,ps.character.spd-(ps.character.effects.dragonSlow?1:0));
       const rank=Math.max(...actions.map(a=>priority[a.card.type]||0));
       bundles.push({ownerId:p.id,initiative,rank,actions});
     }
@@ -479,6 +483,7 @@ function resolveRound(room){
       const livingTeams=[0,1].map(team=>room.players.some(player=>player.team===team&&s.players[player.id]?.alive));
       if(!livingTeams[0]||!livingTeams[1])break roundPositions;
     }
+    if(slowAttacks.length){applySimultaneousAttackGroup(room,slowAttacks,pos,groupOrder++);slowAttacks.length=0;}
   }
   for(const team of [0,1]){const living=room.players.filter(p=>p.team===team&&s.players[p.id].alive);if(living.length&&living.every(p=>s.players[p.id].surrendered)){for(const p of living){s.players[p.id].alive=false;s.players[p.id].character.hp=0;}s.events.push(`Đội ${team===0?'A':'B'} đầu hàng.`);}}
   const aliveTeams=[0,1].map(t=>room.players.some(p=>p.team===t&&s.players[p.id].alive));
