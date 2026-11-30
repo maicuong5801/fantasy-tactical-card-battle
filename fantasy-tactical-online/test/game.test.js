@@ -307,3 +307,14 @@ test('healing cannot be used at full HP', () => {
   const A=room.state.players[a.id];A.character.hp=A.character.maxHp;
   assert.throws(()=>submitPlan(room,'a',{cards:['HEAL-1','HEAL-2',A.hand[0].id]}),/HP đã đầy/i);
 });
+
+
+test('lethal reflect saves at 1 HP and returns the full hit once; nonlethal hits do not trigger it',()=>{
+ const makeRoom=()=>{const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');for(const player of room.players)setReady(room,player.socketId,true);startGame(room,'a');finishEquipmentDraft(room);const A=room.state.players[a.id],B=room.state.players[b.id];A.character.atk=3;A.character.spd=5;A.character.hp=10;A.character.maxHp=10;B.character.hp=2;B.character.maxHp=10;B.character.spd=1;B.character.race='elf';B.character.effects.reflect=true;B.character.effects.reflectUsed=false;A.hand=[{id:'ra',type:'ATK'},{id:'ra2',type:'DEF'},{id:'ra3',type:'DEF'},{id:'ra4',type:'DEF'}];B.hand=[{id:'rb1',type:'SKILL'},{id:'rb2',type:'DEF'},{id:'rb3',type:'DEF'},{id:'rb4',type:'DEF'}];return {room,a,b,A,B};};
+ const lethal=makeRoom();submitPlan(lethal.room,'a',{cards:['ra','ra2','ra3'],targets:{0:lethal.b.id}});submitPlan(lethal.room,'b',{cards:['rb1','rb2','rb3']});assert.equal(lethal.B.character.hp,1);assert.equal(lethal.A.character.hp,7);assert.equal(lethal.B.character.effects.reflectUsed,true);
+ const normal=makeRoom();normal.B.character.hp=10;submitPlan(normal.room,'a',{cards:['ra','ra2','ra3'],targets:{0:normal.b.id}});submitPlan(normal.room,'b',{cards:['rb1','rb2','rb3']});assert.equal(normal.B.character.hp,7);assert.equal(normal.A.character.hp,10);
+});
+
+test('slowstrike delays only the ATK until after the opponent acts',()=>{
+ const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');for(const player of room.players)setReady(room,player.socketId,true);startGame(room,'a');finishEquipmentDraft(room);const A=room.state.players[a.id],B=room.state.players[b.id];A.character.hp=1;A.character.maxHp=10;A.character.atk=5;A.character.spd=5;A.character.effects.slowstrike=true;B.character.hp=10;B.character.maxHp=10;B.character.atk=1;B.character.spd=1;A.hand=[{id:'sa',type:'ATK'},{id:'sa2',type:'DEF'},{id:'sa3',type:'DEF'},{id:'sa4',type:'DEF'}];B.hand=[{id:'sb1',type:'ATK'},{id:'sb2',type:'DEF'},{id:'sb3',type:'DEF'},{id:'sb4',type:'DEF'}];submitPlan(room,'a',{cards:['sa','sa2','sa3'],targets:{0:b.id}});submitPlan(room,'b',{cards:['sb1','sb2','sb3'],targets:{0:a.id}});assert.equal(A.alive,false);assert.equal(B.character.hp,10);
+});
