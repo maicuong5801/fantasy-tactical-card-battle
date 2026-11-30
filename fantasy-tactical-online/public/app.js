@@ -111,7 +111,10 @@ async function playBattleVisual(action){
   const interceptsSkill=!!target&&Array.isArray(state?.visuals)&&state.visuals.some(v=>v.type==='SKILL'&&v.playerId===action.targetId&&v.position===action.position&&v.blocked);
   const cast=pulse(source,'fx-lock-cast');
   if(interceptsSkill){
+   const targetSprite=target.querySelector('.race-sprite');
+   if(targetSprite){targetSprite.classList.remove('lock-target-aura');void targetSprite.offsetWidth;targetSprite.classList.add('lock-target-aura');}
    await fireLockBeam(source,target);
+   targetSprite?.classList.remove('lock-target-aura');
    lockedVisualPlayers.add(action.targetId);
    target.classList.add('chains-active');
    target.classList.remove('lock-captured');void target.offsetWidth;target.classList.add('lock-captured');
