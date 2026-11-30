@@ -2145,3 +2145,12 @@ main{position:relative}
 .pve-log{max-height:100px;overflow:auto;margin-top:10px;padding:8px;background:#080f1d;border-radius:5px;color:#bfc6d2;font-size:10px}
 .pve-log-line{padding:3px 0;border-bottom:1px solid #ffffff12}
 @media(max-width:650px){.pve-shell{width:100%;height:calc(100dvh - 60px);margin:0;padding:10px;border:0;border-radius:0}.pve-setup{grid-template-columns:1fr;gap:9px;margin:10px auto}.pve-setup-card{padding:12px}.pve-enemy-grid,.pve-party-grid{gap:5px}.pve-enemy,.pve-member{padding:5px}.pve-enemy-art{height:clamp(65px,13dvh,105px)}.pve-member svg{height:65px}.pve-enemy b,.pve-member b{font-size:9px}.pve-enemy small,.pve-member small{font-size:7px}.pve-action-cards{gap:4px}.pve-action{min-height:60px}.pve-action span{font-size:16px}.pve-action b{font-size:10px}.pve-action small{font-size:7px}}
+
+
+.pve-enemy,.pve-member{position:relative}
+.pve-enemy.elite .pve-enemy-art img{filter:hue-rotate(225deg) saturate(1.5) drop-shadow(0 0 8px #ad68ff)}
+.pve-enemy-art img{width:100%;height:100%;object-fit:contain}
+.pve-hit{animation:pve-impact .42s ease}
+@keyframes pve-impact{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-4px);filter:brightness(1.8)}55%{transform:translateX(4px);filter:brightness(1.35)}}
+.pve-damage-pop{position:absolute;z-index:8;top:22%;left:50%;transform:translateX(-50%);color:#ff645d;font:900 25px var(--mono);text-shadow:0 2px 0 #350d12,0 0 10px #f33;pointer-events:none;animation:pve-damage-rise .95s ease-out forwards}
+@keyframes pve-damage-rise{0%{opacity:0;transform:translate(-50%,8px) scale(.7)}20%{opacity:1;transform:translate(-50%,0) scale(1.1)}100%{opacity:0;transform:translate(-50%,-28px) scale(.95)}}
