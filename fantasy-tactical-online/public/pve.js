@@ -48,7 +48,7 @@ function memberMarkup(m){
 function queueVisualEvents(events){
  if(!events.length)return;
  const hp=new Map();battle.members.forEach(m=>hp.set(m.id,{value:m.character.hp,max:m.character.maxHp}));battle.enemies.forEach(e=>hp.set(e.id,{value:e.hp,max:e.maxHp}));
- for(let i=events.length-1;i>=0;i--){const ev=events[i],id=String(ev.target||'');if(!id||!hp.has(id))continue;const cur=hp.get(id),d=Number(ev.damage||0),h=Number(ev.amount||0);if(d>0){ev._hpAfter=cur.value;ev._hpBefore=Math.min(cur.max,cur.value+d);cur.value=ev._hpBefore;}else if(ev.type==='HEAL'&&h>0){ev._hpAfter=cur.value;ev._hpBefore=Math.max(0,cur.value-h);cur.value=ev._hpBefore;}}
+ for(let i=events.length-1;i>=0;i--){const ev=events[i],id=String(ev.target||'');if(!id||!hp.has(id))continue;const cur=hp.get(id),d=Number(ev.damage||0),h=Number(ev.amount||0);if(Number.isFinite(ev.hpBefore)&&Number.isFinite(ev.hpAfter)){ev._hpBefore=ev.hpBefore;ev._hpAfter=ev.hpAfter;cur.value=ev.hpBefore;}else if(d>0){ev._hpAfter=cur.value;ev._hpBefore=Math.min(cur.max,cur.value+d);cur.value=ev._hpBefore;}else if(ev.type==='HEAL'&&h>0){ev._hpAfter=cur.value;ev._hpBefore=Math.max(0,cur.value-h);cur.value=ev._hpBefore;}}
  visualBusy=true;renderActions();$('pveSubmitBtn').disabled=true;$('pveClaimBtn').disabled=true;$('pveNextFloorBtn').disabled=true;
  visualQueue=visualQueue.then(async()=>{
   for(const ev of events){
