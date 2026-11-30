@@ -114,10 +114,24 @@
   document.addEventListener('click',event=>{
     const button=event.target.closest('#openShopBtn, #characterShopBtn');
     if(!button)return;
+    selectedGearPlacement=null;gearPreviewPlacement=null;selectedGearDetail=null;shopPreviewItemId=null;
     event.preventDefault();
     event.stopImmediatePropagation();
     openHubShop();
   },true);
+
+  document.addEventListener('click',event=>{
+    const target=event.target;
+    if(target.closest('[data-gear-area]'))return;
+    if(selectedGearPlacement||gearPreviewPlacement){
+      selectedGearPlacement=null;gearPreviewPlacement=null;
+      if($('characterScreen')&&!$('characterScreen').classList.contains('hidden'))renderCharacterScreen();
+    }
+    if(shopPreviewItemId&&!target.closest('.shop-item')){
+      shopPreviewItemId=null;
+      if($('shopScreen')&&!$('shopScreen').classList.contains('hidden'))renderShop();
+    }
+  });
   const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch{return {}}};
   const save=()=>{if(!account)return;const all=read();all[account.username]=account;localStorage.setItem(KEY,JSON.stringify(all));};
   const persist=()=>{normalizeAccountGear();save();if(cloudUser)cloudSave();};
