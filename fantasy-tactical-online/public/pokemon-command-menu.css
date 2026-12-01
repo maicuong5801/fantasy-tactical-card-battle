@@ -547,9 +547,9 @@
 /* Keep both battle command menus and waiting notices hidden during the
    four-second battle-entry opening sequence. The controller releases this
    lock independently of the player's planning/waiting state. */
-body.battle-entry-menu-locked #planningPanel,
-body.battle-entry-menu-locked #pvpWaitingPanel,
-body.battle-entry-menu-locked #pvePlanPanel,
-body.battle-entry-menu-locked #pveWaitingPanel {
+.view.battle-entry-menu-locked #planningPanel,
+.view.battle-entry-menu-locked #pvpWaitingPanel,
+.view.battle-entry-menu-locked #pvePlanPanel,
+.view.battle-entry-menu-locked #pveWaitingPanel {
   display: none !important;
 }

@@ -1,11 +1,13 @@
 /* Sequential Pokemon-style battle entrance. Card layout and final positions are unchanged. */
 .pokemon-battlefield .fighter.character-card.battle-entry-slide-right {
   animation-name: aetherbound-entry-from-right !important;
+  animation-duration: 1500ms !important;
   animation-timing-function: cubic-bezier(.18, .78, .24, 1) !important;
   animation-fill-mode: both !important;
 }
 .pokemon-battlefield .fighter.character-card.battle-entry-slide-left {
   animation-name: aetherbound-entry-from-left !important;
+  animation-duration: 1500ms !important;
   animation-timing-function: cubic-bezier(.18, .78, .24, 1) !important;
   animation-fill-mode: both !important;
 }
@@ -28,4 +30,11 @@
     translate: none !important;
     opacity: 1 !important;
   }
+}
+
+/* Linear travel puts contact halfway through an open swing and a quarter
+   through a guarded swing. Sound, hit reaction and HP use the same fractions. */
+.character-art.fx-normal-slash .battle-slash,
+.character-art.fx-blocked-slash .battle-slash {
+  animation-timing-function: linear;
 }

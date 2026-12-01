@@ -1,84 +1,46 @@
-/* Shared one-time battle entrance: opponents first, then the local team. */
+/* A single entrance timeline per arena, including fighters replaced by a state update. */
 (() => {
-  const DURATION_MS = 1500;
+  const duration = 1500;
   const sessions = new WeakMap();
 
-  function clearGrid(grid) {
-    if (!grid) return;
-    for (const fighter of grid.children) {
-      fighter.classList.remove('battle-entry-slide-right', 'battle-entry-slide-left');
-      fighter.style.removeProperty('animation-delay');
-      fighter.style.removeProperty('animation-duration');
-    }
-  }
-
-  function animateGrid(grid, direction, elapsed) {
-    if (!grid) return;
-    const className = direction === 'right' ? 'battle-entry-slide-right' : 'battle-entry-slide-left';
-    for (const fighter of grid.children) {
-      fighter.classList.remove(direction === 'right' ? 'battle-entry-slide-left' : 'battle-entry-slide-right');
-      fighter.style.animationDuration = DURATION_MS + 'ms';
-      fighter.style.animationDelay = '-' + Math.max(0, Math.min(DURATION_MS, elapsed)) + 'ms';
-      fighter.classList.add(className);
-    }
-  }
-
-  function sync(enemyGrid, ownGrid, battleKey) {
-    if (!enemyGrid || !ownGrid) return;
-    let session = sessions.get(enemyGrid);
-
-    if (!battleKey) {
-      if (session) {
-        clearGrid(enemyGrid);
-        clearGrid(session.ownGrid);
-        sessions.delete(enemyGrid);
-      document.body.classList.remove('battle-entry-menu-locked');
-      }
-      return;
-    }
-
-    if (!session || session.key !== battleKey) {
-      if (session) clearGrid(session.ownGrid);
-      clearGrid(enemyGrid);
-      clearGrid(ownGrid);
-      session = { key: battleKey, ownGrid, startedAt: Date.now(), completed: false };
-      sessions.set(enemyGrid, session);
-      document.body.classList.add('battle-entry-menu-locked');
-      const refresh = () => {
-        if (sessions.get(enemyGrid)?.key === battleKey) sync(enemyGrid, ownGrid, battleKey);
-      };
-      const unlockMenu = () => {
-        if (sessions.get(enemyGrid)?.key === battleKey) {
-          document.body.classList.remove('battle-entry-menu-locked');
+  function sync(enemy, own, key) {
+    const view = enemy?.closest('.view');
+    if (!view || !own) return;
+    let session = sessions.get(enemy);
+    if (!session || session.key !== key) {
+      if (session) clearTimeout(session.timer);
+      view.classList.remove('battle-entry-menu-locked');
+      for (const grid of [enemy, own]) {
+        for (const fighter of grid.children) {
+          fighter.classList.remove('battle-entry-slide-right', 'battle-entry-slide-left');
+          fighter.style.removeProperty('animation-delay');
         }
-      };
-      window.setTimeout(refresh, DURATION_MS + 20);
-      window.setTimeout(refresh, DURATION_MS * 2 + 20);
-      window.setTimeout(unlockMenu, DURATION_MS * 2 + 1020);
+      }
+      sessions.delete(enemy);
+      if (!key) return;
+      session = {key, start: performance.now(), seen: new WeakSet()};
+      sessions.set(enemy, session);
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      view.classList.add('battle-entry-menu-locked');
+      session.timer = setTimeout(() => view.classList.remove('battle-entry-menu-locked'), duration * 2 + 1000);
     }
-
-    session.ownGrid = ownGrid;
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-      clearGrid(enemyGrid);
-      clearGrid(ownGrid);
-      session.completed = true;
-      return;
-    }
-    if (session.completed) return;
-
-    const elapsed = Date.now() - session.startedAt;
-    if (elapsed < DURATION_MS) {
-      animateGrid(enemyGrid, 'right', elapsed);
-      clearGrid(ownGrid);
-    } else if (elapsed < DURATION_MS * 2) {
-      clearGrid(enemyGrid);
-      animateGrid(ownGrid, 'left', elapsed - DURATION_MS);
-    } else {
-      clearGrid(enemyGrid);
-      clearGrid(ownGrid);
-      session.completed = true;
+    if (!view.classList.contains('battle-entry-menu-locked')) return;
+    const elapsed = performance.now() - session.start;
+    for (const [grid, start, cls] of [[enemy, 0, 'battle-entry-slide-right'], [own, duration, 'battle-entry-slide-left']]) {
+      if (elapsed >= start + duration) continue;
+      for (const fighter of grid.children) {
+        if (session.seen.has(fighter)) continue;
+        session.seen.add(fighter);
+        fighter.style.animationDelay = (start - elapsed) + 'ms';
+        fighter.classList.add(cls);
+        fighter.addEventListener('animationend', function finish(event) {
+          if (event.target !== fighter || !event.animationName.startsWith('aetherbound-entry-')) return;
+          fighter.removeEventListener('animationend', finish);
+          fighter.classList.remove(cls);
+          fighter.style.removeProperty('animation-delay');
+        });
+      }
     }
   }
-
   window.FTCB_SYNC_BATTLE_ENTRY = sync;
 })();
