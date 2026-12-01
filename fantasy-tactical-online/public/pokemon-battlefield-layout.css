@@ -280,3 +280,31 @@
 #gameView .pokemon-battlefield > #teamBottom, #pveScreen .pve-battlefield > #pvePartyGrid { position:absolute !important; top:auto !important; right:auto !important; bottom:2% !important; left:2% !important; align-items:end !important; justify-items:start !important; }
 #gameView .pokemon-battlefield > #teamBottom.fighters-1, #pveScreen .pve-battlefield > #pvePartyGrid.fighters-1 { width:min(50%,500px) !important; max-width:500px !important; }
 @media (max-width:700px) { #gameView .pokemon-battlefield > #teamBottom, #pveScreen .pve-battlefield > #pvePartyGrid { bottom:2% !important; left:2% !important; } #gameView .pokemon-battlefield > #teamBottom.fighters-1, #pveScreen .pve-battlefield > #pvePartyGrid.fighters-1 { width:60% !important; max-width:320px !important; } }
+
+/* ATK and SPD share one row directly below the HP bar. */
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stats-row {
+  grid-column: 2 !important;
+  grid-row: 2 !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+}
+.pokemon-battlefield .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stats-row > .fighter-stat {
+  flex: 1 1 0 !important;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  margin: 0 !important;
+}
+#gameView .pokemon-battlefield > #teamTop .fighter.character-card > .fighter-stats-row,
+#pveScreen .pve-battlefield > #pveEnemyGrid .fighter.character-card:not(:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])) > .fighter-stats-row {
+  grid-column: 1 !important;
+}
+#gameView .pokemon-battlefield > #teamBottom .fighter.character-card > .fighter-stats-row,
+#pveScreen .pve-battlefield > #pvePartyGrid .fighter.character-card > .fighter-stats-row {
+  grid-column: 2 !important;
+}
