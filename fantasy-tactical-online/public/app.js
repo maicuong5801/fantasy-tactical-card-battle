@@ -321,7 +321,7 @@ function renderBattleSidebar(me){
  if(!skillCards.length)$('enemySkillDetail').innerHTML='<p class="muted">Chọn một thẻ kỹ năng sau khi đối thủ sử dụng.</p>';
  $('eventLog').innerHTML=(state.events||[]).slice().reverse().map((e,i)=>'<div class="event '+(i===0?'latest':'')+'">'+esc(e)+'</div>').join('')||'<div class="muted">Chưa có diễn biến.</div>';
 }
-function characterArt(id,cls='',hpPct=100,gear={}){const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([key,shape])=>{const item=gear?.[key];if(!item)return '';const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';return '<use class="gear-overlay-item gear-'+shape+' rarity-'+rarity+'" href="/assets/equipment-overlay.svg?v=gear-overlay-10#'+shape+'"></use>';}).join('');const weapon=gear?.hand?'<use class="gear-overlay-item gear-weapon rarity-'+(['gray','blue','gold','red'].includes(gear.hand.tier)?gear.hand.tier:'gray')+'" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/pixel-art.svg?v=race-body-10#'+id+'"></use>'+overlays+weapon+injuryArt(hpPct)+'</svg>'}
+function characterArt(id,cls='',hpPct=100,gear={}){const race=({human:'human',elf:'elf',dwarf:'dwarf',orc:'orc',demon:'demon',dragon:'dragon'})[id]||'human';const slots=[['head','helmet'],['body','armor'],['legs','boots']];const overlays=slots.map(([key,shape])=>{const item=gear?.[key];if(!item)return '';const rarity=['gray','blue','gold','red'].includes(item.tier)?item.tier:'gray';return '<use class="gear-overlay-item gear-'+shape+' rarity-'+rarity+'" href="/assets/equipment-overlay.svg?v=gear-overlay-10#'+shape+'"></use>';}).join('');const weapon=gear?.hand?'<use class="gear-overlay-item gear-weapon rarity-'+(['gray','blue','gold','red'].includes(gear.hand.tier)?gear.hand.tier:'gray')+'" href="/assets/pixel-art.svg?v=race-body-11#weapon" x="17" y="63" width="48" height="48" transform="rotate(-53 25 105)"></use>':'';return '<svg class="character-illustration '+cls+'" viewBox="0 0 128 128" role="img" aria-label="Minh họa '+id+'"><use href="/assets/handpainted-sprites.svg?v=handpainted-01#'+race+'"></use>'+overlays+weapon+injuryArt(hpPct)+'</svg>'}
 function injuryArt(hpPct){
  if(hpPct>=80)return '';
  const nosebleed='<g fill="#c52f3b" stroke="none"><path d="M58 63Q60 65 59 69Q58 71 57 69Q56 66 58 63Z"/><path d="M69 63Q72 66 71 73Q70 78 68 77Q67 76 68 71Q68 66 69 63Z"/></g>';
@@ -335,22 +335,7 @@ function fighter(p){
  const c=p.character;
  if(p.isDummy&&c){
   const hpPct=Math.max(0,c.hp/c.maxHp*100);
-  const dummyArt=`<svg class="race-sprite dummy-sprite" viewBox="0 0 128 128" role="img" aria-label="Bù nhìn với gương mặt vô tri">
-   <g stroke="#4b3826" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M64 17V123" stroke="#6c482b" stroke-width="6"/>
-    <path d="M22 57L106 57" stroke="#6c482b" stroke-width="5"/>
-    <path d="M64 91L42 119M64 91L86 119" fill="none" stroke="#8a6037" stroke-width="5"/>
-    <path d="M28 53L15 45M100 53L113 45M38 60L23 77M90 60L105 77" fill="none" stroke="#c3a36a" stroke-width="4"/>
-    <path d="M39 59Q64 50 89 59L85 95Q64 105 43 95Z" fill="#b99a61" stroke-width="3"/>
-    <path d="M43 67L85 67M45 77L83 77M47 88L81 88" fill="none" stroke="#8d7048" stroke-width="1.8" stroke-dasharray="3 4"/>
-    <path d="M43 28Q64 16 85 28L88 51Q64 62 40 51Z" fill="#d0b477" stroke-width="3"/>
-    <path d="M34 31Q64 8 94 31L104 37Q64 44 24 37Z" fill="#a9844d" stroke-width="3"/>
-    <path d="M45 31L34 24M53 26L47 16M75 26L82 15M84 32L96 24M39 43L30 49M89 43L98 49" fill="none" stroke="#d6bd83" stroke-width="3"/>
-    <circle cx="54" cy="40" r="2.3" fill="#342c23" stroke="none"/><circle cx="74" cy="40" r="2.3" fill="#342c23" stroke="none"/>
-    <path d="M56 49H72" stroke="#342c23" stroke-width="2.5"/>
-    <path d="M44 62L36 58M84 62L92 58M48 97L39 106M80 97L89 106" fill="none" stroke="#e0c58b" stroke-width="3"/>
-    <path d="M57 58L64 63L71 58" fill="none" stroke="#745438" stroke-width="2"/>
-   </g></svg>`;
+  const dummyArt=`<svg class="race-sprite dummy-sprite" viewBox="0 0 128 128" role="img" aria-label="Bù nhìn vẽ tay"><use href="/assets/handpainted-sprites.svg?v=handpainted-01#scarecrow"></use></svg>
   return `<div class="fighter character-card dummy-fighter ${c.hp<=0?'dead':''} ${p.locked&&lockedVisualPlayers.has(p.id)?'chains-active':''}" data-player-id="${p.id}"><div class="character-art">${dummyArt}<span class="battle-shield" aria-hidden="true"></span><span class="battle-slash" aria-hidden="true"></span><span class="battle-sparks" aria-hidden="true"></span>${p.locked?'<svg class="lock-chain-overlay" viewBox="0 0 128 128" preserveAspectRatio="none" aria-hidden="true"><path class="chain-shadow" d="M8 7 C25 25 35 39 64 64 S103 103 120 121 M120 7 C102 25 90 42 64 64 S24 103 8 121"/><path class="chain-links" d="M8 7 C25 25 35 39 64 64 S103 103 120 121 M120 7 C102 25 90 42 64 64 S24 103 8 121"/></svg>':''}</div><div class="fighter-info-panel"><div class="fighter-name">${esc(c.name||"Bù nhìn")}</div><div class="fighter-hp-panel"><div class="fighter-hp-label">HP <b>${c.hp}/${c.maxHp}</b></div><div class="fighter-hp-track"><span style="width:${hpPct}%"></span></div></div><div class="fighter-stats-row"><div class="fighter-stat atk-stat"><span>ATK</span><b>${c.atk}</b></div><div class="fighter-stat spd-stat"><span>SPD</span><b>${c.spd}</b></div></div></div><div class="hp-track"><div class="hp-fill" style="width:${hpPct}%"></div></div><div class="hp-text"><span>${p.alive?'CÒN ĐỨNG':'ĐỔ GỤC'}</span></div></div>`;
  }
  if(!c)return `<div class="fighter"><div class="fighter-name">${esc(p.name)}</div><div class="muted">Chờ trận bắt đầu</div></div>`;
@@ -457,7 +442,7 @@ function setMainMenuOpen(open){
 }
 function renderRaceCatalog(){
  const root=$('raceCatalogGrid');if(!root)return;
- root.innerHTML=Object.entries(RACE).map(([key,info])=>`<article class="race-catalog-card race-${key}"><div class="race-catalog-art"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(info[0])}"><use href="/assets/pixel-art.svg?v=race-body-10#${key}"></use></svg></div><div class="race-catalog-info"><div class="race-catalog-name">${esc(info[0])}</div><div class="race-catalog-skill">${esc(info[2])}</div><p>${esc(info[3])}</p></div></article>`).join('');
+ root.innerHTML=Object.entries(RACE).map(([key,info])=>`<article class="race-catalog-card race-${key}"><div class="race-catalog-art"><svg viewBox="0 0 128 128" role="img" aria-label="${esc(info[0])}"><use href="/assets/handpainted-sprites.svg?v=handpainted-01#${key}"></use></svg></div><div class="race-catalog-info"><div class="race-catalog-name">${esc(info[0])}</div><div class="race-catalog-skill">${esc(info[2])}</div><p>${esc(info[3])}</p></div></article>`).join('');
 }
 $('mainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen($('mainMenuPanel').classList.contains('hidden')));
 $('closeMainMenuBtn')?.addEventListener('click',()=>setMainMenuOpen(false));
