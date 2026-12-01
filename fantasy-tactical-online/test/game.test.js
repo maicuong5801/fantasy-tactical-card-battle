@@ -331,7 +331,7 @@ test('Disarm buff asks the dual-wielding opponent to choose which weapon to disc
  startGame(room,'a');
  const A=room.state.players[a.id],B=room.state.players[b.id];
  assert.equal(room.state.phase,'disarm-choice');
- assert.deepEqual(Object.keys(privateState(room,b.id).disarmChoice).length,2);
+ assert.equal(privateState(room,b.id).disarmChoice.length,2);
  assert.equal(privateState(room,a.id).disarmChoice,null);
  assert.throws(()=>chooseDisarmWeapon(room,'a','hand'),/không phải mục tiêu/i);
  const before=B.character.atk;
