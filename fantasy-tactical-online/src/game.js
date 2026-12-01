@@ -97,8 +97,8 @@ function applyEquipmentEffects(room){
     const targetId=chooseEnemy(p.id);ch.effectTargets.disarm=targetId;
     const target=targetId&&states[targetId]?.character;
     const weapons=target?Object.entries(target.gear||{}).filter(([,item])=>item?.type==='weapon'):[];
-    if(weapons.length>=2&&!disarmRequests.has(targetId)){
-      disarmRequests.set(targetId,{targetId,sourceId:p.id});
+    if(weapons.length>=2){
+      if(!disarmRequests.has(targetId))disarmRequests.set(targetId,{targetId,sourceId:p.id});
     }else if(targetId){
       room.state.events.push(room.players.find(x=>x.id===p.id).name+' dùng “vl bạn ơi bỏ kiếm xuống”, nhưng mục tiêu không cầm hai vũ khí.');
     }
@@ -255,6 +255,10 @@ function chooseDisarmWeapon(room,socketId,slot){
   if(!weapons.some(([weaponSlot])=>weaponSlot===slot))throw new Error('Vũ khí được chọn không hợp lệ.');
   const removed=ps.character.gear[slot];
   delete ps.character.gear[slot];
+  if(slot==='hand'&&ps.character.gear.offhand?.type==='weapon'){
+    ps.character.gear.hand=ps.character.gear.offhand;
+    delete ps.character.gear.offhand;
+  }
   calculateCharacterStats(ps.character,true);
   room.state.disarmChoices=room.state.disarmChoices.filter(x=>x.targetId!==player.id);
   room.state.events.push(player.name+' tự chọn bỏ '+(removed.name||'một vũ khí')+'. Vũ khí còn lại tiếp tục có hiệu lực.');
