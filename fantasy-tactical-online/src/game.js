@@ -90,15 +90,25 @@ function applyEquipmentEffects(room){
       if(line.kind==='buff'&&line.code==='disarm')ch.effects.disarm=true;
     }
   }
+  const disarmRequests=new Map();
   for(const p of room.players){
     const ch=states[p.id].character;
-    if(ch.effects.disarm){
-      const targetId=chooseEnemy(p.id);ch.effectTargets.disarm=targetId;
-      const target=targetId&&states[targetId]?.character;
-      if(target?.gear?.offhand){
-        target.disabledGearSlots=['offhand'];
-        room.state.events.push(room.players.find(x=>x.id===p.id).name+' buộc '+room.players.find(x=>x.id===targetId).name+' bỏ vũ khí tay phụ.');
-      }
+    if(!ch.effects.disarm)continue;
+    const targetId=chooseEnemy(p.id);ch.effectTargets.disarm=targetId;
+    const target=targetId&&states[targetId]?.character;
+    const weapons=target?Object.entries(target.gear||{}).filter(([,item])=>item?.type==='weapon'):[];
+    if(weapons.length>=2){
+      if(!disarmRequests.has(targetId))disarmRequests.set(targetId,{targetId,sourceId:p.id});
+    }else if(targetId){
+      room.state.events.push(room.players.find(x=>x.id===p.id).name+' dùng “vl bạn ơi bỏ kiếm xuống”, nhưng mục tiêu không cầm hai vũ khí.');
+    }
+  }
+  room.state.disarmChoices=[...disarmRequests.values()];
+  if(room.state.disarmChoices.length){
+    room.state.phase='disarm-choice';
+    for(const request of room.state.disarmChoices){
+      const source=room.players.find(x=>x.id===request.sourceId),target=room.players.find(x=>x.id===request.targetId);
+      room.state.events.push(source.name+' kích hoạt “vl bạn ơi bỏ kiếm xuống” lên '+target.name+'. Mục tiêu phải tự chọn một vũ khí để bỏ.');
     }
   }
   for(const p of room.players){
@@ -233,6 +243,30 @@ function pickOpponentEquipment(room,socketId,cardId){
   if(!targetState||!targetState.equipmentRemaining.some(x=>x.id===cardId))throw new Error('Lá này không nằm trong số trang bị đối thủ còn lại.');
   ps.equipmentPickDone=true;targetState.equipmentIncoming=targetState.equipmentRemaining.find(x=>x.id===cardId);
   advanceEquipmentPhase(room);return true;
+}
+function chooseDisarmWeapon(room,socketId,slot){
+  if(room.status!=='playing'||room.state?.phase!=='disarm-choice')throw new Error('Không ở giai đoạn chọn vũ khí để bỏ.');
+  const player=room.players.find(x=>x.socketId===socketId),ps=player&&room.state.players[player.id];
+  if(!ps)throw new Error('Không tìm thấy người chơi.');
+  const request=(room.state.disarmChoices||[]).find(x=>x.targetId===player.id);
+  if(!request)throw new Error('Bạn không phải mục tiêu đang được yêu cầu bỏ vũ khí.');
+  const weapons=Object.entries(ps.character.gear||{}).filter(([,item])=>item?.type==='weapon');
+  if(weapons.length<2)throw new Error('Bạn không còn cầm hai vũ khí.');
+  if(!weapons.some(([weaponSlot])=>weaponSlot===slot))throw new Error('Vũ khí được chọn không hợp lệ.');
+  const removed=ps.character.gear[slot];
+  delete ps.character.gear[slot];
+  if(slot==='hand'&&ps.character.gear.offhand?.type==='weapon'){
+    ps.character.gear.hand=ps.character.gear.offhand;
+    delete ps.character.gear.offhand;
+  }
+  calculateCharacterStats(ps.character,true);
+  room.state.disarmChoices=room.state.disarmChoices.filter(x=>x.targetId!==player.id);
+  room.state.events.push(player.name+' tự chọn bỏ '+(removed.name||'một vũ khí')+'. Vũ khí còn lại tiếp tục có hiệu lực.');
+  if(!room.state.disarmChoices.length){
+    room.state.phase='planning';
+    room.state.events.push('Hoàn tất hiệu ứng giải giới. Trận đấu bắt đầu!');
+  }
+  return true;
 }
 function arrangeEquipment(room,socketId,arrangement){
   if(room.state.phase!=='equipment-arrange')throw new Error('Chưa đến giai đoạn sắp xếp trang bị.');
@@ -521,7 +555,8 @@ function publicState(room){
 function privateState(room,playerId){
   const ps=room.state?.players[playerId];if(!ps)return null;
   const opponent=directOpponent(room,playerId),opponentState=opponent&&room.state.players[opponent.id];
-  return {hand:ps.hand.map(c=>({...c})),healsRemaining:Math.max(0,2-(ps.healsUsed||0)),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek};
+  const disarmChoice=(room.state.disarmChoices||[]).some(x=>x.targetId===playerId)?Object.entries(ps.character.gear||{}).filter(([,item])=>item?.type==='weapon').map(([slot,item])=>({slot,id:item.id,name:item.name||'Vũ khí',tier:item.tier||'gray',race:item.race||''})):null;
+  return {hand:ps.hand.map(c=>({...c})),healsRemaining:Math.max(0,2-(ps.healsUsed||0)),plan:ps.plan?ps.plan.cards.map(a=>({card:a.card,target:a.target})):null,peek:ps.privatePeek,disarmChoice};
 }
 function replayGame(room,socketId){
   if(room.hostSocketId!==socketId)throw new Error('Chỉ chủ phòng được khởi tạo lượt chơi lại.');
@@ -530,4 +565,4 @@ function replayGame(room,socketId){
   for(const player of room.players)player.ready=false;
   return true;
 }
-module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,arrangeEquipment,nextRound,surrender,replayGame,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};
+module.exports={RACES,createRoom,joinRoom,setReady,startGame,submitPlan,exchangeEquipment,chooseEquipment,pickOpponentEquipment,chooseDisarmWeapon,arrangeEquipment,nextRound,surrender,replayGame,publicState,privateState,leaveRoom,makeCharacter,createDeck,createEquipmentDeck};

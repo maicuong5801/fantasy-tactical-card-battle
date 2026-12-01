@@ -3,7 +3,7 @@ const path = require('node:path');
 const http = require('node:http');
 const express = require('express');
 const { Server } = require('socket.io');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom, makeCharacter } = require('./src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, chooseDisarmWeapon, arrangeEquipment, nextRound, surrender, replayGame, publicState, privateState, leaveRoom, makeCharacter } = require('./src/game');
 const PVE = require('./src/pve');
 
 const app = express();
@@ -287,6 +287,10 @@ io.on('connection', socket => {
   reply(socket, 'equipment:pick', ({ cardId }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
     pickOpponentEquipment(room, socket.id, cardId); autoPracticeProgress(room); emitRoom(code); return {};
+  });
+  reply(socket, 'equipment:disarm', ({ slot }) => {
+    const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
+    chooseDisarmWeapon(room, socket.id, slot); emitRoom(code); return {};
   });
   reply(socket, 'equipment:arrange', ({ arrangement }) => {
     const code = socketRoom.get(socket.id), room = rooms.get(code); if (!room) throw new Error('Không tìm thấy phòng.');
