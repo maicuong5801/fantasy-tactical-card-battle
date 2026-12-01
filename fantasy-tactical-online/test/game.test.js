@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, arrangeEquipment, publicState, createDeck, replayGame } = require('../src/game');
+const { createRoom, joinRoom, setReady, startGame, submitPlan, exchangeEquipment, chooseEquipment, pickOpponentEquipment, chooseDisarmWeapon, arrangeEquipment, publicState, privateState, createDeck, replayGame } = require('../src/game');
 
 
 function finishEquipmentDraft(room) {
@@ -317,4 +317,40 @@ test('lethal reflect saves at 1 HP and returns the full hit once; nonlethal hits
 
 test('slowstrike delays only the ATK until after the opponent acts',()=>{
  const room=createRoom('a','Alpha','1v1'),a=room.players[0],b=joinRoom(room,'b','Beta');for(const player of room.players)setReady(room,player.socketId,true);startGame(room,'a');finishEquipmentDraft(room);const A=room.state.players[a.id],B=room.state.players[b.id];A.character.hp=1;A.character.maxHp=10;A.character.atk=5;A.character.spd=5;A.character.effects.slowstrike=true;B.character.hp=10;B.character.maxHp=10;B.character.atk=1;B.character.spd=1;A.hand=[{id:'sa',type:'ATK'},{id:'sa2',type:'DEF'},{id:'sa3',type:'SKILL'},{id:'sa4',type:'LOCK'}];B.hand=[{id:'sb1',type:'ATK'},{id:'sb2',type:'DEF'},{id:'sb3',type:'SKILL'},{id:'sb4',type:'LOCK'}];submitPlan(room,'a',{cards:['sa','sa2','sa3'],targets:{0:b.id}});submitPlan(room,'b',{cards:['sb1','sb2','sb3'],targets:{0:a.id}});assert.equal(A.alive,false);assert.equal(B.character.hp,10);
+});
+
+
+test('Disarm buff asks the dual-wielding opponent to choose which weapon to discard',()=>{
+ const attackerLoadout={race:'human',equipped:{hand:{id:'disarm-sword',type:'weapon',name:'Kiếm giải giới',mainValue:3,lines:[{kind:'buff',code:'disarm',name:'vl bạn ơi bỏ kiếm xuống',desc:'Buộc đối thủ cầm hai vũ khí tự chọn bỏ một món.'} ]}}};
+ const targetLoadout={race:'orc',equipped:{
+  hand:{id:'main-weapon',type:'weapon',name:'Kiếm chính',mainValue:4,lines:[{kind:'buff',code:'dual',name:'Song vũ khí',desc:'Cho phép cầm vũ khí tay phụ.'}]},
+  offhand:{id:'off-weapon',type:'weapon',name:'Kiếm phụ',mainValue:2}
+ }};
+ const room=createRoom('a','Alpha','1v1','Alpha',attackerLoadout),a=room.players[0],b=joinRoom(room,'b','Beta','Beta',targetLoadout);
+ for(const p of room.players)setReady(room,p.socketId,true);
+ startGame(room,'a');
+ const A=room.state.players[a.id],B=room.state.players[b.id];
+ assert.equal(room.state.phase,'disarm-choice');
+ assert.deepEqual(Object.keys(privateState(room,b.id).disarmChoice).length,2);
+ assert.equal(privateState(room,a.id).disarmChoice,null);
+ assert.throws(()=>chooseDisarmWeapon(room,'a','hand'),/không phải mục tiêu/i);
+ const before=B.character.atk;
+ chooseDisarmWeapon(room,'b','offhand');
+ assert.equal(room.state.phase,'planning');
+ assert.equal(B.character.gear.offhand,undefined);
+ assert.equal(B.character.gear.hand.id,'main-weapon');
+ assert.equal(B.character.atk,before-2);
+ assert.ok(room.state.events.some(x=>x.includes('tự chọn bỏ Kiếm phụ')));
+});
+
+test('Disarm buff does not force a player with only one weapon to discard it',()=>{
+ const attackerLoadout={race:'human',equipped:{hand:{id:'disarm-sword-2',type:'weapon',name:'Kiếm giải giới',mainValue:3,lines:[{kind:'buff',code:'disarm',name:'vl bạn ơi bỏ kiếm xuống'}]}}};
+ const targetLoadout={race:'orc',equipped:{hand:{id:'single-weapon',type:'weapon',name:'Vũ khí duy nhất',mainValue:4}}};
+ const room=createRoom('a','Alpha','1v1','Alpha',attackerLoadout),a=room.players[0],b=joinRoom(room,'b','Beta','Beta',targetLoadout);
+ for(const p of room.players)setReady(room,p.socketId,true);
+ startGame(room,'a');
+ const B=room.state.players[b.id];
+ assert.equal(room.state.phase,'planning');
+ assert.equal(B.character.gear.hand.id,'single-weapon');
+ assert.equal(B.character.atk,5);
 });
