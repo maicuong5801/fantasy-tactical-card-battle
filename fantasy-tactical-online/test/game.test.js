@@ -354,3 +354,19 @@ test('Disarm buff does not force a player with only one weapon to discard it',()
  assert.equal(B.character.gear.hand.id,'single-weapon');
  assert.equal(B.character.atk,5);
 });
+
+test('when the target discards the main-hand weapon, the kept offhand weapon moves into the main hand',()=>{
+ const attackerLoadout={race:'human',equipped:{hand:{id:'disarm-sword-3',type:'weapon',name:'Kiếm giải giới',mainValue:3,lines:[{kind:'buff',code:'disarm',name:'vl bạn ơi bỏ kiếm xuống'}]}}};
+ const targetLoadout={race:'orc',equipped:{
+  hand:{id:'main-weapon-2',type:'weapon',name:'Kiếm chính',mainValue:4,lines:[{kind:'buff',code:'dual',name:'Song vũ khí'}]},
+  offhand:{id:'off-weapon-2',type:'weapon',name:'Kiếm phụ',mainValue:2}
+ }};
+ const room=createRoom('a','Alpha','1v1','Alpha',attackerLoadout),a=room.players[0],b=joinRoom(room,'b','Beta','Beta',targetLoadout);
+ for(const p of room.players)setReady(room,p.socketId,true);
+ startGame(room,'a');
+ chooseDisarmWeapon(room,'b','hand');
+ const B=room.state.players[b.id];
+ assert.equal(B.character.gear.hand.id,'off-weapon-2');
+ assert.equal(B.character.gear.offhand,undefined);
+ assert.equal(B.character.atk,3);
+});
