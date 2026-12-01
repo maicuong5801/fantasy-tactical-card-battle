@@ -1,1 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><use href="/assets/handpainted-sprites.svg?v=handpainted-01#boss"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" shape-rendering="crispEdges">
+<defs><linearGradient id="fire" x2="0" y2="1"><stop stop-color="#fff5a3"/><stop offset=".38" stop-color="#ffb52e"/><stop offset="1" stop-color="#d62919"/></linearGradient><linearGradient id="scale" x2="0" y2="1"><stop stop-color="#ff7960"/><stop offset="1" stop-color="#8e101b"/></linearGradient></defs>
+<!-- one continuous inferno-ring and connected three-headed dragon silhouette -->
+<path fill="#6f1019" d="M28 194l9-23 18-13 9-25 20-8 12 17 16-4 9-23 18-5 18 11 18-10 19 7 15-9 18 13 17-2 19 20 14 5 12 27 8 22-17 20H42z"/>
+<path fill="url(#fire)" d="M18 205q-7-36 18-58 2 25 17 29-1-40 24-64 1 34 18 42 2-52 34-75-3 49 16 65 7-54 38-72-5 48 14 67 11-42 40-53-7 42 8 59 17-15 28-38 14 40 4 65 23-13 30-33 12 48-7 72-22 25-63 25H55q-28-2-37-29z"/>
+<path fill="#b51e24" d="M42 206q-4-26 19-40-1 20 15 24-2-35 19-53 0 32 16 42 1-39 26-58-3 36 15 48 7-37 29-51-3 36 15 49 9-31 31-40-5 34 8 48 13-12 23-29 7 34-9 53-16 18-54 18H67q-18-1-25-11z"/>
+<!-- three necks branch from the same central body -->
+<path fill="url(#scale)" stroke="#5c1019" stroke-width="7" d="M111 181q-17-29-13-63l-9-29q-4-18 11-28 17-11 29 4l-4 20 16 18q7 24 2 50l17 28z"/>
+<path fill="url(#scale)" stroke="#5c1019" stroke-width="7" d="M143 183q-2-43 9-77l-2-39q0-20 18-25 19-5 28 13l-10 20 12 25q7 30-5 60l10 27z"/>
+<path fill="url(#scale)" stroke="#5c1019" stroke-width="7" d="M177 183q16-29 16-61l14-30q8-18 26-13 18 6 17 25l-17 15 3 24q-1 27-22 50z"/>
+<!-- heads, joined to their necks -->
+<path fill="#d83b31" stroke="#5c1019" stroke-width="6" d="M85 66l-9-21 22 7 12-16 23 9 8 19-16 17-28-2z"/>
+<path fill="#d83b31" stroke="#5c1019" stroke-width="6" d="M151 45l-5-25 20 12 18-13 19 17 1 22-20 14-26-9z"/>
+<path fill="#d83b31" stroke="#5c1019" stroke-width="6" d="M215 67l8-22 12 15 21-7 16 17-8 20-25 9-24-14z"/>
+<!-- horns and brows -->
+<path fill="#ffd36c" d="M91 49L78 25l24 13 7-23 9 29zM174 34l-1-28 17 22 15-13 2 30zM242 57l15-25 1 28 22-2-18 19z"/>
+<path fill="#ffe58a" d="M101 59h12v7h-12zM171 48h13v7h-13zM238 68h13v7h-13z"/>
+<path fill="#351018" d="M104 60h6v5h-6zM175 49h6v5h-6zM242 69h6v5h-6z"/>
+<!-- connected central breast and flame ring -->
+<path fill="#a81b25" stroke="#5c1019" stroke-width="6" d="M104 151q49-31 104 0l22 42q-53 24-148 0z"/>
+<path fill="none" stroke="#fff0a0" stroke-width="5" d="M31 210q-5-29 16-46m224 46q13-25-1-45"/>
+</svg>
