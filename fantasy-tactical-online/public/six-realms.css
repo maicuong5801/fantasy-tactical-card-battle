@@ -1,0 +1,60 @@
+/* Lục Giới at dusk. The existing character and equipment art shares this palette. */
+:root {
+  --realm-sky: url("/assets/six-realms-dusk.png");
+  --realm-panel: linear-gradient(145deg, #293345, #17202e 62%, #121923);
+  --realm-edge: #89785d;
+  --realm-gold: #edd7a9;
+}
+body {background: #111923; color: #e9dfcb;}
+body .onboarding-screen {
+  background: linear-gradient(90deg, #131b2be6, #18233866), var(--realm-sky) center / cover, #192331;
+}
+body :is(.shop-shell,.character-shell,.combat-screen-shell,.shop-panel,.character-chest-panel,.character-profile-panel,.onboarding-card,.main-menu-panel,.rules-dialog,.pve-setup-card,.panel) {
+  background: var(--realm-panel) !important;
+  border-color: var(--realm-edge) !important;
+}
+#accountScreen {min-height: min(76svh, 850px); background: linear-gradient(90deg,#13203096,transparent 78%), var(--realm-sky) center / cover;}
+#accountScreen .onboarding-card {width:min(440px,100%);justify-self:start;margin-inline-start:clamp(0px,8vw,130px);}
+#homeView .hub-hero {
+  box-sizing:border-box;display:grid;align-content:center;justify-items:center;
+  width:min(1040px,100%);max-width:none;min-height:clamp(210px,29vw,330px);
+  border:1px solid var(--realm-edge);padding:20px;
+  background:linear-gradient(0deg,#101b2b99,transparent 70%),var(--realm-sky) center 55% / cover;
+  box-shadow:inset 0 0 0 4px #18203080,0 12px 30px #0005;
+}
+#homeView .hub-hero::before,#homeView .hub-hero::after {display:none;}
+#homeView .hub-wordmark {width:min(660px,100%);height:auto;}
+#homeView .hub-wordmark img {width:100%;height:auto;}
+#homeView .hub-grid {width:min(1040px,100%);}
+#homeView .hub-tile,#combatScreen .combat-mode-card {
+  background:var(--realm-panel) !important;border-color:var(--realm-edge) !important;
+}
+#homeView .hub-tile-icon,#combatScreen .combat-mode-emblem {
+  display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 70%,#4f5261,#242e40 70%) !important;
+}
+.hub-tile-icon svg {width:82%;height:82%;}
+#combatScreen .combat-mode-emblem {
+  width:100%;height:96px;margin:0 0 12px;box-sizing:border-box;
+  background:linear-gradient(0deg,#20283866,#18243833),var(--realm-sky) center 62% / cover !important;
+}
+.combat-mode-emblem :is(svg,img) {width:auto;height:88px;max-width:96%;filter:drop-shadow(2px 4px 1px #111823aa);}
+.combat-mode-card:first-child .combat-mode-emblem img {filter:hue-rotate(235deg) saturate(1.5);}
+body .action-card.ATK {border-color:#cc795c !important;}
+body .action-card.DEF {border-color:#75adc9 !important;}
+body .action-card.SKILL {border-color:#a88acb !important;}
+body .action-card.LOCK {border-color:#9475ba !important;}
+body button:focus-visible {outline:3px solid var(--realm-gold) !important;outline-offset:2px;}
+@media(max-width:680px){
+  #accountScreen .onboarding-card {justify-self:center;margin-inline-start:0;}
+  #combatScreen .combat-mode-emblem {height:68px;}
+  .combat-mode-emblem :is(svg,img) {height:60px;}
+}
+#gameView .team-board.pokemon-battlefield,#pveScreen .team-board.pokemon-battlefield {
+  border-color:#8d7b5a;
+  background:linear-gradient(0deg,#233f39 0%,#334b47e6 28%,#27384670 48%,#28334b20 75%),var(--realm-sky) center top / cover;
+  box-shadow:inset 0 0 0 3px #bcaa80,inset 0 0 0 7px #323d42,0 12px 26px #0007;
+}
+#pveScreen .team-board:has(img[src*="fire-dragon-three-heads"]) {
+  background:linear-gradient(0deg,#38272b 0%,#724238eb 28%,#742c2e70 57%,#51223755),var(--realm-sky) center top / cover;
+}
