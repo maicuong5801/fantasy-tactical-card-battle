@@ -19,7 +19,7 @@ test('PvP character renderer and practice dummy use the hand-painted sprite shee
     assert.ok(app.includes('#' + id), 'missing race sprite: ' + id);
   }
   assert.ok(app.includes('handpainted-sprites.svg?v=handpainted-01#scarecrow'));
-  assert.doesNotMatch(app, /pixel-art\\.svg[^'"]*#(?:human|elf|dwarf|orc|demon|dragon)/);
+  assert.doesNotMatch(app, /pixel-art\.svg[^'"]*#(?:human|elf|dwarf|orc|demon|dragon)/);
 });
 
 test('PvE party, normal and elite scarecrows, and three-headed boss use the new art', () => {
@@ -31,7 +31,7 @@ test('PvE party, normal and elite scarecrows, and three-headed boss use the new 
 });
 
 test('enemy SVG wrappers point to the correct sprite symbols', () => {
-  assert.match(read('assets/scarecrow.svg'), /handpainted-sprites\\.svg[^"]*#scarecrow/);
-  assert.match(read('assets/scarecrow-elite.svg'), /handpainted-sprites\\.svg[^"]*#scarecrow-elite/);
-  assert.match(read('assets/fire-dragon-three-heads.svg'), /handpainted-sprites\\.svg[^"]*#boss/);
+  assert.match(read('assets/scarecrow.svg'), /handpainted-sprites\.svg[^"]*#scarecrow/);
+  assert.match(read('assets/scarecrow-elite.svg'), /handpainted-sprites\.svg[^"]*#scarecrow-elite/);
+  assert.match(read('assets/fire-dragon-three-heads.svg'), /handpainted-sprites\.svg[^"]*#boss/);
 });
