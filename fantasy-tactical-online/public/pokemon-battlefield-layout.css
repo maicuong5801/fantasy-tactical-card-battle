@@ -23,3 +23,42 @@
 #pveScreen .pve-battlefield #pveEnemyGrid>.pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])>.race-name {grid-column:1!important;grid-row:3!important;width:100%!important;}
 #pveScreen .pve-battlefield #pveEnemyGrid>.pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"])>.stats {grid-column:1!important;grid-row:4!important;width:100%!important;}
 @media(max-width:700px){#pveScreen .pve-battlefield #pveEnemyGrid>.pve-enemy-fighter:has(.pve-enemy-sprite[src*="fire-dragon-three-heads"]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;grid-template-rows:auto auto auto auto!important;}}
+
+
+/* Unified classic-Pokemon grass footing for every battlefield sprite, including the World Boss. */
+:is(.pokemon-battlefield, .pve-battlefield) .fighter.character-card .character-art::before,
+#pveScreen .pve-battlefield .pve-enemy-fighter .character-art::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  left: 50%;
+  top: auto !important;
+  bottom: -23px !important;
+  transform: translateX(-50%);
+  width: 90%;
+  height: 48px;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: linear-gradient(155deg, #a5d58d 0%, #78a95d 35%, #527b45 72%, #385f39 100%);
+  clip-path: polygon(
+    0 57%, 3% 43%, 7% 51%, 11% 20%, 15% 48%,
+    20% 7%, 24% 48%, 29% 29%, 34% 58%,
+    39% 15%, 44% 52%, 49% 3%, 54% 49%,
+    59% 23%, 64% 56%, 69% 12%, 74% 52%,
+    79% 28%, 84% 58%, 89% 36%, 94% 58%,
+    100% 49%, 98% 72%, 94% 84%, 87% 93%,
+    77% 98%, 65% 100%, 50% 100%, 35% 100%,
+    22% 98%, 12% 93%, 5% 83%, 1% 70%
+  );
+  filter: drop-shadow(0 2px #26382e) drop-shadow(2px 0 #26382e) drop-shadow(-2px 0 #26382e);
+}
+:is(.pokemon-battlefield, .pve-battlefield) .fighter.character-card .character-art::after,
+#pveScreen .pve-battlefield .pve-enemy-fighter .character-art::after {
+  display: none !important;
+}
+@media (max-width: 850px) {
+  :is(.pokemon-battlefield, .pve-battlefield) .fighter.character-card .character-art::before,
+  #pveScreen .pve-battlefield .pve-enemy-fighter .character-art::before {
+    bottom: -26px !important;
+  }
+}
