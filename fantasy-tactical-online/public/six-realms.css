@@ -58,3 +58,20 @@ body button:focus-visible {outline:3px solid var(--realm-gold) !important;outlin
 #pveScreen .team-board:has(img[src*="fire-dragon-three-heads"]) {
   background:linear-gradient(0deg,#38272b 0%,#724238eb 28%,#742c2e70 57%,#51223755),var(--realm-sky) center top / cover;
 }
+
+/* Allow clearance for stacked Vietnamese accents in captions and player names. */
+.pokemon-battlefield .fighter.character-card .fighter-name {
+  font-family: var(--sans);
+  font-size: clamp(11px, 1.3vw, 15px);
+  line-height: 1.45;
+}
+:is(.fighter-hp-label,.fighter-stat,.shop-wallet,.character-stat-grid) {
+  font-variant-numeric: tabular-nums;
+}
+:is(.combat-mode-card,.hub-tile-copy,.shop-panel,.character-shell) :is(h2,h3,b) {
+  line-height: 1.4;
+}
+:is(#gameView,#pveScreen) .pokemon-battlefield .fighter-hp-label b {
+  font-size: max(11px, 1em);
+  line-height: 1.35;
+}

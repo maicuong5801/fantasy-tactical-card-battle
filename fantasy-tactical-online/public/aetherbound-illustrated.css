@@ -1,7 +1,6 @@
 /* AETHERBOUND — hand-painted dark fantasy visual foundation
    Art direction: inked 2D illustration, aged iron, carved stone, warm torchlight.
    Presentation-only layer. No gameplay or data selectors are modified. */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap');
 
 :root{
   --ab-ink:#100b0b;
@@ -18,8 +17,8 @@
   --ab-muted:#aa9b83;
   --ab-fire:#c96a32;
   --ab-teal:#5caaa3;
-  --ab-display:'Cinzel',Georgia,serif;
-  --ab-body:'Crimson Text',Georgia,serif;
+  --ab-display:var(--serif);
+  --ab-body:var(--sans);
 }
 html,body{
   background-color:var(--ab-ink);
