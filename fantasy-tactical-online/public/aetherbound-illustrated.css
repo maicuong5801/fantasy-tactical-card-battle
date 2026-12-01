@@ -1,0 +1,237 @@
+/* AETHERBOUND — hand-painted dark fantasy visual foundation
+   Art direction: inked 2D illustration, aged iron, carved stone, warm torchlight.
+   Presentation-only layer. No gameplay or data selectors are modified. */
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Crimson+Text:wght@400;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+:root{
+  --ab-ink:#100b0b;
+  --ab-night:#171112;
+  --ab-wine:#351a19;
+  --ab-wine-hi:#542421;
+  --ab-stone:#292522;
+  --ab-stone-hi:#39332d;
+  --ab-iron:#756454;
+  --ab-iron-hi:#b09a7a;
+  --ab-gold:#c99b51;
+  --ab-gold-hi:#f0cb7b;
+  --ab-parchment:#d9c6a0;
+  --ab-muted:#aa9b83;
+  --ab-fire:#c96a32;
+  --ab-teal:#5caaa3;
+  --ab-display:'Cinzel',Georgia,serif;
+  --ab-body:'Crimson Text',Georgia,serif;
+}
+html,body{
+  background-color:var(--ab-ink);
+  color:var(--ab-parchment);
+  font-family:var(--ab-body);
+}
+body{
+  background-image:
+    radial-gradient(ellipse at 50% 0%,#68402b28 0,transparent 44%),
+    radial-gradient(ellipse at 8% 42%,#a35b2520 0,transparent 34%),
+    radial-gradient(ellipse at 92% 70%,#8b3e2920 0,transparent 36%),
+    repeating-linear-gradient(116deg,#ffffff03 0 1px,transparent 1px 5px),
+    linear-gradient(180deg,#1a1412 0%,#100d0c 75%,#080707 100%);
+  background-attachment:fixed;
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(#c7a77a 0.45px,transparent .8px);
+  background-size:5px 5px;mix-blend-mode:soft-light;
+}
+#app,.app,main,.view,.onboarding-screen{position:relative;z-index:1}
+h1,h2,h3,h4,.hero h1,.view-heading h1,.game-head h1,
+.character-screen-heading h1,.shop-heading h1,.ai-shell h1{
+  font-family:var(--ab-display)!important;
+  color:#ead6ad;
+  text-shadow:0 2px 0 #080606,0 0 18px #d18a3b22;
+  letter-spacing:.035em;
+}
+p,label,small,.muted{font-family:var(--ab-body)}
+.eyebrow,.panel-kicker,.connection,.brand small,.rules-strip,
+.stat-label,.mono,.room-code-line strong{
+  font-family:var(--ab-display)!important;
+  letter-spacing:.1em;
+}
+:where(.topbar){
+  background:linear-gradient(180deg,#201615f2,#100c0ceF);
+  border-bottom:3px double #75604b!important;
+  box-shadow:0 5px 18px #000b,inset 0 -1px #d5ad6a22;
+}
+.brand{font-family:var(--ab-display);color:#e5c68c}
+.brand-mark{
+  background:linear-gradient(145deg,#4a2a21,#211615)!important;
+  border:2px ridge #a88654!important;color:#f0ce87!important;
+  box-shadow:inset 0 0 0 2px #170e0d,0 0 14px #d68c3c26;
+}
+.connection{color:#c4ad88!important}
+main{isolation:isolate}
+main::before{
+  content:"";position:absolute;inset:8px 0 0;z-index:-1;pointer-events:none;opacity:.3;
+  background:
+   radial-gradient(ellipse at 50% 4%,#c18b4a18,transparent 55%),
+   repeating-linear-gradient(45deg,transparent 0 30px,#d7b57b06 31px,#0000 33px 60px);
+}
+:where(.panel,.onboarding-card,.shop-panel,.character-profile-panel,.character-chest-panel,
+       .character-shell,.shop-wallet,.combat-mode-card,.rules-card,.race-card,.roulette-card,
+       .account-settings-panel,.mailbox-panel,.main-menu-panel,.equipment-draft-panel,
+       .character-equipment-panel,.planning-panel,.pokemon-command-panel,.battle-sidebar .panel,
+       .round-end-panel,.pve-setup-card,.team-board,.ai-fighter,.equipment-card,
+       .character-gear-card,.character-gear-detail,.loadout-slot,.loadout-tray,
+       .shop-inventory,.shop-inventory-item,.race-catalog-card,.equipment-catalog-card){
+  color:#e2d1b1;
+  background-color:#211918;
+  background-image:
+    linear-gradient(135deg,#ffffff08 0%,transparent 26%,#00000020 70%,#ffffff04 100%),
+    repeating-linear-gradient(0deg,#d5b47b04 0 1px,transparent 1px 4px),
+    linear-gradient(145deg,#39221f 0%,#211817 48%,#171313 100%);
+  border:2px solid #75604c;
+  border-radius:2px;
+  box-shadow:inset 0 0 0 2px #100b0b, inset 0 0 0 3px #b28b5630,
+             inset 0 12px 20px #ffffff05,0 9px 22px #0009;
+}
+:where(.panel,.onboarding-card,.shop-panel,.character-profile-panel,.character-chest-panel,
+       .character-shell,.shop-wallet,.combat-mode-card,.rules-card,.race-card,.roulette-card,
+       .account-settings-panel,.mailbox-panel,.main-menu-panel,.equipment-draft-panel,
+       .character-equipment-panel,.planning-panel,.pokemon-command-panel,.round-end-panel,
+       .pve-setup-card){
+  position:relative;
+}
+:where(.panel,.onboarding-card,.shop-panel,.character-profile-panel,.character-chest-panel,
+       .shop-wallet,.combat-mode-card,.rules-card,.race-card,.roulette-card,
+       .account-settings-panel,.mailbox-panel,.equipment-draft-panel,.character-equipment-panel,
+       .planning-panel,.pokemon-command-panel,.round-end-panel,.pve-setup-card)::after{
+  content:"";position:absolute;inset:5px;pointer-events:none;z-index:0;
+  border:1px solid #c3a16a30;box-shadow:inset 0 0 16px #0005;
+}
+:where(.panel,.onboarding-card,.shop-panel,.character-profile-panel,.character-chest-panel,
+       .shop-wallet,.combat-mode-card,.rules-card,.race-card,.roulette-card,
+       .account-settings-panel,.mailbox-panel,.equipment-draft-panel,.character-equipment-panel,
+       .planning-panel,.pokemon-command-panel,.round-end-panel,.pve-setup-card)>*{
+  position:relative;z-index:1;
+}
+.panel h2,.panel h3,.shop-panel h2,.shop-panel h3,.character-profile-panel h2,
+.character-chest-panel h2,.rules-card b{color:#ead4a8}
+.panel-kicker,.eyebrow{color:#d8ad69!important;text-shadow:0 1px #100807}
+:where(button,.primary,.secondary,.ghost,.mode,.main-menu-items button,.main-menu-btn,
+       .hub-tile,.action-card,.enemy-skill-card,.heal-item,.icon-btn,.sound-toggle,
+       .rules-button,.shop-back-btn,.character-name-edit button,.tier-grid button){
+  border-radius:2px!important;
+  font-family:var(--ab-display)!important;
+  text-shadow:0 1px 1px #080606;
+}
+.primary,.main-menu-items button.active,.main-menu-items button:hover,
+.hub-tile:hover,.hub-tile.active,.combat-mode-card .primary{
+  color:#ffe2a1!important;
+  background:
+   linear-gradient(180deg,#c77a39 0%,#91451f 46%,#55271b 100%)!important;
+  border:2px ridge #d1a15b!important;
+  box-shadow:inset 0 1px #ffe0a05e,inset 0 -3px 7px #210d0a,
+             0 3px 0 #21100d,0 0 14px #c36b3428!important;
+}
+.primary:hover:not(:disabled),.secondary:hover:not(:disabled),.ghost:hover:not(:disabled){
+  filter:brightness(1.14) sepia(.12);
+}
+.secondary,.ghost,.mode,.main-menu-items button,.tier-grid button,
+.icon-btn,.shop-back-btn,.character-name-edit button{
+  color:#dfcba7!important;
+  background:linear-gradient(180deg,#40312a,#211816)!important;
+  border:2px ridge #806b50!important;
+  box-shadow:inset 0 1px #ffffff12,0 2px 5px #0008!important;
+}
+:where(input,select,textarea){
+  color:#ead8b7!important;background:#140f0f!important;
+  border:1px solid #806b50!important;border-radius:1px!important;
+  box-shadow:inset 0 2px 8px #000b!important;
+  font-family:var(--ab-body)!important;
+}
+:where(input,select,textarea):focus{
+  outline:1px solid #d0a15b!important;border-color:#d0a15b!important;
+  box-shadow:0 0 0 2px #c58d4a2b,inset 0 2px 8px #000b!important;
+}
+:where(.hub-tile,.combat-mode-card,.race-card,.equipment-card,.character-gear-card,
+       .equipment-catalog-card,.race-catalog-card){
+  background-color:#281a18!important;
+  border-color:#80694f!important;
+}
+.hub-tile{box-shadow:inset 0 0 0 2px #120d0d,0 8px 20px #000a!important}
+.hub-tile-icon,.combat-mode-emblem,.character-profile-art{
+  background:
+    radial-gradient(circle at 50% 35%,#805332 0%,#38221b 65%,#160f0e 100%)!important;
+  border:2px ridge #b38a53!important;color:#f2cf83!important;
+  box-shadow:inset 0 0 0 3px #170e0c,0 0 16px #b66d352b!important;
+}
+.hub-tile-copy b{font-family:var(--ab-display)!important;color:#ecd4a5!important}
+.shop-shell,.ai-shell{color:#e4d2b2}
+.shop-wallet{background:linear-gradient(145deg,#39221d,#1b1312)!important}
+.shop-wallet b,.room-code-line strong{color:#f0c66f!important}
+.shop-panel{background-image:linear-gradient(145deg,#3b2420,#211716 65%,#171111)!important}
+.tier-grid button{background:linear-gradient(145deg,#392722,#1c1514)!important}
+.character-shell{background:linear-gradient(145deg,#38231e,#1b1413 72%)!important}
+.character-profile-panel,.character-chest-panel{
+  background:linear-gradient(145deg,#34211e,#1c1514)!important;
+}
+.character-gear-card,.loadout-slot,.equipment-card{
+  border-color:#79644b!important;
+}
+.character-gear-card:hover,.equipment-card:hover,.equipment-card.selected{
+  border-color:#e0b96e!important;box-shadow:0 0 13px #c88b3b3b!important;
+}
+.character-stat-grid>div,.character-identity,.character-skill-block{
+  border-color:#6b5642!important;
+}
+:where(.view-heading,.game-head,.character-screen-heading,.shop-heading){
+  border-bottom:1px solid #9b774b66;padding-bottom:12px;
+}
+:where(.view-heading h1,.game-head h1,.character-screen-heading h1,.shop-heading h1){
+  color:#efd8ad!important;
+}
+.rules-strip{color:#b9a384!important}
+.divider,.account-divider{border-color:#8a6b4c66!important}
+:where(.fighter.character-card,.pokemon-battlefield,.battle-sidebar,.planning-panel,
+       .pokemon-command-panel,.battle-card-dock,.battle-log,.action-card,.plan-slot){
+  border-radius:2px!important;
+}
+.fighter.character-card{
+  filter:drop-shadow(0 5px 4px #0009);
+}
+.fighter.character-card .fighter-name,
+.fighter.character-card .stats,
+.fighter.character-card .hp-track{
+  text-shadow:0 1px 2px #000;
+}
+:where(.action-card,.plan-slot,.battle-card-dock,.battle-sidebar .panel,.battle-log,
+       .enemy-skill-card,.heal-item,.equipment-draft-cards .equipment-card){
+  border-color:#8a7052!important;
+  background-color:#211817!important;
+  box-shadow:inset 0 0 0 1px #120d0d,0 4px 12px #0008!important;
+}
+.action-card.selected,.plan-slot.filled{
+  outline:1px solid #e2b966!important;
+  box-shadow:0 0 0 2px #6f492b,0 0 18px #d79a3f55!important;
+}
+.hp-track,.ai-hp-track{border:1px solid #8d7251!important;background:#120d0c!important}
+:where(.battle-log,.event-log){color:#d8c5a3!important}
+:where(.modal,.rules-modal,.main-menu-backdrop){
+  backdrop-filter:blur(2px) sepia(.18);
+}
+:where(.rules-modal,.main-menu-backdrop){background:#080605cf!important}
+.rules-card{background:linear-gradient(145deg,#35211d,#1a1312)!important}
+:where(.equipment-illustration,.race-preview-art,.character-profile-art svg){
+  filter:drop-shadow(2px 3px 1px #000b) sepia(.08) saturate(.9);
+}
+:where(.onboarding-error,.error,.danger){color:#e58c74!important}
+:where(.success,.online){color:#9dbd8b}
+::selection{background:#a96b37;color:#fff0cc}
+@media(max-width:760px){
+  body{background-attachment:scroll}
+  :where(.panel,.onboarding-card,.shop-panel,.character-profile-panel,.character-chest-panel,
+         .character-shell,.combat-mode-card,.planning-panel,.pokemon-command-panel){
+    box-shadow:inset 0 0 0 1px #100b0b, inset 0 0 0 2px #b28b5630,0 5px 12px #0008;
+  }
+  :where(.view-heading,.game-head,.character-screen-heading,.shop-heading){gap:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
