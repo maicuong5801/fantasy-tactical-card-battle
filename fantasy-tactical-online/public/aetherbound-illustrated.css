@@ -235,22 +235,3 @@ main::before{
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
-
-/* Hand-inked character art: render as painted illustration, not pixel art. */
-.fighter.character-card .race-sprite,
-.character-illustration,
-.character-profile-art .character-equipped-avatar,
-.pve-enemy-sprite,
-.pve-member svg,
-.dummy-sprite{
-  image-rendering:auto!important;
-  shape-rendering:geometricPrecision;
-  filter:drop-shadow(0 5px 4px #000a) sepia(.08) saturate(.9);
-}
-.pve-battlefield .pve-enemy-fighter.elite .pve-enemy-sprite.elite-sprite{
-  filter:drop-shadow(0 7px 5px #000b) sepia(.06) saturate(.95);
-}
-.pve-battlefield .pve-enemy-fighter.boss .pve-enemy-sprite,
-.pve-battlefield .pve-enemy-fighter .boss-sprite{
-  filter:drop-shadow(0 9px 6px #000c) saturate(1.05);
-}
