@@ -563,7 +563,7 @@ const armorSets=[
  {id:'iron',name:'Sắt',light:'#c5c6bc',dark:'#626b6c',trim:'#d8d5c5',shadow:'#444d4b',motif:'Đinh tán và viền sắt'},
  {id:'steel',name:'Thép',light:'#d0d4d4',dark:'#687680',trim:'#e4e8dc',shadow:'#394650',motif:'Gân thép và đường vát'},
  {id:'darksteel',name:'Hắc Thiết',light:'#666670',dark:'#24232c',trim:'#a76d60',shadow:'#241b23',motif:'Gai nhọn, phù văn đỏ và mặt nạ chữ T'},
- {id:'mithril',name:'Bí Ngân',light:'#c9ddd8',dark:'#607d88',trim:'#e9dcb0',shadow:'#375e70',motif:'Dây leo, nét chạm bạc và mặt nạ khe dọc'},
+ {id:'mithril',name:'Bí Ngân',light:'#c4cbd1',dark:'#424b59',trim:'#e8e5d9',shadow:'#313948',motif:'Mũ song nguyệt, giáp bạc chạm khắc và dải vải xanh hoàng gia'},
  {id:'dragon',name:'Long Lân',light:'#b9a36b',dark:'#655744',trim:'#e6c684',shadow:'#4d4234',motif:'Vảy rồng và viền vàng đồng'}
 ];
 let armorChoice={helmet:'iron',armor:'iron',boots:'iron'};
@@ -571,7 +571,7 @@ const armorCache=new Map();
 const capePalettes={
  steel:{light:'#536b88',mid:'#354b65',dark:'#243342',edge:'#a8b9c6'},
  darksteel:{light:'#754044',mid:'#4c252c',dark:'#28171d',edge:'#a76d60'},
- mithril:{light:'#8abcb8',mid:'#527f83',dark:'#34545d',edge:'#e0d1a6'},
+ mithril:{light:'#465fa1',mid:'#293d76',dark:'#18254c',edge:'#c1a478'},
  dragon:{light:'#94733b',mid:'#73532e',dark:'#443220',edge:'#dec18a'}
 };
 function buildCape(id){
@@ -593,7 +593,7 @@ function buildCape(id){
   // Small embroidered accents on the two exposed lower corners.
   for(const side of [-1,1]){const x=160+side*60,y=272;
    if(id==='darksteel'){raceLine(g,[[x-5,y],[x,y-7],[x+5,y],[x,y+7],[x-5,y]],c.edge,1.6)}
-   else if(id==='mithril'){raceLine(g,[[x,y+8],[x,y-8],[x-6,y-2],[x,y+2],[x+6,y-3]],c.edge,1.5)}
+   else if(id==='mithril'){g.beginPath();g.moveTo(x+3,y-7);g.quadraticCurveTo(x-12,y-2,x-4,y+7);g.quadraticCurveTo(x+3,y+12,x+8,y+3);g.quadraticCurveTo(x-2,y+8,x+3,y-7);g.fillStyle=c.edge;g.fill()}
    else if(id==='dragon'){raceLine(g,[[x-7,y-5],[x,y+2],[x+7,y-5]],c.edge,1.8);raceLine(g,[[x-6,y+2],[x,y+9],[x+6,y+2]],c.edge,1.6)}
    else{raceLine(g,[[x-6,y],[x+6,y]],c.edge,1.7);raceLine(g,[[x,y-6],[x,y+6]],c.edge,1.7)}
   }
@@ -612,7 +612,7 @@ function buildArmorSet(p,base,d,s){
  if(leather){seam(g,[[-13,-9],[13,-9],[13,9],[-13,9],[-13,-9]],2);stitch(g,-11,-7,11,-7);stitch(g,-11,7,11,7)}
  else if(steel){accent(g,[[-15,-7],[0,6],[15,-7]],2.6);seam(g,[[-12,0],[0,11],[12,0]],1.6)}
  else if(darksteel){racePoly(g,[[-13,2],[0,-13],[13,2],[0,15]],'#70443c','#382831',1.5);accent(g,[[-5,4],[0,-6],[5,4],[0,10],[0,-6]],1.5)}
- else if(mithril){accent(g,[[0,13],[0,-12]],2);for(const z of [-1,1]){g.save();g.scale(z,1);g.beginPath();g.moveTo(0,6);g.quadraticCurveTo(5,-8,14,-11);g.quadraticCurveTo(13,0,0,6);g.strokeStyle=s.trim;g.lineWidth=1.7;g.stroke();g.restore()}racePoly(g,[[0,-16],[4,-10],[0,-4],[-4,-10]],'#e6e8d8','#638d9d',1.1)}
+ else if(mithril){g.beginPath();g.arc(0,0,12,0,Math.PI*2);g.strokeStyle='#8995a1';g.lineWidth=1.4;g.stroke();for(const z of [-1,1]){g.save();g.scale(z,1);g.beginPath();g.moveTo(4,-10);g.bezierCurveTo(20,-5,13,9,2,10);g.bezierCurveTo(9,4,9,-3,4,-10);g.fillStyle='#e1e1dc';g.fill();g.restore()}accent(g,[[0,-7],[0,7]],1.2)}
  else if(dragon){scale(g,0,-5,9,8);scale(g,-7,7,7,6);scale(g,7,7,7,6);accent(g,[[-16,-12],[-12,0],[0,17],[12,0],[16,-12]],1.8)}g.restore()}
  const helmet=rasterLayer(g=>{
  if(leather){plate(g,[[96,70],[98,53],[109,36],[130,27],[153,25],[178,27],[199,35],[213,54],[216,72],[208,81],[196,75],[179,71],[136,71],[115,77],[102,81]]);
@@ -620,7 +620,7 @@ function buildArmorSet(p,base,d,s){
  else {
  const shell=steel?[[99,40],[119,26],[195,26],[215,40],[216,137],[202,152],[113,152],[98,137]]:
  darksteel?[[102,53],[115,34],[126,19],[137,34],[160,23],[182,34],[194,19],[207,34],[219,53],[218,132],[193,153],[160,165],[126,153],[103,132]]:
- mithril?[[103,57],[124,34],[160,12],[195,34],[216,57],[218,117],[198,144],[160,165],[121,144],[101,117]]:
+ mithril?[[108,60],[125,35],[144,27],[160,14],[177,27],[197,38],[212,60],[212,113],[194,140],[160,163],[125,140],[107,113]]:
  [[102,53],[125,33],[160,18],[194,33],[216,53],[220,116],[200,145],[160,165],[120,145],[99,116]];
  // The head is hidden for closed helmets: compact side guards conceal elf ears
  // without extending into oversized round ear cups.
@@ -656,25 +656,28 @@ function buildArmorSet(p,base,d,s){
   accent(g,[[123,113],[142,135]],2);accent(g,[[197,113],[178,135]],2);
   ornament(g,160,51,.85);pin(113,76);pin(207,76);
  }else if(mithril){
-  // Gothic knight's vertically barred visor: solid chin and cheek plates,
-  // deep black grille behind seven narrow silver bars, no visible skin.
-  facet([[103,57],[124,34],[160,12],[153,68],[112,80]],'#dce8dd','#7f9da2');
-  facet([[160,12],[195,34],[216,57],[208,80],[167,68]],'#b4cbd0','#537584');
-  accent(g,[[160,15],[160,65]],2.7);seam(g,[[124,37],[133,67]],1.8);seam(g,[[195,37],[186,67]],1.8);
-  facet([[101,77],[116,78],[124,137],[121,144],[101,117]],'#9db7ba','#4c7281');
-  facet([[218,77],[204,78],[196,137],[198,144],[218,117]],'#91abb2','#4c6876');
-  plate(g,[[109,72],[137,68],[160,76],[183,68],[211,72],[203,119],[187,143],[160,159],[133,143],[117,119]],3);
-  // Dark recessed backing; narrow vertical apertures between raised ribs.
-  slit([[119,82],[140,77],[160,82],[180,77],[201,82],[193,115],[180,135],[160,145],[140,135],[127,115]]);
-  for(let i=-3;i<=3;i++){
-   const x=160+i*10.5,outer=Math.abs(i),top=81-outer*1.1,bottom=144-outer*8,xt=160+i*10.5,xb=160+i*7.2,w=i===0?5.2:4.5;
-   facet([[xt-w/2,top-1],[xt+w/2,top-1],[xb+w/2,bottom],[xb-w/2,bottom]],'#e1e9df','#6e909d',1.15);
-   accent(g,[[xt-w*.28,top+1],[xb-w*.28,bottom-3]],.9);
+  // Silver-steel Twin Moon Knight helm: paired upward crescent blades, pointed closed visor.
+  facet([[108,60],[125,35],[144,27],[160,14],[154,67],[116,81]],'#e4e7e8','#707b87');
+  facet([[160,14],[177,27],[197,38],[212,60],[204,81],[166,67]],'#adb9c5','#48535e');
+  facet([[108,73],[121,85],[129,139],[125,140],[107,113]],'#9ca8b2','#434e5a');
+  facet([[212,73],[199,85],[191,139],[194,140],[212,113]],'#8897a7','#424b59');
+  // Sculpted cheek plates converge on the angular nose and pointed chin.
+  facet([[116,78],[153,72],[160,78],[160,157],[131,137],[119,110]],'#d6dce1','#586471');
+  facet([[160,78],[167,72],[204,78],[201,110],[189,137],[160,157]],'#a6b3c1','#454e5a');
+  slit([[117,82],[151,79],[157,89],[149,93],[121,92]]);
+  slit([[163,89],[169,79],[203,82],[199,92],[171,93]]);
+  facet([[160,75],[169,106],[160,156],[151,106]],'#dfe4e7','#687786',1.8);
+  accent(g,[[160,18],[160,65]],2.2);accent(g,[[121,78],[151,75]],1.9);accent(g,[[169,75],[199,78]],1.9);
+  for(const z of [-1,1]){
+   g.save();g.translate(160,0);g.scale(z,1);
+   g.beginPath();g.moveTo(50,73);g.bezierCurveTo(77,85,87,53,76,12);g.bezierCurveTo(69,45,61,62,47,64);g.closePath();
+   const moon=g.createLinearGradient(47,15,83,79);moon.addColorStop(0,'#f1f0e8');moon.addColorStop(.46,'#c6ced6');moon.addColorStop(1,'#5f6d7b');
+   g.fillStyle=moon;g.fill();g.strokeStyle='#39434f';g.lineWidth=2.2;g.stroke();
+   g.beginPath();g.moveTo(51,69);g.quadraticCurveTo(73,67,76,22);g.strokeStyle='#e3e5e2';g.lineWidth=1.5;g.stroke();g.restore();
   }
-  accent(g,[[112,72],[137,67],[160,74],[183,67],[208,72]],2.6);
-  facet([[126,119],[140,135],[160,145],[180,135],[194,119],[187,143],[160,159],[133,143]],'#c5d9d6','#64838f',2);
-  accent(g,[[133,141],[160,155],[187,141]],1.8);
-  ornament(g,160,48,.75);pin(111,79);pin(209,79);
+  // Fine engraved scrollwork in the silver, kept separate from the eye openings.
+  for(const z of [-1,1]){g.save();g.translate(160,0);g.scale(z,1);g.strokeStyle='#7c8791';g.lineWidth=1.35;g.beginPath();g.moveTo(8,31);g.bezierCurveTo(26,29,34,49,15,56);g.bezierCurveTo(9,49,26,44,29,53);g.stroke();g.beginPath();g.moveTo(13,103);g.quadraticCurveTo(36,103,24,128);g.quadraticCurveTo(14,127,19,116);g.stroke();g.restore()}
+  accent(g,[[132,135],[160,158],[188,135]],1.5);pin(111,79);pin(209,79);
  }else{
   // Dragon-scale knight helm: strong angular cheek plates and engraved ridge,
   // shaped like a forged helmet, not a dragon muzzle or rounded mask.
@@ -703,12 +706,27 @@ function buildArmorSet(p,base,d,s){
  plate(g,chest,2.5);ornament(g,160,190,1.1);accent(g,[[116,169],[133,165],[160,175],[187,165],[203,169]],2);
  if(!dragon){seam(g,[[112,234],[136,241],[160,233],[187,241],[206,234]],2.6);accent(g,[[115,239],[138,246],[160,239],[184,246],[204,240]],1.8)}}
  racePoly(g,[[106,212],[130,215],[160,213],[190,207],[205,206],[208,222],[184,229],[160,232],[133,230],[106,226]],'#725032','#352b25',2.8);racePoly(g,[[151,214],[166,213],[168,225],[153,226]],s.trim,s.dark,2)
+ if(mithril){
+  // Polished sculpted breastplate, curved gorget, articulated silver waist plates.
+  const metal=g.createLinearGradient(109,160,210,204);metal.addColorStop(0,'#8896a3');metal.addColorStop(.38,'#e0e3e4');metal.addColorStop(.59,'#a1aebb');metal.addColorStop(1,'#535f6c');
+  racePoly(g,[[119,159],[144,157],[160,164],[183,157],[201,161],[208,177],[195,201],[160,210],[124,201],[113,181]],metal,'#48535e',2.4);
+  for(let j=0;j<3;j++){const y=158+j*5;accent(g,[[130,y],[160,y+6],[190,y]],1.5)}
+  for(const z of [-1,1]){g.save();g.translate(160,0);g.scale(z,1);g.strokeStyle='#77828d';g.lineWidth=1.3;g.beginPath();g.moveTo(4,195);g.bezierCurveTo(22,181,34,190,37,173);g.bezierCurveTo(23,175,18,186,12,182);g.stroke();g.restore()}
+  for(let j=0;j<3;j++){const y=229+j*7;racePoly(g,[[119-j*2,y],[160,y+5],[202+j*2,y-2],[205+j*2,y+5],[160,y+12],[116-j*2,y+7]],j%2?'#a9b3bf':'#cbd1d6','#515d69',1.6)}
+  // Asymmetric indigo silk draped across one shoulder and wrapped at the waist.
+  g.beginPath();g.moveTo(113,154);g.bezierCurveTo(102,164,108,185,125,201);g.bezierCurveTo(142,217,171,220,197,214);g.lineTo(206,224);g.bezierCurveTo(177,242,132,235,116,218);g.bezierCurveTo(99,197,97,171,104,155);g.closePath();
+  const cloth=g.createLinearGradient(102,155,196,229);cloth.addColorStop(0,'#526bab');cloth.addColorStop(.42,'#344a87');cloth.addColorStop(1,'#192a58');
+  g.fillStyle=cloth;g.fill();g.strokeStyle='#1a2647';g.lineWidth=2.6;g.stroke();
+  for(let j=0;j<3;j++){g.beginPath();g.moveTo(108+j*3,159);g.bezierCurveTo(107+j*4,193,134+j*8,221+j*2,193+j*2,220+j*2);g.strokeStyle=j===1?'#7484b9':'#263969';g.lineWidth=1.5;g.stroke()}
+  g.beginPath();g.moveTo(118,219);g.bezierCurveTo(108,239,103,259,100,286);g.lineTo(124,291);g.bezierCurveTo(135,263,143,242,148,231);g.closePath();g.fillStyle='#304477';g.fill();g.strokeStyle='#1a2647';g.lineWidth=2.2;g.stroke();
+  raceLine(g,[[103,281],[123,286],[140,241]],'#b8a17c',1.7);
+ }
  });
  function upper(side){return rasterLayer(g=>{const l=side==='L',x=l?97:221;const pts=l?[[106,154],[116,159],[123,172],[123,187],[117,203],[111,215],[100,220],[85,217],[74,209],[70,194],[76,177],[86,164],[96,157]]:[[205,155],[218,157],[231,169],[239,184],[243,198],[240,209],[234,217],[221,217],[211,209],[207,195],[202,180],[199,169]];
  if(darksteel)plate(g,l?[[76,178],[67,163],[88,165],[101,147],[111,163],[116,180]]:[[205,180],[210,162],[227,147],[231,166],[250,163],[242,181]],3);
- plate(g,pts,3.4);if(dragon)scales(g,pts,l?77:207,167,l?118:239,210,5,5);else ornament(g,x,187,.65);accent(g,l?[[80,174],[94,164],[109,161]]:[[209,163],[221,167],[232,180]],2);if(leather)stitch(g,x-13,205,x+11,210);else seam(g,[[x-12,204],[x,210],[x+12,204]],2)})}
- function fore(side){return rasterLayer(g=>{const l=side==='L';g.drawImage(p['fore'+side],0,0);const pts=l?[[82,211],[100,210],[109,218],[107,229],[97,233],[79,228],[76,220]]:[[219,209],[232,208],[239,215],[240,225],[232,231],[218,228],[214,219]];plate(g,pts,2.7);if(dragon)scales(g,pts,l?81:217,213,l?105:239,228,4,4);else if(leather)stitch(g,l?82:218,218,l?103:235,221);else ornament(g,l?93:227,220,.43)})}
- const legs=rasterLayer(g=>{g.save();g.beginPath();g.rect(0,0,320,271);g.clip();g.drawImage(p.legs,0,0);g.restore();const boots=[[[110,263],[135,267],[151,263],[148,283],[143,290],[148,299],[144,311],[129,316],[94,316],[82,308],[85,296],[103,284]],[[171,262],[191,264],[210,263],[216,283],[214,290],[230,300],[235,308],[226,315],[194,316],[176,309],[170,297]]];boots.forEach((pts,i)=>{plate(g,pts,3.8);const x=i?194:128;if(dragon)scales(g,pts,i?174:89,269,i?230:148,311,5,5);else ornament(g,x,283,.65);accent(g,[[x-15,269],[x,273],[x+15,269]],2.3);if(leather){stitch(g,x-12,278,x+12,278);stitch(g,x-18,301,x+10,300)}else{seam(g,[[x-17,296],[x,292],[x+13,296]],2);accent(g,[[x-19,302],[x,298],[x+13,302]],1.6)}})});
+ plate(g,pts,3.4);if(dragon)scales(g,pts,l?77:207,167,l?118:239,210,5,5);else ornament(g,x,187,.65);accent(g,l?[[80,174],[94,164],[109,161]]:[[209,163],[221,167],[232,180]],2);if(leather)stitch(g,x-13,205,x+11,210);else seam(g,[[x-12,204],[x,210],[x+12,204]],2);if(mithril){if(l){racePoly(g,[[86,162],[103,154],[115,158],[117,177],[110,199],[96,212],[82,204],[78,182]],'#354c87','#1e2d54',2.4);accent(g,[[91,163],[88,181],[96,203]],1.6);raceLine(g,[[101,159],[98,181],[106,199]],'#6d80b5',1.5)}else{racePoly(g,[[199,169],[207,151],[220,155],[237,170],[245,185],[235,200],[217,199],[205,187]],'#c8d0d6','#505d6a',2.7);ornament(g,223,178,.85);for(let j=0;j<3;j++){const y=195+j*6;accent(g,[[215,y],[228,y+3],[238,y]],1.6)}}}})}
+ function fore(side){return rasterLayer(g=>{const l=side==='L';g.drawImage(p['fore'+side],0,0);const pts=l?[[82,211],[100,210],[109,218],[107,229],[97,233],[79,228],[76,220]]:[[219,209],[232,208],[239,215],[240,225],[232,231],[218,228],[214,219]];plate(g,pts,2.7);if(dragon)scales(g,pts,l?81:217,213,l?105:239,228,4,4);else if(leather)stitch(g,l?82:218,218,l?103:235,221);else ornament(g,l?93:227,220,.43);if(mithril){const x=l?93:227;racePoly(g,[[x-11,212],[x+8,211],[x+11,222],[x+4,231],[x-10,227]],'#b8c4ce','#4e5b69',1.9);accent(g,[[x-8,215],[x+6,214]],1.7);accent(g,[[x-6,222],[x+6,221]],1.3)}})}
+ const legs=rasterLayer(g=>{g.save();g.beginPath();g.rect(0,0,320,271);g.clip();g.drawImage(p.legs,0,0);g.restore();const boots=[[[110,263],[135,267],[151,263],[148,283],[143,290],[148,299],[144,311],[129,316],[94,316],[82,308],[85,296],[103,284]],[[171,262],[191,264],[210,263],[216,283],[214,290],[230,300],[235,308],[226,315],[194,316],[176,309],[170,297]]];boots.forEach((pts,i)=>{plate(g,pts,3.8);const x=i?194:128;if(dragon)scales(g,pts,i?174:89,269,i?230:148,311,5,5);else ornament(g,x,283,.65);accent(g,[[x-15,269],[x,273],[x+15,269]],2.3);if(leather){stitch(g,x-12,278,x+12,278);stitch(g,x-18,301,x+10,300)}else{seam(g,[[x-17,296],[x,292],[x+13,296]],2);accent(g,[[x-19,302],[x,298],[x+13,302]],1.6)}if(mithril){racePoly(g,[[x-15,256],[x,250],[x+15,256],[x+12,270],[x,279],[x-12,270]],'#c2cbd3','#515e6b',2);ornament(g,x,263,.55);racePoly(g,[[x-10,276],[x,279],[x+10,276],[x+8,293],[x,300],[x-8,293]],'#d3d8dd','#626f7d',1.6);accent(g,[[x,281],[x,294]],1.7);for(let j=0;j<2;j++)seam(g,[[x-14,299+j*5],[x,296+j*5],[x+15,300+j*5]],1.2)}})});
  return {helmet,torso,upperL:upper('L'),upperR:upper('R'),foreL:fore('L'),foreR:fore('R'),legs,sword:base.sword,cape:buildCape(s.id)};
 }
 function armorFor(slot){const id=armorChoice[slot];if(id==='iron')return ironParts;const k=raceIndex+':'+id;if(!armorCache.has(k))armorCache.set(k,buildArmorSet(parts,ironParts,raceDefs[raceIndex],armorSets.find(s=>s.id===id)));return armorCache.get(k)}
