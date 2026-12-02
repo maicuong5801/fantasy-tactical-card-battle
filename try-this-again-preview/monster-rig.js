@@ -1,7 +1,7 @@
 /* Bestiary 003 — raster painting and articulated Canvas 2D rigs. */
 'use strict';
 (() => {
-const W=360,H=300,R=2,ground=274;
+const W=360,H=300,R=2,ground=274,PAD=48;
 const palettes={
  ooze:['#9ba879','#586d49','#263b2a','#101b16','#c6c7a0'],
  chitin:['#9c816a','#605046','#342e30','#17171c','#c6a68a'],
@@ -36,7 +36,7 @@ function lit(g,x,y,rx,ry,col='#e4bb71'){const halo=g.createRadialGradient(x,y,0,
 function fangs(g,x,y,count,spacing,len,up=false){for(let i=0;i<count;i++){const xx=x+i*spacing,dy=len*(.65+(i%3)*.2)*(up?-1:1);shape(g,'M'+xx+' '+y+'Q'+(xx+spacing*.38)+' '+(y+dy*.75)+' '+(xx+spacing*.58)+' '+(y+dy)+'L'+(xx+spacing*.9)+' '+y+'Z','#cfc3a0','#4b4030',.65)}}
 function plate(g,d,b,seed,kind='rock'){pigment(g,d,b,palettes[kind],seed);const [x,y,w,h]=b;curve(g,'M'+(x+w*.13)+' '+(y+h*.35)+'L'+(x+w*.37)+' '+(y+h*.12)+'L'+(x+w*.7)+' '+(y+h*.16),'#c4c0a6',1.5,.48);curve(g,'M'+(x+w*.67)+' '+(y+h*.27)+'l-'+(w*.12)+' '+(h*.21)+' '+(w*.17)+' '+(h*.17)+' -'+(w*.12)+' '+(h*.25),'#242b28',1.8,.75)}
 function scales(g,x,y,cols,rows,dx,dy,col='#233c43',seed=7){let rr=rng(seed);for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){let a=x+i*dx+(j%2)*dx*.5,b=y+j*dy;curve(g,'M'+a+' '+b+'q'+(dx*.48)+' '+(dy*.8+rr()*2)+' '+dx+' 0',col,.85,.6)}}
-function makeLayer(name,pivot,fn,motion=null){const c=canvas(W*R,H*R),g=c.getContext('2d');g.scale(R,R);fn(g);return {name,pivot,c,motion}}
+function makeLayer(name,pivot,fn,motion=null){const c=canvas((W+2*PAD)*R,(H+2*PAD)*R),g=c.getContext('2d',{willReadFrequently:true});g.scale(R,R);g.translate(PAD,PAD);fn(g);const pixels=g.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++){if(pixels[(y*c.width+x)*4+3]){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}if(x1<0)return {name,pivot,c:canvas(1,1),motion,x:0,y:0,w:0,h:0};const w=x1-x0+1,h=y1-y0+1,trim=canvas(w,h);trim.getContext('2d').drawImage(c,x0,y0,w,h,0,0,w,h);c.width=c.height=1;return {name,pivot,c:trim,motion,x:x0/R-PAD,y:y0/R-PAD,w:w/R,h:h/R}}
 const rig=(id,parts,style='normal')=>({id,parts,style});
 const L=makeLayer;
 const move=(amp,phase=0,speed=1)=> (t,pose)=>({a:Math.sin(t*speed+phase)*amp+(pose==='attack'?amp*3:0)});
@@ -107,10 +107,9 @@ function slattern(){let p=[];
 const builders={slime,spider,straw:scarecrow,golem,goblin,leviathant:leviathan,kindora:ghidorah,slattern};
 const cache=new Map();
 function get(id){if(cache.has(id)){const m=cache.get(id);cache.delete(id);cache.set(id,m);return m}if(!builders[id])throw Error('Unknown monster '+id);const m=builders[id]();cache.set(id,m);while(cache.size>3)cache.delete(cache.keys().next().value);return m}
-function draw(g,m,t=0,pose='idle'){for(const p of m.parts){const v=p.motion?p.motion(t,pose)||{}:{};g.save();g.translate(p.pivot[0]+(v.x||0),p.pivot[1]+(v.y||0));g.rotate(v.a||0);g.scale(v.sx||1,v.sy||1);g.translate(-p.pivot[0],-p.pivot[1]);g.drawImage(p.c,0,0,W,H);g.restore()}}
-const surface=canvas(W*R,H*R),sg=surface.getContext('2d'),aura=canvas(W*R,H*R),ag=aura.getContext('2d');
-function paint(g,id,x,y,size,t=0,pose='idle',elite=false){const m=get(id);sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,surface.width,surface.height);sg.scale(R,R);draw(sg,m,t,pose);g.save();g.translate(x,y);g.scale(size,size);if(elite){ag.setTransform(1,0,0,1,0,0);ag.clearRect(0,0,aura.width,aura.height);ag.globalCompositeOperation='source-over';ag.drawImage(surface,0,0);ag.globalCompositeOperation='source-in';ag.fillStyle='#be69ff';ag.fillRect(0,0,aura.width,aura.height);ag.globalCompositeOperation='destination-out';ag.drawImage(surface,0,0); // exterior ring from shifted silhouettes below
- ag.globalCompositeOperation='source-over';ag.clearRect(0,0,aura.width,aura.height);for(let j=0;j<12;j++){let a=j*Math.PI/6;ag.drawImage(surface,Math.cos(a)*5,Math.sin(a)*5)}ag.globalCompositeOperation='source-in';ag.fillStyle='#b967ff';ag.fillRect(0,0,aura.width,aura.height);ag.globalCompositeOperation='destination-out';ag.drawImage(surface,0,0);ag.globalCompositeOperation='source-over';g.save();g.shadowColor='#b467ff';g.shadowBlur=13*size;g.drawImage(aura,-180,-ground,W,H);g.restore()}
- g.drawImage(surface,-180,-ground,W,H);g.restore()}
+function draw(g,m,t=0,pose='idle'){for(const p of m.parts){const v=p.motion?p.motion(t,pose)||{}:{};g.save();g.translate(p.pivot[0]+(v.x||0),p.pivot[1]+(v.y||0));g.rotate(v.a||0);g.scale(v.sx||1,v.sy||1);g.translate(-p.pivot[0],-p.pivot[1]);if(p.w&&p.h)g.drawImage(p.c,p.x,p.y,p.w,p.h);g.restore()}}
+const surface=canvas((W+2*PAD)*R,(H+2*PAD)*R),sg=surface.getContext('2d'),aura=canvas(surface.width,surface.height),ag=aura.getContext('2d');
+function paint(g,id,x,y,size,t=0,pose='idle',elite=false){const m=get(id);sg.setTransform(1,0,0,1,0,0);sg.clearRect(0,0,surface.width,surface.height);sg.scale(R,R);sg.translate(PAD,PAD);draw(sg,m,t,pose);g.save();g.translate(x,y);g.scale(size,size);if(elite){ag.setTransform(1,0,0,1,0,0);ag.globalCompositeOperation='source-over';ag.clearRect(0,0,aura.width,aura.height);for(let j=0;j<12;j++){let a=j*Math.PI/6;ag.drawImage(surface,Math.cos(a)*5,Math.sin(a)*5)}ag.globalCompositeOperation='source-in';ag.fillStyle='#b967ff';ag.fillRect(0,0,aura.width,aura.height);ag.globalCompositeOperation='destination-out';ag.drawImage(surface,0,0);ag.globalCompositeOperation='source-over';g.save();g.shadowColor='#b467ff';g.shadowBlur=13*size;g.drawImage(aura,-180-PAD,-ground-PAD,W+2*PAD,H+2*PAD);g.restore()}
+ g.drawImage(surface,-180-PAD,-ground-PAD,W+2*PAD,H+2*PAD);g.restore()}
 window.MonsterRig={paint,get,ids:Object.keys(builders),width:W,height:H,ground};
 })();
