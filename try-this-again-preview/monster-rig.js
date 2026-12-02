@@ -41,14 +41,23 @@ const rig=(id,parts,style='normal')=>({id,parts,style});
 const L=makeLayer;
 const move=(amp,phase=0,speed=1)=> (t,pose)=>({a:Math.sin(t*speed+phase)*amp+(pose==='attack'?amp*3:0)});
 function slime(){return rig('slime',[
- L('gel and trailing ooze',[180,ground],g=>{
- pigment(g,'M23 253C48 243 51 225 64 200C70 173 97 162 105 140C116 111 116 85 137 63C151 43 175 34 189 47C214 52 208 79 224 98C247 120 235 153 267 174C288 195 277 229 323 246C334 252 336 261 317 267C289 274 270 265 249 272C226 278 208 264 185 272C162 280 145 266 121 271C88 279 73 267 46 270C26 270 15 263 23 253Z',[20,38,318,240],palettes.ooze,17,'smooth');
- shape(g,'M31 257C84 265 107 234 139 251C162 263 195 258 218 246C249 235 281 262 323 254L318 267Q286 279 250 271Q219 278 188 271Q145 280 120 270Q89 279 47 269Z','#16291f',null);
- shape(g,'M78 186Q106 143 121 103Q131 59 161 47Q146 86 153 114Q155 143 132 164Q111 197 104 233Q81 233 78 186Z','#9caa7350',null);shape(g,'M205 82Q224 116 210 139Q240 166 251 191Q234 171 216 171L191 148Z','#263b31a0',null);
- shape(g,'M99 183Q114 158 139 159L163 170L190 151Q227 150 245 179L235 209Q215 230 187 231L143 225Q115 213 99 183Z','#0e1713','#718061',2);shape(g,'M105 183Q128 164 149 173L166 181L193 164L215 165L240 182L226 187L209 181L191 192L169 188L144 193L124 185Z','#405238','#263521',1);fangs(g,119,181,10,10,15);fangs(g,128,216,9,10,10,true);
- shape(g,'M108 144L145 126L156 139L132 153Z','#1a241a');shape(g,'M178 139L199 121L225 142L203 153Z','#1a241a');shape(g,'M119 143L143 134L139 145L129 148Z','#cbd58b','#4a602e',1);shape(g,'M188 139L199 130L216 142L204 148Z','#cbd58b','#4a602e',1);
- curve(g,'M73 214Q85 177 102 163M119 110Q126 82 143 63M159 52Q174 44 187 52M246 173Q263 194 263 214','#d3d9ae',2.1,.8);curve(g,'M43 248Q68 259 91 251M197 261Q222 270 246 258','#b7c595',1.4,.65);for(let i=0;i<9;i++){const rand=rng(30+i),x=78+rand()*182,y=96+rand()*125;ellipse(g,x,y,2+rand()*4,3+rand()*5,.2,'#ced5b84a')}
- },(t,pose)=>({sx:1+.035*Math.sin(t*2),sy:1-.045*Math.sin(t*2)-(pose==='attack'?.13:0)}))
+ L('rounded blue translucent jelly',[180,ground],g=>{
+ const d='M53 214C53 157 90 93 143 75C174 64 209 67 240 88C284 118 307 167 307 214C307 250 266 273 180 273C94 273 53 250 53 214Z';
+ const p=new Path2D(d);g.save();g.clip(p);
+ const main=g.createLinearGradient(113,68,243,275);main.addColorStop(0,'#d3f8ff');main.addColorStop(.22,'#86d6f6');main.addColorStop(.48,'#53b5e7');main.addColorStop(.76,'#3295d3');main.addColorStop(1,'#276bac');g.fillStyle=main;g.fillRect(48,65,265,214);
+ const subsurface=g.createRadialGradient(178,195,10,178,195,126);subsurface.addColorStop(0,'#abecff99');subsurface.addColorStop(.66,'#80d5f351');subsurface.addColorStop(1,'#3b92cf00');g.fillStyle=subsurface;g.fillRect(50,67,260,210);
+ const top=g.createRadialGradient(135,105,0,146,120,103);top.addColorStop(0,'#ffffffaf');top.addColorStop(.28,'#e8fcff76');top.addColorStop(1,'#bdeeff00');g.fillStyle=top;g.fillRect(50,65,260,210);
+ const base=g.createLinearGradient(0,236,0,277);base.addColorStop(0,'#1c619e00');base.addColorStop(.8,'#226da99a');base.addColorStop(1,'#2667a5bb');g.fillStyle=base;g.fillRect(50,231,260,46);
+ // Soft reflected light along the lower inside of the jelly, no facial caricature.
+ curve(g,'M73 237C102 264 255 275 288 237','#bceaff',3,.52);
+ curve(g,'M68 206C70 154 107 102 150 87','#effeff',4.4,.8);
+ curve(g,'M76 191C82 147 107 116 127 105','#f7ffff',2,.48);
+ g.save();g.translate(126,118);g.rotate(-.65);const spec=g.createRadialGradient(0,0,0,0,0,30);spec.addColorStop(0,'#ffffffca');spec.addColorStop(.45,'#f6feff9c');spec.addColorStop(1,'#ffffff00');ellipse(g,0,0,37,14,0,spec);g.restore();
+ ellipse(g,216,96,9,4,.4,'#f2fcff92');
+ g.restore();
+ g.strokeStyle='#2a7db3';g.lineWidth=2.1;g.lineJoin='round';g.stroke(p);
+ curve(g,'M124 185Q143 179 161 185M199 185Q217 179 236 185','#255879',3.5,1);
+ },(t,pose)=>{const k=Math.sin(t*1.8),q=pose==='attack'?.10:0;return {sx:1+.024*k+q,sy:1-.025*k-q}})
  ],'ooze')}
 function spider(){let parts=[];for(let side of [-1,1])for(let k=0;k<4;k++){
  const root=[180+side*(37-k*2),137+k*15],joint=[180+side*(77+k*10),[72,104,153,193][k]],ankle=[180+side*[137,155,144,116][k],[90,143,205,242][k]],tip=[180+side*[157,169,153,104][k],[169,236,267,273][k]];
