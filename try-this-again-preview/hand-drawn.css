@@ -1,0 +1,241 @@
+:root {
+  --page: #191510;
+  --panel: #2b221a;
+  --panel-deep: #251c16;
+  --ink-edge: #86664a;
+  --edge-muted: #624a35;
+  --paper: #f0dfc5;
+  --muted: #c6ae92;
+  --gold: #e5bd86;
+  --ember: #ed9f64;
+  --heading-font: "Palatino Linotype", Palatino, Georgia, serif;
+}
+
+body {
+  color: var(--paper);
+  background: radial-gradient(ellipse at 50% -18%, #54372a 0, #251b15 42%, var(--page) 78%) fixed;
+}
+.shell-header {
+  margin: 0 0 18px;
+  padding: 8px 0 16px;
+  gap: 14px 24px;
+  border-bottom: 1px solid var(--edge-muted);
+  align-items: end;
+}
+.shell-header h1 {
+  color: #edc58e;
+  font-family: var(--heading-font);
+  font-weight: 800;
+  font-size: clamp(27px, 5vw, 46px);
+  line-height: 1;
+  letter-spacing: .055em;
+  text-shadow: 2px 2px 0 #1b130d, 3px 3px 0 #724c33;
+}
+.shell-header p {
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.site-nav a {
+  color: #e8ceb0;
+  background: #2f241b;
+  text-decoration: none;
+  font-weight: 700;
+  border: 1px solid var(--ink-edge);
+  border-bottom-width: 2px;
+  border-radius: 4px 6px 3px 5px;
+  padding: 9px 12px;
+  box-shadow: 0 2px 0 #17100c;
+}
+.site-nav a:hover,
+.site-nav a[aria-current="page"] {
+  background: #593522;
+  color: #ffe5b9;
+  border-color: #bf8c5e;
+}
+h2, h3 {
+  color: #ebbe87;
+  font-family: var(--heading-font);
+  letter-spacing: .02em;
+}
+.panel,
+.ref-panel,
+#characterMenu,
+.arena:not(.fighting) .side,
+.battle-controls,
+.plan-panel,
+.battle-log,
+.skill-sheet {
+  background: linear-gradient(145deg, #35271e, var(--panel-deep) 72%);
+  border: 1px solid var(--ink-edge);
+  border-radius: 5px 8px 6px 4px;
+  box-shadow: inset 0 0 0 3px #211912, inset 0 0 0 4px #6d523780, 1px 4px 0 #0e0a06b3;
+}
+.panel,
+#characterMenu,
+.ref-panel {
+  padding: 18px;
+}
+.panel p, .ref-panel p, .config-intro, .note {
+  color: var(--muted);
+}
+.stage,
+.arena.fighting {
+  border: 1px solid #977253;
+  border-radius: 6px 8px 5px 7px;
+  background-color: #423025;
+  box-shadow: 0 8px 20px #0d0a0866;
+}
+.stage[data-idle] {
+  align-self: start;
+}
+.stage .tag,
+.stage-count {
+  color: #f6dfb5;
+  background: #221810e8;
+  border-color: #b38556;
+}
+.stage .tag.elite {
+  color: #eeccf6;
+  border-color: #ad83b7;
+}
+.stage .tag.boss {
+  color: #ffe1ad;
+  border-color: #ce965d;
+}
+.scene-bg {
+  object-fit: cover;
+}
+button,
+select,
+.panel a,
+.ref-panel a {
+  color: var(--paper);
+  background: linear-gradient(#4a3627, #33251b);
+  border: 1px solid var(--ink-edge);
+  border-radius: 4px 6px 4px 5px;
+}
+button {
+  box-shadow: 0 2px 0 #160e09, inset 0 1px 0 #b38a6230;
+}
+button:hover:not(:disabled),
+button[aria-pressed="true"],
+.skin-grid button[aria-pressed="true"] {
+  color: #fff0cf;
+  background: linear-gradient(#725034, #4f3524);
+  border-color: #c39766;
+}
+button[aria-pressed="true"] {
+  box-shadow: 0 2px 0 #160e09, inset 0 0 0 1px #c39a6870;
+}
+button.attack-btn,
+button.character-open,
+button.primary,
+.battle-controls #skill,
+.battle-controls #confirmPlan {
+  background: linear-gradient(#845638, #573522);
+  color: #fff0cc;
+  border-color: #b48056;
+}
+button.attack-btn:hover:not(:disabled),
+button.character-open:hover:not(:disabled),
+button.primary:hover:not(:disabled),
+.battle-controls #skill:hover:not(:disabled),
+.battle-controls #confirmPlan:hover:not(:disabled) {
+  background: linear-gradient(#a17046, #673e27);
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid #fbc77e;
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: .52;
+  cursor: default;
+}
+.equipment,
+.char-class,
+.char-load,
+.char-gear-card {
+  border-color: var(--edge-muted);
+  background: #241a14b5;
+}
+.model img,
+.skin-grid canvas {
+  background: radial-gradient(ellipse at center, #513d2e, #231a14 80%);
+  border: 1px solid #80634762;
+}
+.foot, .hint, .char-note, .arm-status, .skin-note, .config-intro {
+  color: var(--muted);
+}
+.tabs button {
+  min-height: 40px;
+  font-weight: 700;
+}
+.track i,
+.char-load-track i {
+  background: linear-gradient(90deg, #9e5f3b, #d1a66f);
+}
+.arena.fighting .battle-scenery {
+  object-fit: cover;
+  object-position: center 65%;
+}
+.combat-page .dialogue,
+.combat-page .command-deck,
+.combat-page .arena.fighting .hud {
+  background: #261b14ed;
+  border-color: #a77c54;
+  color: var(--paper);
+}
+.combat-page .commands button,
+.combat-page .commands #stop {
+  color: var(--paper);
+  background: #3c2c20;
+  border-color: #a77c54;
+}
+.combat-page .commands button:hover:not(:disabled) {
+  background: #69492e;
+}
+.combat-page .commands button::before {
+  color: var(--ember);
+}
+.arena:not(.fighting) .side-head {
+  color: #e4c298;
+}
+@media (min-width: 880px) {
+  .workshop-page:not(.embed) main {
+    max-width: 1210px;
+  }
+}
+@media (max-width: 680px) {
+  .shell-header {
+    align-items: start;
+    gap: 10px;
+  }
+  .site-nav a {
+    font-size: 13px;
+    padding: 8px 10px;
+  }
+  .panel, #characterMenu, .ref-panel {
+    padding: 13px;
+  }
+}
+
+@media (max-width: 520px) {
+  .shell-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .site-nav {
+    flex-wrap: nowrap;
+  }
+  .site-nav a {
+    text-align: center;
+  }
+}
