@@ -1,6 +1,6 @@
 /* Bestiary 004: reference-driven, hand-inked creature studies. */
 (()=>{'use strict';
-const W=400,H=320,R=2,ground=294;
+const W=432,H=352,R=2,ground=310;
 const pal={skin:['#a1a479','#666d43','#353f2b'],rock:['#b6b5a0','#777a6d','#343a36'],bone:['#e1d8ba','#a39e8c','#56594e'],web:['#9a8370','#59463f','#282329'],rag:['#ac9275','#685143','#332b29'],wood:['#bb9c60','#78613c','#3e3224'],metal:['#d0cfc0','#818c88','#394542'],sea:['#b6d7d7','#568f9b','#254452'],fin:['#a0c1c6','#537d8d','#354350'],gold:['#e5cb89','#a98647','#503b25'],wing:['#c0a77e','#8a6a42','#42362a'],kaiju:['#97a8a6','#536970','#273a45'],red:['#a9755e','#734138','#382c2b']};
 const rand=seed=>()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
 function cv(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -84,7 +84,7 @@ fill(g,'M59 75L81 65L105 75L128 66L141 77L128 97L107 115L84 107L69 92Z','#17252b
 stroke(g,'M16 36L42 56M165 40L149 55M110 91L118 82M79 96L98 111M118 112L137 124','#bdc8be',1.5,.8)}
 const builders={slime,spider,straw,golem,goblin,leviathant:leviathan,kindora:ghidorah,slattern};
 const cache=new Map(),auraCache=new Map();
-function get(id){if(cache.has(id))return cache.get(id);const c=cv(W*R,H*R),g=c.getContext('2d');g.scale(R,R);builders[id](g);const m={id,c,parts:[{name:'full-body concept sprite'}]};cache.set(id,m);return m}
+function get(id){if(cache.has(id))return cache.get(id);const c=cv(W*R,H*R),g=c.getContext('2d');g.scale(R,R);g.translate(16,16);builders[id](g);const m={id,c,parts:[{name:'full-body concept sprite'}]};cache.set(id,m);return m}
 function aura(m){if(auraCache.has(m.id))return auraCache.get(m.id);const c=cv((W+24)*R,(H+24)*R),g=c.getContext('2d');for(let i=0;i<16;i++){const a=i*Math.PI/8;g.drawImage(m.c,24+Math.cos(a)*7,24+Math.sin(a)*7)}g.globalCompositeOperation='source-in';g.fillStyle='#b966ff';g.fillRect(0,0,c.width,c.height);g.globalCompositeOperation='destination-out';g.drawImage(m.c,24,24);g.globalCompositeOperation='source-over';auraCache.set(m.id,c);return c}
 function paint(g,id,x,y,size,t=0,pose='idle',elite=false){const m=get(id),a=pose==='attack'?1:0;g.save();g.translate(x+(id==='slime'?0:a*6),y);let breath=.012*Math.sin(t*1.4);g.scale(size*(1+(id==='slime'?breath*2+a*.06:breath*.3)),size*(1-breath-(id==='slime'?a*.08:0)));g.rotate(id==='slime'?0:a*.035);if(elite){g.save();g.shadowColor='#ad58ff';g.shadowBlur=12*size;g.drawImage(aura(m),-W/2-12,-ground-12,W+24,H+24);g.restore()}g.drawImage(m.c,-W/2,-ground,W,H);g.restore()}
 window.MonsterSketch={get,paint,ids:Object.keys(builders)};
