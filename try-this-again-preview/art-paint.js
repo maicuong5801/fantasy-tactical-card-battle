@@ -96,5 +96,41 @@ const ArtPaint = (() => {
     context.restore();
   }
 
-  return { surface, polygon, outline };
+  function silhouette(context, commands, box, colors, ink, width, material = 'matte') {
+    const path = new Path2D(commands);
+    const [x, y, right, bottom] = box;
+    context.save();
+    context.clip(path);
+    context.beginPath();
+    context.rect(x, y, right - x, bottom - y);
+    surface(context, box, colors, material);
+    context.restore();
+    context.save();
+    context.strokeStyle = ink;
+    context.lineWidth = width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.stroke(path);
+    context.restore();
+  }
+
+  function layer(width, height, paint) {
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    paint(canvas.getContext('2d'));
+    return canvas;
+  }
+
+  function line(context, commands, color, width = 1.8) {
+    context.save();
+    context.strokeStyle = color;
+    context.lineWidth = width;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.stroke(new Path2D(commands));
+    context.restore();
+  }
+
+  return { surface, polygon, outline, silhouette, layer, line };
 })();
