@@ -67,8 +67,8 @@ const windup=recover?0:normal?160:style==='dash'?120:style==='crush'?320:melee?2
 const interval=normal?410:style==='dash'?300:style==='combo'?380:style==='bow'?440:500;
 const contacts=Array.from({length:hits},(_,j)=>windup+interval*(j+1));
 const apply=contacts.at(-1)??(recover?220:1400);
-const duration=recover?320:normal?1000:hits?Math.max(1300,apply+430):1800;
-return {style,color,motif,flags,hits,melee,ranged,windup,interval,contacts,apply,duration,profile,offensive,normal,recover,heal:!!(e.heal||e.hot||e.drain),shield:!!(e.shield||e.guard||e.counter),up:!!e.buff,down:!!(e.debuff||e.debuff2||e.poison||e.healDown||e.seal||e.removeBuff),clean:!!(e.cleanse||e.immune),self:!!(e.self||e.selfPct),magic:e.type==='S.ATK'};
+const duration=recover?320:normal?1000:hits?Math.max(1500,apply+620):1800;
+return {skillName:a.name,style,color,motif,flags,hits,melee,ranged,windup,interval,contacts,apply,duration,profile,offensive,normal,recover,heal:!!(e.heal||e.hot||e.drain),shield:!!(e.shield||e.guard||e.counter),up:!!e.buff,down:!!(e.debuff||e.debuff2||e.poison||e.healDown||e.seal||e.removeBuff),clean:!!(e.cleanse||e.immune),self:!!(e.self||e.selfPct),magic:e.type==='S.ATK'};
 }
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 function pose(m,t){

@@ -28,7 +28,7 @@ function createBattleStage(canvas,frames){
  function burst(x,y,r,color,n=8){for(let k=0;k<n;k++){const a=k*Math.PI*2/n;path([[x+Math.cos(a)*r*.35,y+Math.sin(a)*r*.35],[x+Math.cos(a)*r,y+Math.sin(a)*r]],color,2)}}
  function rune(x,y,r,color,rot=0,n=6){ring(x,y,r,r,color);const pts=Array.from({length:n+1},(_,k)=>[x+Math.cos(rot+k*Math.PI*2/n)*r,y+Math.sin(rot+k*Math.PI*2/n)*r]);path(pts,color,1.5)}
  function effect(i,p,other){
-  if(!p.m||p.t===null)return;const m=p.m,t=p.t,dir=i?-1:1,col=m.color,from={x:p.x,y:p.y-68},to=m.clash?{x:(p.x+other.x)/2,y:(p.y+other.y)/2-65}:{x:other.x,y:other.y-64};
+  if(!p.m||p.t===null)return;if(SkillVFX.draw(g,p.m,p.t,{x:p.x,y:p.y},{x:p.m.clash?(p.x+other.x)/2:other.x,y:p.m.clash?(p.y+other.y)/2:other.y}))return;const m=p.m,t=p.t,dir=i?-1:1,col=m.color,from={x:p.x,y:p.y-68},to=m.clash?{x:(p.x+other.x)/2,y:(p.y+other.y)/2-65}:{x:other.x,y:other.y-64};
   g.save();
   for(let j=0;j<m.contacts.length;j++){
    const c=m.contacts[j],dt=t-c,alt=j%2?-1:1;
