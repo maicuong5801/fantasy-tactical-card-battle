@@ -47,20 +47,33 @@ function createBattleStage(canvas,frames){
     if(m.motif==='fracture'||m.motif==='quake'||m.motif==='shatter'||m.motif==='break'||m.motif==='magicBreak'){for(let k=0;k<4;k++)path([[0,25],[(k-1.5)*18,35],[(k-1.5)*28,29]],col,2)}
     if(m.motif==='crescent'||m.motif==='bloodMoon'){g.beginPath();g.arc(0,0,37,-1.4,1.4);g.strokeStyle=col;g.lineWidth=8;g.stroke()}
     if(m.motif==='venom')for(let k=0;k<5;k++)ellipse((k-2)*12,-18+Math.sin(k*2)*15,5,7,col);
+    if(m.motif==='curse'){for(let k=0;k<3;k++)path([[-26+k*18,-33],[-19+k*18,-9],[-25+k*18,8]],'#6f488e',4)}
+    if(m.motif==='execute'){path([[-22,-23],[22,23]],col,3);path([[-22,23],[22,-23]],'#ffe0c1',3)}
+    if(m.motif==='flash'){path([[-65,2],[55,2]],'#fff8db',2);path([[-45,-11],[31,-11]],col,1.5)}
+    if(m.motif==='pierce'){ring(0,0,12+f*18,8+f*8,col,2);path([[-45,1],[39,1]],'#fff0c6',2)}
+    if(m.motif==='power'||m.motif==='imbue'){for(let k=0;k<3;k++)path([[-17+k*17,-40],[-8+k*17,-12],[-12+k*17,5]],col,3)}
+    if(m.motif==='double'||m.motif==='triple'){const z=m.motif==='double'?2:3;for(let k=0;k<z;k++)if(k<=j)ellipse((k-(z-1)/2)*12,40,3,3,col)}
+    if(m.motif==='starRain'){for(let k=0;k<3;k++){const x=(k-1)*17,y=-17-k*6;burst(x,y,7,col,4)}}
     if(m.motif==='soul'||m.motif==='burst'||m.motif==='spirit'||m.motif==='rage')ring(0,0,20+f*28,13+f*21,col,3);
     burst(0,0,12+f*22,col,m.motif==='starRain'?5:7);g.restore();
    }
    if(!m.clash&&dt>=0&&m.lastHit<j){m.lastHit=j;hitAt[1-i]=performance.now()}
   }
-  const pulse=Math.sin(Math.PI*clamp(t/m.duration));
+  const pulse=m.offensive&&m.heal?Math.sin(Math.PI*clamp((t-m.apply)/(m.duration-m.apply))):Math.sin(Math.PI*clamp(t/m.duration));
   if(m.heal||m.up||m.clean||m.self||m.shield){g.globalAlpha=pulse*.76;const x=from.x,y=from.y;
    if(m.heal){for(let k=0;k<5;k++){let xx=x+Math.sin(k*2.3)*24,yy=y+30-65*clamp(t/m.duration)-k*5;path([[xx-4,yy],[xx+4,yy]],'#a6e2ad',2);path([[xx,yy-4],[xx,yy+4]],'#a6e2ad',2)}ring(x,p.y,30+12*pulse,8,col)}
-   if(m.shield){g.beginPath();g.moveTo(x,y-58);g.quadraticCurveTo(x+43,y-45,x+40,y-5);g.quadraticCurveTo(x+30,y+34,x,y+49);g.quadraticCurveTo(x-30,y+34,x-40,y-5);g.quadraticCurveTo(x-43,y-45,x,y-58);g.closePath();g.fillStyle=col+'22';g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();if(m.motif==='mirror')ring(x,y,30,44,col,2)}
+   if(m.shield){g.beginPath();g.moveTo(x,y-58);g.quadraticCurveTo(x+43,y-45,x+40,y-5);g.quadraticCurveTo(x+30,y+34,x,y+49);g.quadraticCurveTo(x-30,y+34,x-40,y-5);g.quadraticCurveTo(x-43,y-45,x,y-58);g.closePath();g.fillStyle=col+'22';g.fill();g.strokeStyle=col;g.lineWidth=3;g.stroke();if(m.motif==='mirror')ring(x,y,30,44,col,2);if(m.motif==='bastion'){path([[x-32,y-38],[x-32,y-21],[x-18,y-21],[x-18,y-38],[x-4,y-38],[x-4,y-21],[x+10,y-21],[x+10,y-38],[x+24,y-38],[x+24,y-21],[x+36,y-21]],col,2.5)}if(m.motif==='counter')path([[x-27,y+22],[x+27,y-23],[x+12,y-23],[x+27,y-23],[x+27,y-8]],col,3);if(m.motif==='magicShield')rune(x,y,23,col,t*.001,5);if(m.motif==='lifeShield')ring(x,y+6,28,37,'#ddf6cd',1.5)}
    if(m.up){for(let k=0;k<3;k++){const yy=y+20-k*22-10*pulse;path([[x-12,yy+7],[x,yy-6],[x+12,yy+7]],col,2.5)}}
    if(m.clean){for(let k=0;k<7;k++){let a=k*6.283/7+t*.001;ellipse(x+Math.cos(a)*36,y+Math.sin(a)*45,3,3,col)}}
    if(m.self){g.globalAlpha=pulse*.85;path([[x-20,y-35],[x+13,y-12],[x-9,y+13],[x+22,y+30]],'#df6575',3)}
    if(m.motif==='sun'||m.motif==='holySeal'||m.motif==='halo'||m.motif==='sanctuary'||m.motif==='hymn'||m.motif==='salvation'){rune(x,y-44,19,col,t*.0008,m.motif==='sun'?8:6);burst(x,y-44,30,col,8)}
    if(m.motif==='lifeArrow'){path([[x-28,y+26],[x+20,y-22],[x+8,y-22]],col,3)}
+   if(m.motif==='lifeBlade'){path([[x,y+25],[x,y-38],[x-7,y-26],[x,y-38],[x+7,y-26]],col,3);path([[x-12,y+9],[x+12,y+9]],col,2)}
+   if(m.motif==='greatHeal'){ring(x,p.y-12,46,12,col,3);burst(x,y-40,24,col,8)}
+   if(m.motif==='breath'){ring(x,y+10,25+12*pulse,33+8*pulse,col,2)}
+   if(m.motif==='speed'){for(let k=0;k<4;k++)path([[x-dir*(40+k*4),y-22+k*14],[x-dir*10,y-25+k*14]],col,2)}
+   if(m.motif==='will'||m.motif==='imbue'){for(let k=0;k<5;k++)path([[x+(k-2)*12,y+29],[x+(k-2)*10,y-18-7*(k%2)]],col,2)}
+   if(m.motif==='purify'||m.motif==='cleanse'){burst(x,y,32,col,m.motif==='purify'?12:6);ring(x,y,20+16*pulse,28+16*pulse,col,1.5)}
    if(m.motif==='lotus'||m.motif==='leafward'||m.motif==='renew'){for(let k=0;k<4;k++)ring(x+(k-1.5)*12,y+29,11,19,col,1.5)}
    if(m.motif==='transfer'||m.motif==='drain'){path([[to.x,to.y],[mix(to.x,x,.5),mix(to.y,y,.5)-20],[x,y]],col,2)}
   }
