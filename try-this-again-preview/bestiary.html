@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Bestiary Lab 003</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Bestiary Lab 003.1</title>
 <style>
 :root{color-scheme:dark;--gold:#e9d0a6;--muted:#bbaa91;--edge:#786346;--bg:#1e1a15}*{box-sizing:border-box}body{margin:0;background:#171410;color:#e8dfd0;font:14px system-ui,sans-serif}main{max-width:1080px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:29px}p{line-height:1.55;color:var(--muted);margin:6px 0}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:9px 13px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,a:hover{background:#4c3929}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}button[aria-pressed=true]{background:#57432d;border-color:#ddbc83}button:disabled{opacity:.5;cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:12px}.stage{position:relative;border:1px solid var(--edge);border-radius:8px;background:#302b26;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.tag{position:absolute;top:12px;left:12px;background:#1c1b19d9;border:1px solid #aa9470;border-radius:4px;padding:6px 9px;font-size:10px;letter-spacing:.1em;color:#ead2ac;pointer-events:none}.panel{background:var(--bg);border:1px solid #63513b;padding:17px;border-radius:8px}.panel small{font-size:11px;letter-spacing:.12em;color:#c5ad87}.controls{display:grid;gap:8px;margin-top:19px}.primary{background:#564029;border-color:#c3a274;font-weight:700}.state{padding:11px 0 0;font-size:12px;min-height:49px}.timeline{height:4px;background:#382d23;overflow:hidden;border-radius:4px;margin-top:4px}.timeline i{display:block;width:0;height:100%;background:#d1ac75}.note{font-size:12px;margin-top:12px}.divider{height:1px;background:#574634;margin:16px 0}.stage-label{font-size:12px}.stage-label strong{color:#ddd1b9}.model{display:flex;align-items:center;gap:12px;margin-top:13px;padding:8px 12px;background:#2a241c;border:1px solid #ae915e;border-radius:6px;width:fit-content}.model canvas{width:76px;height:55px}.model span{font-weight:600}.models{display:flex;gap:9px;flex-wrap:wrap}.model[aria-pressed=false]{border-color:#65543c;background:#211d17}.model[aria-pressed=true]{border-color:#dfbc83;background:#443426}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.panel{padding:13px}.tag{left:6px;top:6px;font-size:9px}.state{min-height:30px}}
 </style></head><body><main>
-<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 003 — Slime, Nhện & Khô lâu</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
+<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 003.1 — Slime, Nhện & Khô lâu</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
 <div class="layout"><section class="stage" aria-label="Sân thử quái vật"><canvas id="scene" width="900" height="600" aria-label="Slime xanh lam tròn dẹt"></canvas><div class="tag" id="monsterTag">QUÁI THƯỜNG · 01 / 03</div></section><aside class="panel"><small>MẪU THỬ ĐỒ HỌA</small><h2 id="monsterName">Slime</h2><p id="monsterDescription">Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.</p><div class="divider"></div><p class="stage-label"><strong>Tấn công:</strong> <span id="attackDescription">Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.</span></p><div class="controls"><button class="primary" id="attack">Tấn công</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="flip" aria-pressed="false" title="Lật trái/phải">Đổi hướng</button><button id="reset">Đặt lại</button></div><p id="status" class="state" role="status">Đang đứng yên.</p><div class="timeline" aria-hidden="true"><i id="progress"></i></div><p class="note">Hoạt ảnh chỉ để duyệt tạo hình và chuyển động; chưa tích hợp vào luật chiến đấu.</p></aside></div>
 <div class="models"><button class="model" id="selectSlime" aria-pressed="true"><canvas id="thumb" width="152" height="110" aria-hidden="true"></canvas><span>Slime</span></button><button class="model" id="selectSpider" aria-pressed="false"><canvas id="spiderThumb" width="152" height="110" aria-hidden="true"></canvas><span>Nhện</span></button><button class="model" id="selectSkeleton" aria-pressed="false"><canvas id="skeletonThumb" width="152" height="110" aria-hidden="true"></canvas><span>Khô lâu</span></button></div>
 <p class="note">Canvas 2D · Vẽ trực tiếp bằng gradient dịu, hạt nhám mịn cố định và nét viền mềm. Không sử dụng ảnh ngoài.</p>
@@ -152,14 +152,34 @@ function skeletonSword(g,x,y,ang){
  oval(g,-22,0,5,6,'#756856');g.restore();
 }
 function skullShape(c){c.moveTo(-30,-18);c.bezierCurveTo(-40,-38,-32,-65,-10,-72);c.bezierCurveTo(16,-83,42,-65,44,-41);c.bezierCurveTo(46,-28,37,-17,30,-12);c.lineTo(27,4);c.quadraticCurveTo(14,14,0,10);c.lineTo(-16,3);c.lineTo(-20,-9);c.quadraticCurveTo(-31,-9,-30,-18);c.closePath()}
-function drawSkull(g,x,y,tilt){
+// Sparse weathered moss: deterministic clusters of olive pigment attached to the bone.
+function skeletonMoss(g,x,y,rx,ry,seed){
+ const rand=rng(seed);
+ g.save();g.translate(x,y);
+ for(let i=0;i<14;i++){
+ const a=rand()*Math.PI*2,r=Math.sqrt(rand()),xx=Math.cos(a)*r*rx,yy=Math.sin(a)*r*ry;
+ oval(g,xx,yy,1.7+rand()*2.3,1.1+rand()*1.6,['#4a5335','#657344','#53613a','#7a8050'][i%4]);
+ }
+ for(let i=0;i<23;i++){const a=rand()*Math.PI*2,r=Math.sqrt(rand());oval(g,Math.cos(a)*r*rx,Math.sin(a)*r*ry,.45+rand()*.65,.45+rand()*.75,['#a0a06a90','#859358a0','#38482b8c'][i%3])}
+ g.restore();
+}
+function blueEyeFlame(g,x,y,time=0,offset=0){
+ const t=time*.009+offset,tip=1.1*Math.sin(t*1.7),h=6.8+1.2*Math.sin(t)+.7*Math.sin(t*2.3);
+ g.save();g.translate(x,y);
+ oval(g,0,-1,9,9,rad(g,0,-1,0,0,-1,9,[[0,'#38c8ff58'],[.5,'#2788e632'],[1,'#2788e600']]));
+ path(g,c=>{c.moveTo(-4.3,1);c.bezierCurveTo(-5.1,-1,-3.1,-3.4,-2.6,-4.1);c.quadraticCurveTo(-.8,-2.7,tip,-h);c.bezierCurveTo(2.3,-4.7,5,-2.4,4.2,1.3);c.bezierCurveTo(3.2,4.9,-3.4,4.6,-4.3,1);c.closePath()},grad(g,0,-h,0,4,[[0,'#376ed8'],[.38,'#29a4f0'],[.78,'#60d9ff'],[1,'#a4f3ff']]));
+ path(g,c=>{c.moveTo(-1.9,1.3);c.quadraticCurveTo(-2.1,-.8,tip*.5,-3.8);c.quadraticCurveTo(3,-.4,2.2,1.6);c.quadraticCurveTo(0,4,-1.9,1.3);c.closePath()},'#d2faff');
+ g.restore();
+}
+function drawSkull(g,x,y,tilt,time=0){
  g.save();g.translate(x,y);g.rotate(tilt);
  paintShell(g,skullShape,rad(g,-12,-58,2,4,-34,53,[[0,'#e9dbc0'],[.4,'#d4c5a9'],[.78,'#b7a58c'],[1,'#897969']]),327,[-40,-79,88,93]);
+ g.save();g.beginPath();skullShape(g);g.clip();skeletonMoss(g,-21,-59,9,6,431);skeletonMoss(g,31,-49,6,4,203);g.restore();
  // Asymmetrical sockets and brow ridges, a slightly turned head.
  path(g,c=>{c.moveTo(-24,-33);c.quadraticCurveTo(-12,-42,0,-32);c.quadraticCurveTo(1,-21,-10,-18);c.quadraticCurveTo(-23,-17,-24,-33);c.closePath()},'#35302e','#746555',1.6);
  path(g,c=>{c.moveTo(12,-32);c.quadraticCurveTo(26,-43,35,-34);c.quadraticCurveTo(36,-21,24,-18);c.quadraticCurveTo(14,-18,12,-32);c.closePath()},'#302a28','#776857',1.6);
  line(g,c=>{c.moveTo(-26,-37);c.quadraticCurveTo(-12,-45,1,-34);c.moveTo(12,-35);c.quadraticCurveTo(26,-46,37,-37)},'#e3d2b6',2.6);
- oval(g,-10,-27,2.2,2,'#8a322b');oval(g,25,-27,2.2,2,'#8a322b');
+ blueEyeFlame(g,-10,-27,time,.3);blueEyeFlame(g,25,-27,time,1.9);
  path(g,c=>{c.moveTo(7,-26);c.lineTo(1,-10);c.quadraticCurveTo(8,-6,14,-11);c.closePath()},'#51443a');
  path(g,c=>{c.moveTo(-15,-6);c.quadraticCurveTo(7,-1,29,-7);c.lineTo(25,7);c.quadraticCurveTo(8,14,-11,6);c.closePath()},'#78695b','#52463b',1.2);
  for(let i=0;i<7;i++){const xx=-12+i*5.7,yy=Math.sin(i/6*Math.PI)*3-3;path(g,c=>{c.rect(xx,yy,4.5,6)},'#d8c8aa','#82715f',.6)}
@@ -185,7 +205,7 @@ function drawSkeleton(g,x,y,scale=SKEL_SCALE,p={}){
  for(const [side,off] of [[-1,-7],[1,7]]){
  const hip=[side*13,-109+bob],knee=[side*21+step*side*13,-57+bob*.45],ankle=[side*27+step*side*22,-8];
  bone(g,hip,knee,6.1);bone(g,knee,ankle,4.8);bone(g,[knee[0]+side*5,knee[1]+5],[ankle[0]+side*4,ankle[1]-2],2.3);
- oval(g,knee[0],knee[1],6,6,'#c0b098');
+ oval(g,knee[0],knee[1],6,6,'#c0b098');if(side===-1)skeletonMoss(g,knee[0]-1,knee[1]-2,3.4,3.4,147);
  path(g,c=>{c.moveTo(ankle[0]-6,-8);c.quadraticCurveTo(ankle[0]+1,-12,ankle[0]+6,-7);c.lineTo(ankle[0]+17,-3);c.quadraticCurveTo(ankle[0]+22,2,ankle[0]+14,3);c.lineTo(ankle[0]-7,3);c.closePath()},'#c9b99d','#4e4339',1.6);
  for(let j=0;j<3;j++)line(g,c=>{c.moveTo(ankle[0]+7+j*3,-3);c.lineTo(ankle[0]+9+j*3,2)},'#887968',.8)
  }
@@ -195,16 +215,16 @@ function drawSkeleton(g,x,y,scale=SKEL_SCALE,p={}){
  // Vertebral column, rib cage, sternum and open pelvis.
  for(let i=0;i<10;i++){const yy=-184+i*7.1;path(g,c=>{c.moveTo(-6,yy-3);c.lineTo(7,yy-3);c.lineTo(9,yy);c.lineTo(5,yy+4);c.lineTo(-5,yy+4);c.lineTo(-9,yy);c.closePath()},grad(g,-9,0,9,0,[[0,'#9a8974'],[.45,'#ddcdb1'],[1,'#96836e']]),'#5f5043',.9)}
  for(let i=0;i<5;i++){const yy=-176+i*9.5,w=29-i*2;for(const side of [-1,1]){const rib=c=>{c.moveTo(0,yy-5);c.bezierCurveTo(side*w,yy-8,side*(w+6),yy+4,side*(w-4),yy+10);c.quadraticCurveTo(side*13,yy+13,side*5,yy+8)};line(g,rib,'#54473c',7);line(g,rib,'#c9b99e',4.7);line(g,c=>{c.moveTo(side*7,yy-5);c.quadraticCurveTo(side*w,yy-5,side*(w-1),yy+3)},'#e5d5b75d',1)}}
- bone(g,[0,-179],[4,-143],3.8);bone(g,[-24,-181],[1,-174],4);bone(g,[1,-174],[25,-179],4);
+ bone(g,[0,-179],[4,-143],3.8);bone(g,[-24,-181],[1,-174],4);bone(g,[1,-174],[25,-179],4);skeletonMoss(g,-21,-180,4.5,2.3,918);
  const pelvis=c=>{c.moveTo(-24,-125);c.quadraticCurveTo(-31,-116,-22,-102);c.lineTo(-9,-94);c.quadraticCurveTo(0,-101,9,-94);c.lineTo(24,-103);c.quadraticCurveTo(31,-116,24,-125);c.quadraticCurveTo(13,-128,7,-119);c.lineTo(0,-113);c.lineTo(-7,-119);c.quadraticCurveTo(-15,-129,-24,-125);c.closePath()};
- paintShell(g,pelvis,grad(g,-22,-126,20,-95,[[0,'#dfcdb1'],[.45,'#c3b096'],[1,'#8a7765']]),811,[-31,-130,62,38]);oval(g,-12,-112,6,7,'#65574a');oval(g,12,-112,6,7,'#65574a');
+ paintShell(g,pelvis,grad(g,-22,-126,20,-95,[[0,'#dfcdb1'],[.45,'#c3b096'],[1,'#8a7765']]),811,[-31,-130,62,38]);oval(g,-12,-112,6,7,'#65574a');oval(g,12,-112,6,7,'#65574a');skeletonMoss(g,20,-122,4.6,2.4,693);
  bone(g,[1,-193],[2,-182],5);
  const shoulder=[25,-179],elbow=point(shoulder,36,arm),hand=point(elbow,34,fore);
  bone(g,shoulder,elbow,5.8);bone(g,elbow,hand,3.9);bone(g,[elbow[0]-4,elbow[1]],[hand[0]-4,hand[1]],2.4);oval(g,elbow[0],elbow[1],5.5,5.5,'#c9b79c');
  skeletonSword(g,hand[0],hand[1],sword);
  // Fingers rendered over the grip; hand and sword always share a pivot.
  g.save();g.translate(...hand);g.rotate(sword);oval(g,0,0,7,8,'#bbaa90');for(let j=0;j<4;j++){const yy=-5+j*3.4;line(g,c=>{c.moveTo(-5,yy);c.quadraticCurveTo(0,yy+1,5,yy)},'#e0cdb0',2.5)}g.restore();
- drawSkull(g,3,-194,lean*.2);g.restore();g.restore();
+ drawSkull(g,3,-194,lean*.2,p.eyeTime||0);g.restore();g.restore();
 }
 function skeletonSlash(g,p){if(!p.slash)return;g.save();g.translate(p.x+56,p.y-147);g.globalAlpha=p.slash*.6;path(g,c=>{c.moveTo(-8,-100);c.bezierCurveTo(115,-125,180,-24,103,72);c.bezierCurveTo(160,-27,80,-96,-8,-100);c.closePath()},'#e0d6b3');g.restore()}
 
@@ -221,7 +241,7 @@ function pose(ms){if(ms===null)return {x:HOME,y:FLOOR,sx:1,sy:1,rot:0,face:0,imp
 function impact(g,p){if(!p.impact)return;const q=1-p.impact,x=TARGET-43,y=FLOOR-47;g.save();g.globalAlpha=p.impact*.75;for(let i=0;i<6;i++){let a=-1.1+i*.43,r=13+q*22;line(g,c=>{c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.lineTo(x+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13))},'#f0d9ac',2.4)}g.restore()}
 function frame(now){const active=started!==null;if(active||idle||dirty){let ms=active?now-started:null,p=selected==='skeleton'?skeletonPose(ms,now):selected==='spider'?spiderPose(ms,now):pose(ms);if(selected==='slime'&&!active&&idle){const q=Math.sin(now/1000*2.05);p.sx=1+.018*q;p.sy=1-.028*q}
  g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(dpr,0,0,dpr,0,0);g.save();if(direction===-1){g.translate(W,0);g.scale(-1,1)}pad(g,HOME,FLOOR+6,selected==='spider'?155:selected==='skeleton'?78:137*SLIME_SCALE);marker(g);
- if(selected==='skeleton'){oval(g,p.x,FLOOR+4,58,10,rad(g,p.x,FLOOR+4,3,p.x,FLOOR+4,58,[[0,'#20262290'],[1,'#20262200']]));drawSkeleton(g,p.x,p.y,SKEL_SCALE,p);skeletonSlash(g,p);impact(g,p)}else if(selected==='spider'){oval(g,p.x,FLOOR+4,135,13,rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,135,[[0,'#20262290'],[1,'#20262200']]));drawSpider(g,p.x,p.y,SPIDER_SCALE,p);impact(g,p)}else{
+ if(selected==='skeleton'){oval(g,p.x,FLOOR+4,58,10,rad(g,p.x,FLOOR+4,3,p.x,FLOOR+4,58,[[0,'#20262290'],[1,'#20262200']]));drawSkeleton(g,p.x,p.y,SKEL_SCALE,{...p,eyeTime:active||idle?now:0});skeletonSlash(g,p);impact(g,p)}else if(selected==='spider'){oval(g,p.x,FLOOR+4,135,13,rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,135,[[0,'#20262290'],[1,'#20262200']]));drawSpider(g,p.x,p.y,SPIDER_SCALE,p);impact(g,p)}else{
  const jump=clamp((FLOOR-p.y)/100);oval(g,p.x,FLOOR+4,94*SLIME_SCALE*p.sx*(1-.27*jump),12*SLIME_SCALE*(1-.35*jump),rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,95,[[0,'#20262290'],[1,'#20262200']]));drawSlime(g,p.x,p.y,p.sx*SLIME_SCALE,p.sy*SLIME_SCALE,p.rot,p.face);impact(g,p)}
  g.restore();g.fillStyle='#e1d6bf';g.font='12px system-ui';g.textAlign='center';g.fillText('MỤC TIÊU THỬ',direction===1?TARGET:W-TARGET,FLOOR+40);
  if(active){$('progress').style.width=(clamp(ms/DURATION)*100)+'%';if(p.phase!==lastPhase){lastPhase=p.phase;$('status').textContent=p.phase}if(ms>=DURATION){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';$('progress').style.width='0%';dirty=true}else dirty=false}else dirty=false
@@ -231,7 +251,7 @@ $('flip').onclick=()=>{if(started!==null)$('reset').onclick();direction*=-1;$('f
 $('idle').onclick=()=>{idle=!idle;$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');dirty=true};
 $('reset').onclick=()=>{started=null;lastPhase='';$('attack').disabled=false;$('progress').style.width='0%';$('status').textContent='Đang đứng yên.';dirty=true};
 $('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');
-const monsterInfo={slime:{name:'Slime',number:'01',description:'Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.',attack:'Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.',button:'selectSlime'},spider:{name:'Nhện',number:'02',description:'Nhện hang động, tám chân có khớp, bụng lớn, giáp kitin nâu xám, mắt đỏ tối và nanh cong.',attack:'Hạ thấp thân, lao tới bằng tám chân, chồm cắn và lùi về vị trí ban đầu.',button:'selectSpider'},skeleton:{name:'Khô lâu',number:'03',description:'Bộ xương sống dậy, xương ngả màu ngà cũ, hốc mắt tối, cầm kiếm sắt cũ. Xương sườn và các khớp được vẽ riêng.',attack:'Nâng kiếm lấy đà, lao tới, vung kiếm chém rồi lùi về vị trí ban đầu.',button:'selectSkeleton'}};
+const monsterInfo={slime:{name:'Slime',number:'01',description:'Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.',attack:'Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.',button:'selectSlime'},spider:{name:'Nhện',number:'02',description:'Nhện hang động, tám chân có khớp, bụng lớn, giáp kitin nâu xám, mắt đỏ tối và nanh cong.',attack:'Hạ thấp thân, lao tới bằng tám chân, chồm cắn và lùi về vị trí ban đầu.',button:'selectSpider'},skeleton:{name:'Khô lâu',number:'03',description:'Bộ xương sống dậy, xương ngả màu ngà cũ điểm chút rêu, hốc mắt có lửa xanh lam, cầm kiếm sắt cũ. Xương sườn và các khớp được vẽ riêng.',attack:'Nâng kiếm lấy đà, lao tới, vung kiếm chém rồi lùi về vị trí ban đầu.',button:'selectSkeleton'}};
 function selectMonster(id){selected=id;$('reset').onclick();const m=monsterInfo[id];$('monsterName').textContent=m.name;$('monsterTag').textContent='QUÁI THƯỜNG · '+m.number+' / 03';$('monsterDescription').textContent=m.description;$('attackDescription').textContent=m.attack;canvas.setAttribute('aria-label',m.name);for(const [k,v] of Object.entries(monsterInfo))$(v.button).setAttribute('aria-pressed',String(k===id));dirty=true}
 for(const [k,v] of Object.entries(monsterInfo))$(v.button).onclick=()=>selectMonster(k);
 makeBackdrop();drawSlime($('thumb').getContext('2d'),76,99,.55*SLIME_SCALE,.55*SLIME_SCALE);drawSpider($('spiderThumb').getContext('2d'),76,94,.40,{});drawSkeleton($('skeletonThumb').getContext('2d'),66,104,.36,{});requestAnimationFrame(frame);
