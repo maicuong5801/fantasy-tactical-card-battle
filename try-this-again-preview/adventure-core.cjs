@@ -33,9 +33,9 @@ function validateBuild(input){const v=input&&input.version===1?input:starter();c
 }
 function fighter(id,side,info){return {id,side,...info,total:{...info.total},hp:info.total.HP,energy:2,shield:0,shieldUntil:0,buffs:[],dots:[],hots:[],count:0,used:new Set(),once:new Set(),learned:info.build?.learned||'',lastAttackRound:0,immune:0,reflect:0,counter:0,guard:0,guardUntil:0}}
 function mob(id,type,level,mode){const names={slime:'Slime',spider:'Nhện',skeleton:'Khô lâu Rapier'},n=type==='slime'?0:type==='spider'?1:2;const easy=mode==='tower'&&level<=4;
- const hp=mode==='tower'?(easy?[0,4,6,6,8][level]:14+(level-5)*3):6+Math.floor(level/5)*2+n*2;
- const atk=mode==='tower'?(easy?1:3+Math.floor((level-5)/2)):1+Math.floor(level/7);
- return fighter(id,1,{monster:type,name:names[type],job:names[type],role:A,total:{HP:hp,ATK:atk,DEF:easy?0:1+Math.floor(level/5),'S.ATK':0,'S.DEF':easy?0:1,SPD:1+n+Math.floor(level/8)}})}
+ const hp=mode==='tower'?(easy?[0,4,6,6,8][level]:14+(level-5)*3):6+Math.min(2,Math.floor(level/8)*2)+n*2;
+ const atk=mode==='tower'?(easy?1:3+Math.floor((level-5)/2)):1;
+ return fighter(id,1,{monster:type,name:names[type],job:names[type],role:A,total:{HP:hp,ATK:atk,DEF:easy?0:mode==='dungeon'?1:1+Math.floor(level/5),'S.ATK':0,'S.DEF':easy?0:1,SPD:1+n+(mode==='tower'?Math.floor(level/8):Math.min(2,Math.floor(level/8)))}})}
 function makeBattle(players,mode,level,types){const fighters=players.map((p,i)=>fighter(p.id,mode==='pvp'?p.side:0,p.info));if(mode!=='pvp')for(let i=0;i<types.length;i++)fighters.push(mob('m'+i,types[i],level,mode));for(const f of fighters)if(f.job==='Thánh vệ'){f.shield=Math.floor(f.total.HP*.1);f.shieldUntil=3}return {fighters,round:1,events:[],winner:null,version:0}}
 function snapshot(f){return {id:f.id,side:f.side,monster:f.monster||null,build:f.build||null,name:f.name,job:f.job,total:f.total,hp:f.hp,energy:f.energy,shield:f.shield}}
 function view(b){return {round:b.round,winner:b.winner,fighters:b.fighters.map(snapshot),events:b.events,version:b.version}}
