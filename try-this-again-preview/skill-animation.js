@@ -78,7 +78,8 @@ function pose(m,t){
  let j=0;while(j<m.hits-1&&t>m.contacts[j]+m.interval*.2)j++;
  const c=m.contacts[j],a=j===0?0:m.contacts[j-1]+m.interval*.2,b=j===m.hits-1?m.duration:c+m.interval*.2;
  // Explicit full windup, strike and recoil for every hit, including repeated shots.
- const phase=t<c?(t<a?0:570*clamp((t-a)/(c-a))):570+430*clamp((t-c)/(b-c));
+ let phase=t<c?(t<a?0:570*clamp((t-a)/(c-a))):570+430*clamp((t-c)/(b-c));
+ if(m.style==='bow'){const release=Math.max(a+1,c-160);phase=t<release?540*clamp((t-a)/(release-a)):t<c?540+150*clamp((t-release)/(c-release)):690+310*clamp((t-c)/(b-c))}
  return {kind:'strike',style:m.style,motif:m.motif,phase,index:j,alternate:j%2===1,contact:c,progress:clamp(t/m.duration)};
  }
  return {kind:'cast',style:m.style,motif:m.motif,lift:t<400?smooth(t/400):t<1400?1:1-smooth((t-1400)/400)};
