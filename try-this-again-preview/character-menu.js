@@ -55,8 +55,9 @@ function importCharacterLoadout(v){if(!characterReady||!v||v.version!==1||!Numbe
  chosenLearnedSkill=charSkillCatalog.learned.has(v.learned)?v.learned:'';selectRace(v.race);updateCharacter();return true}
 function saveCharacterForCombat(){try{sessionStorage.setItem('tta.character.loadout.v1',JSON.stringify(exportCharacterLoadout()))}catch(e){console.warn('Cannot store test loadout',e)}}
 
-function saveAdventureCharacter(){if(isCharacterLab||!characterReady)return;try{const v=exportCharacterLoadout();AdventureInventory.adopt(v);localStorage.setItem('tta.character.loadout.v1',JSON.stringify(v));sessionStorage.setItem('tta.character.loadout.v1',JSON.stringify(v))}catch(e){console.warn('Cannot save prototype inventory',e)}}
-function setupAdventureMenu(){if(isCharacterLab)return;const bag=$char('inventoryOpen'),dialog=$char('inventoryDialog');if(!bag||!dialog)return;
+function saveAdventureCharacter(){if(isCharacterLab||!characterReady)return;try{const v=exportCharacterLoadout();AdventureInventory.adopt(v);localStorage.setItem('tta.character.loadout.v1',JSON.stringify(v));sessionStorage.setItem('tta.character.loadout.v1',JSON.stringify(v));window.TTAAccount?.updateBuild(v)}catch(e){console.warn('Cannot save prototype inventory',e)}}
+function setupAdventureMenu(){if(isCharacterLab)return;const load=src=>new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=reject;document.head.append(s)});load('./account-client.js?v=010').then(()=>load('./account-ui.js?v=010')).then(()=>window.startTTAPlayer()).catch(e=>{console.error(e);document.body.textContent='Không tải được giao diện tài khoản. Vui lòng tải lại trang.'});return;
+const bag=$char('inventoryOpen'),dialog=$char('inventoryDialog');if(!bag||!dialog)return;
  try{const saved=localStorage.getItem('tta.character.loadout.v1')||sessionStorage.getItem('tta.character.loadout.v1');if(saved)importCharacterLoadout(JSON.parse(saved));AdventureInventory.adopt(exportCharacterLoadout())}catch(e){console.warn(e)}
  adventureSaveEnabled=true;saveAdventureCharacter();
  const render=()=>{const v=AdventureInventory.read();$char('inventoryGold').textContent=v.gold;$char('inventoryOre').textContent=v.ore;const list=$char('inventoryList');list.replaceChildren();
