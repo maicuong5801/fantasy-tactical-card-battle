@@ -6,8 +6,8 @@ function createBattleStage(canvas,frames){
  const actorProfile=i=>{try{return frames[i].contentWindow.eval("equipped.sword ? weapon().profile : 'slash'")}catch{return 'slash'}};
  function move(i,now){
   const m=motions[i],h=homes[i],o=homes[1-i];let q=0,t=null;
-  if(m){t=clamp(now-m.start,0,m.duration);const n=t/m.duration;if(m.melee){q=n<.16?0:n<.47?smooth((n-.16)/.31):n<.65?1:1-smooth((n-.65)/.35)}if(t>=m.duration){motions[i]=null;t=null;q=0}}
-  const dx=o.x-h.x,dy=o.y-h.y,dist=Math.hypot(dx,dy),gap=i===1&&monster?92:100,travel=Math.max(0,dist-gap);
+  if(m){t=clamp(now-m.start,0,m.duration);const n=t/m.duration;if(m.melee){const approach=m.kind==='skill'?.56:.16,arrive=m.kind==='skill'?.73:.47,leave=m.kind==='skill'?.81:.65;q=n<approach?0:n<arrive?smooth((n-approach)/(arrive-approach)):n<leave?1:1-smooth((n-leave)/(1-leave))}if(t>=m.duration){motions[i]=null;t=null;q=0}}
+  const dx=o.x-h.x,dy=o.y-h.y,dist=Math.hypot(dx,dy),gap=i===1&&monster?92:100,travel=Math.max(0,dist-gap)*(m?.clash?.5:1);
   let x=h.x+dx/dist*travel*q,y=h.y+dy/dist*travel*q;
   const hit=clamp(1-(now-hitAt[i])/250);x+=(i?1:-1)*Math.sin(hit*Math.PI*5)*hit*9;
   return {x,y,k:mix(h.k,o.k,q),q,t,m,hit};
@@ -25,15 +25,15 @@ function createBattleStage(canvas,frames){
  }
  function effect(i,p,other){
   if(!p.m||p.t===null)return;const n=p.t/p.m.duration;
-  if(p.m.ranged&&n>.34&&n<.57){let q=smooth((n-.34)/.23),x=mix(p.x,other.x,q),y=mix(p.y-70,other.y-60,q);g.save();g.strokeStyle=p.m.profile==='bow'?'#e5d6ac':'#8fc9ef';g.lineWidth=3;g.beginPath();g.moveTo(x-(i? -1:1)*22,y+7);g.lineTo(x,y);g.stroke();if(p.m.profile!=='bow')ellipse(x,y,7,7,'#c5e7ff');g.restore()}
-  if(p.m.melee&&n>.43&&n<.65&&!(i===1&&monster==='slime')){let a=(n-.43)/.22;g.save();g.translate(other.x+(i?30:-30),other.y-57);g.scale(i?-1:1,1);g.globalAlpha=Math.sin(a*Math.PI)*.76;g.strokeStyle='#f1dec1';g.lineWidth=5;g.beginPath();g.moveTo(-38,-42);g.quadraticCurveTo(34,-27,22,35);g.stroke();g.restore()}
+  const contact=p.m.kind==='skill'?1400/1800:.57;if(p.m.ranged&&n>contact-.23&&n<contact){let q=smooth((n-contact+.23)/.23),x=mix(p.x,other.x,q),y=mix(p.y-70,other.y-60,q);g.save();g.strokeStyle=p.m.profile==='bow'?'#e5d6ac':'#8fc9ef';g.lineWidth=3;g.beginPath();g.moveTo(x-(i? -1:1)*22,y+7);g.lineTo(x,y);g.stroke();if(p.m.profile!=='bow')ellipse(x,y,7,7,'#c5e7ff');g.restore()}
+  if(p.m.melee&&n>contact-.14&&n<contact+.08&&!(i===1&&monster==='slime')){let a=(n-contact+.14)/.22;g.save();g.translate(p.m.clash?(p.x+other.x)/2:other.x+(i?30:-30),p.m.clash?(p.y+other.y)/2-57:other.y-57);g.scale(i?-1:1,1);g.globalAlpha=Math.sin(a*Math.PI)*.76;g.strokeStyle='#f1dec1';g.lineWidth=5;g.beginPath();g.moveTo(-38,-42);g.quadraticCurveTo(34,-27,22,35);g.stroke();g.restore()}
  }
  function frame(now){if(!enabled)return;g.clearRect(0,0,W,H);homes.forEach(platform);const p=[move(0,now),move(1,now)];const order=p[0].y>p[1].y?[1,0]:[0,1];for(const i of order)paintActor(i,p[i],now);for(let i=0;i<2;i++)effect(i,p[i],p[1-i]);for(let i=0;i<2;i++){const a=p[i].hit;if(a>0){g.save();g.globalAlpha=a;g.strokeStyle='#f4d6a2';g.lineWidth=2;for(let j=0;j<6;j++){const z=j*Math.PI/3,x=p[i].x,y=p[i].y-65;g.beginPath();g.moveTo(x+Math.cos(z)*10,y+Math.sin(z)*10);g.lineTo(x+Math.cos(z)*(22+13*(1-a)),y+Math.sin(z)*(22+13*(1-a)));g.stroke()}g.restore()}}raf=requestAnimationFrame(frame)}
  return {
  start(id){this.stop();monster=id||null;enabled=true;raf=requestAnimationFrame(frame)},
  stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;motions.fill(null);hitAt.fill(-Infinity);g.clearRect(0,0,W,H)},
  play(i,a){if(!enabled)return;const profile=i===1&&monster?'monster':actorProfile(i),offensive=!!a.effect?.coef,kind=a.id==='recover'?'recover':a.id==='attack'?'attack':'skill',ranged=offensive&&['bow','magic'].includes(profile),melee=offensive&&!ranged;
- const duration=kind==='recover'?320:kind==='attack'?1000:1800;motions[i]={start:performance.now(),duration,melee,ranged,kind,profile};if(!(i===1&&monster)){const w=frames[i].contentWindow;if(kind==='attack')w.startAttack();else if(kind==='skill')w.startSkill()}},
+ const duration=kind==='recover'?320:kind==='attack'?1000:1800;motions[i]={start:performance.now(),duration,melee,ranged,kind,profile,clash:false};const other=motions[1-i];if(melee&&other?.melee&&Math.abs(other.start-motions[i].start)<50){other.clash=true;motions[i].clash=true}if(!(i===1&&monster)){const w=frames[i].contentWindow;if(kind==='attack')w.startAttack();else if(kind==='skill')w.startSkill()}},
  hit(i){hitAt[i]=performance.now()}
  }
 }
