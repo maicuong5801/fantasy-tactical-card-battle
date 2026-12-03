@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.12</title><style>
+*{box-sizing:border-box}body{margin:0;background:#171410;color:#e7dfd3;font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}h1,h2{font-family:Georgia,serif;color:#e9d0a6;margin:0}h1{font-size:clamp(26px,5vw,40px)}p{color:#bbaa91;line-height:1.55;margin:8px 0}a,button{color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:10px 13px;text-decoration:none;font:inherit;cursor:pointer}a:hover,button:hover,button[aria-pressed=true]{background:#51402c;border-color:#dfbc83}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}.stage{position:relative;overflow:hidden;border:1px solid #786346;border-radius:8px}.stage canvas{width:100%;height:auto;display:block}.tag{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #a48d69;border-radius:4px;background:#24211bdc;letter-spacing:.09em;font-size:11px;color:#efdbb7}.panel{padding:16px;background:#211c16;border:1px solid #63513b;border-radius:8px}.panel small{color:#c5ad87;letter-spacing:.1em}.controls{display:grid;gap:8px;margin:18px 0}.note{font-size:12px}.status{min-height:32px}.divider{height:1px;background:#574634;margin:16px 0}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.tag{font-size:9px;left:6px;top:6px}}
+</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.12</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
+<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.12</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, lính đánh thuê phong trần với tóc ngắn vuốt ngược, râu lún phún và sẹo cũ; áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
+<p class="note">Canvas 2D · Ảnh lớp dựng bằng đường Bézier và màu loang, không dùng hình ảnh ngoài. Các khớp vai, khuỷu tay và tay cầm kiếm xoay riêng.</p></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),W=800,H=580;
+const canvas=$('scene'),g=canvas.getContext('2d'),DPR=Math.min(2,Math.max(1,window.devicePixelRatio||1));canvas.width=W*DPR;canvas.height=H*DPR;
+const ink='#382e28',clamp=(t,a=0,b=1)=>Math.min(b,Math.max(a,t)),mix=(a,b,t)=>a+(b-a)*t,smooth=t=>{t=clamp(t);return t*t*(3-2*t)};
+function rand(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function grad(g,x,y,X,Y,stops){const z=g.createLinearGradient(x,y,X,Y);stops.forEach(([a,c])=>z.addColorStop(a,c));return z}
+function radial(g,x,y,r,X,Y,R,stops){const z=g.createRadialGradient(x,y,r,X,Y,R);stops.forEach(([a,c])=>z.addColorStop(a,c));return z}
+function shape(g,d,fill,stroke=ink,w=2.4){const p=new Path2D(d);if(fill){g.fillStyle=fill;g.fill(p)}if(stroke){g.lineJoin='round';g.lineCap='round';g.lineWidth=w;g.strokeStyle=stroke;g.stroke(p)}return p}
+function line(g,d,color=ink,w=1.5){shape(g,d,null,color,w)}
+function oval(g,x,y,rx,ry,fill,stroke=null,w=1){g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.lineWidth=w;g.strokeStyle=stroke;g.stroke()}}
+function wash(g,d,fill,box,seed,w=2.4){const p=shape(g,d,fill,null);g.save();g.clip(p);const r=rand(seed);for(let i=0,n=Math.round(box[2]*box[3]*.33);i<n;i++){const x=box[0]+r()*box[2],y=box[1]+r()*box[3],v=.12+r()*.7;oval(g,x,y,v,v*.72,i%3?'#32271d14':'#fff1c71b')}g.restore();shape(g,d,null,ink,w)}
+const skin=(g,x,y,X,Y)=>grad(g,x,y,X,Y,[[0,'#f1cf9d'],[.38,'#dfb17e'],[.74,'#c58c61'],[1,'#a86f50']]);
+const cloth=(g,x,y,X,Y)=>grad(g,x,y,X,Y,[[0,'#a6ad86'],[.3,'#879877'],[.65,'#6b8067'],[1,'#4b5f4e']]);
+const leather=(g,x,y,X,Y)=>grad(g,x,y,X,Y,[[0,'#a17b50'],[.45,'#79563c'],[1,'#49392d']]);
+// Paint each part once at double resolution, preserving pivot coordinates.
+const CACHE=2,L=360,OR=180;
+function layer(draw){const c=document.createElement('canvas');c.width=c.height=L*CACHE;const q=c.getContext('2d');q.scale(CACHE,CACHE);q.translate(OR,OR);draw(q);return c}
+function part(g,c,x=0,y=0,a=0,mirror=1){g.save();g.translate(x,y);g.rotate(a);g.scale(mirror,1);g.drawImage(c,-OR,-OR,L,L);g.restore()}
+const parts={};
+parts.head=layer(g=>{
+ // Weathered mercenary: same chibi head envelope and neck connection, adult facial anatomy.
+ // Close-cropped silhouette; ears hug the temples instead of flaring outward.
+ const hairBack='M -52 -27 L -58 -43 L -59 -72 Q -54 -96 -30 -107 L -4 -111 Q 27 -112 47 -96 L 58 -77 L 59 -48 L 53 -26 L 44 -21 L -44 -21 Z';
+ wash(g,hairBack,grad(g,-59,-108,59,-20,[[0,'#635447'],[.4,'#493b32'],[1,'#2e2925']]),[-61,-114,123,96],72,2.7);
+ for(const side of [-1,1]){g.save();g.scale(side,1);
+ wash(g,'M 49 -30 Q 57 -35 62 -30 Q 66 -24 63 -17 Q 60 -8 54 -8 L 50 -13 Z',grad(g,50,-32,64,-8,[[0,'#d3ae88'],[.5,'#b58a67'],[1,'#8f634e']]),[48,-35,19,29],82,1.9);
+ line(g,'M 55 -26 Q 61 -29 60 -21 L 57 -16 Q 54 -15 54 -18','#8c614d',1.4);g.restore()}
+ const face='M -53 -66 L -47 -81 Q -27 -96 0 -94 Q 32 -96 50 -79 L 55 -48 Q 53 -37 52 -29 Q 55 -20 53 -13 Q 50 -7 45 -2 Q 39 6 41 14 Q 35 24 26 29 Q 18 34 10 34 Q 0 35 -10 34 Q -18 34 -26 29 Q -35 24 -41 14 Q -39 6 -45 -2 Q -50 -7 -53 -13 Q -55 -20 -52 -29 Z';
+ wash(g,face,grad(g,-39,-85,49,34,[[0,'#dcc19b'],[.37,'#c9a17b'],[.76,'#b18462'],[1,'#8d624e']]),[-62,-97,124,135],182,3);
+ g.save();g.clip(new Path2D(face));
+ // Carved planes at temples, cheekbones and jaw rather than round rosy cheeks.
+ shape(g,'M -53 -55 Q -43 -43 -37 -35 Q -39 -24 -44 -14 Q -35 -8 -29 -4 Q -35 4 -35 11 Q -32 22 -26 28 Q -35 23 -41 14 Q -38 6 -45 -2 Q -51 -8 -53 -14 Z','#76503d70',null);
+ shape(g,'M 48 -63 L 55 -48 Q 53 -37 52 -29 Q 55 -20 53 -13 Q 50 -7 45 -2 Q 39 6 41 14 Q 35 24 26 29 L 12 34 Q 24 24 28 17 Q 24 10 27 5 Q 30 -1 34 -4 L 44 -16 Q 43 -25 39 -33 Z','#65433370',null);
+ shape(g,'M -50 -15 Q -38 -15 -31 -12 Q -24 -9 -23 -6 Q -31 -3 -40 -5 Q -47 -8 -50 -15 Z','#e1ba9155',null);shape(g,'M 50 -15 Q 38 -15 31 -12 Q 24 -9 23 -6 Q 31 -3 40 -5 Q 47 -8 50 -15 Z','#d6ae854d',null);
+ // Dark short beard, intentionally broken edge so it looks like stubble, not a full beard.
+ const beard='M -50 -10 Q -44 -2 -40 2 Q -36 8 -34 11 Q -28 16 -24 16 L -13 12 Q 0 9 13 12 L 24 16 Q 28 16 34 11 Q 36 8 40 2 Q 44 -2 50 -10 L 41 14 Q 35 24 26 29 Q 18 34 10 34 Q 0 35 -10 34 Q -18 34 -26 29 Q -35 24 -41 14 Z';
+ shape(g,beard,'#56453652',null);
+ g.save();g.clip(new Path2D(beard));const st=rand(838);for(let i=0;i<345;i++){const x=-56+st()*112,y=-14+st()*51;line(g,'M '+x+' '+y+' l '+(.3+st()*.8)+' '+(.8+st()*1.7),i%3?'#493a3266':'#72544280',.6)}g.restore();
+ g.restore();
+ // Compact weathered cut: short sides, low swept-back top and a few irregular locks.
+ const hair='M -54 -28 L -59 -43 L -60 -65 Q -59 -82 -48 -94 L -51 -101 L -35 -99 Q -20 -109 -5 -109 L 3 -116 L 11 -109 Q 27 -111 40 -101 L 48 -105 L 49 -94 Q 59 -86 61 -73 L 58 -48 L 52 -30 L 47 -38 L 46 -60 Q 37 -74 23 -80 L 14 -73 L 17 -85 Q 1 -73 -16 -72 L -11 -81 Q -31 -72 -42 -58 L -46 -37 Z';
+ wash(g,hair,grad(g,-39,-113,48,-32,[[0,'#84705a'],[.32,'#624f40'],[.68,'#48392f'],[1,'#302823']]),[-62,-117,125,91],381,2.8);
+ shape(g,'M -48 -91 Q -26 -108 4 -105 Q -13 -94 -35 -82 L -43 -69 Z','#ad95704a',null);
+ shape(g,'M 6 -105 Q 30 -106 43 -94 L 48 -80 Q 31 -96 20 -95 Z','#b49b7630',null);
+ for(const d of ['M -53 -78 Q -44 -91 -29 -96','M -42 -67 Q -27 -88 -9 -97','M -20 -78 Q 0 -94 12 -105','M 21 -85 Q 30 -94 33 -98','M 43 -91 Q 54 -78 54 -63','M -56 -60 L -51 -45 M 54 -59 L 50 -44'])line(g,d,'#382e28',1.45);
+ // Restrained gray strands at the temples add age without changing the facial features.
+ line(g,'M -54 -58 L -50 -45 M -52 -61 L -47 -48 M 54 -56 L 50 -44','#aa9881a0',1.35);
+ // Minimal chibi eyes: one horizontal stroke and one round dot below it, no whites or lower lids.
+ line(g,'M -41 -33 L -15 -29 M 15 -29 L 41 -33','#3b3029',2.8);
+ for(const side of [-1,1]){g.save();g.scale(side,1);
+ line(g,'M 14 -17 L 38 -17','#352b26',3.2);
+ oval(g,25,-10.9,3.3,3.3,'#302722');g.restore()}
+ // Defined bridge, weathered brow crease, unsmiling mouth.
+ shape(g,'M -1 -20 L -6 -2 Q -1 4 7 -1 L 3 -6 Z','#9d70533e',null);
+ line(g,'M 1 -18 Q 0 -10 -4 -2 Q 0 2 6 -1','#835c46',1.9);
+ line(g,'M -5 -29 L -3 -24 M 5 -30 L 3 -25','#79523e80',1.2);
+ line(g,'M -12 13 L -5 12 L 5 12 L 12 13','#49352c',2.2);
+ line(g,'M -5 18 Q 0 20 5 18','#b68a65',1.35);
+ line(g,'M -23 5 Q -18 9 -17 14 M 23 5 Q 18 9 17 14','#80563f70',1.3);
+ line(g,'M -43 0 Q -35 3 -33 7 L -31 12 M 43 0 Q 35 3 33 7 L 31 12','#78503d85',1.6);
+ // Old healed scar on one cheek, not a fresh wound.
+ line(g,'M -41 -9 L -36 -1 L -31 7','#845842',1.8);
+ line(g,'M -39 -10 L -34 -2 L -29 6','#d9b590',.9);
+});
+parts.neck=layer(g=>{wash(g,'M -20 -12 L 20 -12 L 22 13 Q 0 27 -22 13 Z',skin(g,-17,-12,17,20),[-23,-13,46,37],76)});
+parts.body=layer(g=>{
+ const tunic='M -44 -37 Q -24 -43 -14 -41 Q 0 -23 15 -41 Q 32 -43 46 -35 Q 51 -26 49 -14 L 34 5 L 36 22 L 42 54 Q 24 62 10 56 L 0 49 L -11 59 Q -28 64 -45 54 L -37 23 L -34 5 L -49 -14 Q -51 -26 -44 -37 Z';
+ wash(g,tunic,cloth(g,-35,-41,38,57),[-52,-47,104,112],91,2.8);
+ shape(g,'M -42 -35 Q -31 -9 -34 21 L -43 53 L -32 56 L -17 24 Q -18 -10 -11 -31 Z','#c1c49a38',null);
+ shape(g,'M 41 -33 Q 27 -9 30 22 L 39 55 L 42 54 L 36 21 L 48 -8 Z','#354c3b72',null);
+ line(g,'M -33 -30 Q -23 -13 -29 -2 M 31 -28 Q 22 -10 29 1 M -25 14 Q -20 3 -21 -4 M 16 7 Q 23 15 20 22 M -33 49 Q -23 40 -20 32 M 23 32 Q 24 45 31 52','#455848',1.8);
+ line(g,'M -41 49 Q -27 56 -12 53 M 13 52 Q 26 56 39 50','#b5bca07a',1.8);
+ shape(g,'M -18 -42 Q 0 -26 18 -42 L 21 -35 Q 7 -17 0 -17 Q -11 -19 -21 -35 Z','#c5b897',ink,1.7);
+ shape(g,'M -10 -35 L 0 -23 L 10 -35 L 5 -9 L -5 -9 Z','#b6a485',ink,1.25);
+ for(const y of [-28,-22,-16])line(g,'M -4 '+y+' L 4 '+(y+4)+' M 4 '+y+' L -4 '+(y+4),'#59483a',1.25);
+ const belt='M -40 18 Q 0 25 38 17 L 41 31 Q 0 40 -41 32 Z';
+ wash(g,belt,leather(g,0,18,0,35),[-42,17,84,23],114,2.1);
+ shape(g,'M -9 23 L 9 23 L 10 35 L -10 35 Z','#ae9a72','#46392d',1.8);
+ shape(g,'M -5 26 L 5 26 L 5 32 L -5 32 Z','#52463b',null);line(g,'M -5 29 L 5 29','#c8b58a',1.3);
+ for(const x of [-33,-24,20,29])oval(g,x,27,1.1,1.1,'#392d25');
+});
+parts.leg=layer(g=>{
+ const leg='M -19 -7 Q 0 -12 19 -7 L 20 19 Q 16 29 15 39 L -14 39 Q -18 26 -20 14 Z';
+ wash(g,leg,grad(g,-18,-7,19,39,[[0,'#827562'],[.48,'#645b4e'],[1,'#46413c']]),[-22,-10,44,50],166,2.5);
+ line(g,'M -12 4 Q -7 17 -11 26 M 11 14 L 7 29','#a5987a5c',1.65);
+ const boot='M -16 30 Q -1 34 16 30 L 17 46 Q 22 52 27 58 Q 31 65 26 69 Q 8 75 -19 70 Q -25 65 -22 59 L -17 48 Z';
+ wash(g,boot,leather(g,-19,35,23,70),[-26,29,56,47],713,2.7);
+ shape(g,'M -16 32 Q 0 36 16 32 L 17 40 Q 0 44 -17 40 Z','#a1825e',ink,1.7);
+ line(g,'M -13 44 Q 0 49 14 43 M -15 53 Q -6 51 2 55 M 8 56 Q 20 55 24 62','#b89a6c75',1.45);
+ shape(g,'M -22 64 Q 1 69 28 63 L 27 70 Q 5 77 -22 71 Z','#44372c',ink,1.5);
+});
+parts.upper=layer(g=>{
+ const d='M -11 -4 Q -3 -8 7 -7 Q 15 -5 16 5 Q 18 18 14 30 Q 0 37 -13 30 Q -16 19 -15 7 Q -15 0 -11 -4 Z';
+ wash(g,d,cloth(g,-15,-8,16,37),[-21,-11,43,50],171,2.5);
+ line(g,'M -10 4 Q -13 15 -9 22 M 7 1 Q 13 13 10 23','#a4b08a80',1.7);
+ shape(g,'M -13 26 Q 0 30 14 26 L 14 33 Q 0 37 -13 33 Z','#536951',ink,1.8);
+});
+parts.fore=layer(g=>{
+ wash(g,'M -11 -5 Q 0 -9 11 -5 L 12 14 Q 9 24 8 29 L -9 29 Q -13 17 -12 4 Z',skin(g,-12,-6,11,31),[-14,-9,29,41],176,2.3);
+ const cuff='M -12 11 Q 0 14 12 11 L 10 26 Q 0 31 -11 26 Z';wash(g,cuff,leather(g,-11,11,10,29),[-13,10,27,22],211,1.8);
+ line(g,'M -10 16 Q 0 19 10 16 M -9 23 Q 0 26 9 23','#b39a70',1.1);
+});
+parts.hand=layer(g=>{
+ wash(g,'M -9 -6 Q 0 -9 8 -6 Q 15 -1 13 8 L 9 15 Q 1 19 -8 14 Q -14 10 -13 3 Z',skin(g,-10,-7,11,16),[-15,-10,31,30],343,2.2);
+ line(g,'M -7 5 Q 0 1 7 4 M -3 5 L -2 11 M 2 4 L 4 11 M 7 4 L 9 9','#a16d4e',1.25);
+});
+parts.sword=layer(g=>{
+ // Sword is drawn with grip at (0,0), blade along the positive X axis.
+ wash(g,'M 14 -7 L 114 -6 L 135 0 L 114 6 L 14 7 Z',grad(g,0,-7,0,7,[[0,'#c2c4b6'],[.42,'#929e9c'],[.5,'#d2d1c2'],[.55,'#5b6a6d'],[1,'#9aa49e']]),[13,-8,124,16],71,1.8);
+ line(g,'M 17 0 L 120 0','#d8d8c866',1);
+ shape(g,'M 8 -15 Q 13 -19 17 -13 L 17 13 Q 13 19 8 15 L 10 0 Z','#a49272',ink,1.6);
+ shape(g,'M -18 -4 L 10 -4 L 10 4 L -18 4 Z','#664e3a',ink,1.5);
+ for(let i=-16;i<8;i+=5)line(g,'M '+i+' -4 L '+(i+3)+' 4','#ad8a62',1.2);oval(g,-20,0,5,5.5,'#968063',ink,1.3);
+});
+const backdrop=document.createElement('canvas');backdrop.width=W*DPR;backdrop.height=H*DPR;{
+ const b=backdrop.getContext('2d');b.scale(DPR,DPR);b.fillStyle=grad(b,0,0,0,H,[[0,'#313830'],[.55,'#777a64'],[1,'#554d40']]);b.fillRect(0,0,W,H);
+ b.fillStyle=radial(b,400,220,20,400,240,440,[[0,'#d9cdaa36'],[1,'#1e201c80']]);b.fillRect(0,0,W,H);
+ shape(b,'M 0 320 Q 190 282 380 310 T 800 300 L 800 580 L 0 580 Z',grad(b,0,300,0,580,[[0,'#676858'],[1,'#8c7e65']]),null);
+ const r=rand(97);for(let i=0;i<2400;i++){const x=r()*W,y=305+r()*275;b.strokeStyle=i%2?'#312f2529':'#decda927';b.lineWidth=.5+r();b.beginPath();b.moveTo(x,y);b.lineTo(x+2+r()*9,y+r()*2);b.stroke()}
+ // Combat pads are drawn in the mirrored scene so the floor stays fixed.
+}
+let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches,flip=1,equipped=false,started=null,dirty=true;
+const ATTACK_MS=1000, HOME_X=205, TARGET_X=665, DASH=310, FLOOR_Y=482, FIGHT_SCALE=.6;
+const sceneX=x=>flip===1?x:W-x;
+// Time-keyed grounded sword swing: anticipatory load, accelerated cut, follow-through, recovery.
+const rest={a:-.19,b:.12,blade:-.8,bob:0,lean:0,shift:0,leftA:.19,leftB:-.12,front:0,back:0,frontTilt:0,backTilt:0};
+const attackKeys=[
+ [0,rest],
+ [160,{a:-2.05,b:-.49,blade:-2.28,bob:5,lean:-.075,shift:-5,leftA:.39,leftB:-.29,front:3,back:-3,frontTilt:-.03,backTilt:-.035}],
+ [380,{a:-2.23,b:-.35,blade:-2.12,bob:3,lean:-.04,shift:-2,leftA:.43,leftB:-.3,front:5,back:-3,frontTilt:-.04,backTilt:.01}],
+ [520,{a:-1.42,b:.16,blade:.21,bob:6,lean:.11,shift:11,leftA:.55,leftB:-.36,front:12,back:-3,frontTilt:-.06,backTilt:.15}],
+ [590,{a:-.83,b:.29,blade:.83,bob:8,lean:.13,shift:13,leftA:.48,leftB:-.32,front:12,back:-3,frontTilt:-.04,backTilt:.17}],
+ [630,{a:-.83,b:.29,blade:.83,bob:8,lean:.13,shift:13,leftA:.48,leftB:-.32,front:12,back:-3,frontTilt:-.04,backTilt:.17}],
+ [1000,rest]
+];
+function pose(ms,now){if(ms===null){const p={...rest,travel:0,hit:0,t:null,trail:0,phase:'Đang đứng yên.'};if(idle){p.bob=Math.sin(now*.0022)*1.2;p.a+=Math.sin(now*.0018)*.025;p.leftA-=Math.sin(now*.0018)*.025}return p}
+ const t=clamp(ms,0,ATTACK_MS);let i=0;while(i<attackKeys.length-2&&t>attackKeys[i+1][0])i++;
+ const [t0,p0]=attackKeys[i],[t1,p1]=attackKeys[i+1];const q=smooth((t-t0)/(t1-t0)),p={};
+ for(const k of Object.keys(rest))p[k]=mix(p0[k],p1[k],q);
+ p.travel=t<160?0:t<380?DASH*smooth((t-160)/220):t<630?DASH:DASH*(1-smooth((t-630)/370));
+ // Alternating short footfalls during the approach and withdrawal; feet settle at endpoints.
+ const running=t>=160&&t<380,returning=t>=630&&t<1000;
+ if(running||returning){const q=running?(t-160)/220:(t-630)/370,amp=Math.sin(Math.PI*q),cycle=Math.sin(4*Math.PI*q),step=14*amp*cycle;
+ p.front+=step;p.back-=step;p.frontTilt-=.14*amp*cycle;p.backTilt+=.14*amp*cycle;p.bob-=Math.abs(step)*.16;p.lean+=(running?.11:-.065)*amp;}
+ p.t=t;p.trail=t>=405&&t<665?Math.min(1,(t-405)/40)*Math.min(1,(665-t)/100):0;
+ p.hit=t>=500&&t<640?Math.sin(Math.PI*clamp((t-500)/140)):0;
+ p.phase=t<160?'Lấy đà':t<380?'Lao tới mục tiêu':t<590?'Chém mục tiêu':t<630?'Kết thúc đòn':'Lùi về vị trí ban đầu';
+ return p
+}
+// All points share the same rigid transforms as the weapon; trail follows the real blade.
+function bladePoint(p,d){
+ const a=p.a,b=p.b,ang=p.blade,c=Math.cos(p.lean),z=Math.sin(p.lean);
+ const x=48.5-32*Math.sin(a)-28*Math.sin(a+b)+d*Math.cos(ang);
+ const y=-30+32*Math.cos(a)+28*Math.cos(a+b)+d*Math.sin(ang);
+ return [x*c-y*z+p.shift,x*z+y*c-124+p.bob]
+}
+function swordTrail(g,p){if(!equipped||!p.trail)return;const t=Math.min(p.t,590),from=Math.max(380,t-135);if(t<=from)return;
+ const tips=[],inner=[];for(let i=0;i<=12;i++){const q=pose(mix(from,t,i/12),0);const tip=bladePoint(q,135),inside=bladePoint(q,96);tip[0]+=(q.travel-p.travel)/FIGHT_SCALE;inside[0]+=(q.travel-p.travel)/FIGHT_SCALE;tips.push(tip);inner.push(inside)}
+ g.save();g.translate(sceneX(HOME_X+p.travel),FLOOR_Y);g.scale(flip*FIGHT_SCALE,FIGHT_SCALE);g.globalAlpha=p.trail*.62;
+ const d='M '+tips.map(pt=>pt.join(' ')).join(' L ')+' L '+inner.reverse().map(pt=>pt.join(' ')).join(' L ')+' Z';
+ shape(g,d,grad(g,0,-240,0,-50,[[0,'#d3d2b100'],[.25,'#e1d8b280'],[.68,'#eee6cb'],[1,'#b3a88d00']]),null);
+ g.restore()
+}
+function arm(g,side,angle,elbow,withSword,blade,layer){g.save();g.translate(side*48.5,-30);g.rotate(angle);if(layer==='upper')part(g,parts.upper);if(layer==='lower'){g.translate(0,32);g.rotate(elbow);part(g,parts.fore);g.translate(0,28);if(withSword){g.save();g.rotate(blade-angle-elbow);part(g,parts.sword);g.restore()}part(g,parts.hand)}g.restore()}
+function human(g,p){g.save();g.translate(sceneX(HOME_X+p.travel),FLOOR_Y);g.scale(flip*FIGHT_SCALE,FIGHT_SCALE);g.translate(0,-70);
+ // Ankle-based pivots keep feet on the floor while transferring weight.
+ function leg(side,step,angle){g.save();g.translate(side*20+step,70);g.rotate(angle);part(g,parts.leg,0,-70,0,side);g.restore()}
+ leg(-1,p.back,p.backTilt);leg(1,p.front,p.frontTilt);
+ g.save();g.translate(p.shift,-54+p.bob);g.rotate(p.lean);
+ arm(g,-1,p.leftA,p.leftB,false,0,'upper');
+ arm(g,1,p.a,p.b,equipped,p.blade,'upper');
+ part(g,parts.neck,0,-51);part(g,parts.body,0,-2);
+ arm(g,-1,p.leftA,p.leftB,false,0,'lower');
+ arm(g,1,p.a,p.b,equipped,p.blade,'lower');
+ part(g,parts.head,0,-78);
+ g.restore();g.restore();
+}
+function pad(g,x,r){oval(g,x,FLOOR_Y+11,r,20,'#4c483b');oval(g,x,FLOOR_Y+6,r,20,grad(g,0,FLOOR_Y-14,0,FLOOR_Y+26,[[0,'#ac9b7e'],[1,'#746854']]))}
+function dummy(g,p){
+ const x=sceneX(TARGET_X);
+ g.save();g.translate(x,FLOOR_Y);g.scale(flip,1);
+ oval(g,0,2,37,8,'#38322762');
+ // Plain straw-and-wood training dummy; independent from character assets.
+ shape(g,'M -6 -153 L 6 -153 L 7 -6 L 17 0 L 15 5 L -17 5 L -17 0 L -6 -6 Z',grad(g,-8,-110,7,-110,[[0,'#926d47'],[1,'#584333']]),'#382e28',2.4);
+ g.save();g.translate(0,-113);g.rotate(-p.hit*.13);
+ shape(g,'M -40 -10 L 40 -10 L 42 1 L -40 1 Z','#806343','#382e28',2);
+ shape(g,'M -26 -24 Q 0 -35 25 -24 L 30 39 Q 0 52 -30 39 Z',grad(g,-25,-20,25,45,[[0,'#c0a475'],[.56,'#a48858'],[1,'#79613f']]),'#47392d',2.5);
+ for(let i=-21;i<=21;i+=6)line(g,'M '+i+' -22 Q '+(i+4)+' 8 '+(i-1)+' 39','#69563880',1.1);
+ shape(g,'M -29 10 Q 0 15 29 10 L 29 17 Q 0 22 -29 17 Z','#736044','#4c3d30',1.1);
+ oval(g,0,13,17,16,'#a98c5d','#6b543b',1.5);oval(g,0,13,9,9,'#835d42');oval(g,0,13,3,3,'#d9bd87');
+ oval(g,0,-44,18,20,grad(g,-14,-61,15,-25,[[0,'#bda779'],[1,'#8b714b']]),'#4c3d30',2.2);
+ line(g,'M -10 -53 L -5 -48 M 10 -53 L 5 -48 M -9 -36 L 9 -36','#695239',1.5);
+ g.restore();g.restore();
+ g.fillStyle='#e2d3b5';g.font='12px system-ui';g.textAlign='center';g.fillText('MỤC TIÊU THỬ',x,FLOOR_Y+42)
+}
+function hitSpark(g,p){if(!p.hit)return;const x=sceneX(TARGET_X-19),y=FLOOR_Y-115;
+ g.save();g.translate(x,y);g.scale(flip,1);g.globalAlpha=p.hit*.85;
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.2;line(g,'M '+(Math.cos(a)*7)+' '+(Math.sin(a)*7)+' L '+(Math.cos(a)*(18+p.hit*16))+' '+(Math.sin(a)*(18+p.hit*16)),'#f3dab0',2)}
+ g.restore()
+}
+function frame(now){const active=started!==null;if(active||idle||dirty){const p=pose(active?now-started:null,now);g.setTransform(1,0,0,1,0,0);g.drawImage(backdrop,0,0);g.setTransform(DPR,0,0,DPR,0,0);pad(g,sceneX(HOME_X),100);pad(g,sceneX(TARGET_X),65);dummy(g,p);const x=sceneX(HOME_X+p.travel);oval(g,x,FLOOR_Y+1,36,6,radial(g,x,FLOOR_Y+1,1,x,FLOOR_Y+1,36,[[0,'#2a251e9e'],[1,'#2a251e00']]));swordTrail(g,p);human(g,p);hitSpark(g,p);dirty=false;if(active)$('status').textContent=p.phase;
+ if(active&&now-started>=ATTACK_MS){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';dirty=true}}
+ requestAnimationFrame(frame)}
+function stop(){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';dirty=true}
+$('flip').onclick=()=>{stop();flip*=-1;$('flip').setAttribute('aria-pressed',String(flip===-1))};
+$('idle').onclick=()=>{idle=!idle;$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');dirty=true};
+function setWeapon(v){equipped=v;$('weapon').textContent='Cầm kiếm: '+(v?'Bật':'Tắt');$('weapon').setAttribute('aria-pressed',String(v));dirty=true}
+$('weapon').onclick=()=>{stop();setWeapon(!equipped)};
+$('attack').onclick=()=>{if(started!==null)return;setWeapon(true);started=performance.now();$('attack').disabled=true;$('status').textContent='Đang thử animation chém kiếm.'};
+$('reset').onclick=()=>{stop();flip=1;$('flip').setAttribute('aria-pressed','false');setWeapon(false)};
+$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');requestAnimationFrame(frame);
+</script></body></html>
