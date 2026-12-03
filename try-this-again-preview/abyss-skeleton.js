@@ -95,5 +95,5 @@ const AbyssSkeleton=(()=>{
  // Sparse drifting embers, seeded so they never flicker randomly frame to frame.
  for(let i=0;i<24;i++){const x=174+(i*83)%552+10*Math.sin(t*.0013+i),y=477-((t*.022+i*29)%130);ellipse(g,x,y,1.3+(i%3)*.65,2.3,radial(g,x,y,5,[[0,'#afffbdcc'],[1,'#5bec8100']]))}g.restore()}
  function thumbnail(g){g.save();g.scale(152/900,110/600);draw(g,0,{jaw:2},true);g.restore()}
- return {draw,pose,thumbnail,armPose,chooseAction,duration,contact,SKILL_COST,MAX_ENERGY,START_ENERGY};
+ return {draw,pose,thumbnail,armPose,chooseAction,duration,contact,SKILL_COST,MAX_ENERGY,START_ENERGY,portrait(g){g.save();g.translate(48,57);g.scale(.45,.45);skull(g,0,0,0,2);g.restore()}};
 })();

@@ -1218,6 +1218,7 @@ function skillOneHandPose(rest,lift,id='slash'){
 function syncActionButtons(){attackBtn.disabled=!parts||!!attack||!!skillCast;skillBtn.disabled=!parts||!equipped.sword||!!attack||!!skillCast}
 // Battle stage drives the same articulated rig deterministically, one pose per frame.
 let battlePoseDrawing=false;
+function renderTargetPortrait(){if(!parts?.head)return null;const canvas=document.createElement('canvas');canvas.width=parts.head.width;canvas.height=parts.head.height;const g=canvas.getContext('2d');drawEquippedHead(g,parts,currentArmor());const pixels=g.getImageData(0,0,canvas.width,canvas.height).data;let x0=canvas.width,y0=canvas.height,x1=-1,y1=-1;for(let y=0;y<canvas.height;y++)for(let x=0;x<canvas.width;x++)if(pixels[(y*canvas.width+x)*4+3]>32){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y)}if(x1<x0||y1<y0)return null;const out=document.createElement('canvas');out.width=96;out.height=96;const k=86/Math.max(x1-x0+1,y1-y0+1),sw=(x1-x0+1)*k,sh=(y1-y0+1)*k;out.getContext('2d').drawImage(canvas,x0,y0,x1-x0+1,y1-y0+1,(96-sw)/2,(96-sh)/2,sw,sh);return out}
 function renderBattlePose(p){
  if(!parts)return;
  if(!p){drawHumanRig(ctx,parts,0,0,0,false);return}

@@ -231,7 +231,7 @@ function pose(ms){if(ms===null)return {x:HOME,y:FLOOR,sx:1,sy:1,rot:0,face:0,imp
  return {x,y,sx,sy,rot,face:t<520?1:0,impact,phase}
 }
 
-return {draw(g,id,ms,now){
+return {portrait(g,id){g.save();if(id==='skeleton'){g.translate(46,66);g.scale(.85,.85);drawSkull(g,0,0,0,0)}else if(id==='spider'){g.translate(28,117);g.scale(.74,.74);drawSpider(g,0,0,1,{bob:0,bite:0})}else{g.translate(48,77);drawSlime(g,0,0,.37,.37,0,0)}g.restore()},draw(g,id,ms,now){
  const m=ms===null?null:ms<=570?ms*480/570:480+(ms-570)*520/430;
  const p=id==='skeleton'?skeletonPose(m,now):id==='spider'?spiderPose(m,now):pose(m);
  const y=p.y-FLOOR;
