@@ -1171,6 +1171,30 @@ function skillOneHandPose(rest,lift,id='slash'){
  return {right:lerp(rest,attackRaise+20,lift),elbow:lerp(-rest*.28,12,lift),blade:lerp(0,-12,lift)};
 }
 function syncActionButtons(){attackBtn.disabled=!parts||!!attack||!!skillCast;skillBtn.disabled=!parts||!equipped.sword||!!attack||!!skillCast}
+// Battle stage drives the same articulated rig deterministically, one pose per frame.
+function renderBattlePose(p){
+ if(!parts)return;
+ if(!p){drawHumanRig(ctx,parts,0,0,0,false);return}
+ const id=equipped.sword?weapon().profile:'slash',two=equipped.sword&&profile().hands===2;
+ if(p.kind==='strike'){
+  const t=Math.max(0,Math.min(1000,p.phase)),q=t/1000;
+  if(two){const saved=attackElapsed;attackElapsed=t;try{drawHumanRig(ctx,parts,0,0,0,true,twoHandPose(id,t))}finally{attackElapsed=saved}return}
+  let right,blade,elbow=null,left=0;
+  if(p.style==='crush'){[right,blade]=keyPose(t,[[0,0,0],[350,132,-25],[570,15,110],[760,5,112],[1000,0,0]]);left=right*-.12}
+  else if(p.style==='dash'){[right,blade]=keyPose(t,[[0,0,0],[350,82,-28],[570,69,76],[690,25,90],[1000,0,0]])}
+  else if(p.style==='sweep'){[right,blade]=keyPose(t,[[0,0,0],[350,104,-75],[570,43,130],[1000,0,0]]);left=right*-.14}
+  else if(p.style==='spell'){[right,blade]=keyPose(t,[[0,0,0],[350,118,-18],[570,75,70],[1000,0,0]])}
+  else if(p.style==='thrust'){[right,blade]=keyPose(t,[[0,0,0],[350,52,8],[570,82,90],[760,52,50],[1000,0,0]])}
+  else if(p.alternate){[right,blade]=keyPose(t,[[0,0,0],[350,18,95],[570,125,-30],[1000,0,0]]);left=-right*.08}
+  else [right,blade]=profileAttack(t,0,id);
+  drawHumanRig(ctx,parts,left,right,blade,true,null,elbow);return;
+ }
+ const lift=Math.max(0,Math.min(1,p.lift||0));
+ const one=skillOneHandPose(0,lift,id);
+ if(p.style==='guard'){one.right=65*lift;one.elbow=-24*lift;one.blade=20*lift}
+ if(p.kind==='recover'){one.right=12*lift;one.elbow=0;one.blade=0}
+ drawHumanRig(ctx,parts,p.style==='ward'?-25*lift:0,one.right,one.blade,false,two?skillTwoHandPose(id,lift):null,one.elbow);
+}
 function paint(){
  if(!parts)return;
  if(!skillCast){drawHumanRig(ctx,parts,angles[0],angles[1],bladeAngle,!!attack);return}
