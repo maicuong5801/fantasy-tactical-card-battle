@@ -40,7 +40,7 @@ function mob(id,type,level,mode){if(type==='abyssBoss')return fighter(id,1,{mons
 function makeBattle(players,mode,level,types){const fighters=players.map((p,i)=>fighter(p.id,mode==='pvp'?p.side:0,p.info));if(mode!=='pvp')for(let i=0;i<types.length;i++)fighters.push(mob('m'+i,types[i],level,mode));for(const f of fighters)if(f.job==='Thánh vệ'){f.shield=Math.floor(f.total.HP*.1);f.shieldUntil=3}return {fighters,round:1,events:[],winner:null,version:0}}
 function snapshot(f){return {id:f.id,side:f.side,monster:f.monster||null,build:f.build||null,name:f.name,job:f.job,total:f.total,hp:f.hp,energy:f.energy,shield:f.shield}}
 function view(b){return {round:b.round,winner:b.winner,fighters:b.fighters.map(snapshot),events:b.events,version:b.version}}
-function engine(b){
+function engine(b,random=require('node:crypto').randomInt){
  let round=b.round,fighters=b.fighters,logs=[],losses=[],events=[];
  function log(t){logs.push(t)}
  const stage={damage(i,n,absorbed){if(i>=0)losses.push({id:fighters[i].id,amount:n,absorbed})}};
@@ -88,7 +88,7 @@ function strike(f,t,a,c){const n=damage(f,t,a,c);if(n<=0){effects(f,t,a,false);r
    const entries=alive.map(f=>({f,p:plans[f.id][slot]})).filter(x=>x.f.hp>0);const used=new Set();
    entries.sort((x,y)=>stat(y.f,S)-stat(x.f,S)||((round+slot)%2?x.f.side-y.f.side:y.f.side-x.f.side)||x.f.id.localeCompare(y.f.id));
    for(const {f,p} of entries){if(!f.hp||used.has(f.id)||outcome()!==null)continue;const a=action(f,p.id);if(!valid(f,a))continue;
-    let target=fighters.find(t=>t.id===p.target&&t.side!==f.side&&t.hp>0)||fighters.find(t=>t.side!==f.side&&t.hp>0);if(!target)break;
+    let target;if(f.monster==='abyssBoss'&&a.id==='attack'){const living=fighters.filter(t=>t.side!==f.side&&t.hp>0);if(living.length)target=living[random(living.length)];}else target=fighters.find(t=>t.id===p.target&&t.side!==f.side&&t.hp>0)||fighters.find(t=>t.side!==f.side&&t.hp>0);if(!target)break;
     const rival=entries.find(e=>e.f===target&&!used.has(target.id)&&(e.p.target===f.id||!e.p.target));
     const z=rival&&action(target,rival.p.id);
     if(a.effect?.coef&&z?.effect?.coef&&stat(f,S)===stat(target,S)&&valid(target,z)&&f.monster!=='abyssBoss'&&target.monster!=='abyssBoss'){
