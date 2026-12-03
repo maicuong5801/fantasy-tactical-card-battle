@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Bestiary Lab 002</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Bestiary Lab 002.1</title>
 <style>
 :root{color-scheme:dark;--gold:#e9d0a6;--muted:#bbaa91;--edge:#786346;--bg:#1e1a15}*{box-sizing:border-box}body{margin:0;background:#171410;color:#e8dfd0;font:14px system-ui,sans-serif}main{max-width:1080px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:29px}p{line-height:1.55;color:var(--muted);margin:6px 0}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:9px 13px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,a:hover{background:#4c3929}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}button[aria-pressed=true]{background:#57432d;border-color:#ddbc83}button:disabled{opacity:.5;cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:12px}.stage{position:relative;border:1px solid var(--edge);border-radius:8px;background:#302b26;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.tag{position:absolute;top:12px;left:12px;background:#1c1b19d9;border:1px solid #aa9470;border-radius:4px;padding:6px 9px;font-size:10px;letter-spacing:.1em;color:#ead2ac;pointer-events:none}.panel{background:var(--bg);border:1px solid #63513b;padding:17px;border-radius:8px}.panel small{font-size:11px;letter-spacing:.12em;color:#c5ad87}.controls{display:grid;gap:8px;margin-top:19px}.primary{background:#564029;border-color:#c3a274;font-weight:700}.state{padding:11px 0 0;font-size:12px;min-height:49px}.timeline{height:4px;background:#382d23;overflow:hidden;border-radius:4px;margin-top:4px}.timeline i{display:block;width:0;height:100%;background:#d1ac75}.note{font-size:12px;margin-top:12px}.divider{height:1px;background:#574634;margin:16px 0}.stage-label{font-size:12px}.stage-label strong{color:#ddd1b9}.model{display:flex;align-items:center;gap:12px;margin-top:13px;padding:8px 12px;background:#2a241c;border:1px solid #ae915e;border-radius:6px;width:fit-content}.model canvas{width:76px;height:55px}.model span{font-weight:600}.models{display:flex;gap:9px;flex-wrap:wrap}.model[aria-pressed=false]{border-color:#65543c;background:#211d17}.model[aria-pressed=true]{border-color:#dfbc83;background:#443426}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.panel{padding:13px}.tag{left:6px;top:6px;font-size:9px}.state{min-height:30px}}
 </style></head><body><main>
-<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 002 — Slime & Nhện</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
+<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 002.1 — Slime & Nhện</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
 <div class="layout"><section class="stage" aria-label="Sân thử quái vật"><canvas id="scene" width="900" height="600" aria-label="Slime xanh lam tròn dẹt"></canvas><div class="tag" id="monsterTag">QUÁI THƯỜNG · 01 / 02</div></section><aside class="panel"><small>MẪU THỬ ĐỒ HỌA</small><h2 id="monsterName">Slime</h2><p id="monsterDescription">Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.</p><div class="divider"></div><p class="stage-label"><strong>Tấn công:</strong> <span id="attackDescription">Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.</span></p><div class="controls"><button class="primary" id="attack">Tấn công</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="reset">Đặt lại</button></div><p id="status" class="state" role="status">Đang đứng yên.</p><div class="timeline" aria-hidden="true"><i id="progress"></i></div><p class="note">Hoạt ảnh chỉ để duyệt tạo hình và chuyển động; chưa tích hợp vào luật chiến đấu.</p></aside></div>
 <div class="models"><button class="model" id="selectSlime" aria-pressed="true"><canvas id="thumb" width="152" height="110" aria-hidden="true"></canvas><span>Slime</span></button><button class="model" id="selectSpider" aria-pressed="false"><canvas id="spiderThumb" width="152" height="110" aria-hidden="true"></canvas><span>Nhện</span></button></div>
 <p class="note">Canvas 2D · Vẽ trực tiếp bằng gradient dịu, hạt nhám mịn cố định và nét viền mềm. Không sử dụng ảnh ngoài.</p>
@@ -69,8 +69,8 @@ const spiderLegs=[
  {a:[33,-82],k:[113,-119],h:[149,-76],f:[158,-20],far:true},
  {a:[-26,-76],k:[-111,-115],h:[-144,-62],f:[-164,-1],far:false},
  {a:[-9,-73],k:[-66,-108],h:[-87,-48],f:[-105,0],far:false},
- {a:[14,-72],k:[76,-99],h:[87,-44],f:[101,0],far:false},
- {a:[31,-76],k:[129,-99],h:[149,-42],f:[169,-1],far:false}
+ {a:[14,-72],k:[82,-103],h:[96,-49],f:[105,0],far:false},
+ {a:[31,-76],k:[132,-96],h:[153,-45],f:[173,-1],far:false}
 ];
 function chitinSegment(g,a,b,r0,r1,far){
  const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
@@ -94,7 +94,8 @@ function headShape(c){c.moveTo(-25,-96);c.bezierCurveTo(-23,-121,-1,-137,24,-131
 function paintShell(g,shape,fill,seed,box){path(g,shape,fill,'#2d2625',2.6);g.save();g.beginPath();shape(g);g.clip();const rand=rng(seed);for(let i=0;i<480;i++){const x=box[0]+rand()*box[2],y=box[1]+rand()*box[3],rr=.35+rand()*.85;oval(g,x,y,rr,rr*.75,i%2?'#e1c7a021':'#1f161b35')}g.restore()}
 function drawSpider(g,x,y,scale=SPIDER_SCALE,p={}){
  g.save();g.translate(x,y);g.scale(scale,scale);
- for(let i=0;i<4;i++)spiderLeg(g,spiderLegs[i],i,p);
+ // Render all eight legs behind the solid body; near legs still overlay far legs.
+ for(let i=0;i<8;i++)spiderLeg(g,spiderLegs[i],i,p);
  g.save();g.translate(0,p.bob||0);
  paintShell(g,abdomenShape,rad(g,-59,-139,3,-44,-113,63,[[0,'#9d8873'],[.35,'#796458'],[.72,'#59443c'],[1,'#392c2b']]),492,[-104,-161,120,104]);
  // Subtle segmented markings conform to the volume, like natural chitin.
@@ -110,7 +111,6 @@ function drawSpider(g,x,y,scale=SPIDER_SCALE,p={}){
  path(g,c=>{c.moveTo(-7,-9);c.quadraticCurveTo(-12,4,-3,13);c.quadraticCurveTo(7,18,10,3);c.lineTo(7,-10);c.closePath()},grad(g,-9,-10,10,12,[[0,'#89705a'],[1,'#3c2b28']]),'#2c2323',1.5);
  path(g,c=>{c.moveTo(-1,10);c.quadraticCurveTo(3,23,side*5+6,25);c.quadraticCurveTo(2,15,7,9);c.closePath()},'#bfad91','#51433a',1);g.restore()}
  g.restore();
- for(let i=4;i<8;i++)spiderLeg(g,spiderLegs[i],i,p);
  g.restore();
 }
 function spiderPose(ms,now=0){
