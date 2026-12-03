@@ -21,7 +21,7 @@ const DeathCauldron=(()=>{
   g.restore()
  }
  function patient(g,t,s,h,id){
-  if(!s.monsterVisible)return;const q=s.q,arc=Math.sin(Math.PI*q),bodyScale=h.k*(1-.57*smooth(q)),x=s.x+(t<100?Math.sin(t*.11)*3:0),y=t<240?h.y:h.y-65*s.k*smooth(q)-42*arc;
+  if(!s.monsterVisible)return;const q=s.q,arc=Math.sin(Math.PI*q),bodyScale=h.k*(1-.93*smooth((q-.45)/.55)),x=s.x+(t<100?Math.sin(t*.11)*3:0),y=t<240?h.y:h.y-41*s.k*smooth(q)-90*s.k*arc;
   g.save();
   // Once it reaches the mouth, only the portion inside the cauldron opening is visible.
   if(q>.65){g.beginPath();g.rect(s.x-50*s.k,s.y-190*s.k,100*s.k,130*s.k);g.clip()}
