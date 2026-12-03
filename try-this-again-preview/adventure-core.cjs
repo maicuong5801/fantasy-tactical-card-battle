@@ -33,8 +33,8 @@ function validateBuild(input){const v=input&&input.version===1?input:starter();c
 }
 function fighter(id,side,info){return {id,side,...info,total:{...info.total},hp:info.total.HP,energy:2,shield:0,shieldUntil:0,buffs:[],dots:[],hots:[],count:0,used:new Set(),once:new Set(),learned:info.build?.learned||'',lastAttackRound:0,immune:0,reflect:0,counter:0,guard:0,guardUntil:0}}
 function mob(id,type,level,mode){const names={slime:'Slime',spider:'Nhện',skeleton:'Khô lâu Rapier'},n=type==='slime'?0:type==='spider'?1:2;const easy=mode==='tower'&&level<=4;
- const hp=mode==='tower'?(easy?4+level*2:14+(level-5)*3):8+Math.floor(level/3)*2+n*2;
- const atk=mode==='tower'?(easy?0:3+Math.floor((level-5)/2)):1+Math.floor(level/5);
+ const hp=mode==='tower'?(easy?[0,4,6,6,8][level]:14+(level-5)*3):6+Math.floor(level/5)*2+n*2;
+ const atk=mode==='tower'?(easy?1:3+Math.floor((level-5)/2)):1+Math.floor(level/7);
  return fighter(id,1,{monster:type,name:names[type],job:names[type],role:A,total:{HP:hp,ATK:atk,DEF:easy?0:1+Math.floor(level/5),'S.ATK':0,'S.DEF':easy?0:1,SPD:1+n+Math.floor(level/8)}})}
 function makeBattle(players,mode,level,types){const fighters=players.map((p,i)=>fighter(p.id,mode==='pvp'?p.side:0,p.info));if(mode!=='pvp')for(let i=0;i<types.length;i++)fighters.push(mob('m'+i,types[i],level,mode));for(const f of fighters)if(f.job==='Thánh vệ'){f.shield=Math.floor(f.total.HP*.1);f.shieldUntil=3}return {fighters,round:1,events:[],winner:null,version:0}}
 function snapshot(f){return {id:f.id,side:f.side,monster:f.monster||null,build:f.build||null,name:f.name,job:f.job,total:f.total,hp:f.hp,energy:f.energy,shield:f.shield}}
@@ -78,7 +78,7 @@ function strike(f,t,a,c){const n=damage(f,t,a,c);if(n<=0){effects(f,t,a,false);r
 
  function valid(f,a){return canUse(f,a)&&!(a.id!=='attack'&&a.id!=='recover'&&f.sealUntil>=round)}
  function outcome(){const a=fighters.some(f=>f.side===0&&f.hp>0),z=fighters.some(f=>f.side===1&&f.hp>0);return a&&z?null:a?0:z?1:-1}
- function options(f){return ['attack','recover','class',f.learned].filter(Boolean).filter(id=>canUse(f,action(f,id))).map(id=>{const a=action(f,id);return {id,name:a.name,cost:a.cost,effect:a.effect||{}}})}
+ function options(f){return ['attack','recover','class',f.learned].filter(Boolean).filter(id=>canUse(f,action(f,id),6,new Set())).map(id=>{const a=action(f,id);return {id,name:a.name,cost:a.cost,effect:a.effect||{}}})}
  function record(actor,target,a){events.push({actor:actor?.id||null,target:target?.id||null,action:a||null,losses:losses.splice(0),log:logs.splice(0),fighters:fighters.map(snapshot)})}
  function run(plans){
   const alive=fighters.filter(f=>f.hp>0);
