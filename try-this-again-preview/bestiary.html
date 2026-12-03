@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Slime Lab 001</title>
+<style>
+:root{color-scheme:dark;--gold:#e9d0a6;--muted:#bbaa91;--edge:#786346;--bg:#1e1a15}*{box-sizing:border-box}body{margin:0;background:#171410;color:#e8dfd0;font:14px system-ui,sans-serif}main{max-width:1080px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:29px}p{line-height:1.55;color:var(--muted);margin:6px 0}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:9px 13px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,a:hover{background:#4c3929}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}button[aria-pressed=true]{background:#57432d;border-color:#ddbc83}button:disabled{opacity:.5;cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:12px}.stage{position:relative;border:1px solid var(--edge);border-radius:8px;background:#302b26;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.tag{position:absolute;top:12px;left:12px;background:#1c1b19d9;border:1px solid #aa9470;border-radius:4px;padding:6px 9px;font-size:10px;letter-spacing:.1em;color:#ead2ac;pointer-events:none}.panel{background:var(--bg);border:1px solid #63513b;padding:17px;border-radius:8px}.panel small{font-size:11px;letter-spacing:.12em;color:#c5ad87}.controls{display:grid;gap:8px;margin-top:19px}.primary{background:#564029;border-color:#c3a274;font-weight:700}.state{padding:11px 0 0;font-size:12px;min-height:49px}.timeline{height:4px;background:#382d23;overflow:hidden;border-radius:4px;margin-top:4px}.timeline i{display:block;width:0;height:100%;background:#d1ac75}.note{font-size:12px;margin-top:12px}.divider{height:1px;background:#574634;margin:16px 0}.stage-label{font-size:12px}.stage-label strong{color:#ddd1b9}.model{display:flex;align-items:center;gap:12px;margin-top:13px;padding:8px 12px;background:#2a241c;border:1px solid #ae915e;border-radius:6px;width:fit-content}.model canvas{width:76px;height:55px}.model span{font-weight:600}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.panel{padding:13px}.tag{left:6px;top:6px;font-size:9px}.state{min-height:30px}}
+</style></head><body><main>
+<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 001 — Slime</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
+<div class="layout"><section class="stage" aria-label="Sân thử quái vật"><canvas id="scene" width="900" height="600" aria-label="Slime xanh lam tròn dẹt"></canvas><div class="tag">QUÁI THƯỜNG · 01 / 01</div></section><aside class="panel"><small>MẪU THỬ ĐỒ HỌA</small><h2>Slime</h2><p>Sinh vật dạng thạch, thân mềm tròn dẹt, xanh lam trong và có đôi mắt nhỏ. Không miệng, răng hay chân.</p><div class="divider"></div><p class="stage-label"><strong>Tấn công:</strong> Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.</p><div class="controls"><button class="primary" id="attack">Tấn công</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="reset">Đặt lại</button></div><p id="status" class="state" role="status">Đang đứng yên.</p><div class="timeline" aria-hidden="true"><i id="progress"></i></div><p class="note">Hoạt ảnh chỉ để duyệt tạo hình và chuyển động; chưa tích hợp vào luật chiến đấu.</p></aside></div>
+<div class="model"><canvas id="thumb" width="152" height="110" aria-hidden="true"></canvas><span>Slime · Quái thường</span></div>
+<p class="note">Canvas 2D · Vẽ trực tiếp bằng gradient, ánh sáng khúc xạ và nét viền mềm. Không sử dụng ảnh ngoài.</p>
+</main><script>
+'use strict';
+const $=id=>document.getElementById(id), W=900,H=600, HOME=285, FLOOR=447, TARGET=690, HIT=560, DURATION=1000;
+const canvas=$('scene'), g=canvas.getContext('2d'), bg=document.createElement('canvas');
+const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));canvas.width=bg.width=W*dpr;canvas.height=bg.height=H*dpr;
+let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches, started=null, lastPhase='', dirty=true;
+const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)), lerp=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t);return t*t*(3-2*t)}, easeOut=t=>1-(1-clamp(t))**3;
+function path(g,fn,fill,stroke=null,width=1){g.beginPath();fn(g);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke()}}
+function oval(g,x,y,rx,ry,fill){g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2);g.fillStyle=fill;g.fill()}
+function line(g,fn,color,width){path(g,fn,null,color,width)}
+function grad(g,x0,y0,x1,y1,stops){const gr=g.createLinearGradient(x0,y0,x1,y1);stops.forEach(([n,c])=>gr.addColorStop(n,c));return gr}
+function rad(g,x0,y0,r0,x1,y1,r1,stops){const gr=g.createRadialGradient(x0,y0,r0,x1,y1,r1);stops.forEach(([n,c])=>gr.addColorStop(n,c));return gr}
+function rng(seed){return ()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function makeBackdrop(){const b=bg.getContext('2d');b.scale(dpr,dpr);b.fillStyle=grad(b,0,0,0,H,[[0,'#292e2d'],[.48,'#61665e'],[1,'#474238']]);b.fillRect(0,0,W,H);
+ b.fillStyle=rad(b,450,200,0,450,245,480,[[0,'#bcbda32f'],[1,'#00000000']]);b.fillRect(0,0,W,H);
+ path(b,c=>{c.moveTo(0,295);c.bezierCurveTo(110,276,193,290,294,270);c.bezierCurveTo(422,245,548,279,665,256);c.lineTo(900,273);c.lineTo(900,600);c.lineTo(0,600);c.closePath()},grad(b,0,270,0,H,[[0,'#5d5b50'],[1,'#827560']]));
+ const r=rng(79);for(let i=0;i<1700;i++){let x=r()*W,y=284+r()*316,a=.06+r()*.1;b.strokeStyle=i%2?'rgba(22,25,23,'+a+')':'rgba(201,187,150,'+a+')';b.lineWidth=.5+r()*.7;b.beginPath();b.moveTo(x,y);b.lineTo(x+2+r()*11,y+r()*2);b.stroke()}
+ // Quiet stone training courtyard, with enough contrast to judge the blue silhouette.
+ b.globalAlpha=.45;line(b,c=>{c.moveTo(0,319);c.quadraticCurveTo(450,294,900,315);c.moveTo(0,376);c.quadraticCurveTo(450,344,900,371);c.moveTo(0,488);c.quadraticCurveTo(450,450,900,481)},'#41443c',1.5);b.globalAlpha=1;
+ b.fillStyle=rad(b,450,300,280,450,300,590,[[0,'#00000000'],[1,'#1216138a']]);b.fillRect(0,0,W,H);
+}
+function silhouette(c){c.moveTo(-120,-29);c.bezierCurveTo(-123,-60,-104,-104,-73,-125);c.bezierCurveTo(-39,-150,1,-154,33,-145);c.bezierCurveTo(82,-134,111,-99,122,-60);c.bezierCurveTo(134,-18,108,-2,62,4);c.bezierCurveTo(24,10,-30,10,-68,3);c.bezierCurveTo(-104,-3,-118,-13,-120,-29);c.closePath()}
+function drawSlime(g,x,y,sx=1,sy=1,rotation=0,face=0){
+ g.save();g.translate(x,y);g.rotate(rotation);g.scale(sx,sy);
+ // A single continuous jelly volume. Soft inner glow and refraction, not segmented shapes.
+ const body=grad(g,-76,-144,76,8,[[0,'#c0eeff'],[.19,'#92d9f6'],[.43,'#62bce7'],[.72,'#409acf'],[1,'#367caf']]);
+ path(g,silhouette,body);g.save();g.beginPath();silhouette(g);g.clip();
+ g.fillStyle=rad(g,-23,-92,7,-8,-65,132,[[0,'#cbf4ff92'],[.36,'#a7e6f46a'],[.72,'#79c9ed26'],[1,'#2075bc00']]);g.fillRect(-135,-157,270,175);
+ g.fillStyle=rad(g,67,-46,9,59,-50,88,[[0,'#1b6ab850'],[.65,'#277acb22'],[1,'#247acb00']]);g.fillRect(-135,-157,270,175);
+ g.fillStyle=grad(g,0,-36,0,11,[[0,'#2c73a800'],[.65,'#2c72ab45'],[1,'#21548480']]);g.fillRect(-135,-39,270,56);
+ // Refracted strip of light near the underside, diffuse rather than a hard inset.
+ path(g,c=>{c.moveTo(-105,-23);c.bezierCurveTo(-80,-5,-38,1,5,1);c.bezierCurveTo(57,2,96,-7,115,-27);c.bezierCurveTo(93,-4,59,5,9,5);c.bezierCurveTo(-47,7,-94,-3,-105,-23);c.closePath()},'#b8e8fa70');
+ // Broad, feathered upper specular reflection.
+ g.save();g.translate(-61,-104);g.rotate(-.67);g.scale(1,.45);const shine=rad(g,0,0,0,0,0,37,[[0,'#f4feffe5'],[.35,'#f0fcffb0'],[.75,'#dcf8ff30'],[1,'#dcf8ff00']]);oval(g,0,0,37,37,shine);g.restore();
+ line(g,c=>{c.moveTo(-111,-46);c.bezierCurveTo(-109,-80,-89,-115,-59,-129)},'#e9faffb7',3.4);
+ line(g,c=>{c.moveTo(-105,-61);c.bezierCurveTo(-99,-90,-86,-110,-68,-120)},'#f7ffff90',1.2);
+ line(g,c=>{c.moveTo(48,-137);c.bezierCurveTo(79,-127,100,-107,110,-84)},'#c3f0fa87',2.1);
+ g.restore();
+ path(g,silhouette,null,'#397aa6',1.8);
+ // Rimuru-like narrow, relaxed eyes. No added mouth or teeth.
+ const ey=-51, fx=face*12;line(g,c=>{c.moveTo(-43+fx,ey-1);c.quadraticCurveTo(-29+fx,ey+4,-15+fx,ey+1);c.moveTo(15+fx,ey+1);c.quadraticCurveTo(29+fx,ey+4,43+fx,ey-1)},'#25567d',3.1);
+ g.restore();
+}
+function pad(g,x,y,r){oval(g,x,y+5,r,17,'#4b483c');oval(g,x,y,r,13,grad(g,0,y-14,0,y+13,[[0,'#9d9279'],[1,'#716755']]));line(g,c=>{c.ellipse(x,y,r,13,0,Math.PI*.12,Math.PI*.94)},'#aba08770',1)}
+function marker(g){pad(g,TARGET,FLOOR+6,72);g.save();g.setLineDash([5,6]);line(g,c=>c.ellipse(TARGET,FLOOR,54,11,0,0,Math.PI*2),'#d4c4a274',1.3);g.restore();g.fillStyle='#e1d6bf';g.font='12px system-ui';g.textAlign='center';g.fillText('MỤC TIÊU THỬ',TARGET,FLOOR+40)}
+function pose(ms){if(ms===null)return {x:HOME,y:FLOOR,sx:1,sy:1,rot:0,face:0,impact:0,phase:'Đang đứng yên.'};const t=clamp(ms,0,DURATION);let x=HOME,y=FLOOR,sx=1,sy=1,rot=0,impact=0,phase='Nén thân lấy đà';
+ if(t<180){let q=smooth(t/180);sx=lerp(1,1.14,q);sy=lerp(1,.68,q);x=HOME-12*q;rot=-.035*q}
+ else if(t<430){let q=(t-180)/250;phase='Bật lao tới';x=lerp(HOME-12,HIT,smooth(q));y=FLOOR-95*Math.sin(Math.PI*q);sx=lerp(1.14,1.03,q)+.13*Math.sin(Math.PI*q);sy=lerp(.68,1,q)+.34*Math.sin(Math.PI*q);rot=.10*Math.sin(Math.PI*q)}
+ else if(t<520){let q=(t-430)/90;phase='Va chạm';x=HIT+6*Math.sin(Math.PI*q);sx=1+.22*Math.sin(Math.PI*q);sy=1-.28*Math.sin(Math.PI*q);impact=Math.max(0,1-q)}
+ else if(t<870){let q=(t-520)/350;phase='Bật trở về';x=lerp(HIT,HOME,smooth(q));y=FLOOR-66*Math.sin(Math.PI*q);sx=1+.10*Math.sin(Math.PI*q);sy=1+.14*Math.sin(Math.PI*q);rot=-.06*Math.sin(Math.PI*q)}
+ else{let q=(t-870)/130;phase='Ổn định';let b=Math.sin(Math.PI*q)*(1-q);sx=1+.08*b;sy=1-.15*b}
+ return {x,y,sx,sy,rot,face:t<520?1:0,impact,phase}
+}
+function impact(g,p){if(!p.impact)return;const q=1-p.impact,x=TARGET-43,y=FLOOR-47;g.save();g.globalAlpha=p.impact*.75;for(let i=0;i<6;i++){let a=-1.1+i*.43,r=13+q*22;line(g,c=>{c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.lineTo(x+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13))},'#f0d9ac',2.4)}g.restore()}
+function frame(now){const active=started!==null;if(active||idle||dirty){let ms=active?now-started:null,p=pose(ms);if(!active&&idle){const q=Math.sin(now/1000*2.05);p.sx=1+.018*q;p.sy=1-.028*q}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(dpr,0,0,dpr,0,0);pad(g,HOME,FLOOR+6,137);marker(g);
+ const jump=clamp((FLOOR-p.y)/100);oval(g,p.x,FLOOR+4,94*p.sx*(1-.27*jump),12*(1-.35*jump),rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,95,[[0,'#20262290'],[1,'#20262200']]));drawSlime(g,p.x,p.y,p.sx,p.sy,p.rot,p.face);impact(g,p);
+ if(active){$('progress').style.width=(clamp(ms/DURATION)*100)+'%';if(p.phase!==lastPhase){lastPhase=p.phase;$('status').textContent=p.phase}if(ms>=DURATION){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';$('progress').style.width='0%';dirty=true}else dirty=false}else dirty=false
+ }requestAnimationFrame(frame)}
+$('attack').onclick=()=>{if(started!==null)return;started=performance.now();lastPhase='';$('attack').disabled=true;dirty=true};
+$('idle').onclick=()=>{idle=!idle;$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');dirty=true};
+$('reset').onclick=()=>{started=null;lastPhase='';$('attack').disabled=false;$('progress').style.width='0%';$('status').textContent='Đang đứng yên.';dirty=true};
+$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');
+makeBackdrop();drawSlime($('thumb').getContext('2d'),76,99,.55,.55);requestAnimationFrame(frame);
+</script></body></html>
