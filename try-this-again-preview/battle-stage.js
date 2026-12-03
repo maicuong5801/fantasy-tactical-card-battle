@@ -1,7 +1,7 @@
 // Shared battlefield presentation. The combat engine owns damage and turn resolution.
 function createBattleStage(canvas,frames){
  const g=canvas.getContext('2d'),W=800,H=500,homes=[{x:220,y:421,k:.62},{x:591,y:252,k:.54}],motions=[null,null],hitAt=[-Infinity,-Infinity];
- let enabled=false,monster=null,raf=0;const dead=new Set(),rescues=[],damageNumbers=[];
+ let enabled=false,monster=null,raf=0;const dead=new Set(),rescues=[],cauldrons=[],damageNumbers=[];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
  const actorProfile=i=>{try{return frames[i].contentWindow.eval("equipped.sword ? weapon().profile : 'slash'")}catch{return 'slash'}};
  function move(i,now){
@@ -92,15 +92,17 @@ function createBattleStage(canvas,frames){
    g.strokeText(label,0,0);g.fillStyle=d.amount>0?'#ff6659':'#b8ddff';g.fillText(label,0,0);g.restore()
   }
  }
- function frame(now){if(!enabled)return;g.clearRect(0,0,W,H);homes.forEach(platform);const p=[move(0,now),move(1,now)];const order=p[0].y>p[1].y?[1,0]:[0,1];for(const i of order)if(!dead.has(i))paintActor(i,p[i],now);for(let i=0;i<2;i++)if(!dead.has(i))effect(i,p[i],p[1-i]);for(let i=0;i<2;i++){const a=p[i].hit;if(a>0&&!dead.has(i)){g.save();g.globalAlpha=a;g.strokeStyle='#f4d6a2';g.lineWidth=2;for(let j=0;j<6;j++){const z=j*Math.PI/3,x=p[i].x,y=p[i].y-65;g.beginPath();g.moveTo(x+Math.cos(z)*10,y+Math.sin(z)*10);g.lineTo(x+Math.cos(z)*(22+13*(1-a)),y+Math.sin(z)*(22+13*(1-a)));g.stroke()}g.restore()}}for(const r of rescues){const t=Math.max(0,now-r.start),s=DeathAmbulance.state(t,r.home);if(s.done)continue;DeathAmbulance.van(g,s,t);DeathAmbulance.patient(g,s,r.home,r.image,r.side);DeathAmbulance.door(g,s)}drawDamageNumbers(now);raf=requestAnimationFrame(frame)}
+ function frame(now){if(!enabled)return;g.clearRect(0,0,W,H);homes.forEach(platform);const p=[move(0,now),move(1,now)];const order=p[0].y>p[1].y?[1,0]:[0,1];for(const i of order)if(!dead.has(i))paintActor(i,p[i],now);for(let i=0;i<2;i++)if(!dead.has(i))effect(i,p[i],p[1-i]);for(let i=0;i<2;i++){const a=p[i].hit;if(a>0&&!dead.has(i)){g.save();g.globalAlpha=a;g.strokeStyle='#f4d6a2';g.lineWidth=2;for(let j=0;j<6;j++){const z=j*Math.PI/3,x=p[i].x,y=p[i].y-65;g.beginPath();g.moveTo(x+Math.cos(z)*10,y+Math.sin(z)*10);g.lineTo(x+Math.cos(z)*(22+13*(1-a)),y+Math.sin(z)*(22+13*(1-a)));g.stroke()}g.restore()}}for(const r of rescues){const t=Math.max(0,now-r.start),s=DeathAmbulance.state(t,r.home);if(s.done)continue;DeathAmbulance.van(g,s,t);DeathAmbulance.patient(g,s,r.home,r.image,r.side);DeathAmbulance.door(g,s)}for(const r of cauldrons){const t=Math.max(0,now-r.start);DeathCauldron.draw(g,t,r.home,r.id)}drawDamageNumbers(now);raf=requestAnimationFrame(frame)}
  return {
  start(id){this.stop();monster=id||null;enabled=true;raf=requestAnimationFrame(frame)},
- stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;motions.fill(null);hitAt.fill(-Infinity);dead.clear();rescues.length=0;damageNumbers.length=0;g.clearRect(0,0,W,H)},
+ stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;motions.fill(null);hitAt.fill(-Infinity);dead.clear();rescues.length=0;cauldrons.length=0;damageNumbers.length=0;g.clearRect(0,0,W,H)},
  play(i,a){if(!enabled)return {duration:0,apply:0};const profile=i===1&&monster?'monster':actorProfile(i),plan=SkillAnimation.plan(a,profile);motions[i]={...plan,start:performance.now(),kind:plan.recover?'recover':plan.normal?'attack':'skill',clash:false,lastHit:-1};const other=motions[1-i];if(plan.offensive&&other?.offensive&&Math.abs(other.start-motions[i].start)<50){other.clash=true;motions[i].clash=true}return {duration:plan.duration,apply:plan.apply,contacts:plan.contacts}},
 
  death(ids){
   if(!enabled)return 0;let delay=0;const now=performance.now();
-  for(const i of ids){if(dead.has(i)||(i===1&&monster))continue;const w=frames[i].contentWindow,src=frames[i].contentDocument?.getElementById('rigCanvas');
+  for(const i of ids){if(dead.has(i))continue;
+   if(i===1&&monster){dead.add(i);motions[i]=null;hitAt[i]=-Infinity;cauldrons.push({id:monster,home:{...homes[i]},start:now+delay});delay+=DeathCauldron.DURATION+80;continue}
+   const w=frames[i].contentWindow,src=frames[i].contentDocument?.getElementById('rigCanvas');
    if(!src)continue;w.renderBattlePose(null);const image=document.createElement('canvas');image.width=src.width;image.height=src.height;image.getContext('2d').drawImage(src,0,0);
    dead.add(i);motions[i]=null;hitAt[i]=-Infinity;
    rescues.push({side:i,home:{...homes[i]},image,start:now+delay});delay+=DeathAmbulance.DURATION+80;
