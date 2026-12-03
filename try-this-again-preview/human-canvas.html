@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.1</title><style>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.2</title><style>
 *{box-sizing:border-box}body{margin:0;background:#171410;color:#e7dfd3;font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}h1,h2{font-family:Georgia,serif;color:#e9d0a6;margin:0}h1{font-size:clamp(26px,5vw,40px)}p{color:#bbaa91;line-height:1.55;margin:8px 0}a,button{color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:10px 13px;text-decoration:none;font:inherit;cursor:pointer}a:hover,button:hover,button[aria-pressed=true]{background:#51402c;border-color:#dfbc83}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}.stage{position:relative;overflow:hidden;border:1px solid #786346;border-radius:8px}.stage canvas{width:100%;height:auto;display:block}.tag{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #a48d69;border-radius:4px;background:#24211bdc;letter-spacing:.09em;font-size:11px;color:#efdbb7}.panel{padding:16px;background:#211c16;border:1px solid #63513b;border-radius:8px}.panel small{color:#c5ad87;letter-spacing:.1em}.controls{display:grid;gap:8px;margin:18px 0}.note{font-size:12px}.status{min-height:32px}.divider{height:1px;background:#574634;margin:16px 0}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.tag{font-size:9px;left:6px;top:6px}}
-</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.1</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
-<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.1</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, tóc nâu, áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
+</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.2</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
+<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.2</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, tóc nâu, áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
 <p class="note">Canvas 2D · Ảnh lớp dựng bằng đường Bézier và màu loang, không dùng hình ảnh ngoài. Các khớp vai, khuỷu tay và tay cầm kiếm xoay riêng.</p></main>
 <script>
 'use strict';
@@ -48,10 +48,10 @@ parts.head=layer(g=>{
 });
 parts.neck=layer(g=>{wash(g,'M -20 -12 L 20 -12 L 22 13 Q 0 27 -22 13 Z',skin(g,-17,-12,17,20),[-23,-13,46,37],76)});
 parts.body=layer(g=>{
- const tunic='M -34 -39 Q -17 -48 -14 -41 Q 0 -23 15 -41 Q 30 -44 38 -36 L 45 -4 L 36 22 L 42 54 Q 24 62 10 56 L 0 49 L -11 59 Q -28 64 -45 54 L -37 23 L -45 -10 Z';
+ const tunic='M -32 -37 Q -19 -43 -14 -41 Q 0 -23 15 -41 Q 26 -43 34 -35 Q 39 -26 37 -14 L 34 5 L 36 22 L 42 54 Q 24 62 10 56 L 0 49 L -11 59 Q -28 64 -45 54 L -37 23 L -34 5 L -37 -14 Q -39 -26 -32 -37 Z';
  wash(g,tunic,cloth(g,-35,-41,38,57),[-46,-47,94,112],91,2.8);
- shape(g,'M -33 -37 Q -27 -9 -37 22 L -44 53 L -32 56 L -17 24 Q -18 -10 -11 -31 Z','#c1c49a38',null);
- shape(g,'M 30 -34 Q 21 -9 30 22 L 39 55 L 42 54 L 36 21 L 44 -5 Z','#354c3b72',null);
+ shape(g,'M -30 -35 Q -25 -9 -34 21 L -43 53 L -32 56 L -17 24 Q -18 -10 -11 -31 Z','#c1c49a38',null);
+ shape(g,'M 29 -33 Q 21 -9 30 22 L 39 55 L 42 54 L 36 21 L 36 -8 Z','#354c3b72',null);
  line(g,'M -33 -30 Q -23 -13 -29 -2 M 31 -28 Q 22 -10 29 1 M -25 14 Q -20 3 -21 -4 M 16 7 Q 23 15 20 22 M -33 49 Q -23 40 -20 32 M 23 32 Q 24 45 31 52','#455848',1.8);
  line(g,'M -41 49 Q -27 56 -12 53 M 13 52 Q 26 56 39 50','#b5bca07a',1.8);
  shape(g,'M -18 -42 Q 0 -26 18 -42 L 21 -35 Q 7 -17 0 -17 Q -11 -19 -21 -35 Z','#c5b897',ink,1.7);
@@ -74,10 +74,10 @@ parts.leg=layer(g=>{
  shape(g,'M -22 64 Q 1 69 28 63 L 27 70 Q 5 77 -22 71 Z','#44372c',ink,1.5);
 });
 parts.upper=layer(g=>{
- const d='M -13 -6 Q 0 -13 13 -6 Q 20 1 18 16 L 16 32 Q 1 41 -15 32 Q -20 21 -19 9 Z';
+ const d='M -11 -4 Q -3 -8 7 -7 Q 15 -5 16 5 Q 18 18 14 30 Q 0 37 -13 30 Q -16 19 -15 7 Q -15 0 -11 -4 Z';
  wash(g,d,cloth(g,-15,-8,16,37),[-21,-11,43,50],171,2.5);
- line(g,'M -12 3 Q -16 16 -10 22 M 9 1 Q 16 12 12 23','#a4b08a80',1.7);
- shape(g,'M -16 27 Q 0 32 16 27 L 16 34 Q 0 40 -16 34 Z','#536951',ink,1.8);
+ line(g,'M -10 4 Q -13 15 -9 22 M 7 1 Q 13 13 10 23','#a4b08a80',1.7);
+ shape(g,'M -13 26 Q 0 30 14 26 L 14 33 Q 0 37 -13 33 Z','#536951',ink,1.8);
 });
 parts.fore=layer(g=>{
  wash(g,'M -11 -5 Q 0 -9 11 -5 L 12 14 Q 9 24 8 29 L -9 29 Q -13 17 -12 4 Z',skin(g,-12,-6,11,31),[-14,-9,29,41],176,2.3);
@@ -104,20 +104,22 @@ const backdrop=document.createElement('canvas');backdrop.width=W*DPR;backdrop.he
  oval(b,400,493,150,23,'#4c483b');oval(b,400,488,150,23,grad(b,0,464,0,513,[[0,'#ac9b7e'],[1,'#746854']]));
 }
 let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches,flip=1,equipped=false,started=null,dirty=true;
-function pose(ms,now){let p={a:.10,b:-.12,blade:-.8,bob:0,lean:0};if(ms===null){if(idle){p.bob=Math.sin(now*.0022)*1.2;p.a+=Math.sin(now*.0018)*.025}return p}
+function pose(ms,now){let p={a:-.19,b:.12,blade:-.8,bob:0,lean:0};if(ms===null){if(idle){p.bob=Math.sin(now*.0022)*1.2;p.a+=Math.sin(now*.0018)*.025}return p}
  const t=clamp(ms,0,1000);
- if(t<320){const q=smooth(t/320);p.a=mix(.10,-2.0,q);p.b=mix(-.12,-.8,q);p.blade=mix(-.8,-1.7,q);p.lean=-.06*q}
+ if(t<320){const q=smooth(t/320);p.a=mix(-.19,-2.0,q);p.b=mix(.12,-.8,q);p.blade=mix(-.8,-1.7,q);p.lean=-.06*q}
  else if(t<530){const q=smooth((t-320)/210);p.a=mix(-2.0,-.92,q);p.b=mix(-.8,-.15,q);p.blade=mix(-1.7,.28,q);p.lean=mix(-.06,.06,q)}
- else{const q=smooth((t-530)/470);p.a=mix(-.92,.10,q);p.b=mix(-.15,-.12,q);p.blade=mix(.28,-.8,q);p.lean=.06*(1-q)}
+ else{const q=smooth((t-530)/470);p.a=mix(-.92,-.19,q);p.b=mix(-.15,.12,q);p.blade=mix(.28,-.8,q);p.lean=.06*(1-q)}
  return p
 }
-function arm(g,side,angle,elbow,withSword,blade){g.save();g.translate(side*38,-38);g.rotate(angle);part(g,parts.upper);g.translate(0,32);g.rotate(elbow);part(g,parts.fore);g.translate(0,28);if(withSword){g.save();g.rotate(blade-angle-elbow);part(g,parts.sword);g.restore()}part(g,parts.hand);g.restore()}
+function arm(g,side,angle,elbow,withSword,blade,layer){g.save();g.translate(side*36.5,-30);g.rotate(angle);if(layer==='upper')part(g,parts.upper);if(layer==='lower'){g.translate(0,32);g.rotate(elbow);part(g,parts.fore);g.translate(0,28);if(withSword){g.save();g.rotate(blade-angle-elbow);part(g,parts.sword);g.restore()}part(g,parts.hand)}g.restore()}
 function human(g,p){g.save();g.translate(400,482);g.scale(flip*1.47,1.47);g.translate(0,-70);
  part(g,parts.leg,-20,0,0,-1);part(g,parts.leg,20,0);
  g.save();g.translate(0,-54+p.bob);g.rotate(p.lean);
- arm(g,-1,.12,-.08,false,0);
- arm(g,1,p.a,p.b,equipped,p.blade);
+ arm(g,-1,.19,-.12,false,0,'upper');
+ arm(g,1,p.a,p.b,equipped,p.blade,'upper');
  part(g,parts.neck,0,-51);part(g,parts.body,0,-2);
+ arm(g,-1,.19,-.12,false,0,'lower');
+ arm(g,1,p.a,p.b,equipped,p.blade,'lower');
  part(g,parts.head,0,-78);
  g.restore();g.restore();
 }
