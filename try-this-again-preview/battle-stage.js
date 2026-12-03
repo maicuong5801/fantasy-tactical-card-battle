@@ -1,7 +1,7 @@
 // Shared battlefield presentation. The combat engine owns damage and turn resolution.
 function createBattleStage(canvas,frames){
  const g=canvas.getContext('2d'),W=800,H=500,homes=[{x:220,y:421,k:.62},{x:591,y:252,k:.54}],motions=[null,null],hitAt=[-Infinity,-Infinity];
- let enabled=false,monster=null,raf=0;const dead=new Set(),rescues=[];
+ let enabled=false,monster=null,raf=0;const dead=new Set(),rescues=[],damageNumbers=[];
  const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,t)=>a+(b-a)*t;
  const actorProfile=i=>{try{return frames[i].contentWindow.eval("equipped.sword ? weapon().profile : 'slash'")}catch{return 'slash'}};
  function move(i,now){
@@ -83,10 +83,19 @@ function createBattleStage(canvas,frames){
   }
   g.restore()
  }
- function frame(now){if(!enabled)return;g.clearRect(0,0,W,H);homes.forEach(platform);const p=[move(0,now),move(1,now)];const order=p[0].y>p[1].y?[1,0]:[0,1];for(const i of order)if(!dead.has(i))paintActor(i,p[i],now);for(let i=0;i<2;i++)if(!dead.has(i))effect(i,p[i],p[1-i]);for(let i=0;i<2;i++){const a=p[i].hit;if(a>0&&!dead.has(i)){g.save();g.globalAlpha=a;g.strokeStyle='#f4d6a2';g.lineWidth=2;for(let j=0;j<6;j++){const z=j*Math.PI/3,x=p[i].x,y=p[i].y-65;g.beginPath();g.moveTo(x+Math.cos(z)*10,y+Math.sin(z)*10);g.lineTo(x+Math.cos(z)*(22+13*(1-a)),y+Math.sin(z)*(22+13*(1-a)));g.stroke()}g.restore()}}for(const r of rescues){const t=Math.max(0,now-r.start),s=DeathAmbulance.state(t,r.home);if(s.done)continue;DeathAmbulance.van(g,s,t);DeathAmbulance.patient(g,s,r.home,r.image,r.side);DeathAmbulance.door(g,s)}raf=requestAnimationFrame(frame)}
+ function drawDamageNumbers(now){
+  for(let j=damageNumbers.length-1;j>=0;j--){const d=damageNumbers[j],age=now-d.start;if(age>=1100)damageNumbers.splice(j,1)}
+  for(const d of damageNumbers){const age=Math.max(0,now-d.start),q=clamp(age/1100),pop=age<130?1+.26*Math.sin(Math.PI*age/130):1;
+   const x=d.x+d.offset,y=d.y-32*smooth(q);g.save();g.translate(x,y);g.scale(pop,pop);g.globalAlpha=age<780?1:clamp((1100-age)/320);
+   g.font='900 38px system-ui, sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';g.strokeStyle='#211811';g.lineWidth=7;
+   const label=d.amount>0?'−'+d.amount+' HP':'CHẶN';if(!d.amount)g.font='900 28px system-ui, sans-serif';
+   g.strokeText(label,0,0);g.fillStyle=d.amount>0?'#ff6659':'#b8ddff';g.fillText(label,0,0);g.restore()
+  }
+ }
+ function frame(now){if(!enabled)return;g.clearRect(0,0,W,H);homes.forEach(platform);const p=[move(0,now),move(1,now)];const order=p[0].y>p[1].y?[1,0]:[0,1];for(const i of order)if(!dead.has(i))paintActor(i,p[i],now);for(let i=0;i<2;i++)if(!dead.has(i))effect(i,p[i],p[1-i]);for(let i=0;i<2;i++){const a=p[i].hit;if(a>0&&!dead.has(i)){g.save();g.globalAlpha=a;g.strokeStyle='#f4d6a2';g.lineWidth=2;for(let j=0;j<6;j++){const z=j*Math.PI/3,x=p[i].x,y=p[i].y-65;g.beginPath();g.moveTo(x+Math.cos(z)*10,y+Math.sin(z)*10);g.lineTo(x+Math.cos(z)*(22+13*(1-a)),y+Math.sin(z)*(22+13*(1-a)));g.stroke()}g.restore()}}for(const r of rescues){const t=Math.max(0,now-r.start),s=DeathAmbulance.state(t,r.home);if(s.done)continue;DeathAmbulance.van(g,s,t);DeathAmbulance.patient(g,s,r.home,r.image,r.side);DeathAmbulance.door(g,s)}drawDamageNumbers(now);raf=requestAnimationFrame(frame)}
  return {
  start(id){this.stop();monster=id||null;enabled=true;raf=requestAnimationFrame(frame)},
- stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;motions.fill(null);hitAt.fill(-Infinity);dead.clear();rescues.length=0;g.clearRect(0,0,W,H)},
+ stop(){enabled=false;if(raf)cancelAnimationFrame(raf);raf=0;motions.fill(null);hitAt.fill(-Infinity);dead.clear();rescues.length=0;damageNumbers.length=0;g.clearRect(0,0,W,H)},
  play(i,a){if(!enabled)return {duration:0,apply:0};const profile=i===1&&monster?'monster':actorProfile(i),plan=SkillAnimation.plan(a,profile);motions[i]={...plan,start:performance.now(),kind:plan.recover?'recover':plan.normal?'attack':'skill',clash:false,lastHit:-1};const other=motions[1-i];if(plan.offensive&&other?.offensive&&Math.abs(other.start-motions[i].start)<50){other.clash=true;motions[i].clash=true}return {duration:plan.duration,apply:plan.apply,contacts:plan.contacts}},
 
  death(ids){
@@ -96,6 +105,12 @@ function createBattleStage(canvas,frames){
    dead.add(i);motions[i]=null;hitAt[i]=-Infinity;
    rescues.push({side:i,home:{...homes[i]},image,start:now+delay});delay+=DeathAmbulance.DURATION+80;
   }return delay;
+ },
+ damage(i,amount,absorbed=0){
+  if(!enabled||!Number.isInteger(i)||i<0||i>1||!Number.isFinite(amount)||amount<0||(!amount&&!absorbed))return;
+  const now=performance.now(),p=move(i,now),isMonster=i===1&&monster,head=isMonster?(monster==='skeleton'?155:monster==='spider'?80:112):165;
+  const recent=damageNumbers.filter(d=>d.side===i&&now-d.start<650).length,offset=recent===0?0:(recent%2?1:-1)*Math.min(90,40*Math.ceil(recent/2));
+  damageNumbers.push({side:i,amount,start:now,x:Math.max(90,Math.min(W-90,p.x)),y:Math.max(48,p.y-head*p.k/.62-10-recent*22),offset});
  },
  hit(i){hitAt[i]=performance.now()}
  }
