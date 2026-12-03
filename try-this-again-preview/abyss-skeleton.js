@@ -54,12 +54,23 @@ const AbyssSkeleton=(()=>{
  function fog(g,t,front){for(let i=0;i<12;i++){const x=180+i*49+12*Math.sin(t*.001+i*3),y=front?459+Math.sin(i*1.6)*17:407+Math.sin(i*1.5)*13;const rx=28+14*Math.sin(i*2+1)**2,ry=front?62:84;g.save();g.translate(x,y);g.scale(1,ry/rx);ellipse(g,0,0,rx,rx,radial(g,0,0,rx,[[0,front?'#3bb96065':'#35ce6850'],[.5,'#227c4d35'],[1,'#14372500']]));g.restore()}
  if(front){for(let i=0;i<5;i++){const x=237+i*106,sw=15*Math.sin(t*.002+i);path(g,c=>{c.moveTo(x-24,469);c.bezierCurveTo(x+32,447,x-38,419,x+sw,384);c.bezierCurveTo(x-10,427,x+48,445,x+9,473);c.closePath()},linear(g,x,385,x,475,[[0,'#5cde7800'],[.45,'#3eda7334'],[1,'#4aea7a75']]))}}
  }
- function pose(ms,now,idle){const p={bob:idle?Math.sin(now*.002)*3:0,lift:0,slam:0,shock:0,jaw:idle?Math.sin(now*.0024)*2+2:2,phase:'Đang chống tay bên vực sâu.'};if(ms===null)return p;const t=clamp(ms/1000);if(t<.42){const q=smooth(t/.42);p.lift=100*q;p.bob=-12*q;p.jaw=12*q;p.phase='Nhấc hai tay lên lấy đà'}else if(t<.62){const q=smooth((t-.42)/.2);p.lift=100*(1-q);p.bob=mix(-12,18,q);p.jaw=12;p.phase='Đập mạnh hai tay xuống đất'}else{const q=(t-.62)/.38;p.bob=18*(1-smooth(q));p.jaw=12*(1-q);p.shock=1-q;p.slam=1-q;p.phase='Sóng chấn động · trở về thế chống tay'}return p}
- function draw(g,t=0,p={},thumb=false){const bob=p.bob||0,lift=p.lift||0;g.save();
+ const SKILL_COST=6,MAX_ENERGY=6,START_ENERGY=2;
+ function chooseAction(energy){return energy>=SKILL_COST?'skill':'attack'}
+ function duration(kind){return kind==='skill'?1500:1000}
+ function contact(kind){return kind==='skill'?900:620}
+ function pose(ms,now,idle,kind='attack',side=-1){const p={bob:idle?Math.sin(now*.002)*3:0,lift:0,raise:0,slam:0,shock:0,kind,side,jaw:idle?Math.sin(now*.0024)*2+2:2,phase:'Đang chống tay bên vực sâu.'};if(ms===null)return p;
+ const total=duration(kind),hit=contact(kind),wind=kind==='skill'?650:420,dual=kind==='skill',t=clamp(ms/total)*total;
+ if(t<wind){const q=smooth(t/wind);p.raise=q;p.lift=(dual?150:0)*q;p.bob=-(dual?21:8)*q;p.jaw=(dual?18:8)*q;p.phase=dual?'Kỹ năng · Tích tụ ma lực, nâng hai tay':'Đánh thường · Giơ một tay lên trời'}
+ else if(t<hit){const q=smooth((t-wind)/(hit-wind));p.raise=1-q;p.lift=(dual?150:0)*(1-q);p.bob=mix(dual?-21:-8,dual?25:9,q);p.jaw=dual?18:8;p.phase=dual?'Kỹ năng · Hai tay giáng xuống!':'Đánh thường · Đập một tay xuống đất'}
+ else{const q=clamp((t-hit)/(total-hit));p.bob=(dual?25:9)*(1-smooth(q));p.jaw=(dual?18:8)*(1-q);p.shock=1-q;p.slam=1-q;p.phase=dual?'Địa chấn · Bùng nổ hắc khí':'Va chạm · Trở về thế chống tay'}return p}
+ function armPose(s,p){const bob=p.bob||0,dual=p.kind==='skill',raise=p.raise||0,up=dual||s===p.side?raise:0,shoulder=[450+s*166,183+bob];
+ const elbow=dual?[450+s*(323+22*up),310+bob-118*up]:[450+s*(323+20*Math.sin(Math.PI*up)),310+bob-185*up];
+ const wrist=dual?[450+s*278,460-150*up]:[450+s*(278-32*up),460-385*up];
+ return {shoulder,elbow,wrist,up,angle:dual?0:s*Math.PI*up}}
+ function draw(g,t=0,p={},thumb=false){const bob=p.bob||0;g.save();
  // Pit and backlight sit behind the torso. The floor stays fixed as the upper body moves.
  ellipse(g,450,380,360,178,radial(g,450,405,330,[[0,'#408c4e42'],[1,'#19362400']]));pit(g,t);fog(g,t,false);
- const shoulders=[[-1,[284,183+bob]],[1,[616,183+bob]]];
- for(const [s,a] of shoulders){const el=[450+s*(323+lift*.16),310+bob-lift*.60],wr=[450+s*278,460-lift];bone(g,a,el,22,75+s);joint(g,...el,24);bone(g,[el[0]-s*9,el[1]+7],[wr[0]-s*10,wr[1]],15,91+s);bone(g,[el[0]+s*12,el[1]+2],[wr[0]+s*12,wr[1]-1],10,98+s);wrap(g,el,wr,t,s);joint(g,...wr,18)}
+ for(const s of [-1,1]){const {shoulder:a,elbow:el,wrist:wr}=armPose(s,p);bone(g,a,el,22,75+s);joint(g,...el,24);const dx=wr[0]-el[0],dy=wr[1]-el[1],d=Math.max(1,Math.hypot(dx,dy)),nx=-dy/d,ny=dx/d;bone(g,[el[0]+nx*9,el[1]+ny*9],[wr[0]+nx*10,wr[1]+ny*10],15,91+s);bone(g,[el[0]-nx*12,el[1]-ny*12],[wr[0]-nx*12,wr[1]-ny*12],10,98+s);wrap(g,el,wr,t,s);joint(g,...wr,18)}
  // Huge exposed rib cage and segmented spine. All lower anatomy is below the portal.
  g.save();g.beginPath();g.rect(180,55,540,400);g.clip();g.translate(450,0+bob);
  path(g,c=>{c.moveTo(-151,205);c.bezierCurveTo(-177,258,-151,384,-56,439);c.quadraticCurveTo(0,468,56,439);c.bezierCurveTo(151,384,177,258,151,205);c.quadraticCurveTo(0,160,-151,205)},radial(g,0,330,158,[[0,'#173c29'],[.7,'#222c23'],[1,'#17251d00']]));
@@ -73,10 +84,16 @@ const AbyssSkeleton=(()=>{
  fog(g,t,true);
  // Dark foreground lip occludes all of the submerged lower body; hands rest outside it.
  const lip=c=>{c.moveTo(157,468);c.bezierCurveTo(234,508,331,521,450,521);c.bezierCurveTo(569,521,666,508,743,468);c.lineTo(720,488);c.bezierCurveTo(600,551,300,551,180,488);c.closePath()};path(g,lip,linear(g,450,470,450,550,[[0,'#4d584b'],[1,'#363e34']]),'#30372e',2);
- for(const s of [-1,1]){const x=450+s*278,y=460-lift;if(lift>0)ellipse(g,x,490,53,11,'#18211970');hand(g,x,y,s,p.slam||0)}
- if(p.shock){const q=1-p.shock;g.save();g.globalAlpha=p.shock;for(const s of [-1,1]){const x=450+s*278;path(g,c=>c.ellipse(x,506,25+120*q,8+28*q,0,0,TAU),null,'#97e6a2',3);for(let i=0;i<7;i++){const a=i*.8;path(g,c=>{c.moveTo(x+Math.cos(a)*20,505+Math.sin(a)*8);c.lineTo(x+Math.cos(a)*(40+50*q),505+Math.sin(a)*(13+16*q))},null,'#baae83',2)}}g.restore()}
+ for(const s of [-1,1]){const {wrist:[x,y],up,angle}=armPose(s,p);if(up>0)ellipse(g,450+s*278,490,53,11,'#18211970');g.save();g.translate(x,y);g.rotate(angle);hand(g,0,0,s,(p.kind==='skill'||s===p.side)?p.slam||0:0);g.restore()}
+ if(p.kind==='skill'&&p.raise){const power=p.raise;g.save();g.globalAlpha=power*.85;for(const s of [-1,1]){const {wrist:[x,y]}=armPose(s,p);ellipse(g,x,y+5,72,72,radial(g,x,y,76,[[0,'#8cffa190'],[.55,'#4ce17b45'],[1,'#37c46400']]));for(let i=0;i<3;i++)path(g,c=>{c.moveTo(x-27+i*24,y+30);c.bezierCurveTo(x-55+i*30,y-10,x+37-i*20,y-35,x-15+i*13,y-63)},null,'#baffaf80',3)}g.restore()}
+ if(p.shock){const q=1-p.shock,dual=p.kind==='skill',sides=dual?[-1,1]:[p.side||-1];g.save();g.globalAlpha=p.shock;
+ if(dual){g.fillStyle=radial(g,450,480,340,[[0,'#9bff9c64'],[.48,'#4ae87938'],[1,'#47dd7100']]);g.fillRect(0,250,900,350);for(let j=0;j<3;j++){const r=50+q*365-j*24;if(r>0)path(g,c=>c.ellipse(450,495,r,Math.max(3,r*.21),0,0,TAU),null,j===0?'#c3ffbd':'#4de67e',j===0?5:3)}}
+ for(const s of sides){const x=450+s*278,y=506;const radius=dual?180:90;ellipse(g,x,y,Math.max(12,35+q*radius),Math.max(5,12+q*radius*.26),radial(g,x,y,35+q*radius,[[0,'#cbffbca0'],[.38,'#64e88660'],[1,'#22b65300']]));for(let j=0;j<(dual?3:1);j++){const r=23+radius*q-j*17;if(r>0)path(g,c=>c.ellipse(x,y,r,Math.max(3,r*.27),0,0,TAU),null,dual?(j?'#5bdc83':'#d5ffbd'):'#a2d9a1',dual?5-j:2.5)}
+ const count=dual?24:8;for(let i=0;i<count;i++){const angle=i*TAU/count,dist=22+q*(dual?150:65),xx=x+Math.cos(angle)*dist,yy=y+Math.sin(angle)*dist*.34-(dual?75:26)*Math.sin(Math.PI*q);const len=(dual?17:7)*(1-q)+2;path(g,c=>{c.moveTo(xx,yy);c.lineTo(xx+Math.cos(angle)*len,yy+Math.sin(angle)*len*.6-5)},null,i%2?'#afffa7':'#a49c79',dual?3:1.7);if(dual&&i%3===0)poly(g,[[xx-4,yy-3],[xx+5,yy-7],[xx+7,yy+3],[xx-3,yy+5]],'#8b9e77','#324535',1)}
+ for(let i=0;i<(dual?9:4);i++){const angle=i*TAU/(dual?9:4),d=20+q*(dual?130:60),xx=x+Math.cos(angle)*d,yy=y+Math.sin(angle)*d*.3;path(g,c=>{c.moveTo(x,y);c.lineTo(mix(x,xx,.45)+6,mix(y,yy,.45)-4);c.lineTo(xx,yy)},null,dual?'#83eb89':'#8fa285',dual?2.4:1.3)}
+ }g.restore()}
  // Sparse drifting embers, seeded so they never flicker randomly frame to frame.
  for(let i=0;i<24;i++){const x=174+(i*83)%552+10*Math.sin(t*.0013+i),y=477-((t*.022+i*29)%130);ellipse(g,x,y,1.3+(i%3)*.65,2.3,radial(g,x,y,5,[[0,'#afffbdcc'],[1,'#5bec8100']]))}g.restore()}
  function thumbnail(g){g.save();g.scale(152/900,110/600);draw(g,0,{jaw:2},true);g.restore()}
- return {draw,pose,thumbnail};
+ return {draw,pose,thumbnail,armPose,chooseAction,duration,contact,SKILL_COST,MAX_ENERGY,START_ENERGY};
 })();
