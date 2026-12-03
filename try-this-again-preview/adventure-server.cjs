@@ -10,7 +10,7 @@ function join(r,b){if(b.mode&&b.mode!==r.mode)throw fail('Mã phòng thuộc ch�
 function touch(r){r.updated=now();r.revision++}
 function auth(b){const a=byToken.get(b.token);if(!a)throw fail('Phiên phòng hết hạn',404);return a}
 function host(r,p){if(r.players[0]!==p)throw fail('Chỉ chủ phòng được thao tác này')}
-function loot(r,p){const slot=pick(['helmet','armor','boots','sword']),id=pick(slot==='sword'?C.weaponIds:C.armorIds);return {id:crypto.randomUUID(),gold:10,items:[{slot,item:id,count:1}],ore:0}}
+function loot(r,p){const items=Array.from({length:2},()=>{const slot=pick(['helmet','armor','boots','sword']);return {slot,item:pick(slot==='sword'?C.weaponIds:C.armorIds),count:1}});return {id:crypto.randomUUID(),gold:20,items,ore:0,forgeStone:1}}
 function reward(r,p,data){r.rewards[p.id].push(data)}
 function nodes(){const layers=[];for(let d=0;d<16;d++){const n=d===0||d===15?1:d%3===0?3:2;layers.push(Array.from({length:n},(_,j)=>({id:d+'-'+j,depth:d,column:j,count:n,type:d===0||d===15?'battle':d%4===2?'chest':random(100)<22?'chest':'battle'})))}return layers}
 function neighbors(r){if(!r.route.length)return r.map[0];const last=r.route.at(-1),next=r.map[last.depth+1]||[];const center=last.count===1?.5:last.column/(last.count-1);return next.filter(n=>next.length<=2||Math.abs(n.column/(n.count-1)-center)<=.51)}

@@ -102,4 +102,4 @@ function strike(f,t,a,c){const n=damage(f,t,a,c);if(n<=0){effects(f,t,a,false);r
  }
  return {run,options,validate:(f,list)=>Array.isArray(list)&&list.length===2&&budget(f,list.map(a=>a.id))!==null}
 }
-module.exports={starter,validateBuild,makeBattle,view,engine,armorIds,weaponIds};
+module.exports={starter,validateBuild,makeBattle,view,engine,armorIds,weaponIds,rollRules,rollBudget};
