@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Slime Lab 001.2</title>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Bestiary Lab 002</title>
 <style>
-:root{color-scheme:dark;--gold:#e9d0a6;--muted:#bbaa91;--edge:#786346;--bg:#1e1a15}*{box-sizing:border-box}body{margin:0;background:#171410;color:#e8dfd0;font:14px system-ui,sans-serif}main{max-width:1080px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:29px}p{line-height:1.55;color:var(--muted);margin:6px 0}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:9px 13px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,a:hover{background:#4c3929}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}button[aria-pressed=true]{background:#57432d;border-color:#ddbc83}button:disabled{opacity:.5;cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:12px}.stage{position:relative;border:1px solid var(--edge);border-radius:8px;background:#302b26;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.tag{position:absolute;top:12px;left:12px;background:#1c1b19d9;border:1px solid #aa9470;border-radius:4px;padding:6px 9px;font-size:10px;letter-spacing:.1em;color:#ead2ac;pointer-events:none}.panel{background:var(--bg);border:1px solid #63513b;padding:17px;border-radius:8px}.panel small{font-size:11px;letter-spacing:.12em;color:#c5ad87}.controls{display:grid;gap:8px;margin-top:19px}.primary{background:#564029;border-color:#c3a274;font-weight:700}.state{padding:11px 0 0;font-size:12px;min-height:49px}.timeline{height:4px;background:#382d23;overflow:hidden;border-radius:4px;margin-top:4px}.timeline i{display:block;width:0;height:100%;background:#d1ac75}.note{font-size:12px;margin-top:12px}.divider{height:1px;background:#574634;margin:16px 0}.stage-label{font-size:12px}.stage-label strong{color:#ddd1b9}.model{display:flex;align-items:center;gap:12px;margin-top:13px;padding:8px 12px;background:#2a241c;border:1px solid #ae915e;border-radius:6px;width:fit-content}.model canvas{width:76px;height:55px}.model span{font-weight:600}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.panel{padding:13px}.tag{left:6px;top:6px;font-size:9px}.state{min-height:30px}}
+:root{color-scheme:dark;--gold:#e9d0a6;--muted:#bbaa91;--edge:#786346;--bg:#1e1a15}*{box-sizing:border-box}body{margin:0;background:#171410;color:#e8dfd0;font:14px system-ui,sans-serif}main{max-width:1080px;margin:0 auto;padding:24px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px}h1,h2{font-family:Georgia,serif;color:var(--gold);margin:0}h1{font-size:clamp(28px,5vw,40px)}h2{font-size:29px}p{line-height:1.55;color:var(--muted);margin:6px 0}nav{display:flex;gap:8px;flex-wrap:wrap}button,a{font:inherit;color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:9px 13px;text-decoration:none;cursor:pointer;touch-action:manipulation}button:hover,a:hover{background:#4c3929}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}button[aria-pressed=true]{background:#57432d;border-color:#ddbc83}button:disabled{opacity:.5;cursor:default}.layout{display:grid;grid-template-columns:minmax(0,1fr) 242px;gap:12px}.stage{position:relative;border:1px solid var(--edge);border-radius:8px;background:#302b26;overflow:hidden}.stage canvas{display:block;width:100%;height:auto}.tag{position:absolute;top:12px;left:12px;background:#1c1b19d9;border:1px solid #aa9470;border-radius:4px;padding:6px 9px;font-size:10px;letter-spacing:.1em;color:#ead2ac;pointer-events:none}.panel{background:var(--bg);border:1px solid #63513b;padding:17px;border-radius:8px}.panel small{font-size:11px;letter-spacing:.12em;color:#c5ad87}.controls{display:grid;gap:8px;margin-top:19px}.primary{background:#564029;border-color:#c3a274;font-weight:700}.state{padding:11px 0 0;font-size:12px;min-height:49px}.timeline{height:4px;background:#382d23;overflow:hidden;border-radius:4px;margin-top:4px}.timeline i{display:block;width:0;height:100%;background:#d1ac75}.note{font-size:12px;margin-top:12px}.divider{height:1px;background:#574634;margin:16px 0}.stage-label{font-size:12px}.stage-label strong{color:#ddd1b9}.model{display:flex;align-items:center;gap:12px;margin-top:13px;padding:8px 12px;background:#2a241c;border:1px solid #ae915e;border-radius:6px;width:fit-content}.model canvas{width:76px;height:55px}.model span{font-weight:600}.models{display:flex;gap:9px;flex-wrap:wrap}.model[aria-pressed=false]{border-color:#65543c;background:#211d17}.model[aria-pressed=true]{border-color:#dfbc83;background:#443426}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.primary{grid-column:1/-1}.panel{padding:13px}.tag{left:6px;top:6px;font-size:9px}.state{min-height:30px}}
 </style></head><body><main>
-<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 001.2 — Slime</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
-<div class="layout"><section class="stage" aria-label="Sân thử quái vật"><canvas id="scene" width="900" height="600" aria-label="Slime xanh lam tròn dẹt"></canvas><div class="tag">QUÁI THƯỜNG · 01 / 01</div></section><aside class="panel"><small>MẪU THỬ ĐỒ HỌA</small><h2>Slime</h2><p>Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.</p><div class="divider"></div><p class="stage-label"><strong>Tấn công:</strong> Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.</p><div class="controls"><button class="primary" id="attack">Tấn công</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="reset">Đặt lại</button></div><p id="status" class="state" role="status">Đang đứng yên.</p><div class="timeline" aria-hidden="true"><i id="progress"></i></div><p class="note">Hoạt ảnh chỉ để duyệt tạo hình và chuyển động; chưa tích hợp vào luật chiến đấu.</p></aside></div>
-<div class="model"><canvas id="thumb" width="152" height="110" aria-hidden="true"></canvas><span>Slime · Quái thường</span></div>
+<header><div><h1>TRY THIS AGAIN</h1><p>Bestiary Laboratory · 002 — Slime & Nhện</p></div><nav><a href="./index.html">← Nhân vật</a><a href="./combat.html">Đấu thử 1v1</a></nav></header>
+<div class="layout"><section class="stage" aria-label="Sân thử quái vật"><canvas id="scene" width="900" height="600" aria-label="Slime xanh lam tròn dẹt"></canvas><div class="tag" id="monsterTag">QUÁI THƯỜNG · 01 / 02</div></section><aside class="panel"><small>MẪU THỬ ĐỒ HỌA</small><h2 id="monsterName">Slime</h2><p id="monsterDescription">Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.</p><div class="divider"></div><p class="stage-label"><strong>Tấn công:</strong> <span id="attackDescription">Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.</span></p><div class="controls"><button class="primary" id="attack">Tấn công</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="reset">Đặt lại</button></div><p id="status" class="state" role="status">Đang đứng yên.</p><div class="timeline" aria-hidden="true"><i id="progress"></i></div><p class="note">Hoạt ảnh chỉ để duyệt tạo hình và chuyển động; chưa tích hợp vào luật chiến đấu.</p></aside></div>
+<div class="models"><button class="model" id="selectSlime" aria-pressed="true"><canvas id="thumb" width="152" height="110" aria-hidden="true"></canvas><span>Slime</span></button><button class="model" id="selectSpider" aria-pressed="false"><canvas id="spiderThumb" width="152" height="110" aria-hidden="true"></canvas><span>Nhện</span></button></div>
 <p class="note">Canvas 2D · Vẽ trực tiếp bằng gradient dịu, hạt nhám mịn cố định và nét viền mềm. Không sử dụng ảnh ngoài.</p>
 </main><script>
 'use strict';
 const $=id=>document.getElementById(id), W=900,H=600, HOME=285, FLOOR=447, TARGET=690, HIT=596, DURATION=1000, SLIME_SCALE=.7;
 const canvas=$('scene'), g=canvas.getContext('2d'), bg=document.createElement('canvas');
 const dpr=Math.min(2,Math.max(1,window.devicePixelRatio||1));canvas.width=bg.width=W*dpr;canvas.height=bg.height=H*dpr;
-let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches, started=null, lastPhase='', dirty=true;
+let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches, started=null, lastPhase='', dirty=true, selected='slime';
 const clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)), lerp=(a,b,t)=>a+(b-a)*t, smooth=t=>{t=clamp(t);return t*t*(3-2*t)}, easeOut=t=>1-(1-clamp(t))**3;
 function path(g,fn,fill,stroke=null,width=1){g.beginPath();fn(g);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.stroke()}}
 function oval(g,x,y,rx,ry,fill){g.beginPath();g.ellipse(x,y,Math.max(.01,rx),Math.max(.01,ry),0,0,Math.PI*2);g.fillStyle=fill;g.fill()}
@@ -58,6 +58,73 @@ function drawSlime(g,x,y,sx=1,sy=1,rotation=0,face=0){
  else{line(g,c=>{c.moveTo(-48+fx,ey-5);c.quadraticCurveTo(-33+fx,ey-12,-16+fx,ey-2);c.moveTo(16+fx,ey-2);c.quadraticCurveTo(33+fx,ey-12,48+fx,ey-5)},'#426e9f',2.4)}
  g.restore();
 }
+
+// Spider: articulated chitin segments with tapered curved limbs, painted grain and low highlights.
+// Local coordinates are anchored to the floor; eight feet are independently animated.
+const SPIDER_SCALE=.88;
+const spiderLegs=[
+ {a:[-23,-92],k:[-94,-143],h:[-151,-107],f:[-170,-32],far:true},
+ {a:[-6,-91],k:[-54,-153],h:[-105,-118],f:[-117,-52],far:true},
+ {a:[18,-91],k:[65,-139],h:[105,-103],f:[119,-42],far:true},
+ {a:[33,-82],k:[113,-119],h:[149,-76],f:[158,-20],far:true},
+ {a:[-26,-76],k:[-111,-115],h:[-144,-62],f:[-164,-1],far:false},
+ {a:[-9,-73],k:[-66,-108],h:[-87,-48],f:[-105,0],far:false},
+ {a:[14,-72],k:[76,-99],h:[87,-44],f:[101,0],far:false},
+ {a:[31,-76],k:[129,-99],h:[149,-42],f:[169,-1],far:false}
+];
+function chitinSegment(g,a,b,r0,r1,far){
+ const dx=b[0]-a[0],dy=b[1]-a[1],d=Math.hypot(dx,dy),nx=-dy/d,ny=dx/d;
+ const A=[a[0]+nx*r0,a[1]+ny*r0],B=[b[0]+nx*r1,b[1]+ny*r1],C=[b[0]-nx*r1,b[1]-ny*r1],D=[a[0]-nx*r0,a[1]-ny*r0];
+ const fill=grad(g,(a[0]+b[0])/2-nx*r0,(a[1]+b[1])/2-ny*r0,(a[0]+b[0])/2+nx*r0,(a[1]+b[1])/2+ny*r0,far?[[0,'#69605b'],[.38,'#50463e'],[1,'#2f2929']]:[[0,'#9a836b'],[.28,'#6f5c4e'],[.67,'#4c3b35'],[1,'#302827']]);
+ path(g,c=>{c.moveTo(...A);c.quadraticCurveTo((A[0]+B[0])/2+nx*2,(A[1]+B[1])/2+ny*2,...B);c.lineTo(...C);c.quadraticCurveTo((C[0]+D[0])/2-nx,(C[1]+D[1])/2-ny,...D);c.closePath()},fill,'#2b2424',1.6);
+ line(g,c=>{c.moveTo(a[0]-nx*r0*.53,a[1]-ny*r0*.53);c.lineTo(b[0]-nx*r1*.5,b[1]-ny*r1*.5)},far?'#a7997f32':'#c1aa8e68',1.2);
+ // Small backward-facing spines along the shell, not uniform hair lines.
+ for(let i=1;i<=3;i++){const q=i/4,xx=lerp(a[0],b[0],q),yy=lerp(a[1],b[1],q),rr=lerp(r0,r1,q);path(g,c=>{c.moveTo(xx-nx*rr,yy-ny*rr);c.lineTo(xx-nx*(rr+4)-dx/d*5,yy-ny*(rr+4)-dy/d*5);c.lineTo(xx-nx*rr+dx/d*4,yy-ny*rr+dy/d*4);c.closePath()},far?'#4a403b':'#665045','#362c28',.7)}
+}
+function spiderLeg(g,l,i,p){
+ const stride=p.stride||0,raise=p.raise||0,bob=p.bob||0,t=p.t||0;
+ const step=Math.sin(t*19+i*Math.PI*.83)*stride,lift=Math.max(0,Math.sin(t*19+i*Math.PI*.83))*stride*15;
+ const front=i===3||i===7,shift=front?raise:0;
+ const a=[l.a[0],l.a[1]+bob],k=[l.k[0]+step*9+shift*6,l.k[1]+bob*.45-shift*27],h=[l.h[0]+step*15+shift*24,l.h[1]-lift-shift*28],f=[l.f[0]+step*22+shift*43,l.f[1]-lift-shift*53];
+ chitinSegment(g,a,k,10,7,l.far);oval(g,k[0],k[1],7.2,7.2,l.far?'#574a42':'#7c6653');
+ chitinSegment(g,k,h,7,4.5,l.far);chitinSegment(g,h,f,4.7,.65,l.far);
+}
+function abdomenShape(c){c.moveTo(-92,-90);c.bezierCurveTo(-107,-126,-78,-157,-44,-158);c.bezierCurveTo(-7,-159,15,-139,12,-112);c.bezierCurveTo(14,-82,-12,-59,-47,-61);c.bezierCurveTo(-73,-61,-87,-73,-92,-90);c.closePath()}
+function headShape(c){c.moveTo(-25,-96);c.bezierCurveTo(-23,-121,-1,-137,24,-131);c.bezierCurveTo(51,-128,69,-110,69,-85);c.bezierCurveTo(66,-59,45,-53,22,-55);c.bezierCurveTo(-4,-56,-27,-71,-25,-96);c.closePath()}
+function paintShell(g,shape,fill,seed,box){path(g,shape,fill,'#2d2625',2.6);g.save();g.beginPath();shape(g);g.clip();const rand=rng(seed);for(let i=0;i<480;i++){const x=box[0]+rand()*box[2],y=box[1]+rand()*box[3],rr=.35+rand()*.85;oval(g,x,y,rr,rr*.75,i%2?'#e1c7a021':'#1f161b35')}g.restore()}
+function drawSpider(g,x,y,scale=SPIDER_SCALE,p={}){
+ g.save();g.translate(x,y);g.scale(scale,scale);
+ for(let i=0;i<4;i++)spiderLeg(g,spiderLegs[i],i,p);
+ g.save();g.translate(0,p.bob||0);
+ paintShell(g,abdomenShape,rad(g,-59,-139,3,-44,-113,63,[[0,'#9d8873'],[.35,'#796458'],[.72,'#59443c'],[1,'#392c2b']]),492,[-104,-161,120,104]);
+ // Subtle segmented markings conform to the volume, like natural chitin.
+ g.save();g.beginPath();abdomenShape(g);g.clip();for(let i=0;i<4;i++){const xx=-79+i*18;line(g,c=>{c.moveTo(xx,-148+i*1.5);c.bezierCurveTo(xx+16,-135,xx+13,-107,xx-1,-79)},'#352b2b66',3.6);line(g,c=>{c.moveTo(xx+4,-145);c.quadraticCurveTo(xx+18,-125,xx+9,-109)},'#c5a88b40',1.2)}g.restore();
+ paintShell(g,headShape,rad(g,7,-118,2,23,-90,54,[[0,'#927b68'],[.4,'#6d5446'],[1,'#382c2b']]),791,[-27,-136,99,84]);
+ line(g,c=>{c.moveTo(-11,-111);c.quadraticCurveTo(11,-128,34,-118)},'#c9ab8b61',1.8);
+ // Eight clustered eyes: four central eyes and two pairs of smaller lateral eyes.
+ for(const [xx,yy,rr] of [[18,-91,6],[38,-88,6],[7,-101,3.6],[29,-104,3.6],[48,-98,3.6],[59,-88,2.6],[1,-89,2.5],[11,-82,2.4]]){
+ oval(g,xx,yy,rr+1.5,rr+1.1,'#2c2325');oval(g,xx,yy,rr,rr*.85,rad(g,xx-1,yy-2,.2,xx,yy,rr,[[0,'#dd9372'],[.35,'#ae503e'],[1,'#592c32']]));oval(g,xx-rr*.25,yy-rr*.24,Math.max(.5,rr*.17),Math.max(.5,rr*.16),'#e5b59b80')}
+ // Two curved chelicerae and pointed fangs, attached below the head.
+ const jaw=p.bite||0;
+ for(const side of [-1,1]){const xx=33+side*12;g.save();g.translate(xx,-60);g.rotate(side*jaw*.24);
+ path(g,c=>{c.moveTo(-7,-9);c.quadraticCurveTo(-12,4,-3,13);c.quadraticCurveTo(7,18,10,3);c.lineTo(7,-10);c.closePath()},grad(g,-9,-10,10,12,[[0,'#89705a'],[1,'#3c2b28']]),'#2c2323',1.5);
+ path(g,c=>{c.moveTo(-1,10);c.quadraticCurveTo(3,23,side*5+6,25);c.quadraticCurveTo(2,15,7,9);c.closePath()},'#bfad91','#51433a',1);g.restore()}
+ g.restore();
+ for(let i=4;i<8;i++)spiderLeg(g,spiderLegs[i],i,p);
+ g.restore();
+}
+function spiderPose(ms,now=0){
+ const p={x:HOME,y:FLOOR,bob:0,stride:0,raise:0,bite:0,t:0,impact:0,phase:'Đang đứng yên.'};
+ if(ms===null){p.bob=idle?Math.sin(now*.003)*1.7:0;p.t=now/1000;return p}
+ const t=clamp(ms,0,DURATION);p.t=t/1000;const end=590;
+ if(t<160){const q=smooth(t/160);p.x=HOME-9*q;p.bob=6*q;p.raise=.45*q;p.phase='Hạ thấp thân lấy đà'}
+ else if(t<430){const q=(t-160)/270;p.x=lerp(HOME-9,end,smooth(q));p.stride=Math.sin(Math.PI*q)*1.2;p.bob=6*(1-q)-5*Math.sin(Math.PI*q);p.raise=lerp(.45,1,q);p.phase='Lao tới bằng tám chân'}
+ else if(t<550){const q=(t-430)/120;p.x=end+5*Math.sin(Math.PI*q);p.raise=1-smooth(q);p.bite=Math.sin(Math.PI*q);p.bob=7*Math.sin(Math.PI*q);p.impact=1-q;p.phase='Chồm tới cắn'}
+ else if(t<910){const q=(t-550)/360;p.x=lerp(end,HOME,smooth(q));p.stride=Math.sin(Math.PI*q)*1.15;p.bob=-3*Math.sin(Math.PI*q);p.phase='Lùi về vị trí'}
+ else{p.phase='Ổn định'}
+ return p
+}
+
 function pad(g,x,y,r){oval(g,x,y+5,r,17,'#4b483c');oval(g,x,y,r,13,grad(g,0,y-14,0,y+13,[[0,'#9d9279'],[1,'#716755']]));line(g,c=>{c.ellipse(x,y,r,13,0,Math.PI*.12,Math.PI*.94)},'#aba08770',1)}
 function marker(g){pad(g,TARGET,FLOOR+6,72);g.save();g.setLineDash([5,6]);line(g,c=>c.ellipse(TARGET,FLOOR,54,11,0,0,Math.PI*2),'#d4c4a274',1.3);g.restore();g.fillStyle='#e1d6bf';g.font='12px system-ui';g.textAlign='center';g.fillText('MỤC TIÊU THỬ',TARGET,FLOOR+40)}
 function pose(ms){if(ms===null)return {x:HOME,y:FLOOR,sx:1,sy:1,rot:0,face:0,impact:0,phase:'Đang đứng yên.'};const t=clamp(ms,0,DURATION);let x=HOME,y=FLOOR,sx=1,sy=1,rot=0,impact=0,phase='Nén thân lấy đà';
@@ -69,14 +136,17 @@ function pose(ms){if(ms===null)return {x:HOME,y:FLOOR,sx:1,sy:1,rot:0,face:0,imp
  return {x,y,sx,sy,rot,face:t<520?1:0,impact,phase}
 }
 function impact(g,p){if(!p.impact)return;const q=1-p.impact,x=TARGET-43,y=FLOOR-47;g.save();g.globalAlpha=p.impact*.75;for(let i=0;i<6;i++){let a=-1.1+i*.43,r=13+q*22;line(g,c=>{c.moveTo(x+Math.cos(a)*r,y+Math.sin(a)*r);c.lineTo(x+Math.cos(a)*(r+13),y+Math.sin(a)*(r+13))},'#f0d9ac',2.4)}g.restore()}
-function frame(now){const active=started!==null;if(active||idle||dirty){let ms=active?now-started:null,p=pose(ms);if(!active&&idle){const q=Math.sin(now/1000*2.05);p.sx=1+.018*q;p.sy=1-.028*q}
- g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(dpr,0,0,dpr,0,0);pad(g,HOME,FLOOR+6,137*SLIME_SCALE);marker(g);
- const jump=clamp((FLOOR-p.y)/100);oval(g,p.x,FLOOR+4,94*SLIME_SCALE*p.sx*(1-.27*jump),12*SLIME_SCALE*(1-.35*jump),rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,95,[[0,'#20262290'],[1,'#20262200']]));drawSlime(g,p.x,p.y,p.sx*SLIME_SCALE,p.sy*SLIME_SCALE,p.rot,p.face);impact(g,p);
+function frame(now){const active=started!==null;if(active||idle||dirty){let ms=active?now-started:null,p=selected==='spider'?spiderPose(ms,now):pose(ms);if(selected==='slime'&&!active&&idle){const q=Math.sin(now/1000*2.05);p.sx=1+.018*q;p.sy=1-.028*q}
+ g.setTransform(1,0,0,1,0,0);g.drawImage(bg,0,0);g.setTransform(dpr,0,0,dpr,0,0);pad(g,HOME,FLOOR+6,selected==='spider'?155:137*SLIME_SCALE);marker(g);
+ if(selected==='spider'){oval(g,p.x,FLOOR+4,135,13,rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,135,[[0,'#20262290'],[1,'#20262200']]));drawSpider(g,p.x,p.y,SPIDER_SCALE,p);impact(g,p)}else{
+ const jump=clamp((FLOOR-p.y)/100);oval(g,p.x,FLOOR+4,94*SLIME_SCALE*p.sx*(1-.27*jump),12*SLIME_SCALE*(1-.35*jump),rad(g,p.x,FLOOR+4,5,p.x,FLOOR+4,95,[[0,'#20262290'],[1,'#20262200']]));drawSlime(g,p.x,p.y,p.sx*SLIME_SCALE,p.sy*SLIME_SCALE,p.rot,p.face);impact(g,p)}
  if(active){$('progress').style.width=(clamp(ms/DURATION)*100)+'%';if(p.phase!==lastPhase){lastPhase=p.phase;$('status').textContent=p.phase}if(ms>=DURATION){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';$('progress').style.width='0%';dirty=true}else dirty=false}else dirty=false
  }requestAnimationFrame(frame)}
 $('attack').onclick=()=>{if(started!==null)return;started=performance.now();lastPhase='';$('attack').disabled=true;dirty=true};
 $('idle').onclick=()=>{idle=!idle;$('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');dirty=true};
 $('reset').onclick=()=>{started=null;lastPhase='';$('attack').disabled=false;$('progress').style.width='0%';$('status').textContent='Đang đứng yên.';dirty=true};
 $('idle').setAttribute('aria-pressed',String(idle));$('idle').textContent='Idle: '+(idle?'Bật':'Tắt');
-makeBackdrop();drawSlime($('thumb').getContext('2d'),76,99,.55*SLIME_SCALE,.55*SLIME_SCALE);requestAnimationFrame(frame);
+function selectMonster(id){selected=id;$('reset').onclick();const isSpider=id==='spider';$('monsterName').textContent=isSpider?'Nhện':'Slime';$('monsterTag').textContent='QUÁI THƯỜNG · '+(isSpider?'02':'01')+' / 02';$('monsterDescription').textContent=isSpider?'Nhện hang động, tám chân có khớp, bụng lớn, giáp kitin nâu xám, mắt đỏ tối và nanh cong.':'Sinh vật dạng thạch xanh lam nhạt, thân tròn vòm, đáy hơi dẹt, lõi xanh dịu và mắt nét mảnh. Không miệng, răng hay chân.';$('attackDescription').textContent=isSpider?'Hạ thấp thân, lao tới bằng tám chân, chồm cắn và lùi về vị trí ban đầu.':'Nén thân lấy đà, bật lao đến mục tiêu, va chạm rồi bật trở về vị trí ban đầu.';canvas.setAttribute('aria-label',isSpider?'Nhện hang động tám chân':'Slime xanh lam tròn dẹt');$('selectSlime').setAttribute('aria-pressed',String(!isSpider));$('selectSpider').setAttribute('aria-pressed',String(isSpider));dirty=true}
+$('selectSlime').onclick=()=>selectMonster('slime');$('selectSpider').onclick=()=>selectMonster('spider');
+makeBackdrop();drawSlime($('thumb').getContext('2d'),76,99,.55*SLIME_SCALE,.55*SLIME_SCALE);drawSpider($('spiderThumb').getContext('2d'),76,94,.40,{});requestAnimationFrame(frame);
 </script></body></html>
