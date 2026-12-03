@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.5</title><style>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.6</title><style>
 *{box-sizing:border-box}body{margin:0;background:#171410;color:#e7dfd3;font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}h1,h2{font-family:Georgia,serif;color:#e9d0a6;margin:0}h1{font-size:clamp(26px,5vw,40px)}p{color:#bbaa91;line-height:1.55;margin:8px 0}a,button{color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:10px 13px;text-decoration:none;font:inherit;cursor:pointer}a:hover,button:hover,button[aria-pressed=true]{background:#51402c;border-color:#dfbc83}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}.stage{position:relative;overflow:hidden;border:1px solid #786346;border-radius:8px}.stage canvas{width:100%;height:auto;display:block}.tag{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #a48d69;border-radius:4px;background:#24211bdc;letter-spacing:.09em;font-size:11px;color:#efdbb7}.panel{padding:16px;background:#211c16;border:1px solid #63513b;border-radius:8px}.panel small{color:#c5ad87;letter-spacing:.1em}.controls{display:grid;gap:8px;margin:18px 0}.note{font-size:12px}.status{min-height:32px}.divider{height:1px;background:#574634;margin:16px 0}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.tag{font-size:9px;left:6px;top:6px}}
-</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.5</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
-<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.5</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, tóc nâu, áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
+</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.6</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
+<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.6</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, lính đánh thuê phong trần với tóc rối, râu lún phún và sẹo cũ; áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
 <p class="note">Canvas 2D · Ảnh lớp dựng bằng đường Bézier và màu loang, không dùng hình ảnh ngoài. Các khớp vai, khuỷu tay và tay cầm kiếm xoay riêng.</p></main>
 <script>
 'use strict';
@@ -25,26 +25,44 @@ function layer(draw){const c=document.createElement('canvas');c.width=c.height=L
 function part(g,c,x=0,y=0,a=0,mirror=1){g.save();g.translate(x,y);g.rotate(a);g.scale(mirror,1);g.drawImage(c,-OR,-OR,L,L);g.restore()}
 const parts={};
 parts.head=layer(g=>{
- // Front-facing chibi face; broad crown, tapered cheeks, short chin.
- const hairBack='M -67 -9 C -83 -34 -78 -69 -66 -86 C -53 -108 -27 -117 -4 -116 C 29 -118 55 -107 69 -84 C 85 -63 84 -29 66 -7 L 54 11 L -54 10 Z';
- wash(g,hairBack,grad(g,-65,-110,75,10,[[0,'#75604a'],[.4,'#594638'],[1,'#332c29']]),[-82,-120,164,134],72,3);
- for(const side of [-1,1]){g.save();g.scale(side,1);wash(g,'M 58 -31 C 76 -42 82 -26 76 -11 C 73 -1 65 2 58 -3 Z',skin(g,58,-35,78,2),[55,-43,27,48],82,2);line(g,'M 65 -26 Q 75 -31 71 -16 Q 68 -10 64 -12','#9f6c53',1.9);g.restore()}
- const face='M -61 -65 C -56 -86 -30 -96 0 -94 C 36 -96 61 -78 64 -48 L 62 -14 C 59 12 36 33 10 35 Q 0 37 -12 34 C -38 31 -58 10 -63 -16 Z';
- wash(g,face,skin(g,-37,-85,49,34),[-65,-97,131,135],182,3);
- g.save();g.clip(new Path2D(face));oval(g,-37,-5,19,12,radial(g,-37,-5,1,-37,-5,19,[[0,'#d98c734c'],[1,'#d98c7300']]));oval(g,41,-5,16,10,radial(g,41,-5,1,41,-5,16,[[0,'#c77d6450'],[1,'#c77d6400']]));shape(g,'M 52 -65 Q 72 -18 49 8 Q 26 30 6 34 Q 49 14 53 -20 Z','#9b624030',null);g.restore();
- // Side-swept, irregular hair locks with restrained ink lines and ochre planes.
- const hair='M -64 -18 C -74 -36 -76 -56 -68 -75 Q -77 -73 -70 -86 C -62 -99 -43 -112 -20 -113 Q -30 -119 -24 -124 Q -7 -122 4 -118 Q 27 -124 42 -115 Q 70 -105 76 -82 Q 84 -69 76 -46 L 66 -22 L 62 -53 Q 45 -61 33 -76 Q 18 -55 -7 -49 Q -1 -61 3 -69 Q -18 -53 -38 -45 Q -31 -56 -30 -64 Q -47 -51 -54 -39 L -59 -15 Z';
- wash(g,hair,grad(g,-39,-119,52,-28,[[0,'#8d765a'],[.32,'#6e5742'],[.68,'#574235'],[1,'#3b3029']]),[-78,-125,160,115],381,3);
- shape(g,'M -61 -82 Q -26 -112 23 -111 Q -8 -102 -40 -74 L -48 -55 Q -51 -68 -61 -82 Z','#a78b6050',null);
- shape(g,'M -18 -108 Q 18 -120 45 -105 Q 32 -103 20 -91 Q 4 -80 -18 -70 Q -3 -85 -18 -108 Z','#b0956b40',null);
- for(const d of ['M -64 -73 Q -47 -99 -23 -103','M -49 -62 Q -31 -91 -7 -103','M -22 -68 Q 11 -84 26 -109','M 31 -79 Q 44 -91 43 -104','M 52 -86 Q 67 -71 68 -48','M -59 -44 Q -68 -63 -60 -73'])line(g,d,'#40342c',1.45);
- // Simple, slightly stern eyes; no large cartoon pupils.
- line(g,'M -39 -26 Q -26 -32 -13 -28 M 13 -28 Q 26 -33 39 -26','#5b4332',3.1);
- line(g,'M -37 -16 Q -25 -19 -13 -16 M 13 -16 Q 25 -19 37 -16','#392b26',2.6);
- oval(g,-24,-13,2.8,3.4,'#352b26');oval(g,24,-13,2.8,3.4,'#352b26');
- line(g,'M 2 -14 Q 1 -7 -2 -4 Q 2 -2 6 -4','#9f6b4b',1.65);
- line(g,'M -9 13 Q 1 10 10 12','#684a38',2);line(g,'M -3 18 Q 1 19 5 17','#b57b55',1.15);
- line(g,'M -45 2 Q -37 12 -27 16 M 44 2 Q 36 11 26 16','#b8805b65',1.5);
+ // Weathered mercenary: same chibi head envelope and neck connection, adult facial anatomy.
+ const hairBack='M -66 -9 C -80 -34 -77 -69 -65 -86 C -53 -106 -30 -116 -3 -115 C 26 -118 55 -106 68 -84 C 81 -64 83 -32 64 -9 L 53 9 L -53 9 Z';
+ wash(g,hairBack,grad(g,-65,-110,75,10,[[0,'#635447'],[.4,'#493b32'],[1,'#2e2925']]),[-82,-120,164,134],72,3);
+ for(const side of [-1,1]){g.save();g.scale(side,1);wash(g,'M 53 -31 C 73 -41 80 -25 72 -10 C 68 -1 60 1 54 -4 Z',skin(g,55,-35,78,2),[53,-43,27,48],82,2);line(g,'M 63 -26 Q 73 -31 68 -15 Q 65 -10 61 -13','#8c614d',1.9);g.restore()}
+ const face='M -57 -66 C -53 -86 -29 -96 0 -94 C 33 -96 57 -78 60 -48 L 59 -14 Q 57 1 48 14 L 31 29 Q 19 34 10 35 L -12 35 Q -25 34 -33 28 L -48 14 Q -57 3 -59 -16 Z';
+ wash(g,face,grad(g,-39,-85,49,34,[[0,'#dcc19b'],[.37,'#c9a17b'],[.76,'#b18462'],[1,'#8d624e']]),[-62,-97,124,135],182,3);
+ g.save();g.clip(new Path2D(face));
+ // Carved planes at temples, cheekbones and jaw rather than round rosy cheeks.
+ shape(g,'M -54 -55 L -37 -35 L -44 -14 L -34 -2 L -46 9 L -32 28 L -48 14 L -59 -16 Z','#80594340',null);
+ shape(g,'M 48 -63 Q 60 -42 59 -13 L 48 14 L 31 29 L 10 35 L 28 16 L 41 2 L 35 -10 L 49 -23 Z','#68453538',null);
+ shape(g,'M -41 -9 Q -30 -5 -19 -9 L -29 3 L -43 6 Z','#e0bc9040',null);shape(g,'M 40 -9 Q 29 -5 19 -9 L 29 3 L 43 6 Z','#d6ae8540',null);
+ // Dark short beard, intentionally broken edge so it looks like stubble, not a full beard.
+ const beard='M -55 -12 L -45 -3 L -37 5 L -31 13 L -21 16 L -13 12 Q 0 9 13 12 L 21 16 L 33 11 L 43 0 L 55 -13 L 49 14 L 31 29 L 12 35 L -12 35 L -33 28 L -48 14 Z';
+ shape(g,beard,'#56453652',null);
+ g.save();g.clip(new Path2D(beard));const st=rand(838);for(let i=0;i<345;i++){const x=-56+st()*112,y=-14+st()*51;line(g,'M '+x+' '+y+' l '+(.3+st()*.8)+' '+(.8+st()*1.7),i%3?'#493a3266':'#72544280',.6)}g.restore();
+ g.restore();
+ // Uneven cropped hair swept across forehead, exposed temples and loose strands.
+ const hair='M -64 -19 C -75 -39 -72 -58 -66 -75 L -76 -70 Q -72 -87 -56 -98 L -65 -101 Q -45 -113 -27 -111 L -35 -122 L -11 -115 L 0 -124 L 15 -117 Q 39 -120 58 -103 L 57 -111 Q 76 -93 77 -78 L 83 -68 L 74 -48 L 65 -20 L 57 -45 L 56 -58 Q 43 -61 29 -76 L 15 -62 L 7 -57 L 9 -68 Q -8 -56 -27 -53 L -21 -66 Q -39 -53 -48 -40 L -53 -23 L -59 -31 Z';
+ wash(g,hair,grad(g,-41,-120,55,-27,[[0,'#84705a'],[.32,'#624f40'],[.68,'#48392f'],[1,'#302823']]),[-82,-126,166,109],381,3);
+ shape(g,'M -59 -84 Q -26 -111 17 -110 Q -11 -96 -39 -73 L -47 -56 Q -46 -71 -59 -84 Z','#ad95704a',null);
+ shape(g,'M -13 -109 Q 14 -119 42 -105 Q 26 -101 18 -91 Q 4 -83 -15 -71 Q -3 -85 -13 -109 Z','#b49b7630',null);
+ for(const d of ['M -64 -74 Q -47 -99 -25 -103','M -48 -61 Q -30 -90 -8 -101','M -21 -67 Q 11 -83 27 -108','M 30 -80 Q 43 -94 42 -104','M 53 -86 Q 66 -73 66 -47','M -59 -45 Q -68 -63 -59 -74','M -68 -55 L -61 -47 M 69 -54 L 61 -45'])line(g,d,'#382e28',1.5);
+ // Heavy inward-sloping eyebrows and narrow, open eyes, calm rather than exaggerated anger.
+ shape(g,'M -43 -33 Q -29 -35 -12 -25 L -13 -20 Q -28 -26 -41 -28 Z','#3b3029',null);
+ shape(g,'M 43 -33 Q 29 -35 12 -25 L 13 -20 Q 28 -26 41 -28 Z','#3b3029',null);
+ for(const side of [-1,1]){g.save();g.scale(side,1);
+ const eye='M 13 -14 Q 25 -21 39 -17 Q 26 -8 13 -14 Z';shape(g,eye,'#cbbba1','#392d27',1.9);g.save();g.clip(new Path2D(eye));oval(g,25,-15.2,3.8,4.6,'#65513a');oval(g,25,-15.2,2.1,3.4,'#2f2824');oval(g,24,-16,0.8,.8,'#dcc9a3');g.restore();line(g,'M 15 -7 Q 27 -4 37 -9','#815b46',1.45);g.restore()}
+ // Defined bridge, weathered brow crease, unsmiling mouth.
+ shape(g,'M -1 -20 L -6 -2 Q -1 4 7 -1 L 3 -6 Z','#9d70533e',null);
+ line(g,'M 1 -18 Q 0 -10 -4 -2 Q 0 2 6 -1','#835c46',1.9);
+ line(g,'M -5 -29 L -3 -24 M 5 -30 L 3 -25','#79523e80',1.2);
+ line(g,'M -12 13 L -5 12 L 5 12 L 12 13','#49352c',2.2);
+ line(g,'M -5 18 Q 0 20 5 18','#b68a65',1.35);
+ line(g,'M -23 5 Q -18 9 -17 14 M 23 5 Q 18 9 17 14','#80563f70',1.3);
+ line(g,'M -45 -4 L -35 2 M 45 -4 L 35 2','#79543e65',1.4);
+ // Old healed scar on one cheek, not a fresh wound.
+ line(g,'M -41 -9 L -36 -1 L -31 7','#845842',1.8);
+ line(g,'M -39 -10 L -34 -2 L -29 6','#d9b590',.9);
 });
 parts.neck=layer(g=>{wash(g,'M -20 -12 L 20 -12 L 22 13 Q 0 27 -22 13 Z',skin(g,-17,-12,17,20),[-23,-13,46,37],76)});
 parts.body=layer(g=>{
