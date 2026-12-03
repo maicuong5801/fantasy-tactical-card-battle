@@ -14,6 +14,7 @@ window.TTAAccount=(()=>{
  function updateInventory(v){if(!profile)return;profile.inventory=v;schedule()}
  async function create(name,build,inventory){profile={name,build,inventory};dirty=true;try{await flush();localStorage.setItem(loadKey,JSON.stringify(build));sessionStorage.setItem(loadKey,JSON.stringify(build));localStorage.setItem(invKey,JSON.stringify(inventory));return profile}catch(e){profile=null;dirty=false;throw e}}
  let forging=false;async function forge(slot,item,mode,line){if(forging)throw Error('Đang rèn.');forging=true;try{await flush();const v=await call('/forge',{slot,item,mode,line,revision});hydrate(v,session.token,false);return {before:v.before,after:v.after}}finally{forging=false}}
+ async function forgeSkin(weapon,index){if(forging)throw Error('Đang rèn.');forging=true;try{await flush();const v=await call('/forge-skin',{weapon,index,revision});hydrate(v,session.token,false);return {success:v.success}}finally{forging=false}}
  async function logout(){await flush();await call('/logout');localStorage.removeItem(key);clearGame();location.href='./index.html'}
- return {restore,login,create,flush,logout,forge,updateBuild,updateInventory,get session(){return session},get profile(){return profile},notice};
+ return {restore,login,create,flush,logout,forge,forgeSkin,updateBuild,updateInventory,get session(){return session},get profile(){return profile},notice};
 })();

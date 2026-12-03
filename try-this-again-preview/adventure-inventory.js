@@ -1,8 +1,8 @@
 // Local prototype inventory. Idempotent reward receipts. Not an account/cloud save.
 const AdventureInventory=(()=>{
  const key='tta.adventure.inventory.v1';
- const initial=()=>({gold:0,ore:0,forgeStone:0,items:{},skills:{},skillReceipts:{},claimed:[]});
- function read(){try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.items&&Array.isArray(v.claimed)){v.forgeStone=v.forgeStone||0;v.skills=v.skills||{};v.skillReceipts=v.skillReceipts||{};return v}}catch{}return initial()}
+ const initial=()=>({gold:0,ore:0,forgeStone:0,items:{},skills:{},skillReceipts:{},unlockedSkins:{},claimed:[]});
+ function read(){try{const v=JSON.parse(localStorage.getItem(key));if(v&&v.items&&Array.isArray(v.claimed)){v.forgeStone=v.forgeStone||0;v.skills=v.skills||{};v.skillReceipts=v.skillReceipts||{};v.unlockedSkins=v.unlockedSkins||{};return v}}catch{}return initial()}
  function write(v){const json=JSON.stringify(v);if(localStorage.getItem(key)!==json){localStorage.setItem(key,json);window.TTAAccount?.updateInventory(v)}return v}
  function collect(rewards){const v=read();for(const r of rewards||[]){if(!r.id||v.claimed.includes(r.id))continue;v.claimed.push(r.id);v.gold+=r.gold||0;v.ore+=r.ore||0;v.forgeStone+=r.forgeStone||0;for(const i of r.items||[]){const k=i.slot+':'+i.item;v.items[k]=(v.items[k]||0)+(i.count||1)}for(const s of r.skills||[]){if(!CharacterSkillCatalog.learned.has(s.id))continue;const duplicate=!!v.skills[s.id];if(duplicate)v.gold+=10;else v.skills[s.id]=1;v.skillReceipts[r.id]=duplicate?10:0}}return write(v)}
  function adopt(build){const v=read();if(build)for(const slot of ['helmet','armor','boots','sword'])if(build.equipped?.[slot]){const id=slot==='sword'?build.weapon:build.armor?.[slot];if(id)v.items[slot+':'+id]=Math.max(1,v.items[slot+':'+id]||0)}return write(v)}
