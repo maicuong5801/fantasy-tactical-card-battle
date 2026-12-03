@@ -32,7 +32,7 @@ function createBattleStage(canvas,frames){
   g.save();
   for(let j=0;j<m.contacts.length;j++){
    const c=m.contacts[j],dt=t-c,alt=j%2?-1:1;
-   if(m.ranged&&dt>=-240&&dt<=0){const q=smooth((dt+240)/240),x=mix(from.x,to.x,q),y=mix(from.y,to.y,q);g.globalAlpha=.9;
+   const flight=m.style==='bow'?160:240;if(m.ranged&&dt>=-flight&&dt<=0){const q=smooth((dt+flight)/flight),x=mix(from.x,to.x,q),y=mix(from.y,to.y,q);g.globalAlpha=.9;
     if(m.style==='bow'){path([[x-dir*25,y+4],[x,y]],col,2.5);path([[x-dir*7,y-4],[x,y],[x-dir*7,y+5]],col,2);if(m.motif==='starRain')burst(x,y,7,col,5)}
     else{ellipse(x,y,m.motif==='burst'?12:7,m.motif==='burst'?12:7,col);ring(x,y,15,11,col,1.5);path([[x-dir*23,y+6],[x,y]],col,3)}
    }
