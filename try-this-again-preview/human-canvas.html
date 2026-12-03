@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.7</title><style>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Try This Again — Human Canvas 001.8</title><style>
 *{box-sizing:border-box}body{margin:0;background:#171410;color:#e7dfd3;font:14px system-ui,sans-serif}main{max-width:1100px;margin:auto;padding:22px}header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}h1,h2{font-family:Georgia,serif;color:#e9d0a6;margin:0}h1{font-size:clamp(26px,5vw,40px)}p{color:#bbaa91;line-height:1.55;margin:8px 0}a,button{color:#ead2a8;background:#382b20;border:1px solid #a18457;border-radius:5px;padding:10px 13px;text-decoration:none;font:inherit;cursor:pointer}a:hover,button:hover,button[aria-pressed=true]{background:#51402c;border-color:#dfbc83}button:disabled{opacity:.5;cursor:default}button:focus-visible,a:focus-visible{outline:2px solid #eed5a7;outline-offset:3px}nav{display:flex;gap:8px;flex-wrap:wrap}.layout{display:grid;grid-template-columns:minmax(0,1fr) 245px;gap:12px}.stage{position:relative;overflow:hidden;border:1px solid #786346;border-radius:8px}.stage canvas{width:100%;height:auto;display:block}.tag{position:absolute;top:12px;left:12px;padding:7px 10px;border:1px solid #a48d69;border-radius:4px;background:#24211bdc;letter-spacing:.09em;font-size:11px;color:#efdbb7}.panel{padding:16px;background:#211c16;border:1px solid #63513b;border-radius:8px}.panel small{color:#c5ad87;letter-spacing:.1em}.controls{display:grid;gap:8px;margin:18px 0}.note{font-size:12px}.status{min-height:32px}.divider{height:1px;background:#574634;margin:16px 0}@media(max-width:700px){main{padding:12px 8px}.layout{grid-template-columns:1fr}.controls{grid-template-columns:1fr 1fr}.tag{font-size:9px;left:6px;top:6px}}
-</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.7</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
-<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.7</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, lính đánh thuê phong trần với tóc rối, râu lún phún và sẹo cũ; áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
+</style></head><body><main><header><div><h1>TRY THIS AGAIN</h1><p>Character Art Laboratory · Canvas Human 001.8</p></div><nav><a href="./index.html">← Nhân vật gốc 032.2</a><a href="./bestiary.html">Quái vật</a></nav></header>
+<div class="layout"><section class="stage"><canvas id="scene" width="800" height="580" aria-label="Nhân tộc thử nghiệm vẽ tay Canvas 2D"></canvas><div class="tag">NHÂN TỘC · CANVAS 001.8</div></section><aside class="panel"><small>MẪU THỬ ĐỘC LẬP</small><h2>Nhân tộc</h2><p>Góc nhìn chính diện, tỷ lệ chibi, lính đánh thuê phong trần với tóc rối, râu lún phún và sẹo cũ; áo vải xanh rêu, đai và giày da. Vẽ trực tiếp bằng Canvas 2D, sắc độ dịu và hạt nhám cố định.</p><div class="divider"></div><div class="controls"><button id="flip" aria-pressed="false">Đổi hướng</button><button id="idle" aria-pressed="true">Idle: Bật</button><button id="weapon" aria-pressed="false">Cầm kiếm: Tắt</button><button id="attack">Tấn công thử</button><button id="reset">Đặt lại</button></div><p id="status" class="status" role="status">Đang đứng yên.</p><p class="note">Mẫu tạo hình cơ bản, chưa kết nối trang bị hay chỉ số của game. Nhân vật gốc và Combat Lab vẫn giữ nguyên.</p></aside></div>
 <p class="note">Canvas 2D · Ảnh lớp dựng bằng đường Bézier và màu loang, không dùng hình ảnh ngoài. Các khớp vai, khuỷu tay và tay cầm kiếm xoay riêng.</p></main>
 <script>
 'use strict';
@@ -119,27 +119,34 @@ const backdrop=document.createElement('canvas');backdrop.width=W*DPR;backdrop.he
  b.fillStyle=radial(b,400,220,20,400,240,440,[[0,'#d9cdaa36'],[1,'#1e201c80']]);b.fillRect(0,0,W,H);
  shape(b,'M 0 320 Q 190 282 380 310 T 800 300 L 800 580 L 0 580 Z',grad(b,0,300,0,580,[[0,'#676858'],[1,'#8c7e65']]),null);
  const r=rand(97);for(let i=0;i<2400;i++){const x=r()*W,y=305+r()*275;b.strokeStyle=i%2?'#312f2529':'#decda927';b.lineWidth=.5+r();b.beginPath();b.moveTo(x,y);b.lineTo(x+2+r()*9,y+r()*2);b.stroke()}
- oval(b,400,493,150,23,'#4c483b');oval(b,400,488,150,23,grad(b,0,464,0,513,[[0,'#ac9b7e'],[1,'#746854']]));
+ // Combat pads are drawn in the mirrored scene so the floor stays fixed.
 }
 let idle=!matchMedia('(prefers-reduced-motion: reduce)').matches,flip=1,equipped=false,started=null,dirty=true;
-const ATTACK_MS=1000;
+const ATTACK_MS=1000, HOME_X=205, TARGET_X=665, DASH=160, FLOOR_Y=482, FIGHT_SCALE=1.2;
+const sceneX=x=>flip===1?x:W-x;
 // Time-keyed grounded sword swing: anticipatory load, accelerated cut, follow-through, recovery.
 const rest={a:-.19,b:.12,blade:-.8,bob:0,lean:0,shift:0,leftA:.19,leftB:-.12,front:0,back:0,frontTilt:0,backTilt:0};
 const attackKeys=[
  [0,rest],
- [260,{a:-2.05,b:-.49,blade:-2.28,bob:5,lean:-.075,shift:-5,leftA:.39,leftB:-.29,front:3,back:-3,frontTilt:-.03,backTilt:-.035}],
- [330,{a:-2.23,b:-.35,blade:-2.12,bob:3,lean:-.04,shift:-2,leftA:.43,leftB:-.3,front:5,back:-3,frontTilt:-.04,backTilt:.01}],
- [490,{a:-1.42,b:.16,blade:.21,bob:6,lean:.11,shift:11,leftA:.55,leftB:-.36,front:12,back:-3,frontTilt:-.06,backTilt:.15}],
- [570,{a:-.83,b:.29,blade:.83,bob:8,lean:.13,shift:13,leftA:.48,leftB:-.32,front:12,back:-3,frontTilt:-.04,backTilt:.17}],
+ [160,{a:-2.05,b:-.49,blade:-2.28,bob:5,lean:-.075,shift:-5,leftA:.39,leftB:-.29,front:3,back:-3,frontTilt:-.03,backTilt:-.035}],
+ [380,{a:-2.23,b:-.35,blade:-2.12,bob:3,lean:-.04,shift:-2,leftA:.43,leftB:-.3,front:5,back:-3,frontTilt:-.04,backTilt:.01}],
+ [520,{a:-1.42,b:.16,blade:.21,bob:6,lean:.11,shift:11,leftA:.55,leftB:-.36,front:12,back:-3,frontTilt:-.06,backTilt:.15}],
+ [590,{a:-.83,b:.29,blade:.83,bob:8,lean:.13,shift:13,leftA:.48,leftB:-.32,front:12,back:-3,frontTilt:-.04,backTilt:.17}],
  [630,{a:-.83,b:.29,blade:.83,bob:8,lean:.13,shift:13,leftA:.48,leftB:-.32,front:12,back:-3,frontTilt:-.04,backTilt:.17}],
  [1000,rest]
 ];
-function pose(ms,now){if(ms===null){const p={...rest,t:null,trail:0,phase:'Đang đứng yên.'};if(idle){p.bob=Math.sin(now*.0022)*1.2;p.a+=Math.sin(now*.0018)*.025;p.leftA-=Math.sin(now*.0018)*.025}return p}
+function pose(ms,now){if(ms===null){const p={...rest,travel:0,hit:0,t:null,trail:0,phase:'Đang đứng yên.'};if(idle){p.bob=Math.sin(now*.0022)*1.2;p.a+=Math.sin(now*.0018)*.025;p.leftA-=Math.sin(now*.0018)*.025}return p}
  const t=clamp(ms,0,ATTACK_MS);let i=0;while(i<attackKeys.length-2&&t>attackKeys[i+1][0])i++;
  const [t0,p0]=attackKeys[i],[t1,p1]=attackKeys[i+1];const q=smooth((t-t0)/(t1-t0)),p={};
  for(const k of Object.keys(rest))p[k]=mix(p0[k],p1[k],q);
- p.t=t;p.trail=t>=365&&t<650?Math.min(1,(t-365)/40)*Math.min(1,(650-t)/100):0;
- p.phase=t<330?'Hạ trọng tâm · nâng kiếm':t<570?'Vung kiếm · chém xuống':t<630?'Giữ thế kết thúc':'Thu kiếm · trở về tư thế';
+ p.travel=t<160?0:t<380?DASH*smooth((t-160)/220):t<630?DASH:DASH*(1-smooth((t-630)/370));
+ // Alternating short footfalls during the approach and withdrawal; feet settle at endpoints.
+ const running=t>=160&&t<380,returning=t>=630&&t<1000;
+ if(running||returning){const q=running?(t-160)/220:(t-630)/370,amp=Math.sin(Math.PI*q),cycle=Math.sin(4*Math.PI*q),step=14*amp*cycle;
+ p.front+=step;p.back-=step;p.frontTilt-=.14*amp*cycle;p.backTilt+=.14*amp*cycle;p.bob-=Math.abs(step)*.16;p.lean+=(running?.11:-.065)*amp;}
+ p.t=t;p.trail=t>=405&&t<665?Math.min(1,(t-405)/40)*Math.min(1,(665-t)/100):0;
+ p.hit=t>=500&&t<640?Math.sin(Math.PI*clamp((t-500)/140)):0;
+ p.phase=t<160?'Lấy đà':t<380?'Lao tới mục tiêu':t<590?'Chém mục tiêu':t<630?'Kết thúc đòn':'Lùi về vị trí ban đầu';
  return p
 }
 // All points share the same rigid transforms as the weapon; trail follows the real blade.
@@ -149,15 +156,15 @@ function bladePoint(p,d){
  const y=-30+32*Math.cos(a)+28*Math.cos(a+b)+d*Math.sin(ang);
  return [x*c-y*z+p.shift,x*z+y*c-124+p.bob]
 }
-function swordTrail(g,p){if(!equipped||!p.trail)return;const t=Math.min(p.t,570),from=Math.max(330,t-135);if(t<=from)return;
- const tips=[],inner=[];for(let i=0;i<=12;i++){const q=pose(mix(from,t,i/12),0);tips.push(bladePoint(q,135));inner.push(bladePoint(q,96))}
- g.save();g.translate(400,482);g.scale(flip*1.47,1.47);g.globalAlpha=p.trail*.62;
+function swordTrail(g,p){if(!equipped||!p.trail)return;const t=Math.min(p.t,590),from=Math.max(380,t-135);if(t<=from)return;
+ const tips=[],inner=[];for(let i=0;i<=12;i++){const q=pose(mix(from,t,i/12),0);const tip=bladePoint(q,135),inside=bladePoint(q,96);tip[0]+=(q.travel-p.travel)/FIGHT_SCALE;inside[0]+=(q.travel-p.travel)/FIGHT_SCALE;tips.push(tip);inner.push(inside)}
+ g.save();g.translate(sceneX(HOME_X+p.travel),FLOOR_Y);g.scale(flip*FIGHT_SCALE,FIGHT_SCALE);g.globalAlpha=p.trail*.62;
  const d='M '+tips.map(pt=>pt.join(' ')).join(' L ')+' L '+inner.reverse().map(pt=>pt.join(' ')).join(' L ')+' Z';
  shape(g,d,grad(g,0,-240,0,-50,[[0,'#d3d2b100'],[.25,'#e1d8b280'],[.68,'#eee6cb'],[1,'#b3a88d00']]),null);
  g.restore()
 }
 function arm(g,side,angle,elbow,withSword,blade,layer){g.save();g.translate(side*48.5,-30);g.rotate(angle);if(layer==='upper')part(g,parts.upper);if(layer==='lower'){g.translate(0,32);g.rotate(elbow);part(g,parts.fore);g.translate(0,28);if(withSword){g.save();g.rotate(blade-angle-elbow);part(g,parts.sword);g.restore()}part(g,parts.hand)}g.restore()}
-function human(g,p){g.save();g.translate(400,482);g.scale(flip*1.47,1.47);g.translate(0,-70);
+function human(g,p){g.save();g.translate(sceneX(HOME_X+p.travel),FLOOR_Y);g.scale(flip*FIGHT_SCALE,FIGHT_SCALE);g.translate(0,-70);
  // Ankle-based pivots keep feet on the floor while transferring weight.
  function leg(side,step,angle){g.save();g.translate(side*20+step,70);g.rotate(angle);part(g,parts.leg,0,-70,0,side);g.restore()}
  leg(-1,p.back,p.backTilt);leg(1,p.front,p.frontTilt);
@@ -170,7 +177,30 @@ function human(g,p){g.save();g.translate(400,482);g.scale(flip*1.47,1.47);g.tran
  part(g,parts.head,0,-78);
  g.restore();g.restore();
 }
-function frame(now){const active=started!==null;if(active||idle||dirty){const p=pose(active?now-started:null,now);g.setTransform(1,0,0,1,0,0);g.drawImage(backdrop,0,0);g.setTransform(DPR,0,0,DPR,0,0);oval(g,400,483,85,15,radial(g,400,483,1,400,483,85,[[0,'#2a251e9e'],[1,'#2a251e00']]));swordTrail(g,p);human(g,p);dirty=false;if(active)$('status').textContent=p.phase;
+function pad(g,x,r){oval(g,x,FLOOR_Y+11,r,20,'#4c483b');oval(g,x,FLOOR_Y+6,r,20,grad(g,0,FLOOR_Y-14,0,FLOOR_Y+26,[[0,'#ac9b7e'],[1,'#746854']]))}
+function dummy(g,p){
+ const x=sceneX(TARGET_X);
+ g.save();g.translate(x,FLOOR_Y);g.scale(flip,1);
+ oval(g,0,2,37,8,'#38322762');
+ // Plain straw-and-wood training dummy; independent from character assets.
+ shape(g,'M -6 -153 L 6 -153 L 7 -6 L 17 0 L 15 5 L -17 5 L -17 0 L -6 -6 Z',grad(g,-8,-110,7,-110,[[0,'#926d47'],[1,'#584333']]),'#382e28',2.4);
+ g.save();g.translate(0,-113);g.rotate(-p.hit*.13);
+ shape(g,'M -40 -10 L 40 -10 L 42 1 L -40 1 Z','#806343','#382e28',2);
+ shape(g,'M -26 -24 Q 0 -35 25 -24 L 30 39 Q 0 52 -30 39 Z',grad(g,-25,-20,25,45,[[0,'#c0a475'],[.56,'#a48858'],[1,'#79613f']]),'#47392d',2.5);
+ for(let i=-21;i<=21;i+=6)line(g,'M '+i+' -22 Q '+(i+4)+' 8 '+(i-1)+' 39','#69563880',1.1);
+ shape(g,'M -29 10 Q 0 15 29 10 L 29 17 Q 0 22 -29 17 Z','#736044','#4c3d30',1.1);
+ oval(g,0,13,17,16,'#a98c5d','#6b543b',1.5);oval(g,0,13,9,9,'#835d42');oval(g,0,13,3,3,'#d9bd87');
+ oval(g,0,-44,18,20,grad(g,-14,-61,15,-25,[[0,'#bda779'],[1,'#8b714b']]),'#4c3d30',2.2);
+ line(g,'M -10 -53 L -5 -48 M 10 -53 L 5 -48 M -9 -36 L 9 -36','#695239',1.5);
+ g.restore();g.restore();
+ g.fillStyle='#e2d3b5';g.font='12px system-ui';g.textAlign='center';g.fillText('MỤC TIÊU THỬ',x,FLOOR_Y+42)
+}
+function hitSpark(g,p){if(!p.hit)return;const x=sceneX(TARGET_X-19),y=FLOOR_Y-115;
+ g.save();g.translate(x,y);g.scale(flip,1);g.globalAlpha=p.hit*.85;
+ for(let i=0;i<7;i++){const a=i*Math.PI*2/7+.2;line(g,'M '+(Math.cos(a)*7)+' '+(Math.sin(a)*7)+' L '+(Math.cos(a)*(18+p.hit*16))+' '+(Math.sin(a)*(18+p.hit*16)),'#f3dab0',2)}
+ g.restore()
+}
+function frame(now){const active=started!==null;if(active||idle||dirty){const p=pose(active?now-started:null,now);g.setTransform(1,0,0,1,0,0);g.drawImage(backdrop,0,0);g.setTransform(DPR,0,0,DPR,0,0);pad(g,sceneX(HOME_X),100);pad(g,sceneX(TARGET_X),65);dummy(g,p);const x=sceneX(HOME_X+p.travel);oval(g,x,FLOOR_Y+1,72,12,radial(g,x,FLOOR_Y+1,1,x,FLOOR_Y+1,72,[[0,'#2a251e9e'],[1,'#2a251e00']]));swordTrail(g,p);human(g,p);hitSpark(g,p);dirty=false;if(active)$('status').textContent=p.phase;
  if(active&&now-started>=ATTACK_MS){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';dirty=true}}
  requestAnimationFrame(frame)}
 function stop(){started=null;$('attack').disabled=false;$('status').textContent='Đang đứng yên.';dirty=true}
