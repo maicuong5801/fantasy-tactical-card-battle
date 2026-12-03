@@ -19,7 +19,7 @@ function createBattleStage(canvas,frames){
   g.save();g.translate(p.x,p.y);g.scale(i===0?p.k:-p.k,p.k);
   if(p.hit>0)g.globalAlpha=.8+.2*Math.cos(p.hit*18);
   if(i===1&&monster){BattleMonsters.draw(g,monster,p.t===null||!p.m?.melee?null:SkillAnimation.pose(p.m,p.t).phase,now)}
-  else{const w=frames[i].contentWindow,c=frames[i].contentDocument?.getElementById('rigCanvas');if(c){w.renderBattlePose(p.t===null?null:SkillAnimation.pose(p.m,p.t));g.drawImage(c,-340,-434)}}
+  else{const w=frames[i].contentWindow,c=frames[i].contentDocument?.getElementById('rigCanvas');if(c){w.renderBattlePose(p.t===null?null:SkillAnimation.pose(p.m,p.t));BattleIdle.draw(g,c,now,i*1.6,p.t!==null)}}
   g.restore();
   if(p.m&&p.t!==null&&p.m.kind==='recover'){const n=p.t/p.m.duration;g.save();g.globalAlpha=Math.sin(n*Math.PI)*.8;for(let k=0;k<5;k++){let a=k*Math.PI*2/5;ellipse(p.x+Math.cos(a)*25,p.y-60-45*n+Math.sin(a)*8,3,3,'#8dd2ee')}g.restore()}
  }
