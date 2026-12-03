@@ -32,7 +32,8 @@ function validateBuild(input){const v=input&&input.version===1?input:starter();c
  return {build:{version:1,race,attr,equipped:flags,armor,weapon,skins:skin,rolls,learned:learned.has(v.learned)?v.learned:''},name:raceNames[race],job:job.name,role:job.role,total,load};
 }
 function fighter(id,side,info){return {id,side,...info,total:{...info.total},hp:info.total.HP,energy:2,shield:0,shieldUntil:0,buffs:[],dots:[],hots:[],count:0,used:new Set(),once:new Set(),learned:info.build?.learned||'',lastAttackRound:0,immune:0,reflect:0,counter:0,guard:0,guardUntil:0}}
-function mob(id,type,level,mode){const names={slime:'Slime',spider:'Nhện',skeleton:'Khô lâu Rapier'},n=type==='slime'?0:type==='spider'?1:2;const easy=mode==='tower'&&level<=4;
+const BOSS_STATS=Object.freeze({HP:140,ATK:20,DEF:8,'S.ATK':0,'S.DEF':8,SPD:2});
+function mob(id,type,level,mode){if(type==='abyssBoss')return fighter(id,1,{monster:type,name:'Khô Lâu Vực Sâu',job:'Khô Lâu Vực Sâu',role:A,total:BOSS_STATS});const names={slime:'Slime',spider:'Nhện',skeleton:'Khô lâu Rapier'},n=type==='slime'?0:type==='spider'?1:2;const easy=mode==='tower'&&level<=4;
  const hp=mode==='tower'?(easy?[0,4,6,6,8][level]:14+(level-5)*3):6+Math.min(2,Math.floor(level/8)*2)+n*2;
  const atk=mode==='tower'?(easy?1:3+Math.floor((level-5)/2)):1;
  return fighter(id,1,{monster:type,name:names[type],job:names[type],role:A,total:{HP:hp,ATK:atk,DEF:easy?0:mode==='dungeon'?1:1+Math.floor(level/5),'S.ATK':0,'S.DEF':easy?0:1,SPD:1+n+(mode==='tower'?Math.floor(level/8):Math.min(2,Math.floor(level/8)))}})}
@@ -44,8 +45,8 @@ function engine(b){
  function log(t){logs.push(t)}
  const stage={damage(i,n,absorbed){if(i>=0)losses.push({id:fighters[i].id,amount:n,absorbed})}};
  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n)),pct=f=>f.hp/f.total.HP;
-function skillFor(f){return classes.get(f.job)||null}
-function action(f,id){if(id==='attack')return {...attack,effect:{coef:100,type:f.role===M?M:A}};if(id==='recover')return recover;if(id==='class')return skillFor(f);if(id===f.learned)return learned.get(id);return null}
+function skillFor(f){if(f.monster==='abyssBoss')return {id:'class',name:'Địa Chấn Vực Sâu',cost:6,effect:{coef:200,type:A,aoe:true}};return classes.get(f.job)||null}
+function action(f,id){if(id==='attack')return {...attack,...(f.monster==='abyssBoss'?{name:'Đập một tay'}:{}),effect:{coef:100,type:f.role===M?M:A}};if(id==='recover')return recover;if(id==='class')return skillFor(f);if(id===f.learned)return learned.get(id);return null}
 function stat(f,k){let bonus=0,malus=0;for(const b of f.buffs){if(b.key===k&&b.until>=round){if(b.value>0)bonus=Math.max(bonus,b.value);else malus=Math.min(malus,b.value)}}let p=0;const j=f.job;if((j==='Thánh chiến sĩ'&&k===Q)||(j==='Giáo binh'&&(k===P||k===Q))||(j==='Linh kiếm sư'&&k===S)||(j==='Võ tăng'&&(k===A||k===P))||(j==='Ma cung thủ'&&(k===M||k===S)))p=1;if((j==='Tank vật lý'&&k===P)||(j==='Tank phép'&&k===Q)||(j==='Cuồng chiến sĩ'&&k===A&&pct(f)<.3)||(j==='Quỷ kiếm sư'&&k===M&&pct(f)<.3))p=2;return Math.max(k===S?1:0,(f.total[k]||0)+bonus+malus+p)}
 function hasDown(f,k){return f.buffs.some(b=>b.value<0&&(!k||b.key===k)&&b.until>=round)}
 function addBuff(f,tuple,negative=false){if(!tuple)return;const [key,val,dur]=tuple;if(negative){if(f.immune>=round){f.immune=0;log(f.job+' miễn nhiễm debuff');return}if(f.job==='Tu sĩ'&&!f.once.has('calm')){f.once.add('calm');log('Tâm tĩnh vô hiệu debuff');return}}f.buffs.push({key,value:negative?-val:val,until:round+dur-1});log(f.job+' '+(negative?'−':'+')+val+' '+key+' ('+dur+' lượt)')}
@@ -82,7 +83,7 @@ function strike(f,t,a,c){const n=damage(f,t,a,c);if(n<=0){effects(f,t,a,false);r
  function record(actor,target,a){events.push({actor:actor?.id||null,target:target?.id||null,action:a||null,losses:losses.splice(0),log:logs.splice(0),fighters:fighters.map(snapshot)})}
  function run(plans){
   const alive=fighters.filter(f=>f.hp>0);
-  for(const f of alive){let list=plans[f.id];if(f.monster){list=[{id:'attack'},{id:'attack'}];plans[f.id]=list}if(!Array.isArray(list)||list.length!==2||budget(f,list.map(a=>a.id))===null)throw Error('Hành động không hợp lệ')}
+  for(const f of alive){let list=plans[f.id];if(f.monster){list=[{id:f.monster==='abyssBoss'&&f.energy>=6&&!(f.sealUntil>=round)?'class':'attack'},{id:'attack'}];plans[f.id]=list}if(!Array.isArray(list)||list.length!==2||budget(f,list.map(a=>a.id))===null)throw Error('Hành động không hợp lệ')}
   for(let slot=0;slot<2&&outcome()===null;slot++){
    const entries=alive.map(f=>({f,p:plans[f.id][slot]})).filter(x=>x.f.hp>0);const used=new Set();
    entries.sort((x,y)=>stat(y.f,S)-stat(x.f,S)||((round+slot)%2?x.f.side-y.f.side:y.f.side-x.f.side)||x.f.id.localeCompare(y.f.id));
@@ -90,11 +91,11 @@ function strike(f,t,a,c){const n=damage(f,t,a,c);if(n<=0){effects(f,t,a,false);r
     let target=fighters.find(t=>t.id===p.target&&t.side!==f.side&&t.hp>0)||fighters.find(t=>t.side!==f.side&&t.hp>0);if(!target)break;
     const rival=entries.find(e=>e.f===target&&!used.has(target.id)&&(e.p.target===f.id||!e.p.target));
     const z=rival&&action(target,rival.p.id);
-    if(a.effect?.coef&&z?.effect?.coef&&stat(f,S)===stat(target,S)&&valid(target,z)){
+    if(a.effect?.coef&&z?.effect?.coef&&stat(f,S)===stat(target,S)&&valid(target,z)&&f.monster!=='abyssBoss'&&target.monster!=='abyssBoss'){
      const ca=coefficient(f,target,a.effect),cb=coefficient(target,f,z.effect);pay(f,a);pay(target,z);used.add(f.id);used.add(target.id);log('Đối chiêu · '+a.name+' / '+z.name);
      if(ca>cb){strike(f,target,a,ca-cb);effects(target,f,z,false)}else if(cb>ca){strike(target,f,z,cb-ca);effects(f,target,a,false)}else{effects(f,target,a,false);effects(target,f,z,false)}record(f,target,{...a,clash:z});continue;
     }
-    pay(f,a);used.add(f.id);log(f.name+' · '+a.name);if(a.effect?.coef)strike(f,target,a,coefficient(f,target,a.effect));else effects(f,target,a);record(f,target,a)
+    pay(f,a);used.add(f.id);log(f.name+' · '+a.name);if(f.monster==='abyssBoss'&&a.id==='class'){for(const t of fighters.filter(t=>t.side!==f.side&&t.hp>0))strike(f,t,a,coefficient(f,t,a.effect))}else if(a.effect?.coef)strike(f,target,a,coefficient(f,target,a.effect));else effects(f,target,a);record(f,target,a)
    }
   }
   b.winner=outcome();if(b.winner===null){round++;b.round=round;for(const f of fighters){if(!f.hp)continue;f.energy=Math.min(6,f.energy+1);f.used.clear();f.buffs=f.buffs.filter(x=>x.until>=round);if(f.shieldUntil<round)f.shield=0;if(f.guardUntil<round){f.guard=0;f.reflect=0;f.guardNext=false}if(f.counterUntil<round)f.counter=0;for(const h of f.hots)if(h.start<=round&&h.until>=round)heal(f,Math.max(1,Math.floor(f.total.HP*h.n/100)));for(const d of f.dots)if(d.start<=round&&d.until>=round&&f.hp)harm(f,roundDamage(d.n));f.hots=f.hots.filter(h=>h.until>round);f.dots=f.dots.filter(d=>d.until>round)}b.winner=outcome();record(null,null,null)}
