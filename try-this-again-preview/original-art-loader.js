@@ -1,0 +1,51 @@
+/* Original asset test — lazy ZIP reader. Source assets remain byte-for-byte unchanged. */
+const OriginalArt=(()=>{
+const index=new Map(), cache=new Map(), actors=new Map(), warnings=new Set();let ready=false,stage=null,selection={},lastError=null;
+const $=id=>document.getElementById(id), dec=new TextDecoder(), runtime=DDLocal.test;
+const err=e=>e instanceof Error?e.message:String(e);
+async function addZip(file){
+ const tail=new Uint8Array(await file.slice(Math.max(0,file.size-65557)).arrayBuffer()),v=new DataView(tail.buffer);
+ let e=-1;for(let i=tail.length-22;i>=0;i--)if(v.getUint32(i,true)===0x06054b50&&i+22+v.getUint16(i+20,true)===tail.length){e=i;break}
+ if(e<0)throw Error('ZIP không hợp lệ: '+file.name);
+ const count=v.getUint16(e+10,true),size=v.getUint32(e+12,true),offset=v.getUint32(e+16,true);if(count===65535||size===4294967295||offset===4294967295)throw Error('ZIP64 chưa được hỗ trợ');
+ const dir=new Uint8Array(await file.slice(offset,offset+size).arrayBuffer()),d=new DataView(dir.buffer);let pos=0;
+ for(let i=0;i<count;i++){if(d.getUint32(pos,true)!==0x02014b50)throw Error('Sai ZIP directory');const n=d.getUint16(pos+28,true),extra=d.getUint16(pos+30,true),comment=d.getUint16(pos+32,true),path=dec.decode(dir.subarray(pos+46,pos+46+n)).replace(/\\/g,'/').replace(/^\.\//,'');const m=path.match(/(?:^|\/)((?:heroes|monsters|dungeons|fx)\/.+)$/);if(m&&!path.endsWith('/'))index.set(m[1],{file,method:d.getUint16(pos+10,true),length:d.getUint32(pos+20,true),offset:d.getUint32(pos+42,true)});pos+=46+n+extra+comment}
+}
+async function bytes(path){const p=index.get(path);if(!p)throw Error('Thiếu '+path);const h=new DataView(await p.file.slice(p.offset,p.offset+30).arrayBuffer());if(h.getUint32(0,true)!==0x04034b50)throw Error('ZIP local header');const s=p.offset+30+h.getUint16(26,true)+h.getUint16(28,true),b=p.file.slice(s,s+p.length);if(p.method===0)return new Uint8Array(await b.arrayBuffer());if(p.method===8)return new Uint8Array(await new Response(b.stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());throw Error('ZIP compression '+p.method)}
+function base64(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)}
+async function img(path){const u=URL.createObjectURL(new Blob([await bytes(path)],{type:'image/png'}));try{return await new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('PNG lỗi '+path));im.src=u})}finally{URL.revokeObjectURL(u)}}
+const list=()=>[...index.keys()];
+function catalog(type){return [...new Set(list().filter(p=>p.startsWith(type+'/')&&p.endsWith('.sprite.combat.atlas')).map(p=>p.split('/')[1]))].sort()}
+function skins(hero){return [...new Set(list().filter(p=>p.startsWith('heroes/'+hero+'/')&&p.endsWith('.sprite.combat.png')&&p.split('/')[2]!=='anim').map(p=>p.split('/')[2]))].sort()}
+function poses(type,name,skin){const root=type+'/'+name+'/anim/'+name+'.sprite.';return list().filter(p=>p.startsWith(root)&&p.endsWith('.atlas')).map(p=>p.slice(root.length,-6)).filter(p=>index.has(root+p+'.skel')&&index.has(type==='heroes'?'heroes/'+name+'/'+skin+'/anim/'+name+'.sprite.'+p+'.png':root+p+'.png')).sort()}
+const stages=()=>list().filter(p=>p.startsWith('dungeons/')&&p.includes('.room_wall.')&&p.endsWith('.png')).sort();
+const effects=()=>list().filter(p=>/^fx\/[^/]+\/[^/]+\.sprite\.atlas$/.test(p)).map(p=>p.split('/')[1]).sort();
+function options(id,items,preferred,label=x=>x){const el=$(id),old=preferred||el.value;el.replaceChildren(...items.map(x=>new Option(label(x),x)));if(items.includes(old))el.value=old}
+function populate(){const h=catalog('heroes'),m=catalog('monsters'),s=stages(),f=effects();if(!h.length||!m.length||!s.length||!f.length)throw Error('Cần đủ heroes, monsters, dungeons và fx');
+ options('hero',h,'crusader');options('ally',h,'vestal');options('opponent',h,'highwayman');options('monster1',m,'skeleton_defender');options('monster2',m,'spider_webber');options('monster3',m,'ectoplasm');options('bossArt',m,'necromancer');options('stage',s,s.find(p=>p.endsWith('crypts.room_wall.arch.png')),p=>p.split('/')[1]+' · '+p.split('/').pop().split('.room_wall.').pop().replace('.png',''));options('fxChoice',f,'blood_splatter');refreshSkins();$('assetCount').textContent=h.length+' hero · '+m.length+' quái · '+s.length+' phòng · '+f.length+' FX · '+index.size+' file';}
+function refreshSkins(){options('skin',skins($('hero').value));}
+function profile(type,name,skin){return {type,name,skin:type==='heroes'?(skin||skins(name)[0]):null}}
+function key(p){return [p.type,p.name,p.skin||''].join('/')}
+async function loadAsset(p,pose){const root=p.type==='fx'?'fx/'+p.name+'/'+p.name+'.sprite':p.type+'/'+p.name+'/anim/'+p.name+'.sprite.'+pose;const png=p.type==='heroes'?'heroes/'+p.name+'/'+p.skin+'/anim/'+p.name+'.sprite.'+pose+'.png':root+'.png';const [skel,atlas,im]=await Promise.all([bytes(root+'.skel'),bytes(root+'.atlas'),img(png)]);return runtime.create(pose,{skel:base64(skel),atlas:dec.decode(atlas)},im)}
+async function loadProfile(p,all=false){const k=key(p);if(cache.has(k))return cache.get(k);const map=new Map(), names=poses(p.type,p.name,p.skin), selected=names.filter(x=>all||/^(combat|idle|walk|defend|dead|attack_)/.test(x));if(!selected.includes('combat'))throw Error('Thiếu combat '+k);
+ for(const n of selected){try{map.set(n,await loadAsset(p,n))}catch(e){warnings.add(k+'/'+n+': '+err(e))}}
+ if(!map.has('combat'))throw Error('Không đọc được Spine combat '+k);const v={p,map,base:map.get('combat').bounds};cache.set(k,v);return v}
+function pick(p,want){const v=cache.get(key(p));if(!v)return null;const m=v.map;if(m.has(want))return want;const ns=[...m.keys()];if(want==='attack_sword'||want==='attack_charge'||want==='attack_stun')return ns.find(x=>/^attack_/.test(x)&&/sword|slice|melee|axe|mace|chop|strike|claw|bite|shoot|pistol|bash|stab|slash/.test(x))||ns.find(x=>x.startsWith('attack_'))||'combat';if(want==='attack_heal'||want==='attack_banner'||want==='attack_scroll')return ns.find(x=>x.startsWith('attack_')&&/heal|buff|guard|scroll|miracle|banner|protect|support/.test(x))||ns.find(x=>x.startsWith('attack_'))||'combat';return 'combat'}
+function actorProfile(f){if(f.monster)return selection[f.monster]||selection.skeleton;return f.id==='p0'?selection.hero:f.side===0?selection.ally:selection.opponent}
+async function prepare(){ready=false;warnings.clear();actors.clear();cache.clear();const h=$('hero').value;selection={hero:profile('heroes',h,$('skin').value),ally:profile('heroes',$('ally').value),opponent:profile('heroes',$('opponent').value),skeleton:profile('monsters',$('monster1').value),spider:profile('monsters',$('monster2').value),slime:profile('monsters',$('monster3').value),abyssBoss:profile('monsters',$('bossArt').value)};
+ const mode=$('mode').value;let ps=[selection.hero];if(['team','coop','boss3'].includes(mode))ps.push(selection.ally);if(['duel','team'].includes(mode))ps.push(selection.opponent);if(['dungeon','coop'].includes(mode))ps.push(selection.skeleton,selection.spider,selection.slime);if(['boss','boss3'].includes(mode))ps.push(selection.abyssBoss);
+ for(const p of new Map(ps.map(p=>[key(p),p])).values()){$('ddStatus').textContent='Đang nạp Spine: '+p.name;await loadProfile(p,p===selection.hero)}
+ stage=await img($('stage').value);fxCache.clear();for(const n of ['blood_splatter','bandage','halo','attack_overlay','death_medium','death_large_boss','death_small',$('fxChoice').value])if(effects().includes(n))try{const a=await loadAsset(profile('fx',n),n);fxCache.set(n,{a,base:a.bounds})}catch(e){warnings.add('FX '+n+': '+err(e))}
+ options('originalPose',[...cache.get(key(selection.hero)).map.keys()],'combat');ready=true;$('ddStatus').textContent='Đã nạp '+cache.size+' mẫu rig · '+fxCache.size+' FX'+(warnings.size?' · '+warnings.size+' animation không đọc được (xem log)':' · Spine gốc');return [...warnings]}
+function displayName(f){return actorProfile(f)?.name.replaceAll('_',' ')||f.name}
+function draw(g,f,want,x,y,height,dir,now,loop){const p=actorProfile(f),v=p&&cache.get(key(p));if(!v)return;const n=pick(p,want),a=v.map.get(n);if(!a)return;const k=f.id;let r=actors.get(k);if(!r||r.a!==a||r.loop!==loop){r=runtime.make(a);r.loop=loop;r.start=now;actors.set(k,r)}const time=(now-r.start)/1000;runtime.step(r,loop?time:Math.min(time,a.duration),loop);const b=v.base,s=height/b.height;g.save();g.translate(x,y);g.scale(dir*s,s);g.translate(-(b.x+b.width/2),-(b.y+b.height));runtime.render(g,r);g.restore()}
+const fxCache=new Map();
+function drawFX(g,n,x,y,h,t){const v=fxCache.get(n);if(!v)return;const {a,base:b}=v,r=runtime.make(a);runtime.step(r,Math.max(0,Math.min(t/1000,a.duration)),false);const s=h/b.height;g.save();g.translate(x,y);g.scale(s,s);g.translate(-(b.x+b.width/2),-(b.y+b.height/2));runtime.render(g,r);g.restore()}
+function duration(f,p){const x=actorProfile(f),v=x&&cache.get(key(x)),n=x&&pick(x,p);return (v?.map.get(n)?.duration||1)*1000}
+function background(g,W,H){if(!stage){g.fillStyle='#11100f';g.fillRect(0,0,W,H);return}g.fillStyle='#0b0b0b';g.fillRect(0,0,W,H);const s=Math.max(W/stage.width,400/stage.height),w=stage.width*s,h=stage.height*s;g.drawImage(stage,(W-w)/2,400-h,w,h)}
+async function importFiles(files){index.clear();ready=false;for(const f of files){$('ddStatus').textContent='Đọc danh mục '+f.name;await addZip(f)}populate()}
+const store=()=>new Promise((ok,no)=>{const r=indexedDB.open('tta-original-art-test',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+async function save(files){const db=await store();return new Promise((ok,no)=>{const t=db.transaction('files','readwrite');t.objectStore('files').put(files,'pack');t.oncomplete=()=>{db.close();ok()};t.onerror=()=>{db.close();no(t.error)}})}
+async function restore(){const db=await store();return new Promise((ok,no)=>{const t=db.transaction('files','readonly'),r=t.objectStore('files').get('pack');r.onsuccess=()=>ok(r.result||[]);r.onerror=()=>no(r.error);t.oncomplete=()=>db.close()})}
+return {importFiles,prepare,refreshSkins,draw,drawFX,background,duration,displayName,save,restore,get ready(){return ready},get error(){return lastError},get count(){return index.size}}
+})();
