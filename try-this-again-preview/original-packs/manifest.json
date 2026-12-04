@@ -1,0 +1,51 @@
+{
+  "quick": {
+    "name": "TTA_Original_Art_Quick_Test.zip",
+    "size": 14027539,
+    "sha256": "1d8b86fb9c16aacb8dfde11b6a0d2556869ffb33b194ffe8c253005e90b410f7",
+    "parts": [
+      {
+        "file": "quick-00.bin",
+        "size": 2097152,
+        "sha256": "696944755adb3ea629232afc4e28fa8459219de007e87c16b3e6f2e43645f871",
+        "gitSha": "827c7bf7d744e9ecf5b6630012de6787e464bb0e"
+      },
+      {
+        "file": "quick-01.bin",
+        "size": 2097152,
+        "sha256": "c23eb27355a8b72caa0d8c0ee28e701c006b4b348a92a9a2e8decd0096ed3b94",
+        "gitSha": "f6371d5b1897954758da3528b77c79838544ed24"
+      },
+      {
+        "file": "quick-02.bin",
+        "size": 2097152,
+        "sha256": "b2898ea00101e59de13888d1f68c2fb2d38bf6d3937d2dfe366fa41057fe1ea2",
+        "gitSha": "1857967ba2029534c655811cf610f3fd8ea34fe8"
+      },
+      {
+        "file": "quick-03.bin",
+        "size": 2097152,
+        "sha256": "9978edb4b1a4a91a5b981984337bac5812610fc2aa72d74a6f8fafb528d2ad44",
+        "gitSha": "5b696f2bce24759b885e78bf71b4e4de34d6f805"
+      },
+      {
+        "file": "quick-04.bin",
+        "size": 2097152,
+        "sha256": "3deb8df91e86f035cdcf4bf02ebeb39edc50dcb2eb50827dcc903322a21817b7",
+        "gitSha": "86839eec6dbdf3d5ed2f02a2708cb9209f0c9d76"
+      },
+      {
+        "file": "quick-05.bin",
+        "size": 2097152,
+        "sha256": "ece6152463b0baad82d6e1ac898e825a0536dca114a3b38076643b788bd8d1e3",
+        "gitSha": "f7c20e3af1c6a0743248bca4831dc83605b3b000"
+      },
+      {
+        "file": "quick-06.bin",
+        "size": 1444627,
+        "sha256": "127ac8093d7a135e46b17959d4b4fd47f82c1aa4008865d2d60128f835f35177",
+        "gitSha": "ae26fe4e20c333e45a10b59eeb974b25a637e295"
+      }
+    ]
+  }
+}
