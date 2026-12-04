@@ -1,0 +1,10 @@
+TRY THIS AGAIN — DD1 reference audit
+heroes.zip: 1950 file, 1254 PNG, 333 atlas, 333 skel, 30 darkest.
+fx.zip: 361 file, 120 PNG/atlas/skel mỗi loại, 1 JSON.
+dungeons.zip: 331 file, 264 PNG.
+monsters.zip: 2794 file, 928 PNG, 679 atlas, 679 skel, 508 darkest.
+Crusader: heroes/crusader/anim/crusader.sprite.idle.atlas (679x549, 31 region); PNG nằm ở crusader_A/anim; .skel version 2.1.27 binary. Atlas rotate:true yêu cầu giải xoay và xử lý offset. attack_sword atlas 649x593, attack_sword 589x580 + shadow. Highwayman idle 1110x288, 34 region.
+crusader.art.darkest ánh xạ combat_skill -> anim, fx, targchestfx, targheadfx. FX blood_splatter PNG 313x286 + atlas + skel.
+skeleton_arbalist/anim: combat, attack_bayonet, attack_crossbow, defend, dead; combat PNG 1522x226.
+crypts: corridor_bg, corridor_mid, corridor_wall.00–06, door.basic; các mẫu 720x720.
+Không phân phối texture DD1. Mẫu chiến đấu mới dùng sprite và quái TTA đã có, nền SVG mới; chưa vẽ art DD-inspired hoàn chỉnh, chưa có pose vẽ mới. Engine nguyên Adventure 025 d58b3f720990c63aee621906a6454b3b936cbdec, adapter browser; AI nội bộ, không tài khoản hoặc thưởng thật.
