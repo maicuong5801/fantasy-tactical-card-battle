@@ -144,12 +144,16 @@ function drawDungeon(W,H){
 }
 function draw(ts){if(!last)last=ts;let dt=Math.min((ts-last)/1000,.05);last=ts;if(playing&&mode!=='pose')t+=dt*+$('speed').value;if((mode==='attack'||mode==='heavy')&&t>=swordActionDuration(mode)){weapons[view]=newWeapon(view);setMode('idle');updateWeapon();}if(mode==='skill'&&t>=SKILL_DURATION){setMode('idle');updateWeapon();}const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=r.width,H=r.height;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const dungeon=$('dungeonOn').checked;const formationLayout=dungeon?drawDungeon(W,H):null;if(!dungeon&&$('grid').checked){ctx.strokeStyle=bg==='#e6e3dc'?'#c9c7c0':'#ffffff12';ctx.lineWidth=1;ctx.beginPath();for(let x=W/2%32;x<W;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=32){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
 let h=Math.min(H*.79,W*.77)*+$('zoom').value;let cx=dungeon?formationLayout.left.slots[0]:W/2,base=H*(dungeon?.80:.89);if(dungeon&&formationLayout.left.n>1)h=Math.min(h,formationLayout.left.w*.80/formationLayout.left.n*1.22);let bob=mode==='run'?Math.abs(Math.sin(t*8))*h*.045:0;let breath=mode==='idle'?Math.sin(t*2.6)*.006:0;let lean=mode==='run'?Math.sin(t*4)*.035:0;let sy=1+breath,sx=1-breath*.6;const action=(mode==='attack'||mode==='heavy')?swordActionFrame(mode,t,view):null;const heavy=mode==='heavy'?action:null;if(heavy){bob=heavy.lift*h;sy*=1-heavy.squash;sx*=1+heavy.squash*.45;lean=heavy.lean;}let cy=base-h/2-bob+(heavy?heavy.squash*h*.5:0);geom={cx,cy,h};if(!dungeon&&$('ground').checked){ctx.strokeStyle=bg==='#e6e3dc'?'#a9aaa5':'#82918c66';ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(W,base);ctx.stroke();ctx.fillStyle='#00000033';ctx.beginPath();ctx.ellipse(cx,base+3,h*.29*(heavy?1-heavy.lift:1),h*.023*(heavy?1-heavy.lift:1),0,0,Math.PI*2);ctx.fill()}
-if(dungeon&&$('formationActors').checked&&(formationLayout.left.n>1||formationLayout.right.n>1)){
+if(dungeon&&$('formationActors').checked){
  const savedView=view;
  try{
   view=0;
   const right=formationLayout.right,rh=Math.min(h*.76,right.w*.80/right.n*1.22);
-  for(const x of right.slots)koHero(x,right.y,rh,0,1);
+  // Each opponent faces the player's current position, independent of manual player facing.
+  for(const x of right.slots){
+   const enemyFacing=cx<x?-1:1;
+   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);koHero(x,right.y,rh,0,1);}finally{ctx.restore()}
+  }
   view=savedView;
   for(const x of formationLayout.left.slots.slice(1))koHero(x,base,h,0,1);
  }finally{view=savedView}
