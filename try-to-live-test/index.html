@@ -106,7 +106,13 @@ function drawKO(W,H,base,h){
  const s=Math.min(t,KO_DURATION),q=(a,b)=>skillEase((s-a)/(b-a));h=Math.min(h,W/3.65,H*.48);
  const cx=W*.43,binX=cx+1.10*h,panX=cx+.58*h,panW=.9*h,panH=panW*59/62,binW=.8*h,binH=binW*51/54;
  const strike=q(.65,.91),launch=Math.max(0,Math.min(1,(s-.91)/.48)),panIn=q(1.42,1.65),sweep=q(1.68,2.03),lift=q(2.12,2.68),tip=q(2.68,2.92),drop=q(2.92,3.20),close=q(3.24,3.55);
- const panCenter=panX+.37*h*lift,panY=base-1.04*h*lift,angle=.58*tip,canOn=s>=2.12;
+ // The mouth is the low front-left edge of the approved dustpan sprite.
+// Coordinates use the exact same bottom-center pivot and rotation as koDrawProp.
+ const angle=-.92*tip,panCenter=mix(panX,binX+.15*panW,lift),panY=base-1.20*h*lift,canOn=s>=2.12;
+ const panDrawX=panCenter+.35*h*(1-panIn);
+ function panPoint(u,v){const x=(u-.5)*panW,y=(v-1)*panH;return [Math.round(panDrawX)+x*Math.cos(angle)-y*Math.sin(angle),Math.round(panY)+x*Math.sin(angle)+y*Math.cos(angle)];}
+ const mouth=panPoint(.34,.94),bed=panPoint(.45,.81);
+ const slide=q(2.74,2.92);
  if(canOn)koDrawProp(koBinBack,binX,base,binW,binH);
  // Fall to ground; X-eye lying sprite is used rather than rotating a standing sprite throughout.
  if(s<.24){const p=q(0,.24);koHero(cx,base-.02*h*p,h,p*.65,1-.05*p)}
@@ -114,11 +120,20 @@ function drawKO(W,H,base,h){
  else if(s<1.39){const x=mix(cx+.1*h,W+.55*h,launch),y=base-h*(.25+1.02*Math.sin(launch*Math.PI*.76));koDrawProp(koFlying,x,y,.65*h,.65*h*43/48,launch*.45)}
  // Pan is exclusively for dust. Its foreground lip masks dust when loaded.
  if(s>=1.42&&s<3.26){ctx.save();ctx.globalAlpha=panIn*(1-q(3.20,3.26));koDrawProp(koPanBack,panCenter+.35*h*(1-panIn),panY,panW,panH,angle);ctx.restore()}
- if(s>=.91&&s<2.92){let dx=mix(cx,panX-.13*h,sweep),dy=mix(base,base-.065*h,sweep);
- if(s>=2.12){dx=panCenter-.13*h+.12*h*tip;dy=panY-.065*h+.08*h*tip;}
- const d=.37*h;koDrawProp(koDust,dx,dy,d,d*17/44,angle*.5)}
- if(s>=2.92&&s<3.20){const d=.30*h;const dx=mix(panCenter-.01*h,binX,drop),dy=mix(panY+.015*h,base-binH*.83,drop);ctx.save();ctx.globalAlpha=1-q(3.13,3.20);koDrawProp(koDust,dx,dy,d,d*17/44,drop*.25);ctx.restore()}
- if(s>=1.42&&s<3.26){ctx.save();ctx.globalAlpha=panIn*(1-q(3.20,3.26));koDrawProp(koPanLip,panCenter+.35*h*(1-panIn),panY,panW,panH,angle);ctx.restore()}
+ if(s>=.91&&s<2.92){
+  // Dust remains attached to the floor of the pan while lifting, then slides to its lip.
+  let dx=mix(cx,bed[0],sweep),dy=mix(base,bed[1],sweep);
+  if(s>=2.12){dx=mix(bed[0],mouth[0],slide);dy=mix(bed[1],mouth[1],slide);}
+  const d=.37*h;koDrawProp(koDust,dx,dy,d,d*17/44,angle*slide);
+ }
+ if(s>=1.42&&s<3.26){ctx.save();ctx.globalAlpha=panIn*(1-q(3.20,3.26));koDrawProp(koPanLip,panDrawX,panY,panW,panH,angle);ctx.restore()}
+ if(s>=2.92&&s<3.20){
+  // Release at the actual transformed mouth, not through the side of the pan.
+  // Render in front of the lip after release; gravity carries the dust into the bin.
+  const f=Math.max(0,Math.min(1,(s-2.92)/.28)),d=.37*h;
+  const dx=mix(mouth[0],binX,f),dy=mix(mouth[1],base-binH*.77,f*f);
+  koDrawProp(koDust,dx,dy,d,d*17/44,angle*(1-f));
+ }
  // Enter left, hit once, reset left and sweep remaining dust into pan.
  if(s>=.38&&s<2.19){const enter=q(.38,.62),reset=q(1.05,1.38),out=q(2.03,2.19);let x=cx-.77*h-.36*h*(1-enter)+.51*h*strike-.50*h*reset+.86*h*sweep-.25*h*out;
  let a=-.32+.72*strike-.68*reset+.34*Math.sin(sweep*Math.PI);ctx.save();ctx.globalAlpha=enter*(1-out);koDrawProp(koBroom,x,base,.98*h*39/76,.98*h,a);ctx.restore()}
