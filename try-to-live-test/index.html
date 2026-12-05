@@ -16,7 +16,7 @@ const ATTACK_DURATION=.36;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-1
 function attackFrame(p){const start=newWeapon(0),end=attackTarget;const f=Math.max(0,Math.min(1,p));const angle=f===1?end.angle:mix(start.angle,end.angle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
 // Jumping heavy strike: fixed grip UVs, two reference poses, shared vertical motion.
 const HEAVY_CROUCH=.12, HEAVY_RISE=.28, HEAVY_FALL=.20, HEAVY_SETTLE=.16;
-const heavyMid={x:-.038,y:-.48,angle:24},heavyEnd={x:.30,y:.17,angle:-121};
+const heavyMid={x:-.038,y:-.48,angle:24},heavyEnd={x:.30,y:.17,angle:239} /* +239° is −121°; swing clockwise over the head and down the right */;
 function heavyFrame(time){
  const start=newWeapon(0), clamp=v=>Math.max(0,Math.min(1,v));
  const blend=(a,b,p)=>({...start,x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),angle:mix(a.angle,b.angle,p)});
