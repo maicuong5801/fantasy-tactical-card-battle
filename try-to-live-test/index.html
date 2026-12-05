@@ -198,9 +198,19 @@ if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_D
 const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=hurt?hurt.weapon:action?action.weapon:weapons[view],visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(wpn.angle<-180?wpn.angle+360:wpn.angle>180?wpn.angle-360:wpn.angle);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
 const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*+$('handSize').value;hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=imgs[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
 function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],depth=skillActive&&k===1?(view===0?2:0):choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
-drawHandsAt(0);let body=imgs[view];if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}
-drawHandsAt(1);if(visible&&swordImg.complete&&swordImg.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}
-drawHandsAt(2);if(hurt&&visible)drawHurtImpact(weaponGeom,h,t);if(skillActive&&skillHand&&t>=SKILL_RAISE&&t<SKILL_CONTACT)drawSkillLight(skillHand[0],skillHand[1],h,skillColor,t-SKILL_RAISE);
+let body=imgs[view];
+function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
+function drawActorSword(){if(visible&&swordImg.complete&&swordImg.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
+if(hurt&&view===1){
+ // Rear hit reaction only: weapon and both hands beneath the head/clothing/body sprite.
+ drawActorSword();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);
+ if(visible)drawHurtImpact(weaponGeom,h,t);
+ drawActorBody();
+}else{
+ drawHandsAt(0);drawActorBody();drawHandsAt(1);drawActorSword();drawHandsAt(2);
+ if(hurt&&visible)drawHurtImpact(weaponGeom,h,t);
+}
+if(skillActive&&skillHand&&t>=SKILL_RAISE&&t<SKILL_CONTACT)drawSkillLight(skillHand[0],skillHand[1],h,skillColor,t-SKILL_RAISE);
 if(visible&&($('gripGuide').checked||attachNext!==null)){ctx.save();ctx.lineWidth=1.5;let a=toWorld(0.750000,0.235772),b=toWorld(0.855691,0.121951);ctx.strokeStyle='#ffdb88';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);for(let k=0;k<2;k++){if(!wpn.attach[k])continue;let [x,y]=toWorld(...wpn.attach[k]);ctx.strokeStyle=k?'#83e6ff':'#ffdb88';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 12px system-ui';ctx.fillText(k?'B':'A',x+8,y-8)}ctx.restore()}
 ctx.restore();requestAnimationFrame(draw)}
 function point(e){let r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(facing===-1&&geom)x=2*geom.cx-x;return [x,y]}
