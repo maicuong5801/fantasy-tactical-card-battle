@@ -13,7 +13,7 @@ const PIVOT=[0.802846,0.178862];
 const newWeapon=v=>v?({x:defaults[v][0][0],y:defaults[v][0][1],angle:90,size:.65,attach:[PIVOT.slice(),null]}):({x:-0.0884,y:0.1274,angle:113,size:.65,attach:[[0.7815,0.2508],[0.8384,0.1425]]});
 let weapons=[newWeapon(0),newWeapon(1)],attachNext=null,weaponGeom=null,dragOffset=null,weaponHit=null;
 const ATTACK_DURATION=.36;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-180});let attackTarget=defaultAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
-function attackFrame(p){const start=newWeapon(0),end=attackTarget;const f=Math.max(0,Math.min(1,p));const delta=((end.angle-start.angle+540)%360)-180;const angle=f===1?end.angle:start.angle+delta*f;return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
+function attackFrame(p){const start=newWeapon(0),end=attackTarget;const f=Math.max(0,Math.min(1,p));const angle=f===1?end.angle:mix(start.angle,end.angle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
 const newLayers=()=>({hands:['auto','auto'],top:'A'});let layers=[newLayers(),newLayers()];
 function syncLayers(){let l=layers[view];$('layerA').value=l.hands[0];$('layerB').value=l.hands[1];$('handOrder').value=l.top}
 for(let k=0;k<2;k++)$('layer'+(k?'B':'A')).onchange=e=>{layers[view].hands[k]=e.target.value};
