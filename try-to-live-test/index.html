@@ -52,14 +52,10 @@ function heavyFrame(time,viewIndex=0){
  if(time<HEAVY_RISE){
   const p=clamp(time/HEAVY_RISE),q=1-(1-p)*(1-p);
   let weapon=blend(start,mid,q);
-  // Player: use the monster's rotational winding without changing the original grip-center path or guard.
+  // Player only: clockwise lift to pose 2 in both front and rear views.
   if(!gripForMonsterActor&&!gripForUnarmoredActor){
-   const monsterAngle=monsterRig[viewIndex].weapon.angle;
-   const alignedStart=start.angle+360*Math.round((monsterAngle-start.angle)/360);
-   const monsterDelta=mid.angle-monsterAngle;
-   let from=alignedStart;
-   if(monsterDelta>0&&from>mid.angle)from-=360;
-   else if(monsterDelta<0&&from<mid.angle)from+=360;
+   const clockwiseDelta=((mid.angle-start.angle)%360+360)%360;
+   const from=mid.angle-clockwiseDelta;
    const angle=mix(from,mid.angle,q),grip=gripMidpoint(start),u=(grip[0]-PIVOT[0])*start.size,w=(grip[1]-PIVOT[1])*start.size;
    const offset=deg=>{const a=deg*Math.PI/180;return [u*Math.cos(a)-w*Math.sin(a),u*Math.sin(a)+w*Math.cos(a)]};
    const before=offset(weapon.angle),after=offset(angle);
