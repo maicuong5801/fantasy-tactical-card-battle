@@ -159,8 +159,8 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster?monsterRig[v].weapon:newWeapon(v),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const rig=isMonster?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const rig=isMonster?monsterRig[v]:null,layer=rig?rig.layer:(v===0&&frontLeftActive?frontRightLayers||newLayers():layers[v]);
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
    const im=skin[2+k];if(!isImage(im))return;
