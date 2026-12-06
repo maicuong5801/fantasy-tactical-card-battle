@@ -80,9 +80,9 @@ function swordActionFrame(kind,time,v){
  return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v):recoverSword(attackFrame(1,v),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
 // Hit reaction: two fixed grips, horizontal guard, damped lateral recoil, contact on the blade.
-const HIT_REACTION_DELAY=.30;
-const HURT_RAISE=.13,HURT_IMPACT=.13,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
-// Both sides begin their guard 0.30 seconds after the incoming strike completes.
+const HIT_REACTION_DELAY=-.10;
+const HURT_RAISE=.10,HURT_IMPACT=.10,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
+// Both sides begin their guard 0.10 seconds before the incoming strike reaches its endpoint.
 function strikeContactTime(kind){return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
 function hurtFrame(time,v){
  const home=newWeapon(v), guard={x:v?.29:-.29,y:-.015,angle:v?47:227};
