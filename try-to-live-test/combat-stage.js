@@ -26,15 +26,15 @@
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#242b2e';ctx.fillRect(0,0,W,H);
   const left=state.filter(a=>a.side===0),right=state.filter(a=>a.side===1);$('formation').value=Math.max(1,left.length)+'-'+Math.max(1,right.length);const layout=drawDungeon(W,H);
   if(!ready()){ctx.fillStyle='#eee';ctx.font='12px monospace';ctx.fillText('Đang tải sprite và chiến trường...',12,H/2);requestAnimationFrame(frame);return}
-  const lh=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),rh=Math.min(lh*.76,layout.right.w*.8/layout.right.n*1.22);
+  const leftBase=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),lh=formationActorHeight(layout.left,leftBase,1,false,playerSprites()),rh=formationActorHeight(layout.right,Math.min(leftBase*.76,layout.right.w*.8/layout.right.n*1.22),0,true,modePve?opponentSprites():playerSprites());
   for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
-   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=a.side===1,ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
+   const a=team[i],x=place.slots[i],y=place.slotY?.[i]??place.y,art=skin(a),useCursedGrip=a.side===1,ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
    if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip);
    else{
     const strike=ev?.strike,castAge=ev?.cast?age:-1,attackAge=strike?age-(ev.cast?SKILL_DURATION:0):-1,hurtAge=ev?.hurtAt!=null?clock-ev.hurtAt:-1;
     if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip);
-    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip);
+    else if(attackAge>=0&&attackAge<swordActionDuration(strike)){const step=formationStep(attackAge,strike,h,a.side,place);drawOpponentHurt(x+step.x*dir,y+step.y,h,v,attackAge,strike,art,useCursedGrip);}
     else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip);
     else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip);ctx.filter='none'}
    }ctx.restore();
@@ -63,5 +63,5 @@
  }
  // Preserve the lab's assets and drawing routines, replace only this iframe's render loop.
  draw=frame;window.TTLCombatStage={sync,reset,animate,ready};
- cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const layout=battlefieldLayout(r.width,r.height);let best=null,dist=Infinity;for(const [side,p] of [[0,layout.left],[1,layout.right]])state.filter(a=>a.side===side).forEach((a,i)=>{if(a.hp<=0)return;const d=Math.hypot(x-p.slots[i],y-(p.y-r.height*.13));if(d<dist){best=a;dist=d}});if(best&&dist<r.height*.32)parent.postMessage({type:'ttl-select-target',id:best.id},location.origin)});
+ cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const layout=battlefieldLayout(r.width,r.height);let best=null,dist=Infinity;for(const [side,p] of [[0,layout.left],[1,layout.right]])state.filter(a=>a.side===side).forEach((a,i)=>{if(a.hp<=0)return;const d=Math.hypot(x-p.slots[i],y-((p.slotY?.[i]??p.y)-r.height*.13));if(d<dist){best=a;dist=d}});if(best&&dist<r.height*.32)parent.postMessage({type:'ttl-select-target',id:best.id},location.origin)});
 })();
