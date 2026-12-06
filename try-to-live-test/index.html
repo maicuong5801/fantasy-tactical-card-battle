@@ -21,7 +21,7 @@ const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmor
  // Knight front and rear: both hands centered on the actual handle centerline.
  return {...p,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
 };
-const defaultMonsterRig=v=>({weapon:newWeapon(v,true),hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
+const defaultMonsterRig=v=>({weapon:v?newWeapon(v,true):{...newWeapon(0,true),x:.298,y:.016,angle:-225,size:.53},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
 let monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
 const MONSTER_RIG_KEY='ttl.cursed-knight.rig.v1';
 function saveMonsterRig(){try{localStorage.setItem(MONSTER_RIG_KEY,JSON.stringify(monsterRig))}catch(e){}}
