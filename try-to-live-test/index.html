@@ -30,7 +30,7 @@ function gripMidpoint(w){const points=w.attach.filter(Boolean);return points.len
 let weapons=[newWeapon(0),newWeapon(1)],attachNext=null,weaponGeom=null,dragOffset=null,weaponHit=null;
 let gripOutfit=knightEquipped;
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
-const ATTACK_DURATION=.20;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});let attackTarget=defaultAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
+const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});let attackTarget=defaultAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
 function attackFrame(p,v=0){if(v===1)return rearAttackFrame(p);const start=newWeapon(0),end=attackTarget;const f=Math.max(0,Math.min(1,p));const angle=f===1?end.angle:mix(start.angle,end.angle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
 // Rear attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
