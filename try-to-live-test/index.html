@@ -40,7 +40,10 @@ function syncFrontLeftGrip(){
 }
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;frontRightWeapon=newWeapon(0,undefined,1);weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
 const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});let attackTarget=defaultAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
-function attackFrame(p,v=0){if(v===1)return rearAttackFrame(p);const start=newWeapon(0),end=attackTarget;const f=Math.max(0,Math.min(1,p));const angle=f===1?end.angle:mix(start.angle,end.angle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
+function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),end=attackTarget;const f=Math.max(0,Math.min(1,p));
+ // A mirrored front-left actor needs decreasing local angles for clockwise screen motion. End at the editor's 165-degree setting.
+ const endAngle=direction===-1?start.angle-(((start.angle-165)%360+360)%360):end.angle;
+ const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
 // Rear attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
  const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,-150,f);
@@ -93,13 +96,13 @@ function recoverSword(end,v,p,keepGripCenter=false){
  }
  return {...ready,x,y,angle};
 }
-function swordActionFrame(kind,time,v){
+function swordActionFrame(kind,time,v,direction=facing){
  if(kind==='heavy'){
   if(time<=HEAVY_DURATION)return heavyFrame(time,v);
   return {weapon:recoverSword(heavyFrame(HEAVY_DURATION,v).weapon,v,(time-HEAVY_DURATION)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
  }
  const strikeEnd=ATTACK_DURATION+ATTACK_HOLD;
- return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v):recoverSword(attackFrame(1,v),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
+ return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v,direction):recoverSword(attackFrame(1,v,direction),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
 // Hit reaction: two fixed grips, horizontal guard, damped lateral recoil, contact on the blade.
 const HIT_REACTION_DELAY=-.10;
@@ -115,10 +118,10 @@ function hurtFrame(time,v){
  return {weapon:{...home,x:mix(home.x,guard.x,amount),y:mix(home.y,guard.y,amount),angle:mix(home.angle,guard.angle,amount)},recoil};
 }
 // Synchronized opponent preview: same reaction clock, independent actor coordinates and view.
-function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin===monsterSprites,direction=facing){
+function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin===monsterSprites,direction=useCursedGrip?-1:facing){
  useCursedGrip=useCursedGrip||(v===0&&direction===-1);
  const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor;let reaction;gripForUnarmoredActor=!useCursedGrip&&skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=useCursedGrip;
- try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;}
+ try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v,direction):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;}
  const rig=useCursedGrip?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
  const bob=kind?reaction.lift*h:0,squash=kind?reaction.squash:0;
  const angle=wpn.angle*Math.PI/180,cy=base-h/2-bob+squash*h*.5;
@@ -256,7 +259,7 @@ if(dungeon&&$('formationActors').checked){
   const targetX=right.slots.reduce((a,b)=>Math.abs(a-cx)<=Math.abs(b-cx)?a:b);
   for(const x of right.slots){
    const enemyFacing=cx<x?-1:1;
-   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites(),true);else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites(),true);else if(monsterSelected&&monsterSprites)drawOpponentHurt(x,right.y,rh,view,0,'idle',monsterSprites);else drawOpponentHurt(x,right.y,rh,view,0,'idle',opponentSprites(),true);}finally{ctx.restore()}
+   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites(),true,enemyFacing);else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites(),true);else if(monsterSelected&&monsterSprites)drawOpponentHurt(x,right.y,rh,view,0,'idle',monsterSprites);else drawOpponentHurt(x,right.y,rh,view,0,'idle',opponentSprites(),true);}finally{ctx.restore()}
   }
   view=savedView;
   for(const x of formationLayout.left.slots.slice(1)){if(view===0&&facing===-1){ctx.save();try{ctx.translate(x*2,0);ctx.scale(-1,1);drawOpponentHurt(x,base,h,0,0,'idle',playerSprites(),true,-1);}finally{ctx.restore()}}else koHero(x,base,h,0,1,Infinity,playerSprites());}
@@ -266,7 +269,7 @@ if(dungeon&&$('formationActors').checked){
 ctx.save();if(facing===-1){const axis=mode==='ko'&&!dungeon?W*.43:cx;ctx.translate(axis*2,0);ctx.scale(-1,1)}
 if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_DURATION){t=KO_DURATION;playing=false;update()}requestAnimationFrame(draw);return;}
 if(dungeon&&$('formationActors').checked&&activeAttackSide==='enemy'&&enemyHurtClock!==null&&enemyHurtClock>=0){drawOpponentHurt(cx,base,h,view,enemyHurtClock,null,playerSprites());ctx.restore();requestAnimationFrame(draw);return;}
-const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=hurt?hurt.weapon:action?action.weapon:weapons[view],visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(wpn.angle<-180?wpn.angle+360:wpn.angle>180?wpn.angle-360:wpn.angle);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
+const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=hurt?hurt.weapon:action?action.weapon:weapons[view],visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(((wpn.angle+180)%360+360)%360-180);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
 const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
 function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],depth=skillActive&&k===1?(view===0?2:0):choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
 let body=playerSprites()[view];
