@@ -59,14 +59,13 @@
  const nav=document.createElement('nav');nav.className='ttl-nav';nav.setAttribute('aria-label','Menu chính');
  nav.innerHTML='<button type="button" class="active" aria-pressed="true" data-screen="battle">CHIẾN ĐẤU</button><button type="button" aria-pressed="false" data-screen="character">NHÂN VẬT</button>';
  const wardrobe=document.createElement('main');wardrobe.className='ttl-wardrobe';wardrobe.hidden=true;
- wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Trang phục cơ bản</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"><button type="button" data-outfit="base" aria-pressed="true" class="active" disabled><img alt="" id="ttl-base-thumb"><strong>Trang phục cơ bản</strong><span class="ttl-outfit-state">Đang mặc</span></button><button type="button" data-outfit="knight" aria-pressed="false" disabled><img alt="" id="ttl-knight-thumb"><strong>Giáp Knight</strong><span class="ttl-outfit-state">Chưa mặc</span></button></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p><input id="ttl-horned-import" type="file" accept="image/webp,image/png" hidden><button id="ttl-horned-reload" type="button" style="width:100%;margin-top:12px">Nạp atlas Knight Sừng</button></aside>';
+ wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Trang phục cơ bản</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"><button type="button" data-outfit="base" aria-pressed="true" class="active" disabled><img alt="" id="ttl-base-thumb"><strong>Trang phục cơ bản</strong><span class="ttl-outfit-state">Đang mặc</span></button><button type="button" data-outfit="knight" aria-pressed="false" disabled><img alt="" id="ttl-knight-thumb"><strong>Giáp Knight</strong><span class="ttl-outfit-state">Chưa mặc</span></button></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
  battle.before(nav,wardrobe);
  const preview=$('ttl-character-preview'), pg=preview.getContext('2d'), curtain=$('ttl-pixel-curtain'), cg=curtain.getContext('2d'), note=$('ttl-wardrobe-note');
- const hornedCard=document.createElement('button');hornedCard.type='button';hornedCard.dataset.outfit='horned';hornedCard.setAttribute('aria-pressed','false');hornedCard.innerHTML='<img alt="" id="ttl-horned-thumb" hidden><strong>Knight Sừng</strong><span class="ttl-outfit-state">Nạp atlas</span>';wardrobe.querySelector('.ttl-outfits').append(hornedCard);
+ const hornedCard=document.createElement('button');hornedCard.type='button';hornedCard.dataset.outfit='horned';hornedCard.setAttribute('aria-pressed','false');hornedCard.innerHTML='<img alt="" id="ttl-horned-thumb" hidden><strong>Knight Sừng</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(hornedCard);
  const navButtons=[...nav.querySelectorAll('button')], cards=[...wardrobe.querySelectorAll('[data-outfit]')], views=[...wardrobe.querySelectorAll('[data-preview-view]')];
- const importInput=$('ttl-horned-import'),importButton=$('ttl-horned-reload');
  const outfitNames={base:'Trang phục cơ bản',knight:'Giáp Knight',horned:'Knight Sừng'};
- let outfitId='base',originalKnightSprites=null,hornedSprites=null,importing=false;
+ let outfitId='base',originalKnightSprites=null,hornedSprites=null,hornedFailed=false;
  let screen='battle',previewView=0,busy=false,ready=false,armorReady=false,changed=false;
  const isImage=im=>im&&im.complete&&im.naturalWidth;
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -115,8 +114,7 @@
  if(ro)ro.observe(preview);else window.addEventListener('resize',renderPreview);
  for(const b of views)b.onclick=()=>{if(busy)return;previewView=+b.dataset.previewView;for(const q of views){const on=q===b;q.classList.toggle('active',on);q.setAttribute('aria-pressed',String(on));}renderPreview();};
  function syncCards(){
-  for(const b of cards){const id=b.dataset.outfit,on=id===outfitId;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang mặc':id==='horned'&&!hornedSprites?'Bấm để nạp atlas':id==='knight'&&!armorReady?'Chưa tải được':'Chưa mặc';b.disabled=busy||importing||!ready||(id==='knight'&&!armorReady);}
-  importButton.disabled=busy||importing||!ready;importButton.textContent=hornedSprites?'Nạp lại atlas Knight Sừng':'Nạp atlas Knight Sừng';
+  for(const b of cards){const id=b.dataset.outfit,on=id===outfitId;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang mặc':id==='horned'&&!hornedSprites?(hornedFailed?'Không tải được':'Đang tải...'):id==='knight'&&!armorReady?'Chưa tải được':'Chưa mặc';b.disabled=busy||!ready||(id==='knight'&&!armorReady)||(id==='horned'&&!hornedSprites);}
   $('ttl-equipped-name').textContent=outfitNames[outfitId];
   for(const b of [...navButtons,...views])b.disabled=busy;
  }
@@ -145,8 +143,8 @@
  }
  curtain.width=CW*2;curtain.height=CH;
  async function equip(id){
-  if(screen!=='character'||busy||importing||!ready||id===outfitId)return;
-  if(id==='horned'&&!hornedSprites){importInput.click();return;}
+  if(screen!=='character'||busy||!ready||id===outfitId)return;
+  if(id==='horned'&&!hornedSprites)return;
   if(id==='knight'&&!originalKnightSprites)return;
   busy=true;syncCards();note.textContent='Đang thay trang bị...';curtain.hidden=false;paintCurtain(0);
   try{
@@ -174,11 +172,10 @@
  }catch(e){note.textContent='Không đọc được ảnh giáp: '+e.message;}
  syncCards();renderPreview();
  // Dedicated asset slot for the approved 1596 x 986 atlas. Exact crop, no resampling.
- const HORNED_BOXES=[[142,43,625,892],[720,43,1183,892],[1338,408,1484,554],[1338,601,1487,744]];
- const HORNED_STORAGE='ttl-horned-atlas-1596x986-v1';
+ const HORNED_BOXES=[[142,43,630,892],[720,43,1183,892],[1336,408,1484,554],[1336,599,1487,745]];
  async function loadHorned(uri){
   const im=new Image();im.src=uri;await im.decode();
-  if(im.naturalWidth!==1596||im.naturalHeight!==986)throw Error('Chọn đúng atlas 1596 × 986 đã duyệt.');
+  if(im.naturalWidth!==1596||im.naturalHeight!==986)throw Error('Atlas Knight Sừng sai kích thước.');
   const parts=await Promise.all(HORNED_BOXES.map(async ([x0,y0,x1,y1])=>{
    const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;
    const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
@@ -186,26 +183,8 @@
   }));
   hornedSprites=parts;const thumb=$('ttl-horned-thumb');thumb.src=parts[0].src;thumb.hidden=false;
  }
- importButton.onclick=()=>{if(!busy&&!importing)importInput.click();};
- importInput.onchange=async ()=>{
-  const file=importInput.files?.[0];importInput.value='';if(!file||busy||importing)return;
-  importing=true;syncCards();
-  try{
-   const uri=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsDataURL(file);});
-   await loadHorned(uri);
-   let stored=true;try{localStorage.setItem(HORNED_STORAGE,uri);}catch(e){stored=false;}
-   importing=false;syncCards();
-   if(outfitId==='horned'){knightSprites=hornedSprites;renderPreview();note.textContent='Đã nạp lại Knight Sừng.';}
-   else if(screen==='character')await equip('horned');
-   if(!stored)note.textContent+=' Trình duyệt không lưu được ảnh sau khi tải lại.';
-  }catch(e){note.textContent='Không nạp được atlas: '+(e.message||'Lỗi đọc ảnh');}
-  finally{importing=false;syncCards();}
- };
- // Use a committed asset automatically when available; otherwise restore local import.
- try{
-  let cached=null;try{cached=localStorage.getItem(HORNED_STORAGE);}catch(e){}
-  if(cached)await loadHorned(cached);
-  else{const response=await fetch('knight-horned.webp',{cache:'no-cache'});if(response.ok&&(response.headers.get('content-type')||'').includes('image/')){const blob=await response.blob(),url=URL.createObjectURL(blob);try{await loadHorned(url);}finally{URL.revokeObjectURL(url);}}}
- }catch(e){/* original knight remains available; import card is still usable */}
+ // Every player receives the approved atlas from the deployed site.
+ try{await loadHorned('knight-horned.webp?v=1');note.textContent='Chọn một bộ để thay. Rèm đóng kín trong 0,5 giây.';}
+ catch(e){hornedFailed=true;note.textContent='Không tải được Knight Sừng: '+e.message;}
  syncCards();renderPreview();
 })();
