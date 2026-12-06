@@ -1,0 +1,101 @@
+{
+  "schemaVersion": 1,
+  "game": "TRY TO LIVE",
+  "world": "Eldvaris",
+  "status": "stored_not_activated",
+  "enabled": false,
+  "language": "vi",
+  "setting": "Thế giới của kiếm và phép thuật (Magic & Sword).",
+  "factions": [
+    {
+      "name": "Knight",
+      "description": "Hiệp sĩ thuần túy, lấy kỹ năng chiến đấu và sức mạnh thể chất làm chuẩn (ATK và DEF)."
+    },
+    {
+      "name": "Wizard",
+      "description": "Trường phái sử dụng phép thuật và các câu bùa chú."
+    },
+    {
+      "name": "Caneian Knight",
+      "description": "Danh xưng dành cho Knight sử dụng phép thuật để chiến đấu, không phụ thuộc vào vũ khí. Trường phái được Crosh khai sinh."
+    }
+  ],
+  "weaponTypes": [
+    "Sword",
+    "Greatsword",
+    "Long Spear",
+    "Staff"
+  ],
+  "characters": [
+    {
+      "name": "Carin Crosh",
+      "title": "Caneian Crosh",
+      "description": "Em trai Loyr, yêu hòa bình, muốn Knight và Wizard chung sống. Đào tẩu sang phe Knight, sáng tạo ma pháp phù hợp với họ và chủ động cài lời nguyền nhằm tái thiết thế giới. Được tôn làm vua; là người đầu tiên mất thể xác vì lời nguyền."
+    },
+    {
+      "name": "Carin Loyr",
+      "description": "Anh trai Crosh, thiên tài Wizard có thể một mình địch vạn quân. Cha mẹ hai anh em chết dưới tay Knight; Loyr vì thù hận muốn xóa sổ Knight.",
+      "spellingNote": "Carin Loyr là cách viết tạm dùng trong biên niên sử; bản kể ban đầu cũng có Carian Loyr, chưa chốt lại."
+    }
+  ],
+  "history": [
+    {
+      "id": "balance",
+      "text": "Knight và Wizard duy trì thế cân bằng suốt hàng nghìn, hàng vạn năm."
+    },
+    {
+      "id": "loyr",
+      "text": "Loyr xuất hiện, phá vỡ thế cân bằng. Các Knight tổn thất nặng nề, thương vong vô số."
+    },
+    {
+      "id": "crosh",
+      "text": "Crosh không thể thuyết phục anh trai hay các Wizard khác chung sống hòa bình. Anh đào tẩu sang phe Knight, dạy phép thuật, chỉnh sửa và sáng tạo ma pháp phù hợp với Knight."
+    },
+    {
+      "id": "curse",
+      "text": "Crosh hiểu rằng chỉ đánh bại anh trai là không đủ để chấm dứt bi kịch; anh muốn tái thiết thế giới. Anh cài lời nguyền vào ma pháp mình sáng tạo: tất cả những ai học sẽ trả thể xác về cát bụi, giữ lại tâm hồn nơi thế gian để hiểu và gặm nhấm nỗi đau. Những người có ý chí và trái tim trong sáng sẽ trụ được đến cuối con đường, nơi thế giới sẽ lại được tái sinh."
+    },
+    {
+      "id": "victory",
+      "text": "Sức mạnh phe Knight tăng mạnh, quét sạch thế lực Wizard. Crosh được tôn lên làm vua."
+    },
+    {
+      "id": "seven_days",
+      "text": "Không lâu sau, lời nguyền ứng nghiệm; Crosh là người đầu tiên tan rã thể xác. Vì toàn bộ Knight đã học ma pháp để thắng Wizard, chỉ trong một tuần toàn bộ Knight biến mất khỏi thế giới, để lại những bộ giáp rỗng cùng mảnh linh hồn không đầy đủ."
+    },
+    {
+      "id": "present",
+      "text": "Nhiều linh hồn tiếp tục tồn tại và điều khiển giáp rỗng. Qua nhiều cuộc chiến, nhân dạng và lần tái sinh, có những linh hồn phát điên, trở thành các bộ giáp bên Monster. Những linh hồn khác vẫn giữ lý trí."
+    }
+  ],
+  "player": {
+    "description": "Một linh hồn không còn sống theo nghĩa thể xác, đã trải qua nhiều cuộc chiến, nhân dạng và lần tái sinh. Điều khiển bộ giáp rỗng để tiếp tục chiến đấu, tìm lại bản thân. Vẫn suy nghĩ được và CHƯA phát điên. Không mặc định từng gặp Crosh.",
+    "pastIdentity": null
+  },
+  "opening": {
+    "enabled": false,
+    "linesVi": [
+      "Eldvaris từng là một thế giới nơi kiếm và ma thuật cùng tồn tại suốt hàng vạn năm.",
+      "Hai anh em đã phá vỡ sự cân bằng ấy.",
+      "Một người muốn hủy diệt vì thù hận.",
+      "Một người muốn tái sinh vì hòa bình.",
+      "Nhưng cuối cùng, thứ họ để lại chỉ là một thế giới hoang tàn, những bộ giáp trống rỗng và vô số linh hồn đã quên mất chính mình.",
+      "Giữa những tàn tích của Eldvaris, ngươi vẫn tiếp tục bước đi.",
+      "Không còn thể xác. Không còn danh tính.",
+      "Chỉ còn ý chí được sống."
+    ],
+    "finalPromptVi": "Vậy còn bây giờ? Tên ngươi là gì?",
+    "finalPromptEn": "Now then... What is your name?",
+    "nextStep": "character_name_input",
+    "nextStepEnabled": false
+  },
+  "unresolved": [
+    "Chính tả tên Loyr (Carin/Carian).",
+    "Nguồn gốc danh xưng Caneian.",
+    "Số phận Loyr và những Wizard còn sống sót, nếu có.",
+    "Bản chất của nơi cuối con đường và cách thế giới tái sinh.",
+    "Tình trạng hiện tại của Crosh.",
+    "Thân phận quá khứ của người chơi và việc từng gặp Crosh hay chưa."
+  ],
+  "implementationNote": "Chỉ lưu dữ liệu lore; không import, không gọi trong gameplay, không tạo menu hoặc cinematic, không thay đổi UI hoặc cơ chế chiến đấu. Âm thanh, hiệu ứng, nút AWAKEN chưa được chốt."
+}
