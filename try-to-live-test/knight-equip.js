@@ -3,6 +3,41 @@
  const oldButton=$('knightEquip');
  const battle=document.querySelector('main');
  oldButton.closest('.group').remove();
+
+ // Put the existing view and sword controls together above the battlefield.
+ // Move nodes, never clone them: existing IDs, listeners, and values stay intact.
+ const viewGroup=$('views').closest('.group'), weaponGroup=$('weaponOn').closest('.group');
+ const quick=document.createElement('section');quick.className='panel ttl-battle-quick';quick.setAttribute('aria-label','Góc nhìn và vũ khí');
+ viewGroup.classList.add('ttl-quick-view');weaponGroup.classList.add('ttl-quick-weapon');
+ const weaponColumns=document.createElement('div');weaponColumns.className='ttl-weapon-columns';
+ const grips=document.createElement('div'),adjust=document.createElement('div');
+ grips.className='ttl-weapon-grips';adjust.className='ttl-weapon-adjust';
+ grips.append($('weaponOn').closest('.checks'),$('moveWeapon').closest('.row'),$('detachA').closest('.row'),$('weaponHint'));
+ adjust.append(weaponGroup.querySelector('label[for="weaponAngle"]'),$('weaponAngle'),weaponGroup.querySelector('label[for="weaponSize"]'),$('weaponSize'),$('weaponReset').closest('.row'));
+ weaponColumns.append(grips,adjust);weaponGroup.querySelector('h2').after(weaponColumns);
+ const instructions=document.createElement('details');instructions.className='ttl-weapon-help';
+ const summary=document.createElement('summary');summary.textContent='Hướng dẫn chỉnh kiếm';instructions.append(summary);
+ for(const p of [...weaponGroup.querySelectorAll(':scope > p')])instructions.append(p);
+ weaponGroup.append(instructions);quick.append(viewGroup,weaponGroup);battle.prepend(quick);
+ const quickStyle=document.createElement('style');quickStyle.textContent=`
+ .ttl-battle-quick{grid-column:1/-1;display:grid;grid-template-columns:minmax(200px,245px) minmax(0,1fr);align-items:start;gap:0}
+ .ttl-battle-quick .group{padding:13px 16px;border-bottom:0;min-width:0}
+ .ttl-battle-quick .ttl-quick-view{border-right:1px solid #343c40;align-self:stretch}
+ .ttl-battle-quick h2{margin-bottom:8px}
+ .ttl-battle-quick button{padding:7px 9px;font-size:13px}
+ .ttl-weapon-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+ .ttl-weapon-columns>div{min-width:0}
+ .ttl-weapon-columns label{margin:4px 0}
+ .ttl-weapon-grips .checks{margin-bottom:7px}
+ .ttl-weapon-grips #weaponHint{margin-top:6px}
+ .ttl-weapon-adjust input[type=range]{margin:0 0 5px}
+ .ttl-weapon-adjust .row{margin-top:4px}
+ .ttl-weapon-help{margin-top:7px;font-size:12px;color:#a5b1b4}
+ .ttl-weapon-help summary{cursor:pointer}
+ @media(max-width:820px){.ttl-battle-quick{grid-template-columns:minmax(0,1fr)}.ttl-battle-quick .ttl-quick-view{border-right:0;border-bottom:1px solid #343c40}.ttl-battle-quick .group{padding:12px}.ttl-weapon-columns{gap:10px}}
+ @media(max-width:480px){.ttl-weapon-columns{grid-template-columns:minmax(0,1fr)}}
+ `;document.head.append(quickStyle);
+
  const style=document.createElement('style');
  style.textContent=`
  .ttl-nav{display:flex;max-width:1400px;margin:0 auto;padding:14px 22px 0;gap:8px}
