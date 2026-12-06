@@ -56,3 +56,6 @@ Preserve all implemented animation code and timing in the frozen index.html. Thi
 5. To restore, use the exact frozen commit or backup branch, not the latest development branch.
 
 Verification note: backup is the deployed source snapshot. Deployment was verified; this does not imply every pose has been independently visually retested.
+
+## Asset deployment rule (owner instruction)
+All approved assets must be committed and deployed directly to the web. Never require the player/owner to manually import or upload game assets through the website. Verify the committed asset and deployment before reporting completion.
