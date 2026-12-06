@@ -27,8 +27,8 @@
   const left=state.filter(a=>a.side===0),right=state.filter(a=>a.side===1);$('formation').value=Math.max(1,left.length)+'-'+Math.max(1,right.length);const layout=drawDungeon(W,H);
   if(!ready()){ctx.fillStyle='#eee';ctx.font='12px monospace';ctx.fillText('Đang tải sprite và chiến trường...',12,H/2);requestAnimationFrame(frame);return}
   const lh=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),rh=Math.min(lh*.76,layout.right.w*.8/layout.right.n*1.22);
-  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
-   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites,ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
+  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
+   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites||(v===0&&dir===-1),ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
    if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip);
    else{

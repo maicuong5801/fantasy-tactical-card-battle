@@ -59,7 +59,7 @@
  const nav=document.createElement('nav');nav.className='ttl-nav';nav.setAttribute('aria-label','Menu chính');
  nav.innerHTML='<button type="button" class="active" aria-pressed="true" data-screen="battle">CHIẾN ĐẤU</button><button type="button" aria-pressed="false" data-screen="character">NHÂN VẬT</button><button type="button" aria-pressed="false" data-screen="monster">MONSTER</button>';
  const wardrobe=document.createElement('main');wardrobe.className='ttl-wardrobe';wardrobe.hidden=true;
- wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4 · hướng phải</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
+ wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4 · hướng trái</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
  const combatLink=document.createElement('a');combatLink.href='./combat.html';combatLink.textContent='TEST CƠ CHẾ';combatLink.style.cssText='display:flex;align-items:center;justify-content:center;flex:0 1 200px;padding:9px 12px;text-decoration:none;color:#ffe5b8;background:#3c3327;border:1px solid #a58a5c;border-radius:6px;font-weight:700;font-size:13px;text-align:center';nav.append(combatLink);
  battle.before(nav,wardrobe);
  const monsterPage=document.createElement('main');monsterPage.className='ttl-wardrobe';monsterPage.hidden=true;
@@ -160,8 +160,9 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const rig=isMonster?monsterRig[v]:null,layer=rig?rig.layer:(v===0&&frontLeftActive?frontRightLayers||newLayers():layers[v]);
+  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||v===0?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const rig=isMonster||v===0?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  if(!isMonster&&v===0){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
    const im=skin[2+k];if(!isImage(im))return;
@@ -173,6 +174,7 @@
   handsAt(0);const bw=h*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-h,bw,h);handsAt(1);
   if(isImage(swordImg)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(swordImg,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}
   handsAt(2);
+  if(!isMonster&&v===0)pg.restore();
  }
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(renderPreview):null;
  if(ro){ro.observe(preview);ro.observe(monsterCanvas);}else window.addEventListener('resize',renderPreview);
