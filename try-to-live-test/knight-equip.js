@@ -172,7 +172,24 @@
  }catch(e){note.textContent='Không đọc được ảnh giáp: '+e.message;}
  syncCards();renderPreview();
  // Dedicated asset slot for the approved 1596 x 986 atlas. Exact crop, no resampling.
- const HORNED_BOXES=[[142,43,630,892],[720,43,1183,892],[1336,408,1484,554],[1336,599,1487,745]];
+ // Keep the exact original round gauntlet silhouettes and alpha masks.
+ // Only their RGB palette changes for the brick-red armor.
+ const HORNED_BOXES=[[142,43,630,892],[720,43,1183,892]];
+ async function recolorOriginalHand(im){
+  const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
+  const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
+  const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data;
+  const palette=[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
+  for(let i=0;i<d.length;i+=4){
+   if(!d[i+3])continue;
+   const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+   if(lum<=28)continue;
+   let k=1;while(k<palette.length-1&&lum>palette[k][0])k++;
+   const a=palette[k-1],b=palette[k],f=Math.min(1,(lum-a[0])/(b[0]-a[0]));
+   for(let ch=0;ch<3;ch++)d[i+ch]=Math.round(a[ch+1]+(b[ch+1]-a[ch+1])*f);
+  }
+  g.putImageData(pixels,0,0);const out=new Image();out.src=c.toDataURL('image/png');await out.decode();return out;
+ }
  async function loadHorned(uri){
   const im=new Image();im.src=uri;await im.decode();
   if(im.naturalWidth!==1596||im.naturalHeight!==986)throw Error('Atlas Knight Sừng sai kích thước.');
@@ -181,7 +198,9 @@
    const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
    const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();return sprite;
   }));
-  hornedSprites=parts;const thumb=$('ttl-horned-thumb');thumb.src=parts[0].src;thumb.hidden=false;
+  if(!originalKnightSprites||originalKnightSprites.length!==4)throw Error('Không tải được bàn tay Knight gốc.');
+  const hands=await Promise.all(originalKnightSprites.slice(2,4).map(recolorOriginalHand));
+  hornedSprites=[...parts,...hands];const thumb=$('ttl-horned-thumb');thumb.src=parts[0].src;thumb.hidden=false;
  }
  // Every player receives the approved atlas from the deployed site.
  try{await loadHorned('knight-horned.webp?v=1');note.textContent='Chọn một bộ để thay. Rèm đóng kín trong 0,5 giây.';}
