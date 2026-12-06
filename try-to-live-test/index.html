@@ -39,11 +39,11 @@ function syncFrontLeftGrip(){
  frontLeftActive=left;if(changed&&view===0){syncLayers();updateWeapon();}
 }
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;frontRightWeapon=newWeapon(0,undefined,1);weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
-const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});let attackTarget=defaultAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
-function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),end=attackTarget;const f=Math.max(0,Math.min(1,p));
- // A mirrored front-left actor needs decreasing local angles for clockwise screen motion. End at the editor's 165-degree setting.
- const endAngle=direction===-1?start.angle-(((start.angle-165)%360+360)%360):end.angle;
- const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle};}
+const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});const defaultFrontLeftAttackTarget=()=>({x:.294,y:.006,angle:-160,size:.53});let attackTarget=defaultAttackTarget(),frontLeftAttackTarget=defaultFrontLeftAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
+function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),end=direction===-1?frontLeftAttackTarget:attackTarget;const f=Math.max(0,Math.min(1,p));
+ // The mirrored front-left actor rotates clockwise on screen when its local angle decreases.
+ const endAngle=direction===-1?start.angle-(((start.angle-end.angle)%360+360)%360):end.angle;
+ const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle,size:direction===-1?mix(start.size,end.size,f):start.size};}
 // Rear attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
  const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,-150,f);
@@ -170,10 +170,10 @@ function detach(k){let w=weapons[view];if(w.attach[k]&&weaponGeom&&geom&&$('weap
 $('directions').onclick=e=>{if(e.target.dataset.facing===undefined)return;facing=Number(e.target.dataset.facing);syncFrontLeftGrip();choose('directions','facing',facing);drag=-1;dragOffset=null;attachNext=null;updateWeapon();update()};
 const oldViewClick=$('views').onclick;$('views').onclick=e=>{oldViewClick(e);if((mode==='attack'||mode==='heavy'||mode==='skill'||mode==='ko'||mode==='hurt')&&e.target.dataset.view!==undefined){t=0;if(mode==='attack'||mode==='heavy')enemyHurtClock=-(strikeContactTime(mode)+HIT_REACTION_DELAY);}attachNext=null;drag=-1;updateWeapon();syncLayers()};
 const oldModeClick=$('modes').onclick;$('modes').onclick=e=>{oldModeClick(e);attachNext=null;updateWeapon()};
-const oldReset=$('reset').onclick;$('reset').onclick=()=>{facing=1;syncFrontLeftGrip();choose('directions','facing',facing);oldReset();attackTarget=defaultAttackTarget();weapons=[newWeapon(0),newWeapon(1)];layers=[newLayers(),newLayers()];syncLayers();attachNext=null;$('weaponOn').checked=true;$('gripGuide').checked=false;$('grid').checked=true;$('ground').checked=true;bg='#242b2e';choose('bgs','bg',bg);updateWeapon()};
+const oldReset=$('reset').onclick;$('reset').onclick=()=>{facing=1;syncFrontLeftGrip();choose('directions','facing',facing);oldReset();attackTarget=defaultAttackTarget();frontLeftAttackTarget=defaultFrontLeftAttackTarget();weapons=[newWeapon(0),newWeapon(1)];layers=[newLayers(),newLayers()];syncLayers();attachNext=null;$('weaponOn').checked=true;$('gripGuide').checked=false;$('grid').checked=true;$('ground').checked=true;bg='#242b2e';choose('bgs','bg',bg);updateWeapon()};
 const oldHandReset=$('handReset').onclick;$('handReset').onclick=()=>{oldHandReset();weapons[view].attach=newWeapon(view).attach;attachNext=null;updateWeapon()};
 $('weaponReset').onclick=()=>{weapons[view]=newWeapon(view);attachNext=null;updateWeapon()};
-$('captureAttack').onclick=()=>{if(view!==0||mode!=='pose'){$('weaponHint').textContent='Chọn góc trước 3/4 và Chỉnh tay/kiếm để lưu đích.';return}attackTarget={x:weapons[0].x,y:weapons[0].y,angle:-147};$('weaponHint').textContent='Đã lưu vị trí đích tấn công cho phiên test.'};
+$('captureAttack').onclick=()=>{if(view!==0||mode!=='pose'){$('weaponHint').textContent='Chọn góc trước 3/4 và Chỉnh tay/kiếm để lưu đích.';return}if(facing===-1){const w=weapons[0];frontLeftAttackTarget={x:w.x,y:w.y,angle:w.angle,size:w.size};}else attackTarget={x:weapons[0].x,y:weapons[0].y,angle:-147};$('weaponHint').textContent='Đã lưu vị trí đích tấn công cho phiên test.'};
 $('weaponOn').onchange=()=>{attachNext=null;updateWeapon()};
 $('moveWeapon').onclick=()=>{setMode('pose');attachNext=null;updateWeapon()};
 for(let i=0;i<2;i++){let a=i?'B':'A';$('attach'+a).onclick=()=>{setMode('pose');$('weaponOn').checked=true;$('hand'+a).checked=true;attachNext=i;updateWeapon()};$('detach'+a).onclick=()=>{setMode('pose');detach(i)}}
