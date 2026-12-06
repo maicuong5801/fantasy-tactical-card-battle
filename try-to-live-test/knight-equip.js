@@ -181,7 +181,7 @@
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
   const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data;
-  const palette=steel?[[28,28,26,25],[65,59,56,54],[110,103,98,94],[155,146,139,132],[200,185,178,170],[235,222,215,207],[255,244,239,231]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
+  const palette=steel?[[28,28,26,25],[65,68,53,49],[110,100,81,76],[155,125,105,96],[200,150,129,119],[235,183,161,150],[255,207,185,173]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
   for(let i=0;i<d.length;i+=4){
    if(!d[i+3])continue;
    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
