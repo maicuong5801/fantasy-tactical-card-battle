@@ -3,7 +3,7 @@
 (function(){
  const css=document.createElement('style');css.textContent='html,body{margin:0!important;padding:0!important;width:100%;height:100%;overflow:hidden;background:#242b2e}body>header,body>nav,.ttl-nav,.ttl-battle-quick,.ttl-wardrobe,aside,.stagehead,.foot{display:none!important}body>main{display:block!important;margin:0!important;padding:0!important;max-width:none!important;width:100%!important;height:100%!important}body>main>section.panel{border:0!important;border-radius:0!important;width:100%!important;height:100%!important}body>main .stage{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;aspect-ratio:auto!important}#cv{width:100%!important;height:100%!important;image-rendering:pixelated}';document.head.append(css);
  const clone=s=>JSON.parse(JSON.stringify(s));
- let state=[],selected=null,active=null,modePve=false,clock=0,frameTime=0,events=new Map(),battleVersion=0,lastSelected=null;
+ let state=[],selected=null,active=null,modePve=false,clock=0,frameTime=0,events=new Map(),battleVersion=0,lastSelected=null,visualActor=null;
  const ease=p=>Math.max(0,Math.min(1,p));
  function skin(a){return a.side===1&&modePve?opponentSprites():playerSprites()}
  function ready(){return !!(playerSprites()[0]?.naturalWidth&&playerSprites()[1]?.naturalWidth&&dungeonBackground.naturalWidth&&dungeonPlatforms.slice(1).every(i=>i.naturalWidth)&&swordImg.naturalWidth&&(!modePve||opponentSprites()[0]?.naturalWidth))}
@@ -22,7 +22,7 @@
  }
  function ko(x,y,h,v,age,art,dir,W,H){const old=[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor];try{knightSprites=art;knightEquipped=true;view=v;t=age;facing=dir;gripForMonsterActor=art===monsterSprites;drawKO(W,H,y,h,x)}finally{[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor]=old}}
  function hud(a,x,y,w){
-  const hh=37,xx=Math.round(x-w/2),yy=Math.round(y);ctx.save();ctx.globalAlpha=.94;ctx.fillStyle='#141619';ctx.fillRect(xx,yy,w,hh);ctx.strokeStyle=a.id===active?'#f4d07d':a.id===selected?'#f2a857':'#77736c';ctx.lineWidth=1;ctx.strokeRect(xx+.5,yy+.5,w-1,hh-1);ctx.globalAlpha=1;ctx.font='bold 9px monospace';ctx.textBaseline='top';ctx.fillStyle='#eadfc6';ctx.fillText(a.id+' '+a.hp+'/'+a.maxHP,xx+4,yy+3);const bw=Math.max(14,w-31);ctx.fillStyle='#3c2225';ctx.fillRect(xx+4,yy+15,bw,5);ctx.fillStyle='#c44d4c';ctx.fillRect(xx+4,yy+15,Math.round(bw*a.hp/a.maxHP),5);
+  const hh=37,xx=Math.round(x-w/2),yy=Math.round(y);ctx.save();ctx.globalAlpha=.94;ctx.fillStyle='#141619';ctx.fillRect(xx,yy,w,hh);ctx.strokeStyle=a.id===(visualActor||active)?'#f4d07d':a.id===selected?'#f2a857':'#77736c';ctx.lineWidth=1;ctx.strokeRect(xx+.5,yy+.5,w-1,hh-1);ctx.globalAlpha=1;ctx.font='bold 9px monospace';ctx.textBaseline='top';ctx.fillStyle='#eadfc6';ctx.fillText(a.id+' '+a.hp+'/'+a.maxHP,xx+4,yy+3);const bw=Math.max(14,w-31);ctx.fillStyle='#3c2225';ctx.fillRect(xx+4,yy+15,bw,5);ctx.fillStyle='#c44d4c';ctx.fillRect(xx+4,yy+15,Math.round(bw*a.hp/a.maxHP),5);
   for(let i=0;i<6;i++){ctx.fillStyle=i<a.e?'#62c4ed':'#414c56';ctx.fillRect(xx+w-19+(i%3)*5,yy+4+Math.floor(i/3)*7,3,3)}
   const fx=[];if(a.stone)fx.push('◆'+a.stone);if(a.charge)fx.push('⚡');if(Object.keys(a.buffs||{}).length)fx.push('▲');if(Object.keys(a.debuffs||{}).length)fx.push('▼');ctx.fillStyle=a.stone?'#c4b5ff':'#d2d7be';ctx.fillText(fx.join(' '),xx+4,yy+24);ctx.restore();
  }
@@ -48,23 +48,47 @@
   requestAnimationFrame(frame);
  }
  function sync(payload){modePve=!!payload.ai;state=clone(payload.actors);active=payload.active;selected=payload.target}
- function reset(payload){battleVersion++;events.clear();sync(payload)}
- async function animate(plans,impact,getState){
-  const version=battleVersion;const start=performance.now()/1000;const waits=[];let contact=0,total=0;events.clear();
+ function reset(payload){battleVersion++;events.clear();visualActor=null;sync(payload)}
+ // One actor's complete animation transaction. Hit reaction always calls the
+ // original drawOpponentHurt(..., null, skin), using the original timing and rig.
+ async function animateOne(q,impact,getState,version){
+  events.clear();visualActor=q.id;
+  const start=performance.now()/1000;
   const set=(id,patch)=>events.set(id,{...(events.get(id)||{}),...patch});
-  for(const q of plans){
-   const castFlag=q.kind==='charge'||q.kind==='skill',strike=q.kind==='normal'?'attack':q.kind==='heavy'||q.kind==='release'?'heavy':q.kind==='skill'&&q.p+q.s>0?'attack':null;
-   const offset=castFlag?SKILL_DURATION:0,hitAt=strike?offset+strikeContactTime(strike):castFlag?SKILL_CONTACT:0;
-   const endAt=strike?offset+swordActionDuration(strike):castFlag?SKILL_DURATION:0;
-   contact=Math.max(contact,hitAt);total=Math.max(total,endAt);
-   const color=q.job==='Caneian Knight'?'#72b8ff':q.job==='Loss of Knight'?'#c9a1fa':'#ffd65a';
-   if(strike||castFlag)set(q.id,{start,cast:castFlag,strike,color});
-   if(strike&&q.target){set(q.target,{hurtAt:start+hitAt+HIT_REACTION_DELAY});total=Math.max(total,hitAt+HIT_REACTION_DELAY+HURT_DURATION)}
+  const castFlag=q.kind==='charge'||q.kind==='skill';
+  const strike=q.kind==='normal'?'attack':q.kind==='heavy'||q.kind==='release'?'heavy':q.kind==='skill'&&q.p+q.s>0?'attack':null;
+  const offset=castFlag?SKILL_DURATION:0;
+  const contact=strike?offset+strikeContactTime(strike):castFlag?SKILL_CONTACT:0;
+  const attackEnd=strike?offset+swordActionDuration(strike):castFlag?SKILL_DURATION:0;
+  const hurtStart=strike&&q.target?Math.max(0,contact+HIT_REACTION_DELAY):0;
+  const hurtEnd=strike&&q.target?hurtStart+HURT_DURATION:0;
+  let total=Math.max(attackEnd,hurtEnd);
+  const color=q.job==='Caneian Knight'?'#72b8ff':q.job==='Loss of Knight'?'#c9a1fa':'#ffd65a';
+  if(strike||castFlag)set(q.id,{start,cast:castFlag,strike,color});
+  if(strike&&q.target)set(q.target,{hurtAt:start+hurtStart});
+  const sleepUntil=async sec=>{const ms=(start+sec-performance.now()/1000)*1000;if(ms>0)await new Promise(r=>setTimeout(r,ms))};
+  await sleepUntil(contact);if(version!==battleVersion)return;
+  if(impact){
+   const before=new Map(state.map(a=>[a.id,a.hp]));
+   impact();if(version!==battleVersion)return;sync(getState());
+   // Complete the approved hit reaction before showing the broom KO.
+   const koStart=Math.max(total,performance.now()/1000-start);
+   let hasKO=false;
+   for(const a of state)if(a.hp===0&&before.get(a.id)>0){set(a.id,{koAt:start+koStart});hasKO=true}
+   if(hasKO)total=koStart+KO_DURATION;
   }
-  const sleep=ms=>new Promise(r=>setTimeout(r,Math.max(0,ms)));
-  await sleep(contact*1000);if(version!==battleVersion)return;
-  const before=new Map(state.map(a=>[a.id,a.hp]));impact();if(version!==battleVersion)return;sync(getState());const koAt=performance.now()/1000;for(const a of state)if(a.hp===0&&before.get(a.id)>0){set(a.id,{koAt});total=Math.max(total,contact+KO_DURATION)}
-  await sleep(Math.max(0,total-contact)*1000);if(version!==battleVersion)return;events.clear();
+  await sleepUntil(total);if(version!==battleVersion)return;
+  events.clear();visualActor=null;
+ }
+ async function animate(plans,impact,getState){
+  const version=battleVersion;
+  // A/B attacks never overlap, including tied-SPD clashes. Their mechanical
+  // resolution remains atomic and is applied only during the final animation.
+  for(let i=0;i<plans.length;i++){
+   if(version!==battleVersion)return;
+   await animateOne(plans[i],i===plans.length-1?impact:null,getState,version);
+  }
+  if(!plans.length&&version===battleVersion){impact();sync(getState())}
  }
  // Preserve the lab's assets and drawing routines, replace only this iframe's render loop.
  draw=frame;window.TTLCombatStage={sync,reset,animate,ready};
