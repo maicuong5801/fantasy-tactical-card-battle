@@ -106,10 +106,10 @@ function hurtFrame(time,v){
  return {weapon:{...home,x:mix(home.x,guard.x,amount),y:mix(home.y,guard.y,amount),angle:mix(home.angle,guard.angle,amount)},recoil};
 }
 // Synchronized opponent preview: same reaction clock, independent actor coordinates and view.
-function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs){
- const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor;let reaction;gripForUnarmoredActor=skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=skin===monsterSprites;
+function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin===monsterSprites){
+ const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor;let reaction;gripForUnarmoredActor=!useCursedGrip&&skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=useCursedGrip;
  try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;}
- const rig=skin===monsterSprites?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
+ const rig=useCursedGrip?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
  const bob=kind?reaction.lift*h:0,squash=kind?reaction.squash:0;
  const angle=wpn.angle*Math.PI/180,cy=base-h/2-bob+squash*h*.5;
  const g={x:x+wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
@@ -247,7 +247,7 @@ if(dungeon&&$('formationActors').checked){
   const targetX=right.slots.reduce((a,b)=>Math.abs(a-cx)<=Math.abs(b-cx)?a:b);
   for(const x of right.slots){
    const enemyFacing=cx<x?-1:1;
-   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites());else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites());else if(monsterSelected&&monsterSprites)drawOpponentHurt(x,right.y,rh,view,0,'idle',monsterSprites);else koHero(x,right.y,rh,0,1,Infinity,opponentSprites());}finally{ctx.restore()}
+   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites(),true);else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites(),true);else if(monsterSelected&&monsterSprites)drawOpponentHurt(x,right.y,rh,view,0,'idle',monsterSprites);else drawOpponentHurt(x,right.y,rh,view,0,'idle',opponentSprites(),true);}finally{ctx.restore()}
   }
   view=savedView;
   for(const x of formationLayout.left.slots.slice(1))koHero(x,base,h,0,1,Infinity,playerSprites());
