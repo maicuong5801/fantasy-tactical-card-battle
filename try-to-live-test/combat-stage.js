@@ -27,16 +27,16 @@
   const left=state.filter(a=>a.side===0),right=state.filter(a=>a.side===1);$('formation').value=Math.max(1,left.length)+'-'+Math.max(1,right.length);const layout=drawDungeon(W,H);
   if(!ready()){ctx.fillStyle='#eee';ctx.font='12px monospace';ctx.fillText('Đang tải sprite và chiến trường...',12,H/2);requestAnimationFrame(frame);return}
   const lh=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),rh=Math.min(lh*.76,layout.right.w*.8/layout.right.n*1.22);
-  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
-   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=a.side===1,ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
+  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
+   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites,ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
    if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip);
    else{
     const strike=ev?.strike,castAge=ev?.cast?age:-1,attackAge=strike?age-(ev.cast?SKILL_DURATION:0):-1,hurtAge=ev?.hurtAt!=null?clock-ev.hurtAt:-1;
     if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip);
-    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip);
-    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip);
-    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip);ctx.filter='none'}
+    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir);
+    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir);
+    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir);ctx.filter='none'}
    }ctx.restore();
    if(a.hp>0){if(a.id===selected){ctx.fillStyle='#f5d47b';ctx.beginPath();ctx.moveTo(x-5,y-h-9);ctx.lineTo(x+5,y-h-9);ctx.lineTo(x,y-h-2);ctx.fill()}}
   }

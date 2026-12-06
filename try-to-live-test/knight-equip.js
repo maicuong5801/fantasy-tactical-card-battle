@@ -59,7 +59,7 @@
  const nav=document.createElement('nav');nav.className='ttl-nav';nav.setAttribute('aria-label','Menu chính');
  nav.innerHTML='<button type="button" class="active" aria-pressed="true" data-screen="battle">CHIẾN ĐẤU</button><button type="button" aria-pressed="false" data-screen="character">NHÂN VẬT</button><button type="button" aria-pressed="false" data-screen="monster">MONSTER</button>';
  const wardrobe=document.createElement('main');wardrobe.className='ttl-wardrobe';wardrobe.hidden=true;
- wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
+ wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4 · hướng phải</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
  const combatLink=document.createElement('a');combatLink.href='./combat.html';combatLink.textContent='TEST CƠ CHẾ';combatLink.style.cssText='display:flex;align-items:center;justify-content:center;flex:0 1 200px;padding:9px 12px;text-decoration:none;color:#ffe5b8;background:#3c3327;border:1px solid #a58a5c;border-radius:6px;font-weight:700;font-size:13px;text-align:center';nav.append(combatLink);
  battle.before(nav,wardrobe);
  const monsterPage=document.createElement('main');monsterPage.className='ttl-wardrobe';monsterPage.hidden=true;
@@ -142,6 +142,7 @@
    if(['attack','heavy','hurt','ko'].includes(mode)){weapons[view]=newWeapon(view);updateWeapon();}
    enemyHurtClock=null;activeAttackSide='player';setMode('idle');playing=true;update();changed=false;
   }
+  if(next==='character'){previewView=0;for(const b of views){const on=Number(b.dataset.previewView)===0;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}}
   screen=next;battle.hidden=next!=='battle';wardrobe.hidden=next!=='character';monsterPage.hidden=next!=='monster';
   for(const b of navButtons){const on=b.dataset.screen===next;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}
   last=0;
