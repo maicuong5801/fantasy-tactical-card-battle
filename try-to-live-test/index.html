@@ -16,10 +16,17 @@ const PIVOT=[0.802846,0.178862];
 // Separate default grip transforms for the original outfit and Knight armor.
 let gripForUnarmoredActor=false,gripForMonsterActor=false;
 const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor))=>{
+ if(gripForMonsterActor)return JSON.parse(JSON.stringify(monsterRig[v].weapon));
  const p=armored?(v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104}):(v?{x:.414,y:.064,angle:143}:{x:-.0884,y:.1274,angle:113});
  // Knight front and rear: both hands centered on the actual handle centerline.
  return {...p,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
 };
+const defaultMonsterRig=v=>({weapon:newWeapon(v,true),hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
+let monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
+const MONSTER_RIG_KEY='ttl.cursed-knight.rig.v1';
+function saveMonsterRig(){try{localStorage.setItem(MONSTER_RIG_KEY,JSON.stringify(monsterRig))}catch(e){}}
+try{const r=JSON.parse(localStorage.getItem(MONSTER_RIG_KEY));if(Array.isArray(r)&&r.length===2&&r.every(q=>q&&q.weapon&&[q.weapon.x,q.weapon.y,q.weapon.angle,q.weapon.size,q.handSize].every(Number.isFinite)&&q.weapon.size>0&&q.handSize>0&&Array.isArray(q.weapon.attach)&&q.weapon.attach.length===2&&q.weapon.attach.every(p=>p===null||Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&Array.isArray(q.hands)&&q.hands.length===2&&q.hands.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&q.layer&&Array.isArray(q.layer.hands)&&q.layer.hands.length===2&&q.layer.hands.every(p=>['auto','0','1','2'].includes(p))&&['A','B'].includes(q.layer.top)))monsterRig=r;}catch(e){}
+function gripMidpoint(w){const points=w.attach.filter(Boolean);return points.length?[points.reduce((s,p)=>s+p[0],0)/points.length,points.reduce((s,p)=>s+p[1],0)/points.length]:PIVOT;}
 let weapons=[newWeapon(0),newWeapon(1)],attachNext=null,weaponGeom=null,dragOffset=null,weaponHit=null;
 let gripOutfit=knightEquipped;
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
@@ -28,7 +35,7 @@ function attackFrame(p,v=0){if(v===1)return rearAttackFrame(p);const start=newWe
 // Rear attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
  const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,-150,f);
- const u=(start.attach[0][0]+start.attach[1][0])/2-PIVOT[0],v=(start.attach[0][1]+start.attach[1][1])/2-PIVOT[1];
+ const mid=gripMidpoint(start),u=mid[0]-PIVOT[0],v=mid[1]-PIVOT[1];
  const offset=deg=>{const a=deg*Math.PI/180;return [start.size*(u*Math.cos(a)-v*Math.sin(a)),start.size*(u*Math.sin(a)+v*Math.cos(a))]};
  const a=offset(start.angle),b=offset(angle);
  return {...start,angle,x:start.x+a[0]-b[0],y:start.y+a[1]-b[1]};
@@ -58,7 +65,7 @@ function recoverSword(end,v,p,keepGripCenter=false){
  const delta=((ready.angle-end.angle+540)%360)-180,angle=end.angle+delta*q;
  let x=mix(end.x,ready.x,q),y=mix(end.y,ready.y,q);
  if(keepGripCenter){
-  const u=(ready.attach[0][0]+ready.attach[1][0])/2-PIVOT[0],w=(ready.attach[0][1]+ready.attach[1][1])/2-PIVOT[1];
+  const mid=gripMidpoint(ready),u=mid[0]-PIVOT[0],w=mid[1]-PIVOT[1];
   const offset=d=>{const a=d*Math.PI/180;return [ready.size*(u*Math.cos(a)-w*Math.sin(a)),ready.size*(u*Math.sin(a)+w*Math.cos(a))]};
   const a=offset(ready.angle),b=offset(angle);x=ready.x+a[0]-b[0];y=ready.y+a[1]-b[1];
  }
@@ -88,15 +95,15 @@ function hurtFrame(time,v){
 // Synchronized opponent preview: same reaction clock, independent actor coordinates and view.
 function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs){
  const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor;let reaction;gripForUnarmoredActor=skin!==knightSprites;gripForMonsterActor=skin===monsterSprites;
- try{reaction=kind?swordActionFrame(kind,time,v):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;}
- const wpn=reaction.weapon,body=skin[v],visible=$('weaponOn').checked;
+ try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;}
+ const rig=skin===monsterSprites?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
  const bob=kind?reaction.lift*h:0,squash=kind?reaction.squash:0;
  const angle=wpn.angle*Math.PI/180,cy=base-h/2-bob+squash*h*.5;
  const g={x:x+wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
- const handH=h*.188*+$('handSize').value,l=layers[v],order=l.top==='A'?[1,0]:[0,1];
+ const handH=h*.188*(rig?rig.handSize:+$('handSize').value),l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
  function bodyLayer(){if(body.complete&&body.naturalWidth){const bw=h*body.naturalWidth/body.naturalHeight;ctx.save();ctx.translate(x,base-bob);ctx.rotate(kind?reaction.lean:0);ctx.scale(1+squash*.45,1-squash);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
  function swordLayer(){if(visible&&swordImg.complete&&swordImg.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
- function handLayer(k){if(!$(k?'handB':'handA').checked)return;const im=skin[2+k];if(!im.complete||!im.naturalWidth)return;const [px,py]=pos[v][k];const [hx,hy]=visible&&wpn.attach[k]?toWorld(...wpn.attach[k],g):[x+px*h,cy+py*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}
+ function handLayer(k){if(!rig&&!$(k?'handB':'handA').checked)return;const im=skin[2+k];if(!im.complete||!im.naturalWidth)return;const [px,py]=(rig?rig.hands:pos[v])[k];const [hx,hy]=visible&&wpn.attach[k]?toWorld(...wpn.attach[k],g):[x+px*h,cy+py*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}
  function handsAt(level){for(const k of order){const c=l.hands[k],depth=c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
  ctx.save();try{
   ctx.translate((reaction.recoil||0)*h,0);
@@ -226,7 +233,7 @@ if(dungeon&&$('formationActors').checked){
   const targetX=right.slots.reduce((a,b)=>Math.abs(a-cx)<=Math.abs(b-cx)?a:b);
   for(const x of right.slots){
    const enemyFacing=cx<x?-1:1;
-   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites());else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites());else koHero(x,right.y,rh,0,1,Infinity,opponentSprites());}finally{ctx.restore()}
+   ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,opponentSprites());else if(x===targetX&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,opponentSprites());else if(monsterSelected&&monsterSprites)drawOpponentHurt(x,right.y,rh,view,0,'idle',monsterSprites);else koHero(x,right.y,rh,0,1,Infinity,opponentSprites());}finally{ctx.restore()}
   }
   view=savedView;
   for(const x of formationLayout.left.slots.slice(1))koHero(x,base,h,0,1);
@@ -259,4 +266,4 @@ function isWeapon(x,y){if(!$('weaponOn').checked||!weaponGeom||!alpha)return fal
 cv.addEventListener('pointerdown',e=>{if(mode!=='pose'||!geom)return;let [x,y]=point(e),w=weapons[view];if(attachNext!==null&&$('weaponOn').checked){let uv=toLocal(x,y);if(uv[0]>=0&&uv[0]<=1&&uv[1]>=0&&uv[1]<=1){w.attach[attachNext]=uv;attachNext=null;updateWeapon()}return}let p=[...hit].reverse().find(v=>Math.hypot(x-v.x,y-v.y)<v.r);if(p){drag=p.k;dragOffset=[x-p.x,y-p.y]}else if(isWeapon(x,y)){drag=2;dragOffset=[x-weaponGeom.x,y-weaponGeom.y]}else return;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag<0||!geom||!dragOffset)return;let [x,y]=point(e);x-=dragOffset[0];y-=dragOffset[1];let w=weapons[view];if(drag===2){w.x=(x-geom.cx)/geom.h;w.y=(y-geom.cy)/geom.h}else if(w.attach[drag]&&$('weaponOn').checked){w.attach[drag]=toLocal(x,y)}else pos[view][drag]=[(x-geom.cx)/geom.h,(y-geom.cy)/geom.h]});for(let n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>{drag=-1;dragOffset=null});
 syncLayers();updateWeapon();update();Promise.all([...imgs,swordImg].map(i=>i.decode())).then(()=>{mask.width=swordImg.naturalWidth;mask.height=swordImg.naturalHeight;maskCtx.drawImage(swordImg,0,0);alpha=maskCtx.getImageData(0,0,mask.width,mask.height).data;requestAnimationFrame(draw)}).catch(()=>{$('status').textContent='Không đọc được sprite'});
-</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=7"></script></body></html>
+</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=8"></script></body></html>

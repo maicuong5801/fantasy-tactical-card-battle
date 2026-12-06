@@ -65,10 +65,60 @@
  monsterPage.innerHTML='<section class="panel"><div class="stagehead"><span>MONSTER 001</span><span>Cursed Knight</span></div><div class="ttl-dress-stage"><canvas id="ttl-monster-preview" aria-label="Xem Cursed Knight"></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-monster-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-monster-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><div class="group"><h2>Danh sách monster</h2><div class="ttl-outfits"><button type="button" class="active" aria-pressed="true"><img id="ttl-monster-thumb" alt="" hidden><strong>001 · Cursed Knight</strong></button></div><p id="ttl-monster-status" aria-live="polite">Đang tải atlas...</p><button type="button" id="ttl-monster-select" disabled>Dùng làm đối thủ</button></div></aside>';
  wardrobe.after(monsterPage);
  const monsterCanvas=$('ttl-monster-preview'),monsterPg=monsterCanvas.getContext('2d'),monsterViews=[...monsterPage.querySelectorAll('[data-monster-view]')],monsterButton=$('ttl-monster-select');
- let monsterView=0;
+ let monsterView=0,monsterEdit='auto',monsterDrag=null,monsterGeometry=null;
+ const editBox=document.createElement('div');editBox.className='group';
+ editBox.innerHTML='<h2>Chỉnh tay / kiếm monster</h2><p>Kéo tay hoặc kiếm trực tiếp trên hình. Chỉnh riêng từng góc nhìn.</p><div class="row"><button data-monster-edit="auto" class="active">Tự chọn</button><button data-monster-edit="sword">Kéo kiếm</button></div><div class="row"><button data-monster-edit="0">Kéo tay A</button><button data-monster-edit="1">Kéo tay B</button></div><div class="row"><button data-monster-edit="attach0">Gắn tay A</button><button data-monster-edit="attach1">Gắn tay B</button></div><div class="row"><button id="ttl-monster-detach0">Tháo tay A</button><button id="ttl-monster-detach1">Tháo tay B</button></div><label for="ttl-monster-angle">Góc kiếm <span id="ttl-monster-angle-out"></span></label><input type="range" id="ttl-monster-angle" min="-360" max="360" step="1"><label for="ttl-monster-size">Kích thước kiếm <span id="ttl-monster-size-out"></span></label><input type="range" id="ttl-monster-size" min=".15" max="1.5" step=".01"><label for="ttl-monster-handsize">Kích thước tay <span id="ttl-monster-handsize-out"></span></label><input type="range" id="ttl-monster-handsize" min=".2" max="1.5" step=".01"><label for="ttl-monster-layer0">Lớp tay A</label><select id="ttl-monster-layer0"><option value="auto">Tự động</option><option value="0">Sau thân</option><option value="1">Trước thân, sau kiếm</option><option value="2">Trước kiếm</option></select><label for="ttl-monster-layer1">Lớp tay B</label><select id="ttl-monster-layer1"><option value="auto">Tự động</option><option value="0">Sau thân</option><option value="1">Trước thân, sau kiếm</option><option value="2">Trước kiếm</option></select><label for="ttl-monster-order">Tay nằm trên</label><select id="ttl-monster-order"><option value="A">Tay A</option><option value="B">Tay B</option></select><p id="ttl-monster-grip-note" aria-live="polite"></p><button id="ttl-monster-reset">Reset góc hiện tại</button><p>Thông số tự lưu trên trình duyệt.</p>';
+ monsterPage.querySelector('aside').append(editBox);
+ monsterCanvas.style.touchAction='none';
+ const editButtons=[...editBox.querySelectorAll('[data-monster-edit]')];
+ function setMonsterEdit(m){monsterEdit=m;for(const b of editButtons)b.classList.toggle('active',b.dataset.monsterEdit===m);syncMonsterEditor();}
+ function syncMonsterEditor(){
+  const r=monsterRig[monsterView],w=r.weapon;
+  for(const [id,value,label] of [['angle',w.angle,Math.round(w.angle)+'°'],['size',w.size,Math.round(w.size*100)+'%'],['handsize',r.handSize,Math.round(r.handSize*100)+'%']]){$('ttl-monster-'+id).value=value;$('ttl-monster-'+id+'-out').textContent=label;}
+  for(let k=0;k<2;k++){$('ttl-monster-layer'+k).value=r.layer.hands[k];$('ttl-monster-detach'+k).disabled=!w.attach[k];}
+  $('ttl-monster-order').value=r.layer.top;
+  $('ttl-monster-grip-note').textContent=monsterEdit.startsWith('attach')?'Bấm điểm trên cán kiếm để gắn tay '+(monsterEdit==='attach0'?'A':'B')+'.':'Tay A: '+(w.attach[0]?'đã gắn':'tự do')+' · Tay B: '+(w.attach[1]?'đã gắn':'tự do');
+ }
+ function monsterChanged(){saveMonsterRig();syncMonsterEditor();renderPreview();}
+ function monsterPoint(e){const rect=monsterCanvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top];}
+ function detachMonsterHand(k){const r=monsterRig[monsterView],g=monsterGeometry;if(r.weapon.attach[k]&&g){const [x,y]=toWorld(...r.weapon.attach[k],g.weapon);r.hands[k]=[(x-g.cx)/g.h,(y-g.cy)/g.h];}r.weapon.attach[k]=null;}
+ for(const b of editButtons)b.onclick=()=>setMonsterEdit(b.dataset.monsterEdit);
+ for(let k=0;k<2;k++){
+  $('ttl-monster-detach'+k).onclick=()=>{detachMonsterHand(k);setMonsterEdit('auto');monsterChanged();};
+  $('ttl-monster-layer'+k).onchange=e=>{monsterRig[monsterView].layer.hands[k]=e.target.value;monsterChanged();};
+ }
+ $('ttl-monster-order').onchange=e=>{monsterRig[monsterView].layer.top=e.target.value;monsterChanged();};
+ for(const id of ['angle','size','handsize'])$('ttl-monster-'+id).oninput=e=>{const r=monsterRig[monsterView];if(id==='handsize')r.handSize=+e.target.value;else r.weapon[id]=+e.target.value;monsterChanged();};
+ $('ttl-monster-reset').onclick=()=>{monsterRig[monsterView]=defaultMonsterRig(monsterView);setMonsterEdit('auto');monsterChanged();};
+ monsterCanvas.addEventListener('pointerdown',e=>{
+  if(!monsterSprites||!monsterGeometry||e.button!==0)return;
+  const [x,y]=monsterPoint(e),g=monsterGeometry,r=monsterRig[monsterView],w=r.weapon;
+  const uv=toLocal(x,y,g.weapon);
+  if(monsterEdit.startsWith('attach')){
+   if(uv.some(p=>p<0||p>1))return;
+   const k=+monsterEdit.slice(-1);w.attach[k]=uv;setMonsterEdit('auto');monsterChanged();return;
+  }
+  let target=monsterEdit;
+  if(target==='auto'){
+   const hits=g.hits.slice().reverse().filter(p=>Math.hypot(x-p.x,y-p.y)<=p.radius);
+   if(hits.length)target=String(hits[0].k);
+   else if(uv.every(p=>p>=0&&p<=1)&&alpha&&mask.width&&mask.height&&alpha[(Math.min(mask.height-1,Math.floor(uv[1]*mask.height))*mask.width+Math.min(mask.width-1,Math.floor(uv[0]*mask.width)))*4+3]>25)target='sword';
+   else return;
+  }
+  if(target==='sword')monsterDrag={target,dx:x-g.weapon.x,dy:y-g.weapon.y,id:e.pointerId};
+  else{const k=+target;detachMonsterHand(k);monsterDrag={target,dx:x-(g.cx+r.hands[k][0]*g.h),dy:y-(g.cy+r.hands[k][1]*g.h),id:e.pointerId};}
+  monsterCanvas.setPointerCapture(e.pointerId);e.preventDefault();monsterChanged();
+ });
+ monsterCanvas.addEventListener('pointermove',e=>{
+  const d=monsterDrag,g=monsterGeometry;if(!d||d.id!==e.pointerId||!g)return;
+  const [x,y]=monsterPoint(e),r=monsterRig[monsterView],nx=(x-d.dx-g.cx)/g.h,ny=(y-d.dy-g.cy)/g.h;
+  if(d.target==='sword'){r.weapon.x=nx;r.weapon.y=ny;}else r.hands[+d.target]=[nx,ny];monsterChanged();e.preventDefault();
+ });
+ for(const event of ['pointerup','pointercancel','lostpointercapture'])monsterCanvas.addEventListener(event,e=>{if(monsterDrag?.id===e.pointerId){monsterDrag=null;saveMonsterRig();}});
+ syncMonsterEditor();
  function syncMonster(){monsterButton.disabled=!monsterSprites;monsterButton.textContent=monsterSelected?'Dùng đối thủ cơ bản':'Dùng làm đối thủ';$('ttl-monster-status').textContent=!monsterSprites?'Đang tải atlas...':monsterSelected?'Đang dùng Cursed Knight trong chiến đấu.':'Đang dùng đối thủ cơ bản.';}
  monsterButton.onclick=()=>{if(!monsterSprites)return;monsterSelected=!monsterSelected;enemyHurtClock=null;activeAttackSide='player';setMode('idle');update();syncMonster();};
- for(const button of monsterViews)button.onclick=()=>{monsterView=+button.dataset.monsterView;for(const q of monsterViews){const on=q===button;q.classList.toggle('active',on);q.setAttribute('aria-pressed',String(on));}renderPreview();};
+ for(const button of monsterViews)button.onclick=()=>{monsterView=+button.dataset.monsterView;monsterDrag=null;setMonsterEdit('auto');for(const q of monsterViews){const on=q===button;q.classList.toggle('active',on);q.setAttribute('aria-pressed',String(on));}renderPreview();};
  const preview=$('ttl-character-preview'), pg=preview.getContext('2d'), curtain=$('ttl-pixel-curtain'), cg=curtain.getContext('2d'), note=$('ttl-wardrobe-note');
  const hornedCard=document.createElement('button');hornedCard.type='button';hornedCard.dataset.outfit='horned';hornedCard.setAttribute('aria-pressed','false');hornedCard.innerHTML='<img alt="" id="ttl-horned-thumb" hidden><strong>Knight Sừng</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(hornedCard);
  const greatCard=document.createElement('button');greatCard.type='button';greatCard.dataset.outfit='greathelm';greatCard.setAttribute('aria-pressed','false');greatCard.innerHTML='<img alt="" id="ttl-greathelm-thumb" hidden><strong>Great Helm</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(greatCard);
@@ -107,13 +157,14 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster?newWeapon(v,true):newWeapon(v),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const layer=layers[v];
+  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster?monsterRig[v].weapon:newWeapon(v),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const rig=isMonster?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
    const im=skin[2+k];if(!isImage(im))return;
-   let x=cx+defaults[v][k][0]*h,y=cy+defaults[v][k][1]*h;
+   const p=rig?rig.hands[k]:defaults[v][k];let x=cx+p[0]*h,y=cy+p[1]*h;
    if(wp.attach[k]){const u=(wp.attach[k][0]-PIVOT[0])*sz, q=(wp.attach[k][1]-PIVOT[1])*sz;x=wx+u*Math.cos(a)-q*Math.sin(a);y=wy+u*Math.sin(a)+q*Math.cos(a);}
-   const hh=h*.188*DEFAULT_HAND_SIZE,ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);
+   const hh=h*.188*(rig?rig.handSize:DEFAULT_HAND_SIZE),ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);if(isMonster)monsterGeometry.hits.push({k,x,y,radius:Math.max(ww,hh)*.56});
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],depth=choice==='auto'?(k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
   handsAt(0);const bw=h*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-h,bw,h);handsAt(1);
