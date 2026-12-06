@@ -49,7 +49,24 @@ function heavyFrame(time,viewIndex=0){
  const blend=(a,b,p)=>({...start,x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),angle:mix(a.angle,b.angle,p)});
  if(time<HEAVY_CROUCH){const p=clamp(time/HEAVY_CROUCH);return {weapon:start,lift:0,squash:.065*Math.sin(p*Math.PI/2),lean:0};}
  time-=HEAVY_CROUCH;
- if(time<HEAVY_RISE){const p=clamp(time/HEAVY_RISE),q=1-(1-p)*(1-p);return {weapon:blend(start,mid,q),lift:.23*q,squash:.065*Math.max(0,1-p*5),lean:-.035*q};}
+ if(time<HEAVY_RISE){
+  const p=clamp(time/HEAVY_RISE),q=1-(1-p)*(1-p);
+  let weapon=blend(start,mid,q);
+  // Player: use the monster's rotational winding without changing the original grip-center path or guard.
+  if(!gripForMonsterActor&&!gripForUnarmoredActor){
+   const monsterAngle=monsterRig[viewIndex].weapon.angle;
+   const alignedStart=start.angle+360*Math.round((monsterAngle-start.angle)/360);
+   const monsterDelta=mid.angle-monsterAngle;
+   let from=alignedStart;
+   if(monsterDelta>0&&from>mid.angle)from-=360;
+   else if(monsterDelta<0&&from<mid.angle)from+=360;
+   const angle=mix(from,mid.angle,q),grip=gripMidpoint(start),u=(grip[0]-PIVOT[0])*start.size,w=(grip[1]-PIVOT[1])*start.size;
+   const offset=deg=>{const a=deg*Math.PI/180;return [u*Math.cos(a)-w*Math.sin(a),u*Math.sin(a)+w*Math.cos(a)]};
+   const before=offset(weapon.angle),after=offset(angle);
+   weapon={...weapon,angle,x:weapon.x+before[0]-after[0],y:weapon.y+before[1]-after[1]};
+  }
+  return {weapon,lift:.23*q,squash:.065*Math.max(0,1-p*5),lean:-.035*q};
+ }
  time-=HEAVY_RISE;
  if(time<HEAVY_FALL){const p=clamp(time/HEAVY_FALL),q=p*p;return {weapon:blend(mid,end,q),lift:.23*(1-q),squash:0,lean:mix(-.035,.055,q)};}
  time-=HEAVY_FALL;
