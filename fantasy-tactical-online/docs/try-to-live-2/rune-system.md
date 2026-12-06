@@ -151,3 +151,7 @@ Mỗi dòng chỉ số gốc dưới đây chỉ là giả định minh họa, c
 ## 7. Phạm vi triển khai
 
 Tài liệu này là nguồn tham chiếu cho thiết kế Rune của Try to Live 2. Chưa sửa mã nguồn phiên bản hiện tại tại `src/game.js` hoặc `src/pve.js`, chưa thay trang bị trong game và chưa thay đổi giao diện. Các phần gameplay khác sẽ tiếp tục được thống nhất riêng.
+
+## 8. Tên gọi và chuẩn hình ảnh Runestone
+
+Tên tiếng Anh của Ngọc Cổ Ngữ: **Runestone**. Dark Runestone là mẫu hình ảnh gốc được người thiết kế duyệt để tham chiếu khi tạo sáu hệ còn lại. Xem [quy chuẩn hình ảnh](assets/runestones/README.md) và [ảnh tham chiếu Dark](assets/runestones/dark-runestone-base.png). Bản PNG đang lưu là bản tham chiếu thu nhỏ từ ảnh đã duyệt, không phải file gốc độ phân giải đầy đủ. Không tạo lại hoặc thay thế mẫu gốc bằng thiết kế khác.
