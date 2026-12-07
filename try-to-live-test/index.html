@@ -25,7 +25,7 @@ function selectPlayerWeapon(id){if(!['sword','staff'].includes(id))return;if(sel
 // Separate default grip transforms for the original outfit and Knight armor.
 let gripForUnarmoredActor=false,gripForMonsterActor=false,gripForOtherActor=false;
  // Rune staff rear 3/4 ready pose, reconstructed from the approved 177° / 63% reference.
- const defaultStaffRear=()=>({x:.02335,y:.43348,angle:177,size:.63,attach:[[.44488,.55634],[1.17468,.61533]]});
+ const defaultStaffRear=()=>({x:.02335,y:.43348,angle:177,size:.63,attach:[[.44488,.55634],[1.14729,.61561]]});
 const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor),direction=facing,useStaff=selectedWeapon==='staff'&&!gripForOtherActor)=>{
  if(v===1&&useStaff&&!gripForMonsterActor&&!gripForUnarmoredActor)return defaultStaffRear();
  if(gripForMonsterActor||(v===0&&direction===-1))return JSON.parse(JSON.stringify(monsterRig[v].weapon));
