@@ -7,20 +7,20 @@
  const ease=p=>Math.max(0,Math.min(1,p));
  function skin(a){return a.side===1&&modePve?opponentSprites():playerSprites()}
  function ready(){return !!(playerSprites()[0]?.naturalWidth&&playerSprites()[1]?.naturalWidth&&dungeonBackground.naturalWidth&&dungeonPlatforms.slice(1).every(i=>i.naturalWidth)&&swordImg.naturalWidth&&(!modePve||opponentSprites()[0]?.naturalWidth))}
- function cast(x,y,h,v,time,art,color,useCursedGrip=false){
+ function cast(x,y,h,v,time,art,color,useCursedGrip=false,usePlayerWeapon=false){
   const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
   try{
-   const w=newWeapon(v),rig=gripForMonsterActor?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
+   const w=newWeapon(v,undefined,facing,usePlayerWeapon&&selectedWeapon==='staff'),rig=gripForMonsterActor?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
    const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;
    let light=null;
    function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+(rig?rig.hands:pos[v])[k][0]*h,cy+(rig?rig.hands:pos[v])[k][1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
    function handsAt(level){for(const k of order){const depth=k===1?(v===0?2:0):l.hands[k]==='auto'?2:+l.hands[k];if(depth===level)hand(k)}}
    handsAt(0);if(body.naturalWidth){if(time>=SKILL_CONTACT)drawSkillAura(body,bw,bh,x,y,color,(time-SKILL_CONTACT)/SKILL_RETURN);ctx.drawImage(body,x-bw/2,y-bh,bw,bh)}handsAt(1);
-   ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
+   ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(usePlayerWeapon?playerWeaponImage():swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
    if(light&&time>=SKILL_RAISE&&time<SKILL_CONTACT)drawSkillLight(light[0],light[1],h,color,time-SKILL_RAISE);
   }finally{gripForUnarmoredActor=oldA;gripForMonsterActor=oldM}
  }
- function ko(x,y,h,v,age,art,dir,W,H,useCursedGrip=false){const old=[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor];try{knightSprites=art;knightEquipped=true;view=v;t=age;facing=dir;gripForMonsterActor=useCursedGrip||art===monsterSprites;drawKO(W,H,y,h,x)}finally{[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor]=old}}
+ function ko(x,y,h,v,age,art,dir,W,H,useCursedGrip=false,usePlayerWeapon=false){const old=[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor];try{gripForOtherActor=!usePlayerWeapon;knightSprites=art;knightEquipped=true;view=v;t=age;facing=dir;gripForMonsterActor=useCursedGrip||art===monsterSprites;drawKO(W,H,y,h,x)}finally{[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor]=old}}
  function frame(ts){
   clock=ts/1000;const r=cv.getBoundingClientRect(),W=r.width,H=r.height,dpr=window.devicePixelRatio||1;if(W<1||H<1){requestAnimationFrame(frame);return}
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#242b2e';ctx.fillRect(0,0,W,H);
@@ -30,13 +30,13 @@
   for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
    const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites||(v===0&&dir===-1),ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
-   if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip);
+   if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip,a.side===0);
    else{
     const strike=ev?.strike,castAge=ev?.cast?age:-1,attackAge=strike?age-(ev.cast?SKILL_DURATION:0):-1,hurtAge=ev?.hurtAt!=null?clock-ev.hurtAt:-1;
-    if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip);
-    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir);
-    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir);
-    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir);ctx.filter='none'}
+    if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip,a.side===0);
+    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir,a.side===0);
+    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir,a.side===0);
+    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir,a.side===0);ctx.filter='none'}
    }ctx.restore();
    if(a.hp>0){if(a.id===selected){const top=y-h*(art[v].ttlHeightScale||1);ctx.fillStyle='#f5d47b';ctx.beginPath();ctx.moveTo(x-5,top-9);ctx.lineTo(x+5,top-9);ctx.lineTo(x,top-2);ctx.fill()}}
   }
