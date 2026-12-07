@@ -58,8 +58,33 @@ function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);
  // The mirrored front-left actor rotates clockwise on screen when its local angle decreases.
  const endAngle=direction===-1?start.angle-(((start.angle-end.angle)%360+360)%360):end.angle;
  const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle,size:direction===-1?mix(start.size,end.size,f):start.size};}
-// Rear attack: rotate counterclockwise around the fixed midpoint of both grips.
+// Rear staff normal attack: reference pose (158 degrees, 63%).
+const REAR_STAFF_ATTACK={x:.25530,y:.14118,angle:158,size:.63};
+const STAFF_NORMAL_GLOW='#3d58e1', STAFF_HEAD_UV=[.15661,.86434];
+function isRearStaffAttack(v){return v===1&&selectedWeapon==='staff'&&!gripForOtherActor&&!gripForMonsterActor&&!gripForUnarmoredActor;}
+function rearStaffAttackFrame(p){
+ const ready=defaultStaffRear(),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
+ const w={...ready,x:mix(ready.x,REAR_STAFF_ATTACK.x,q),y:mix(ready.y,REAR_STAFF_ATTACK.y,q),angle:mix(ready.angle,REAR_STAFF_ATTACK.angle,q),attach:ready.attach.map(uv=>uv.slice())};
+ // A follows the staff; B stays at its original body-relative world point.
+ const ra=ready.angle*Math.PI/180,ru=(ready.attach[1][0]-PIVOT[0])*ready.size,rv=(ready.attach[1][1]-PIVOT[1])*ready.size;
+ const bx=ready.x+ru*Math.cos(ra)-rv*Math.sin(ra),by=ready.y+ru*Math.sin(ra)+rv*Math.cos(ra);
+ const a=w.angle*Math.PI/180,dx=bx-w.x,dy=by-w.y;
+ w.attach[1]=[PIVOT[0]+(dx*Math.cos(a)+dy*Math.sin(a))/w.size,PIVOT[1]+(-dx*Math.sin(a)+dy*Math.cos(a))/w.size];
+ return w;
+}
+function drawRearStaffGlow(g,h,time){
+ const strikeEnd=ATTACK_DURATION+ATTACK_HOLD;
+ const strength=Math.max(0,Math.min(1,time/ATTACK_DURATION,(strikeEnd+SWORD_RECOVERY-time)/SWORD_RECOVERY));
+ if(strength<=0)return;
+ const [x,y]=toWorld(...STAFF_HEAD_UV,g),r=h*.062;
+ ctx.save();ctx.globalAlpha=strength;ctx.globalCompositeOperation='screen';
+ const glow=ctx.createRadialGradient(x,y,0,x,y,r);
+ glow.addColorStop(0,'#b3c5ff');glow.addColorStop(.24,STAFF_NORMAL_GLOW);glow.addColorStop(.62,STAFF_NORMAL_GLOW+'77');glow.addColorStop(1,STAFF_NORMAL_GLOW+'00');
+ ctx.fillStyle=glow;ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();ctx.restore();
+}
+// Rear sword attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
+ if(isRearStaffAttack(1))return rearStaffAttackFrame(p);
  const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,-150,f);
  const mid=gripMidpoint(start),u=mid[0]-PIVOT[0],v=mid[1]-PIVOT[1];
  const offset=deg=>{const a=deg*Math.PI/180;return [start.size*(u*Math.cos(a)-v*Math.sin(a)),start.size*(u*Math.sin(a)+v*Math.cos(a))]};
@@ -116,6 +141,7 @@ function swordActionFrame(kind,time,v,direction=facing){
   return {weapon:recoverSword(heavyFrame(HEAVY_DURATION,v).weapon,v,(time-HEAVY_DURATION)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
  }
  const strikeEnd=ATTACK_DURATION+ATTACK_HOLD;
+ if(isRearStaffAttack(v))return {weapon:rearStaffAttackFrame(time<=strikeEnd?time/ATTACK_DURATION:1-(time-strikeEnd)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
  return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v,direction):recoverSword(attackFrame(1,v,direction),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
 // Hit reaction: two fixed grips, horizontal guard, damped lateral recoil, contact on the blade.
@@ -287,12 +313,12 @@ ctx.save();if(facing===-1){const axis=mode==='ko'&&!dungeon?W*.43:cx;ctx.transla
 if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_DURATION){t=KO_DURATION;playing=false;update()}requestAnimationFrame(draw);return;}
 if(dungeon&&$('formationActors').checked&&activeAttackSide==='enemy'&&enemyHurtClock!==null&&enemyHurtClock>=0){drawOpponentHurt(cx,base,h,view,enemyHurtClock,null,playerSprites(),false,facing,true);ctx.restore();requestAnimationFrame(draw);return;}
 const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=hurt?hurt.weapon:action?action.weapon:weapons[view],visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(((wpn.angle+180)%360+360)%360-180);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
-const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon!=='staff'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
-function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=view===1&&selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'),depth=skillActive&&k===1?(view===0?2:0):choice==='auto'?(k===1&&staffReady?0:k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
+const rearStaffNormal=!!action&&mode==='attack'&&isRearStaffAttack(view);const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon!=='staff'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
+function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=view===1&&selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'||rearStaffNormal),depth=skillActive&&k===1?(view===0?2:0):choice==='auto'?(k===1&&staffReady?0:k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
 let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
-if(selectedWeapon==='staff'&&(mode==='pose'||mode==='idle')){
+if(selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'||rearStaffNormal)){
   drawActorSword();if(view===1){drawHandsAt(0);drawActorBody();drawHandsAt(1);drawHandsAt(2);}else{drawActorBody();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);}
  }else if(hurt&&view===1){
  // Rear hit reaction only: weapon and both hands beneath the head/clothing/body sprite.
@@ -303,6 +329,7 @@ if(selectedWeapon==='staff'&&(mode==='pose'||mode==='idle')){
  drawHandsAt(0);drawActorBody();drawHandsAt(1);drawActorSword();drawHandsAt(2);
  if(hurt&&visible)drawHurtImpact(weaponGeom,h,t);
 }
+if(rearStaffNormal&&visible&&playerWeaponImage()===staffImg)drawRearStaffGlow(weaponGeom,h,t);
 if(skillActive&&skillHand&&t>=SKILL_RAISE&&t<SKILL_CONTACT)drawSkillLight(skillHand[0],skillHand[1],h,skillColor,t-SKILL_RAISE);
 if(visible&&($('gripGuide').checked||attachNext!==null)){ctx.save();ctx.lineWidth=1.5;let a=toWorld(0.750000,0.235772),b=toWorld(0.855691,0.121951);ctx.strokeStyle='#ffdb88';ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.stroke();ctx.setLineDash([]);for(let k=0;k<2;k++){if(!wpn.attach[k])continue;let [x,y]=toWorld(...wpn.attach[k]);ctx.strokeStyle=k?'#83e6ff':'#ffdb88';ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.stroke();ctx.fillStyle=ctx.strokeStyle;ctx.font='bold 12px system-ui';ctx.fillText(k?'B':'A',x+8,y-8)}ctx.restore()}
 ctx.restore();requestAnimationFrame(draw)}
