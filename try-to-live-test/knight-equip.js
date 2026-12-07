@@ -63,10 +63,22 @@
  const combatLink=document.createElement('a');combatLink.href='./combat.html';combatLink.textContent='TEST CƠ CHẾ';combatLink.style.cssText='display:flex;align-items:center;justify-content:center;flex:0 1 200px;padding:9px 12px;text-decoration:none;color:#ffe5b8;background:#3c3327;border:1px solid #a58a5c;border-radius:6px;font-weight:700;font-size:13px;text-align:center';nav.append(combatLink);
  battle.before(nav,wardrobe);
  const monsterPage=document.createElement('main');monsterPage.className='ttl-wardrobe';monsterPage.hidden=true;
- monsterPage.innerHTML='<section class="panel"><div class="stagehead"><span>MONSTER 001</span><span>Cursed Knight</span></div><div class="ttl-dress-stage"><canvas id="ttl-monster-preview" aria-label="Xem Cursed Knight"></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-monster-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-monster-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><div class="group"><h2>Danh sách monster</h2><div class="ttl-outfits"><button type="button" class="active" aria-pressed="true"><img id="ttl-monster-thumb" alt="" hidden><strong>001 · Cursed Knight</strong></button></div><p id="ttl-monster-status" aria-live="polite">Đang tải atlas...</p><button type="button" id="ttl-monster-select" disabled>Dùng làm đối thủ</button></div></aside>';
+ monsterPage.innerHTML='<section class="panel"><div class="stagehead"><span id="ttl-monster-number">MONSTER 001</span><span id="ttl-monster-name">Cursed Knight</span></div><div class="ttl-dress-stage"><canvas id="ttl-monster-preview" aria-label="Xem Cursed Knight"></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-monster-view="0" aria-pressed="true">Trước 3/4</button><button type="button" data-monster-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><div class="group"><h2>Danh sách monster</h2><div class="ttl-outfits"><button type="button" class="active" data-monster-id="cursed" aria-pressed="true" disabled><img id="ttl-monster-thumb" alt="" hidden><strong>001 · Cursed Knight</strong></button><button type="button" data-monster-id="dark" aria-pressed="false" disabled><img id="ttl-dark-monster-thumb" alt="" hidden><strong>002 · Dark Knight</strong></button></div><p id="ttl-monster-status" aria-live="polite">Đang tải atlas...</p><button type="button" id="ttl-monster-select" disabled>Dùng làm đối thủ</button></div></aside>';
  wardrobe.after(monsterPage);
  const monsterCanvas=$('ttl-monster-preview'),monsterPg=monsterCanvas.getContext('2d'),monsterViews=[...monsterPage.querySelectorAll('[data-monster-view]')],monsterButton=$('ttl-monster-select');
  let monsterView=0,monsterEdit='auto',monsterDrag=null,monsterGeometry=null;
+ const MONSTER_SESSION_KEY='ttl.selected-monster.v1';
+ const monsterCatalog={cursed:{name:'Cursed Knight',number:'001',thumb:'ttl-monster-thumb',sprites:null},dark:{name:'Dark Knight',number:'002',thumb:'ttl-dark-monster-thumb',sprites:null}};
+ const monsterCards=[...monsterPage.querySelectorAll('[data-monster-id]')];
+ let monsterId='cursed',monsterLoading=true;
+ function saveMonsterSelection(){try{sessionStorage.setItem(MONSTER_SESSION_KEY,JSON.stringify({id:monsterId,enabled:monsterSelected}));}catch(e){}}
+ function chooseMonster(id,save=true){
+  if(!monsterCatalog[id]?.sprites)return;
+  monsterId=id;monsterSprites=monsterCatalog[id].sprites;monsterDrag=null;
+  enemyHurtClock=null;activeAttackSide='player';setMode('idle');update();syncMonster();
+  if(save)saveMonsterSelection();renderPreview();
+ }
+ for(const card of monsterCards)card.onclick=()=>chooseMonster(card.dataset.monsterId);
  const editBox=document.createElement('div');editBox.className='group';
  editBox.innerHTML='<h2>Chỉnh tay / kiếm monster</h2><p>Kéo tay hoặc kiếm trực tiếp trên hình. Chỉnh riêng từng góc nhìn.</p><div class="row"><button data-monster-edit="auto" class="active">Tự chọn</button><button data-monster-edit="sword">Kéo kiếm</button></div><div class="row"><button data-monster-edit="0">Kéo tay A</button><button data-monster-edit="1">Kéo tay B</button></div><div class="row"><button data-monster-edit="attach0">Gắn tay A</button><button data-monster-edit="attach1">Gắn tay B</button></div><div class="row"><button id="ttl-monster-detach0">Tháo tay A</button><button id="ttl-monster-detach1">Tháo tay B</button></div><label for="ttl-monster-angle">Góc kiếm <span id="ttl-monster-angle-out"></span></label><input type="range" id="ttl-monster-angle" min="-360" max="360" step="1"><label for="ttl-monster-size">Kích thước kiếm <span id="ttl-monster-size-out"></span></label><input type="range" id="ttl-monster-size" min=".15" max="1.5" step=".01"><label for="ttl-monster-handsize">Kích thước tay <span id="ttl-monster-handsize-out"></span></label><input type="range" id="ttl-monster-handsize" min=".2" max="1.5" step=".01"><label for="ttl-monster-layer0">Lớp tay A</label><select id="ttl-monster-layer0"><option value="auto">Tự động</option><option value="0">Sau thân</option><option value="1">Trước thân, sau kiếm</option><option value="2">Trước kiếm</option></select><label for="ttl-monster-layer1">Lớp tay B</label><select id="ttl-monster-layer1"><option value="auto">Tự động</option><option value="0">Sau thân</option><option value="1">Trước thân, sau kiếm</option><option value="2">Trước kiếm</option></select><label for="ttl-monster-order">Tay nằm trên</label><select id="ttl-monster-order"><option value="A">Tay A</option><option value="B">Tay B</option></select><p id="ttl-monster-grip-note" aria-live="polite"></p><button id="ttl-monster-reset">Reset góc hiện tại</button><p>Thông số tự lưu trên trình duyệt.</p>';
  monsterPage.querySelector('aside').append(editBox);
@@ -117,8 +129,14 @@
  });
  for(const event of ['pointerup','pointercancel','lostpointercapture'])monsterCanvas.addEventListener(event,e=>{if(monsterDrag?.id===e.pointerId){monsterDrag=null;saveMonsterRig();}});
  syncMonsterEditor();
- function syncMonster(){monsterButton.disabled=!monsterSprites;monsterButton.textContent=monsterSelected?'Dùng Knight Sừng đối luyện':'Dùng làm đối thủ';$('ttl-monster-status').textContent=!monsterSprites?'Đang tải atlas...':monsterSelected?'Đang dùng Cursed Knight trong chiến đấu.':'Đang dùng Knight Sừng đối luyện.';}
- monsterButton.onclick=()=>{if(!monsterSprites)return;monsterSelected=!monsterSelected;enemyHurtClock=null;activeAttackSide='player';setMode('idle');update();syncMonster();};
+ function syncMonster(){
+  const entry=monsterCatalog[monsterId];
+  $('ttl-monster-number').textContent='MONSTER '+entry.number;$('ttl-monster-name').textContent=entry.name;monsterCanvas.setAttribute('aria-label','Xem '+entry.name);
+  for(const card of monsterCards){const item=monsterCatalog[card.dataset.monsterId],on=card.dataset.monsterId===monsterId;card.disabled=!item.sprites;card.classList.toggle('active',on);card.setAttribute('aria-pressed',String(on));}
+  monsterButton.disabled=!monsterSprites;monsterButton.textContent=monsterSelected?'Dùng Knight Sừng đối luyện':'Dùng làm đối thủ';
+  $('ttl-monster-status').textContent=!monsterSprites?(monsterLoading?'Đang tải atlas...':'Không tải được atlas monster.'):monsterSelected?'Đang dùng '+entry.name+' trong chiến đấu.':'Đang dùng Knight Sừng đối luyện.';
+ }
+ monsterButton.onclick=()=>{if(!monsterSprites)return;monsterSelected=!monsterSelected;enemyHurtClock=null;activeAttackSide='player';setMode('idle');update();syncMonster();saveMonsterSelection();};
  for(const button of monsterViews)button.onclick=()=>{monsterView=+button.dataset.monsterView;monsterDrag=null;setMonsterEdit('auto');for(const q of monsterViews){const on=q===button;q.classList.toggle('active',on);q.setAttribute('aria-pressed',String(on));}renderPreview();};
  const preview=$('ttl-character-preview'), pg=preview.getContext('2d'), curtain=$('ttl-pixel-curtain'), cg=curtain.getContext('2d'), note=$('ttl-wardrobe-note');
  const hornedCard=document.createElement('button');hornedCard.type='button';hornedCard.dataset.outfit='horned';hornedCard.setAttribute('aria-pressed','false');hornedCard.innerHTML='<img alt="" id="ttl-horned-thumb" hidden><strong>Knight Sừng</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(hornedCard);
@@ -162,7 +180,7 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const h=Math.min(H*.83,W*.68),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||v===0?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||v===0?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
   const rig=isMonster||v===0?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
   if(!isMonster&&v===0){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
@@ -173,7 +191,7 @@
    const hh=h*.188*(rig?rig.handSize:DEFAULT_HAND_SIZE),ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);if(isMonster)monsterGeometry.hits.push({k,x,y,radius:Math.max(ww,hh)*.56});
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],depth=choice==='auto'?(k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
-  handsAt(0);const bw=h*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-h,bw,h);handsAt(1);
+  handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);handsAt(1);
   if(isImage(swordImg)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(swordImg,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}
   handsAt(2);
   if(!isMonster&&v===0)pg.restore();
@@ -318,17 +336,25 @@
   if(selected){outfitId=saved;knightSprites=selected;knightEquipped=true;syncOutfitGrip();weapons=[newWeapon(0),newWeapon(1)];updateWeapon();}
  }catch(e){}
  syncCards();renderPreview();
- // Monster 001: use the approved atlas pixels, with separate hands and no new body art.
- try{
-  const im=new Image();im.src='cursed-knight.webp?v=1';await im.decode();
-  if(im.naturalWidth!==1596||im.naturalHeight!==985)throw Error('Atlas sai kích thước.');
-  const boxes=[[50,0,590,930],[665,0,1190,930],[1240,505,1380,658],[1397,505,1540,658]];
-  monsterSprites=await Promise.all(boxes.map(async ([x0,y0,x1,y1])=>{
+ // Monster catalog: keep approved Cursed Knight and the new four-piece Dark Knight atlas.
+ async function loadMonster(id,uri,width,height,boxes,scales=[1,1]){
+  const im=new Image();im.src=uri;await im.decode();
+  if(im.naturalWidth!==width||im.naturalHeight!==height)throw Error('Atlas sai kích thước.');
+  const parts=await Promise.all(boxes.map(async ([x0,y0,x1,y1],i)=>{
    const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;
    const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
-   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();return sprite;
+   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();
+   if(i<2)sprite.ttlHeightScale=scales[i];return sprite;
   }));
-  $('ttl-monster-thumb').src=monsterSprites[0].src;$('ttl-monster-thumb').hidden=false;
-  monsterSelected=true;syncMonster();renderPreview();
- }catch(e){$('ttl-monster-status').textContent='Không tải được Cursed Knight: '+e.message;monsterButton.disabled=true;}
+  const entry=monsterCatalog[id];entry.sprites=parts;const thumb=$(entry.thumb);thumb.src=parts[0].src;thumb.hidden=false;
+ }
+ const loaded=await Promise.allSettled([
+  loadMonster('cursed','cursed-knight.webp?v=1',1596,985,[[50,0,590,930],[665,0,1190,930],[1240,505,1380,658],[1397,505,1540,658]]),
+  loadMonster('dark','dark-monster.webp?v=1',320,205,[[9,5,126,199],[145,5,262,199],[275,62,308,117],[276,130,309,183]],[194/166,194/167])
+ ]);
+ loaded.forEach((r,i)=>{if(r.status==='rejected')console.warn('Monster atlas '+i,r.reason)});
+ monsterLoading=false;let saved=null;try{saved=JSON.parse(sessionStorage.getItem(MONSTER_SESSION_KEY))}catch(e){}
+ const wanted=monsterCatalog[saved?.id]?.sprites?saved.id:monsterCatalog.cursed.sprites?'cursed':monsterCatalog.dark.sprites?'dark':null;
+ monsterSelected=saved?.enabled!==false;
+ if(wanted)chooseMonster(wanted,false);else{monsterSelected=false;syncMonster();}
 })();

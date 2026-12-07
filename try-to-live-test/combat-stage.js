@@ -11,11 +11,11 @@
   const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
   try{
    const w=newWeapon(v),rig=gripForMonsterActor?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
-   const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bw=h*body.naturalWidth/body.naturalHeight;
+   const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;
    let light=null;
    function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+(rig?rig.hands:pos[v])[k][0]*h,cy+(rig?rig.hands:pos[v])[k][1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
    function handsAt(level){for(const k of order){const depth=k===1?(v===0?2:0):l.hands[k]==='auto'?2:+l.hands[k];if(depth===level)hand(k)}}
-   handsAt(0);if(body.naturalWidth){if(time>=SKILL_CONTACT)drawSkillAura(body,bw,h,x,y,color,(time-SKILL_CONTACT)/SKILL_RETURN);ctx.drawImage(body,x-bw/2,y-h,bw,h)}handsAt(1);
+   handsAt(0);if(body.naturalWidth){if(time>=SKILL_CONTACT)drawSkillAura(body,bw,bh,x,y,color,(time-SKILL_CONTACT)/SKILL_RETURN);ctx.drawImage(body,x-bw/2,y-bh,bw,bh)}handsAt(1);
    ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
    if(light&&time>=SKILL_RAISE&&time<SKILL_CONTACT)drawSkillLight(light[0],light[1],h,color,time-SKILL_RAISE);
   }finally{gripForUnarmoredActor=oldA;gripForMonsterActor=oldM}
@@ -38,7 +38,7 @@
     else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir);
     else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir);ctx.filter='none'}
    }ctx.restore();
-   if(a.hp>0){if(a.id===selected){ctx.fillStyle='#f5d47b';ctx.beginPath();ctx.moveTo(x-5,y-h-9);ctx.lineTo(x+5,y-h-9);ctx.lineTo(x,y-h-2);ctx.fill()}}
+   if(a.hp>0){if(a.id===selected){const top=y-h*(art[v].ttlHeightScale||1);ctx.fillStyle='#f5d47b';ctx.beginPath();ctx.moveTo(x-5,top-9);ctx.lineTo(x+5,top-9);ctx.lineTo(x,top-2);ctx.fill()}}
   }
   requestAnimationFrame(frame);
  }
