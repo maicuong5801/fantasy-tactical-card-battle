@@ -76,7 +76,7 @@ function drawRearStaffGlow(g,h,time){
  const strikeEnd=ATTACK_DURATION+ATTACK_HOLD;
  const strength=Math.max(0,Math.min(1,time/ATTACK_DURATION,(strikeEnd+SWORD_RECOVERY-time)/SWORD_RECOVERY));
  if(strength<=0)return;
- const [x,y]=toWorld(...STAFF_HEAD_UV,g),r=h*.062;
+ const [x,y]=toWorld(...STAFF_HEAD_UV,g),r=h*.093;
  ctx.save();ctx.globalAlpha=strength;ctx.globalCompositeOperation='screen';
  const glow=ctx.createRadialGradient(x,y,0,x,y,r);
  glow.addColorStop(0,'#b3c5ff');glow.addColorStop(.24,STAFF_NORMAL_GLOW);glow.addColorStop(.62,STAFF_NORMAL_GLOW+'77');glow.addColorStop(1,STAFF_NORMAL_GLOW+'00');
@@ -319,7 +319,7 @@ let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
 if(selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'||rearStaffNormal)){
-  drawActorSword();if(view===1){drawHandsAt(0);drawActorBody();drawHandsAt(1);drawHandsAt(2);}else{drawActorBody();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);}
+  if(rearStaffNormal){drawHandsAt(0);drawActorBody();drawHandsAt(1);drawActorSword();drawHandsAt(2);}else{drawActorSword();if(view===1){drawHandsAt(0);drawActorBody();drawHandsAt(1);drawHandsAt(2);}else{drawActorBody();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);}}
  }else if(hurt&&view===1){
  // Rear hit reaction only: weapon and both hands beneath the head/clothing/body sprite.
  drawActorSword();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);
