@@ -193,8 +193,8 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||v===0?monsterRig[v].weapon:newWeapon(v,undefined,1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const rig=isMonster||v===0?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||(v===0&&selectedWeapon!=='staff')?monsterRig[v].weapon:newWeapon(v,undefined,v===0?-1:1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const staffReady=!isMonster&&selectedWeapon==='staff',rig=isMonster||(v===0&&!staffReady)?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
   if(!isMonster&&v===0){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
@@ -204,9 +204,8 @@
    const hh=h*.188*(rig?rig.handSize:DEFAULT_HAND_SIZE),ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);if(isMonster)monsterGeometry.hits.push({k,x,y,radius:Math.max(ww,hh)*.56});
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],staffReady=!isMonster&&v===1&&selectedWeapon==='staff',depth=choice==='auto'?(k===1&&staffReady?0:k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
-  handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);handsAt(1);
-  const weaponArt=isMonster?swordImg:playerWeaponImage();if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}
-  handsAt(2);
+  const weaponArt=isMonster?swordImg:playerWeaponImage();function drawWeapon(){if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}}
+  if(staffReady)drawWeapon();if(!staffReady||v===1)handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);if(staffReady&&v===0){for(const k of (layer.top==='A'?[1,0]:[0,1]))hand(k);}else{handsAt(1);if(!staffReady)drawWeapon();handsAt(2);}
   if(!isMonster&&v===0)pg.restore();
  }
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(renderPreview):null;
