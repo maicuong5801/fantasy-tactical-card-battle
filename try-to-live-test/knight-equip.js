@@ -149,6 +149,19 @@
  function outfitSprites(id){return ({horned:hornedSprites,greathelm:greatSprites,silver:silverSprites})[id]||null;}
  let screen='battle',previewView=0,busy=false,ready=false,armorReady=false,changed=false;
  const isImage=im=>im&&im.complete&&im.naturalWidth;
+ // Equipment selection changes only the player sprite, never monster weapons or combat stats.
+ const weaponBox=document.createElement('div');weaponBox.className='group';
+ weaponBox.innerHTML='<h2>Vũ khí</h2><div class="ttl-outfits ttl-player-weapons"><button type="button" data-player-weapon="sword"><img alt="" /><strong>Kiếm</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="staff" disabled><img alt="" /><strong>Trượng</strong><span class="ttl-outfit-state"></span></button></div><p id="ttl-weapon-note" aria-live="polite"></p>';
+ wardrobe.querySelector('aside').append(weaponBox);
+ const weaponCards=[...weaponBox.querySelectorAll('[data-player-weapon]')];
+ weaponCards[0].querySelector('img').src=swordImg.src;
+ weaponCards[1].querySelector('img').src=staffImg.src;
+ function syncWeaponCards(){for(const b of weaponCards){const on=b.dataset.playerWeapon===selectedWeapon;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang trang bị':'Chọn';b.disabled=busy||(b.dataset.playerWeapon==='staff'&&!isImage(staffImg));}
+ $('ttl-weapon-note').textContent='Đang dùng: '+(selectedWeapon==='staff'?'Trượng':'Kiếm')+'.';}
+ for(const b of weaponCards)b.onclick=()=>{if(busy||b.disabled)return;selectPlayerWeapon(b.dataset.playerWeapon);changed=true;syncWeaponCards();renderPreview();};
+ staffImg.decode().then(()=>{syncWeaponCards();renderPreview();}).catch(()=>{$('ttl-weapon-note').textContent='Không tải được ảnh trượng.';});
+ syncWeaponCards();
+
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  // Suspend only the battle renderer while the separate wardrobe is displayed.
  const battleDraw=draw;
@@ -192,7 +205,7 @@
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],depth=choice==='auto'?(k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
   handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);handsAt(1);
-  if(isImage(swordImg)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(swordImg,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}
+  const weaponArt=isMonster?swordImg:playerWeaponImage();if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}
   handsAt(2);
   if(!isMonster&&v===0)pg.restore();
  }
@@ -203,6 +216,7 @@
   for(const b of cards){const id=b.dataset.outfit,on=id===outfitId&&!!knightSprites;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang mặc':id==='horned'&&!hornedSprites?(hornedFailed?'Không tải được':'Đang tải...'):id==='greathelm'&&!greatSprites?(greatFailed?'Không tải được':'Đang tải...'):id==='silver'&&!silverSprites?(silverFailed?'Không tải được':'Đang tải...'):id==='knight'&&!armorReady?'Chưa tải được':'Chưa mặc';b.disabled=busy||!ready||(id==='knight'&&!armorReady)||(id==='horned'&&!hornedSprites)||(id==='greathelm'&&!greatSprites)||(id==='silver'&&!silverSprites);}
   $('ttl-equipped-name').textContent=outfitNames[outfitId];
   for(const b of [...navButtons,...views])b.disabled=busy;
+  syncWeaponCards();
  }
  // Original, integer-pixel artwork: individually shaded pleats, stepped
  // highlights, gold embroidery, and opaque fabric. No CSS gradients.
