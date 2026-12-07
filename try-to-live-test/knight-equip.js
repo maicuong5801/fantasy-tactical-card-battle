@@ -205,7 +205,7 @@
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],staffReady=!isMonster&&v===1&&selectedWeapon==='staff',depth=choice==='auto'?(k===1&&staffReady?0:k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
   const weaponArt=isMonster?swordImg:playerWeaponImage();function drawWeapon(){if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}}
-  if(staffReady)drawWeapon();if(!staffReady||v===1)handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);if(staffReady&&v===0){for(const k of (layer.top==='A'?[1,0]:[0,1]))hand(k);}else{handsAt(1);if(!staffReady)drawWeapon();handsAt(2);}
+  if(staffReady&&v===0)drawWeapon();if(!staffReady||v===1)handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);if(staffReady&&v===0){for(const k of (layer.top==='A'?[1,0]:[0,1]))hand(k);}else{handsAt(1);drawWeapon();handsAt(2);}
   if(!isMonster&&v===0)pg.restore();
  }
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(renderPreview):null;
