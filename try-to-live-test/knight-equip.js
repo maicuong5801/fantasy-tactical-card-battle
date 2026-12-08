@@ -70,6 +70,9 @@
  const MONSTER_SESSION_KEY='ttl.selected-monster.v1';
  const monsterCatalog={cursed:{name:'Cursed Knight',number:'001',thumb:'ttl-monster-thumb',sprites:null},dark:{name:'Dark Knight',number:'002',thumb:'ttl-dark-monster-thumb',sprites:null}};
  const monsterCards=[...monsterPage.querySelectorAll('[data-monster-id]')];
+ const monsterWeaponBox=document.createElement('div');monsterWeaponBox.className='group';monsterWeaponBox.innerHTML='<h2>Vũ khí Monster</h2><select id="ttl-monster-weapon"><option value="sword">Kiếm</option><option value="staff">Trượng</option><option value="greatsword">Greatsword</option></select><p>Idle / Normal / Heavy dùng chung rig theo vũ khí.</p>';monsterPage.querySelector('aside').append(monsterWeaponBox);
+ const monsterWeaponSelect=$('ttl-monster-weapon');monsterWeaponSelect.value=monsterWeapon;
+ monsterWeaponSelect.onchange=()=>{monsterWeapon=validWeapon(monsterWeaponSelect.value);try{sessionStorage.setItem(MONSTER_WEAPON_KEY,monsterWeapon);}catch(e){}monsterDrag=null;syncMonsterEditor();renderPreview();};
  let monsterId='cursed',monsterLoading=true;
  function saveMonsterSelection(){try{sessionStorage.setItem(MONSTER_SESSION_KEY,JSON.stringify({id:monsterId,enabled:monsterSelected}));}catch(e){}}
  function chooseMonster(id,save=true){
@@ -86,13 +89,14 @@
  const editButtons=[...editBox.querySelectorAll('[data-monster-edit]')];
  function setMonsterEdit(m){monsterEdit=m;for(const b of editButtons)b.classList.toggle('active',b.dataset.monsterEdit===m);syncMonsterEditor();}
  function syncMonsterEditor(){
-  const r=monsterRig[monsterView],w=r.weapon;
+  const r=monsterRig[monsterView],w=monsterWeapon==='sword'?r.weapon:withActorWeapon(monsterWeapon,()=>newWeapon(monsterView,true,monsterView===0?-1:1));
+  editBox.querySelectorAll('button,input,select').forEach(el=>el.disabled=monsterWeapon!=='sword');
   for(const [id,value,label] of [['angle',w.angle,Math.round(w.angle)+'°'],['size',w.size,Math.round(w.size*100)+'%'],['handsize',r.handSize,Math.round(r.handSize*100)+'%']]){$('ttl-monster-'+id).value=value;$('ttl-monster-'+id+'-out').textContent=label;}
-  for(let k=0;k<2;k++){$('ttl-monster-layer'+k).value=r.layer.hands[k];$('ttl-monster-detach'+k).disabled=!w.attach[k];}
+  for(let k=0;k<2;k++){$('ttl-monster-layer'+k).value=r.layer.hands[k];$('ttl-monster-detach'+k).disabled=monsterWeapon!=='sword'||!w.attach[k];}
   $('ttl-monster-order').value=r.layer.top;
   $('ttl-monster-grip-note').textContent=monsterEdit.startsWith('attach')?'Bấm điểm trên cán kiếm để gắn tay '+(monsterEdit==='attach0'?'A':'B')+'.':'Tay A: '+(w.attach[0]?'đã gắn':'tự do')+' · Tay B: '+(w.attach[1]?'đã gắn':'tự do');
  }
- function monsterChanged(){saveMonsterRig();syncMonsterEditor();renderPreview();}
+ function monsterChanged(){saveMonsterRig();if(selectedWeapon==='sword'){weapons[monsterView]=newWeapon(monsterView);if(monsterView===1)layers[1]=JSON.parse(JSON.stringify(monsterRig[1].layer));updateWeapon();}syncMonsterEditor();renderPreview();}
  function monsterPoint(e){const rect=monsterCanvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top];}
  function detachMonsterHand(k){const r=monsterRig[monsterView],g=monsterGeometry;if(r.weapon.attach[k]&&g){const [x,y]=toWorld(...r.weapon.attach[k],g.weapon);r.hands[k]=[(x-g.cx)/g.h,(y-g.cy)/g.h];}r.weapon.attach[k]=null;}
  for(const b of editButtons)b.onclick=()=>setMonsterEdit(b.dataset.monsterEdit);
@@ -104,7 +108,7 @@
  for(const id of ['angle','size','handsize'])$('ttl-monster-'+id).oninput=e=>{const r=monsterRig[monsterView];if(id==='handsize')r.handSize=+e.target.value;else r.weapon[id]=+e.target.value;monsterChanged();};
  $('ttl-monster-reset').onclick=()=>{monsterRig[monsterView]=defaultMonsterRig(monsterView);setMonsterEdit('auto');monsterChanged();};
  monsterCanvas.addEventListener('pointerdown',e=>{
-  if(!monsterSprites||!monsterGeometry||e.button!==0)return;
+  if(monsterWeapon!=='sword'||!monsterSprites||!monsterGeometry||e.button!==0)return;
   const [x,y]=monsterPoint(e),g=monsterGeometry,r=monsterRig[monsterView],w=r.weapon;
   const uv=toLocal(x,y,g.weapon);
   if(monsterEdit.startsWith('attach')){
@@ -150,7 +154,7 @@
  function outfitSprites(id){return ({horned:hornedSprites,greathelm:greatSprites,silver:silverSprites,azure:azureSprites})[id]||null;}
  let screen='battle',previewView=0,busy=false,ready=false,armorReady=false,changed=false;
  const isImage=im=>im&&im.complete&&im.naturalWidth;
- // Equipment selection changes only the player sprite, never monster weapons or combat stats.
+ // Equipment selection changes the player outfit; monster weapon selection remains independent.
  const weaponBox=document.createElement('div');weaponBox.className='group';
  weaponBox.innerHTML='<h2>Vũ khí</h2><div class="ttl-outfits ttl-player-weapons"><button type="button" data-player-weapon="sword"><img alt="" /><strong>Kiếm</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="staff" disabled><img alt="" /><strong>Trượng</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="greatsword" disabled><img alt="" /><strong>Greatsword</strong><span class="ttl-outfit-state"></span></button></div><p id="ttl-weapon-note" aria-live="polite"></p>';
  wardrobe.querySelector('aside').append(weaponBox);
@@ -196,8 +200,8 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,wp=isMonster||(v===0&&selectedWeapon!=='staff')?monsterRig[v].weapon:newWeapon(v,undefined,v===0?-1:1),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const staffReady=!isMonster&&selectedWeapon==='staff',rig=isMonster||(v===0&&!staffReady)?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=withActorWeapon(weaponId,()=>newWeapon(v,true,v===0?-1:1)),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const staffReady=weaponId==='staff',rig=weaponId==='sword'?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
   if(!isMonster&&v===0){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
@@ -206,8 +210,8 @@
    if(wp.attach[k]){const u=(wp.attach[k][0]-PIVOT[0])*sz, q=(wp.attach[k][1]-PIVOT[1])*sz;x=wx+u*Math.cos(a)-q*Math.sin(a);y=wy+u*Math.sin(a)+q*Math.cos(a);}
    const hh=h*.188*(rig?rig.handSize:DEFAULT_HAND_SIZE),ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);if(isMonster)monsterGeometry.hits.push({k,x,y,radius:Math.max(ww,hh)*.56});
   }
-  function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],staffReady=!isMonster&&v===1&&selectedWeapon==='staff',depth=choice==='auto'?(k===1&&staffReady?0:k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
-  const weaponArt=isMonster?swordImg:playerWeaponImage();function drawWeapon(){if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}}
+  function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],staffReady=v===1&&weaponId==='staff',depth=choice==='auto'?(k===1&&staffReady?0:k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
+  const weaponArt=weaponImage(weaponId);function drawWeapon(){if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}}
   if(staffReady&&v===0)drawWeapon();if(!staffReady||v===1)handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);if(staffReady&&v===0){for(const k of (layer.top==='A'?[1,0]:[0,1]))hand(k);}else{handsAt(1);drawWeapon();handsAt(2);}
   if(!isMonster&&v===0)pg.restore();
  }

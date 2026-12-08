@@ -6,21 +6,22 @@
  let state=[],selected=null,active=null,modePve=false,clock=0,frameTime=0,events=new Map(),battleVersion=0,lastSelected=null;
  const ease=p=>Math.max(0,Math.min(1,p));
  function skin(a){return a.side===1&&modePve?opponentSprites():playerSprites()}
+ const actorWeapon=a=>validWeapon(a?.weapon||(a?.side===1&&modePve?monsterWeapon:selectedWeapon));
  function ready(){return !!(playerSprites()[0]?.naturalWidth&&playerSprites()[1]?.naturalWidth&&dungeonBackground.naturalWidth&&dungeonPlatforms.slice(1).every(i=>i.naturalWidth)&&swordImg.naturalWidth&&(!modePve||opponentSprites()[0]?.naturalWidth))}
- function cast(x,y,h,v,time,art,color,useCursedGrip=false,usePlayerWeapon=false){
-  const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
+ function cast(x,y,h,v,time,art,color,useCursedGrip=false,weaponId='sword',dir=facing){
+  const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor,oldW=actorWeaponOverride,oldF=facing;actorWeaponOverride=weaponId;facing=dir;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
   try{
-   const w=newWeapon(v,undefined,facing,usePlayerWeapon&&selectedWeapon==='staff'),rig=gripForMonsterActor?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
+   const w=newWeapon(v),rig=weaponId==='sword'&&(v===1||dir===-1)?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
    const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;
    let light=null;
    function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+(rig?rig.hands:pos[v])[k][0]*h,cy+(rig?rig.hands:pos[v])[k][1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
    function handsAt(level){for(const k of order){const depth=k===1?(v===0?2:0):l.hands[k]==='auto'?2:+l.hands[k];if(depth===level)hand(k)}}
    handsAt(0);if(body.naturalWidth){if(time>=SKILL_CONTACT)drawSkillAura(body,bw,bh,x,y,color,(time-SKILL_CONTACT)/SKILL_RETURN);ctx.drawImage(body,x-bw/2,y-bh,bw,bh)}handsAt(1);
-   ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(usePlayerWeapon?playerWeaponImage():swordImg,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
+   ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(weaponImage(weaponId),-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
    if(light&&time>=SKILL_RAISE&&time<SKILL_CONTACT)drawSkillLight(light[0],light[1],h,color,time-SKILL_RAISE);
-  }finally{gripForUnarmoredActor=oldA;gripForMonsterActor=oldM}
+  }finally{gripForUnarmoredActor=oldA;gripForMonsterActor=oldM;actorWeaponOverride=oldW;facing=oldF}
  }
- function ko(x,y,h,v,age,art,dir,W,H,useCursedGrip=false,usePlayerWeapon=false){const old=[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor];try{gripForOtherActor=!usePlayerWeapon;knightSprites=art;knightEquipped=true;view=v;t=age;facing=dir;gripForMonsterActor=useCursedGrip||art===monsterSprites;drawKO(W,H,y,h,x)}finally{[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor]=old}}
+ function ko(x,y,h,v,age,art,dir,W,H,useCursedGrip=false,weaponId='sword'){const old=[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor,actorWeaponOverride];try{actorWeaponOverride=weaponId;gripForOtherActor=false;knightSprites=art;knightEquipped=true;view=v;t=age;facing=dir;gripForMonsterActor=useCursedGrip||art===monsterSprites;drawKO(W,H,y,h,x)}finally{[knightSprites,knightEquipped,view,t,facing,gripForMonsterActor,gripForOtherActor,actorWeaponOverride]=old}}
  function frame(ts){
   clock=ts/1000;const r=cv.getBoundingClientRect(),W=r.width,H=r.height,dpr=window.devicePixelRatio||1;if(W<1||H<1){requestAnimationFrame(frame);return}
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle='#242b2e';ctx.fillRect(0,0,W,H);
@@ -28,15 +29,15 @@
   if(!ready()){ctx.fillStyle='#eee';ctx.font='12px monospace';ctx.fillText('Đang tải sprite và chiến trường...',12,H/2);requestAnimationFrame(frame);return}
   const lh=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),rh=Math.min(lh*.76,layout.right.w*.8/layout.right.n*1.22);
   for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
-   const a=team[i],x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites||(v===0&&dir===-1),ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
+   const a=team[i],weaponId=actorWeapon(a),x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites||(v===0&&dir===-1),ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
-   if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip,a.side===0);
+   if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip,weaponId);
    else{
     const strike=ev?.strike,castAge=ev?.cast?age:-1,attackAge=strike?age-(ev.cast?SKILL_DURATION:0):-1,hurtAge=ev?.hurtAt!=null?clock-ev.hurtAt:-1;
-    if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip,a.side===0);
-    else if(attackAge>=0&&attackAge<swordActionDuration(strike,a.side===0))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir,a.side===0);
-    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir,a.side===0);
-    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir,a.side===0);ctx.filter='none'}
+    if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip,weaponId,dir);
+    else if(attackAge>=0&&attackAge<swordActionDuration(strike,weaponId))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir,a.side===0,weaponId);
+    else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir,a.side===0,weaponId);
+    else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir,a.side===0,weaponId);ctx.filter='none'}
    }ctx.restore();
    if(a.hp>0){if(a.id===selected){const top=y-h*(art[v].ttlHeightScale||1);ctx.fillStyle='#f5d47b';ctx.beginPath();ctx.moveTo(x-5,top-9);ctx.lineTo(x+5,top-9);ctx.lineTo(x,top-2);ctx.fill()}}
   }
@@ -49,8 +50,8 @@
   const set=(id,patch)=>events.set(id,{...(events.get(id)||{}),...patch});
   for(const q of plans){
    const castFlag=q.kind==='charge'||q.kind==='skill',strike=q.kind==='normal'?'attack':q.kind==='heavy'||q.kind==='release'?'heavy':q.kind==='skill'&&q.p+q.s>0?'attack':null;
-   const usePlayerWeapon=state.some(a=>a.id===q.id&&a.side===0),offset=castFlag?SKILL_DURATION:0,hitAt=strike?offset+strikeContactTime(strike,usePlayerWeapon):castFlag?SKILL_CONTACT:0;
-   const endAt=strike?offset+swordActionDuration(strike,usePlayerWeapon):castFlag?SKILL_DURATION:0;
+   const weaponId=actorWeapon(state.find(a=>a.id===q.id)),offset=castFlag?SKILL_DURATION:0,hitAt=strike?offset+strikeContactTime(strike,weaponId):castFlag?SKILL_CONTACT:0;
+   const endAt=strike?offset+swordActionDuration(strike,weaponId):castFlag?SKILL_DURATION:0;
    contact=Math.max(contact,hitAt);total=Math.max(total,endAt);
    const color=q.job==='Caneian Knight'?'#72b8ff':q.job==='Loss of Knight'?'#c9a1fa':'#ffd65a';
    if(strike||castFlag)set(q.id,{start,cast:castFlag,strike,color});

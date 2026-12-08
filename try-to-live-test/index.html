@@ -20,10 +20,18 @@ greatswordImg.src='greatsword.png';
 greatswordImg.decode().then(()=>{const c=document.createElement('canvas');c.width=greatswordImg.naturalWidth;c.height=greatswordImg.naturalHeight;const g=c.getContext('2d');g.drawImage(greatswordImg,0,0);greatswordAlpha=g.getImageData(0,0,c.width,c.height).data;}).catch(console.warn);
 const staffImg=new Image(), WEAPON_KEY='ttl.player-weapon.v1';
 let selectedWeapon='sword', staffAlpha=null;
+const WEAPON_IDS=['sword','staff','greatsword'], MONSTER_WEAPON_KEY='ttl.monster-weapon.v1';
+let monsterWeapon='sword',actorWeaponOverride=null;
+try{const saved=sessionStorage.getItem(MONSTER_WEAPON_KEY);if(WEAPON_IDS.includes(saved))monsterWeapon=saved;}catch(e){}
+function validWeapon(id){return WEAPON_IDS.includes(id)?id:'sword';}
+function currentActorWeapon(){return actorWeaponOverride||selectedWeapon;}
+function actionWeapon(id){return typeof id==='string'?validWeapon(id):typeof id==='boolean'?(id?selectedWeapon:monsterWeapon):actorWeaponOverride||(activeAttackSide==='enemy'?monsterWeapon:selectedWeapon);}
+function weaponImage(id){const art=id==='greatsword'?greatswordImg:id==='staff'?staffImg:swordImg;return art.complete&&art.naturalWidth?art:swordImg;}
+function withActorWeapon(id,fn){const old=actorWeaponOverride;actorWeaponOverride=validWeapon(id);try{return fn();}finally{actorWeaponOverride=old;}}
 try{const saved=sessionStorage.getItem(WEAPON_KEY);if(['sword','staff','greatsword'].includes(saved))selectedWeapon=saved;}catch(e){}
 staffImg.src='data:image/png;base64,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';
 staffImg.decode().then(()=>{const c=document.createElement('canvas');c.width=staffImg.naturalWidth;c.height=staffImg.naturalHeight;const g=c.getContext('2d');g.drawImage(staffImg,0,0);staffAlpha=g.getImageData(0,0,c.width,c.height).data;}).catch(console.warn);
-function playerWeaponImage(){const art=selectedWeapon==='greatsword'?greatswordImg:selectedWeapon==='staff'?staffImg:swordImg;return art.complete&&art.naturalWidth?art:swordImg;}
+function playerWeaponImage(){return weaponImage(currentActorWeapon());}
 function selectPlayerWeapon(id){if(!['sword','staff','greatsword'].includes(id))return;if(selectedWeapon===id)return;selectedWeapon=id;if(id==='staff'){view=0;facing=-1;choose('views','view',view);choose('directions','facing',facing);update();}syncFrontLeftGrip();weapons[0]=newWeapon(0);frontRightWeapon=newWeapon(0,undefined,1);weapons[1]=newWeapon(1);attachNext=null;drag=-1;dragOffset=null;updateWeapon();try{sessionStorage.setItem(WEAPON_KEY,id);}catch(e){}}
 
 // Separate default grip transforms for the original outfit and Knight armor.
@@ -34,16 +42,21 @@ let gripForUnarmoredActor=false,gripForMonsterActor=false,gripForOtherActor=fals
  const defaultStaffRear=()=>({x:.02335,y:.43348,angle:177,size:.63,attach:[[.44488,.55634],[1.14729,.61561]]});
 // Greatsword rear 3/4 ready pose from the 136° / 91% reference; grip UVs follow its own handle.
 const defaultGreatswordRear=()=>({x:.31230,y:.02850,angle:136,size:.91,attach:[[.76152,.21073],[.84119,.13509]]});
-const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor),direction=facing,useStaff=selectedWeapon==='staff'&&!gripForOtherActor,useGreatsword=selectedWeapon==='greatsword'&&!gripForOtherActor)=>{
- if(useStaff&&!gripForMonsterActor&&!gripForUnarmoredActor)return v===0?defaultStaffFront():defaultStaffRear();
- if(v===1&&useGreatsword&&!gripForMonsterActor&&!gripForUnarmoredActor)return defaultGreatswordRear();
- if(gripForMonsterActor||(v===0&&direction===-1))return JSON.parse(JSON.stringify(monsterRig[v].weapon));
- const p=armored?(v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104}):(v?{x:.414,y:.064,angle:143}:{x:-.0884,y:.1274,angle:113});
- // Knight front and rear: both hands centered on the actual handle centerline.
- return {...p,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
+let monsterRig=null;
+// One height-normalized weapon rig for every outfit and monster. Keep the established front-left sword reference.
+const newWeapon=(v,armored=true,direction=facing,useStaff=currentActorWeapon()==='staff',useGreatsword=currentActorWeapon()==='greatsword')=>{
+ if(useStaff)return v===0?defaultStaffFront():defaultStaffRear();
+ if(v===1&&useGreatsword)return defaultGreatswordRear();
+ const p=v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104};
+ const sword=monsterRig&&(v===1||direction===-1)?JSON.parse(JSON.stringify(monsterRig[v].weapon)):{...p,size:.65,attach:[[.758455,.226666],[.847236,.131057]]};
+ if(!useGreatsword)return sword;
+ // Front greatsword: retain the approved sword grip midpoint, using the greatsword's actual handle UVs and 91% scale.
+ const great=defaultGreatswordRear(),angle=sword.angle*Math.PI/180,mid=gripMidpoint(sword),gm=gripMidpoint(great);
+ const dx=(mid[0]-PIVOT[0])*sword.size-(gm[0]-PIVOT[0])*great.size,dy=(mid[1]-PIVOT[1])*sword.size-(gm[1]-PIVOT[1])*great.size;
+ return {...great,angle:sword.angle,x:sword.x+dx*Math.cos(angle)-dy*Math.sin(angle),y:sword.y+dx*Math.sin(angle)+dy*Math.cos(angle)};
 };
-const defaultMonsterRig=v=>({weapon:v?newWeapon(v,true,1,false,false):{...newWeapon(0,true,1,false,false),x:.298,y:.016,angle:-225,size:.53},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
-let monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
+const defaultMonsterRig=v=>({weapon:{...(v?{x:.338,y:.012,angle:138,size:.65}:{x:.298,y:.016,angle:-225,size:.53}),attach:[[.758455,.226666],[.847236,.131057]]},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
+monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
 const MONSTER_RIG_KEY='ttl.cursed-knight.rig.v1';
 function saveMonsterRig(){try{localStorage.setItem(MONSTER_RIG_KEY,JSON.stringify(monsterRig))}catch(e){}}
 try{const r=JSON.parse(localStorage.getItem(MONSTER_RIG_KEY));if(Array.isArray(r)&&r.length===2&&r.every(q=>q&&q.weapon&&[q.weapon.x,q.weapon.y,q.weapon.angle,q.weapon.size,q.handSize].every(Number.isFinite)&&q.weapon.size>0&&q.handSize>0&&Array.isArray(q.weapon.attach)&&q.weapon.attach.length===2&&q.weapon.attach.every(p=>p===null||Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&Array.isArray(q.hands)&&q.hands.length===2&&q.hands.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&q.layer&&Array.isArray(q.layer.hands)&&q.layer.hands.length===2&&q.layer.hands.every(p=>['auto','0','1','2'].includes(p))&&['A','B'].includes(q.layer.top)))monsterRig=r;}catch(e){}
@@ -53,7 +66,7 @@ let gripOutfit=knightEquipped;
 // Front-left uses the same editable base rig as Cursed Knight. Keep front-right independent.
 let frontLeftActive=false,frontLeftSignature='',frontRightWeapon=newWeapon(0,undefined,1),frontRightHands=JSON.parse(JSON.stringify(defaults[0])),frontRightLayers=null;
 function syncFrontLeftGrip(){
- const left=facing===-1&&selectedWeapon!=='staff',rig=monsterRig[0],signature=JSON.stringify(rig),changed=left!==frontLeftActive;
+ const left=facing===-1&&selectedWeapon==='sword',rig=monsterRig[0],signature=JSON.stringify(rig),changed=left!==frontLeftActive;
  if(left&&!frontLeftActive){frontRightWeapon=weapons[0];frontRightHands=pos[0];frontRightLayers=layers[0];}
  if(left&&(!frontLeftActive||signature!==frontLeftSignature)){weapons[0]=newWeapon(0,undefined,-1);pos[0]=JSON.parse(JSON.stringify(rig.hands));layers[0]=JSON.parse(JSON.stringify(rig.layer));frontLeftSignature=signature;}
  if(!left&&frontLeftActive){weapons[0]=frontRightWeapon;pos[0]=frontRightHands;layers[0]=frontRightLayers||newLayers();}
@@ -62,22 +75,22 @@ function syncFrontLeftGrip(){
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;frontRightWeapon=newWeapon(0,undefined,1);weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
 // Greatsword-only motion profile. Damage and the ordinary sword's poses remain unchanged.
 const GREATSWORD_MOTION=Object.freeze({normal:.18,hold:.24,normalRecovery:.36,crouch:.18,rise:.36,fall:.23,settle:.24,heavyRecovery:.38});
-function isGreatswordAction(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){return (kind==='attack'||kind==='heavy')&&usePlayerWeapon&&selectedWeapon==='greatsword';}
+function isGreatswordAction(kind,weaponId){return (kind==='attack'||kind==='heavy')&&actionWeapon(weaponId)==='greatsword';}
 function greatswordEnd(pose,start,degrees){const mid=gripMidpoint(start),u=(mid[0]-PIVOT[0])*start.size,v=(mid[1]-PIVOT[1])*start.size;
  const offset=angle=>{const a=angle*Math.PI/180;return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]};
  const a=offset(pose.angle),b=offset(pose.angle+degrees);return {...pose,angle:pose.angle+degrees,x:pose.x+a[0]-b[0],y:pose.y+a[1]-b[1]};}
 const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});const defaultFrontLeftAttackTarget=()=>({x:.294,y:.006,angle:-160,size:.53});let attackTarget=defaultAttackTarget(),frontLeftAttackTarget=defaultFrontLeftAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
-function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),baseEnd=direction===-1?frontLeftAttackTarget:attackTarget,weighted=isGreatswordAction('attack',!gripForOtherActor),end=weighted?greatswordEnd(baseEnd,start,14):baseEnd;const f=Math.max(0,Math.min(1,p));
+function attackFrame(p,v=0,direction=facing){if(currentActorWeapon()==='staff')return rearStaffAttackFrame(p,v);if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),baseEnd=direction===-1?frontLeftAttackTarget:attackTarget,weighted=isGreatswordAction('attack',currentActorWeapon()),end=weighted?greatswordEnd(baseEnd,start,14):baseEnd;const f=Math.max(0,Math.min(1,p));
  // The mirrored front-left actor rotates clockwise on screen when its local angle decreases.
  const endAngle=direction===-1?start.angle-(((start.angle-end.angle)%360+360)%360):end.angle;
  const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle,size:direction===-1&&!weighted?mix(start.size,end.size,f):start.size};}
 // Rear staff normal attack: reference pose (158 degrees, 63%).
 const REAR_STAFF_ATTACK={x:.25530,y:.14118,angle:158,size:.63};
 const STAFF_NORMAL_GLOW='#3d58e1', STAFF_HEAD_UV=[.15661,.86434];
-function isRearStaffAttack(v){return v===1&&selectedWeapon==='staff'&&!gripForOtherActor&&!gripForMonsterActor&&!gripForUnarmoredActor;}
-function rearStaffAttackFrame(p){
- const ready=defaultStaffRear(),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
- const w={...ready,x:mix(ready.x,REAR_STAFF_ATTACK.x,q),y:mix(ready.y,REAR_STAFF_ATTACK.y,q),angle:mix(ready.angle,REAR_STAFF_ATTACK.angle,q),attach:ready.attach.map(uv=>uv.slice())};
+function isRearStaffAttack(v){return currentActorWeapon()==='staff';}
+function rearStaffAttackFrame(p,v=1){
+ const ready=v===1?defaultStaffRear():defaultStaffFront(),target=v===1?REAR_STAFF_ATTACK:{x:ready.x+REAR_STAFF_ATTACK.x-defaultStaffRear().x,y:ready.y+REAR_STAFF_ATTACK.y-defaultStaffRear().y,angle:ready.angle+REAR_STAFF_ATTACK.angle-defaultStaffRear().angle},f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
+ const w={...ready,x:mix(ready.x,target.x,q),y:mix(ready.y,target.y,q),angle:mix(ready.angle,target.angle,q),attach:ready.attach.map(uv=>uv.slice())};
  // A follows the staff; B stays at its original body-relative world point.
  const ra=ready.angle*Math.PI/180,ru=(ready.attach[1][0]-PIVOT[0])*ready.size,rv=(ready.attach[1][1]-PIVOT[1])*ready.size;
  const bx=ready.x+ru*Math.cos(ra)-rv*Math.sin(ra),by=ready.y+ru*Math.sin(ra)+rv*Math.cos(ra);
@@ -100,7 +113,7 @@ function drawRearStaffGlow(g,h,time){
 // Rear sword attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
  if(isRearStaffAttack(1))return rearStaffAttackFrame(p);
- const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,isGreatswordAction('attack',!gripForOtherActor)?-135:-150,f);
+ const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,isGreatswordAction('attack',currentActorWeapon())?-135:-150,f);
  const mid=gripMidpoint(start),u=mid[0]-PIVOT[0],v=mid[1]-PIVOT[1];
  const offset=deg=>{const a=deg*Math.PI/180;return [start.size*(u*Math.cos(a)-v*Math.sin(a)),start.size*(u*Math.sin(a)+v*Math.cos(a))]};
  const a=offset(start.angle),b=offset(angle);
@@ -119,7 +132,7 @@ function staffHeavyDamagePlan(satk,opponents){
  const rawDamage=Math.min(STAFF_HEAVY_RULE.maxSATK,Math.max(0,satk))*STAFF_HEAVY_RULE.multiplier;
  return opponents.filter(target=>target.hp>0).map(target=>({target,rawDamage,damageType:STAFF_HEAVY_RULE.damageType}));
 }
-function isPlayerStaffHeavy(kind){return kind==='heavy'&&selectedWeapon==='staff'&&activeAttackSide==='player';}
+function isPlayerStaffHeavy(kind,weaponId){return kind==='heavy'&&actionWeapon(weaponId)==='staff';}
 function staffHeavyFrame(time,v){
  const start=v===1?defaultStaffRear():defaultStaffFront(),rule=STAFF_HEAVY_RULE;
  const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};
@@ -139,15 +152,15 @@ const HEAVY_CROUCH=.12, HEAVY_RISE=.28, HEAVY_FALL=.20, HEAVY_SETTLE=.16;
 const heavyMid={x:-.038,y:-.48,angle:24},heavyEnd={x:.30,y:.17,angle:239} /* +239° is −121°; swing clockwise over the head and down the right */;
 const rearHeavyMid={x:-.031,y:-.50,angle:25},rearHeavyEnd={x:.403,y:.116,angle:220}; // 220° = -140°, overhead right-side strike.
 function heavyFrame(time,viewIndex=0){
- const start=newWeapon(viewIndex),weighted=isGreatswordAction('heavy',!gripForOtherActor),mid=viewIndex?rearHeavyMid:heavyMid,baseEnd=viewIndex?rearHeavyEnd:heavyEnd,end=weighted?greatswordEnd(baseEnd,start,viewIndex?14:10):baseEnd,clamp=v=>Math.max(0,Math.min(1,v));
+ const start=newWeapon(viewIndex),weighted=isGreatswordAction('heavy',currentActorWeapon()),mid=viewIndex?rearHeavyMid:heavyMid,baseEnd=viewIndex?rearHeavyEnd:heavyEnd,end=weighted?greatswordEnd(baseEnd,start,viewIndex?14:10):baseEnd,clamp=v=>Math.max(0,Math.min(1,v));
  const blend=(a,b,p)=>({...start,x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),angle:mix(a.angle,b.angle,p)});
  if(time<HEAVY_CROUCH){const p=clamp(time/HEAVY_CROUCH);return {weapon:start,lift:0,squash:.065*Math.sin(p*Math.PI/2),lean:0};}
  time-=HEAVY_CROUCH;
  if(time<HEAVY_RISE){
   const p=clamp(time/HEAVY_RISE),q=1-(1-p)*(1-p);
   let weapon=blend(start,mid,q);
-  // Player only: clockwise lift to pose 2 in both front and rear views.
-  if(!gripForMonsterActor&&!gripForUnarmoredActor){
+  // Shared clockwise lift to pose 2 in both front and rear views.
+  {
    const clockwiseDelta=((mid.angle-start.angle)%360+360)%360;
    const from=mid.angle-clockwiseDelta;
    const angle=mix(from,mid.angle,q),grip=gripMidpoint(start),u=(grip[0]-PIVOT[0])*start.size,w=(grip[1]-PIVOT[1])*start.size;
@@ -165,7 +178,7 @@ function heavyFrame(time,viewIndex=0){
 // Shared recovery for every sword attack: return to the default guard once, then idle.
 const ATTACK_HOLD=.30, SWORD_RECOVERY=.25;
 const HEAVY_DURATION=HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL+HEAVY_SETTLE;
-function swordActionDuration(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){if(usePlayerWeapon&&isPlayerStaffHeavy(kind))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,usePlayerWeapon)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
+function swordActionDuration(kind,weaponId){if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
 function recoverSword(end,v,p,keepGripCenter=false){
  const ready=newWeapon(v),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
  if(f===1)return ready;
@@ -179,14 +192,14 @@ function recoverSword(end,v,p,keepGripCenter=false){
  return {...ready,x,y,angle};
 }
 function swordActionFrame(kind,time,v,direction=facing){
- if(isGreatswordAction(kind,!gripForOtherActor))return greatswordActionFrame(kind,time,v,direction);
- if(isPlayerStaffHeavy(kind)&&!gripForOtherActor&&!gripForMonsterActor&&!gripForUnarmoredActor)return staffHeavyFrame(time,v);
+ if(isGreatswordAction(kind,currentActorWeapon()))return greatswordActionFrame(kind,time,v,direction);
+ if(isPlayerStaffHeavy(kind,currentActorWeapon()))return staffHeavyFrame(time,v);
  if(kind==='heavy'){
   if(time<=HEAVY_DURATION)return heavyFrame(time,v);
   return {weapon:recoverSword(heavyFrame(HEAVY_DURATION,v).weapon,v,(time-HEAVY_DURATION)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
  }
  const strikeEnd=ATTACK_DURATION+ATTACK_HOLD;
- if(isRearStaffAttack(v))return {weapon:rearStaffAttackFrame(time<=strikeEnd?time/ATTACK_DURATION:1-(time-strikeEnd)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
+ if(isRearStaffAttack(v))return {weapon:rearStaffAttackFrame(time<=strikeEnd?time/ATTACK_DURATION:1-(time-strikeEnd)/SWORD_RECOVERY,v),lift:0,squash:0,lean:0};
  return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v,direction):recoverSword(attackFrame(1,v,direction),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
 // Retiming the original strike keyframes preserves the existing motion and grip rig.
@@ -208,7 +221,7 @@ function greatswordActionFrame(kind,time,v,direction){
 const HIT_REACTION_DELAY=-.10;
 const HURT_RAISE=.10,HURT_IMPACT=.10,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
 // Both sides begin their guard 0.10 seconds before the incoming strike reaches its endpoint.
-function strikeContactTime(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){if(usePlayerWeapon&&isPlayerStaffHeavy(kind))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,usePlayerWeapon)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
+function strikeContactTime(kind,weaponId){if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
 function hurtFrame(time,v){
  const home=newWeapon(v), guard={x:v?.29:-.29,y:-.015,angle:v?47:227};
  const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)};
@@ -218,23 +231,25 @@ function hurtFrame(time,v){
  return {weapon:{...home,x:mix(home.x,guard.x,amount),y:mix(home.y,guard.y,amount),angle:mix(home.angle,guard.angle,amount)},recoil};
 }
 // Synchronized opponent preview: same reaction clock, independent actor coordinates and view.
-function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin===monsterSprites,direction=useCursedGrip?-1:facing,usePlayerWeapon=false){
- const playerStaffReady=kind==='idle'&&usePlayerWeapon&&selectedWeapon==='staff';
+function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin===monsterSprites,direction=useCursedGrip?-1:facing,usePlayerWeapon=false,weaponId=usePlayerWeapon?selectedWeapon:monsterWeapon){
+ weaponId=validWeapon(weaponId);const playerStaffReady=kind==='idle'&&weaponId==='staff',staffNormal=kind==='attack'&&weaponId==='staff',staffHeavy=kind==='heavy'&&weaponId==='staff';
  useCursedGrip=!playerStaffReady&&(useCursedGrip||(v===0&&direction===-1));
- const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor,previousOtherContext=gripForOtherActor,previousFacing=facing;let reaction;gripForOtherActor=!usePlayerWeapon;facing=direction;gripForUnarmoredActor=!useCursedGrip&&skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=useCursedGrip;
- try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v,direction):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;gripForOtherActor=previousOtherContext;facing=previousFacing;}
- const rig=useCursedGrip?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
+ const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor,previousOtherContext=gripForOtherActor,previousFacing=facing,previousWeapon=actorWeaponOverride;let reaction;actorWeaponOverride=weaponId;gripForOtherActor=!usePlayerWeapon;facing=direction;gripForUnarmoredActor=!useCursedGrip&&skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=useCursedGrip;
+ try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v,direction):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;gripForOtherActor=previousOtherContext;facing=previousFacing;actorWeaponOverride=previousWeapon;}
+ const rig=weaponId==='sword'&&(v===1||direction===-1)?monsterRig[v]:null,wpn=reaction.weapon,body=skin[v],visible=rig?true:$('weaponOn').checked;
  const bob=kind?reaction.lift*h:0,squash=kind?reaction.squash:0;
  const angle=wpn.angle*Math.PI/180,cy=base-h/2-bob+squash*h*.5;
  const g={x:x+wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
  const handH=h*.188*(rig?rig.handSize:+$('handSize').value),l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
  function bodyLayer(){if(body.complete&&body.naturalWidth){const bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;ctx.save();ctx.translate(x,base-bob);ctx.rotate(kind?reaction.lean:0);ctx.scale(1+squash*.45,1-squash);ctx.drawImage(body,-bw/2,-bh,bw,bh);ctx.restore()}}
- function swordLayer(){const art=usePlayerWeapon?playerWeaponImage():swordImg;if(visible&&art.complete&&art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
+ function swordLayer(){const art=weaponImage(weaponId);if(visible&&art.complete&&art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
  function handLayer(k){if(!rig&&!$(k?'handB':'handA').checked)return;const im=skin[2+k];if(!im.complete||!im.naturalWidth)return;const [px,py]=(rig?rig.hands:pos[v])[k];const [hx,hy]=visible&&wpn.attach[k]?toWorld(...wpn.attach[k],g):[x+px*h,cy+py*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}
- function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=kind==='idle'&&v===1&&usePlayerWeapon&&!rig&&selectedWeapon==='staff',depth=c==='auto'?(k===1&&staffReady?0:k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
+ function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=weaponId==='staff'&&(staffNormal||(playerStaffReady&&v===1)),depth=k===1&&staffReady?0:c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
  ctx.save();try{
   ctx.translate((reaction.recoil||0)*h,0);
-  if(playerStaffReady){if(v===1){handsAt(0);bodyLayer();handsAt(1);swordLayer();handsAt(2);}else{swordLayer();bodyLayer();for(const k of order)handLayer(k);}}
+  if(staffHeavy){if(reaction.handBBehind)handLayer(1);bodyLayer();swordLayer();handLayer(0);if(!reaction.handBBehind)handLayer(1);}
+  else if(staffNormal){handsAt(0);bodyLayer();handsAt(1);swordLayer();handsAt(2);if(visible)drawRearStaffGlow(g,h,time);}
+  else if(playerStaffReady){if(v===1){handsAt(0);bodyLayer();handsAt(1);swordLayer();handsAt(2);}else{swordLayer();bodyLayer();for(const k of order)handLayer(k);}}
   else if(!kind&&v===1){swordLayer();for(const k of order)handLayer(k);if(visible)drawHurtImpact(g,h,time);bodyLayer()}
   else{handsAt(0);bodyLayer();handsAt(1);swordLayer();handsAt(2);if(!kind&&visible)drawHurtImpact(g,h,time)}
  }finally{ctx.restore()}
@@ -269,7 +284,7 @@ function updateWeapon(){let w=weapons[view],displayAngle=((w.angle+180)%360+360)
 function toWorld(u,v,g=weaponGeom){let x=(u-PIVOT[0])*g.size,y=(v-PIVOT[1])*g.size;return [g.x+x*g.c-y*g.s,g.y+x*g.s+y*g.c]}
 function toLocal(x,y,g=weaponGeom){let dx=x-g.x,dy=y-g.y;return [PIVOT[0]+(dx*g.c+dy*g.s)/g.size,PIVOT[1]+(-dx*g.s+dy*g.c)/g.size]}
 function detach(k){let w=weapons[view];if(w.attach[k]&&weaponGeom&&geom&&$('weaponOn').checked){let [x,y]=toWorld(...w.attach[k]);pos[view][k]=[(x-geom.cx)/geom.h,(y-geom.cy)/geom.h]}w.attach[k]=null;attachNext=null;updateWeapon()}
-$('directions').onclick=e=>{if(e.target.dataset.facing===undefined)return;facing=Number(e.target.dataset.facing);syncFrontLeftGrip();choose('directions','facing',facing);drag=-1;dragOffset=null;attachNext=null;updateWeapon();update()};
+$('directions').onclick=e=>{if(e.target.dataset.facing===undefined)return;facing=Number(e.target.dataset.facing);syncFrontLeftGrip();if(selectedWeapon==='greatsword')weapons[0]=newWeapon(0);choose('directions','facing',facing);drag=-1;dragOffset=null;attachNext=null;updateWeapon();update()};
 const oldViewClick=$('views').onclick;$('views').onclick=e=>{oldViewClick(e);if((mode==='attack'||mode==='heavy'||mode==='skill'||mode==='ko'||mode==='hurt')&&e.target.dataset.view!==undefined){t=0;if(mode==='attack'||mode==='heavy')enemyHurtClock=-(strikeContactTime(mode)+HIT_REACTION_DELAY);}attachNext=null;drag=-1;updateWeapon();syncLayers()};
 const oldModeClick=$('modes').onclick;$('modes').onclick=e=>{oldModeClick(e);attachNext=null;updateWeapon()};
 const oldReset=$('reset').onclick;$('reset').onclick=()=>{facing=1;syncFrontLeftGrip();choose('directions','facing',facing);oldReset();if(selectedWeapon==='staff'){view=0;facing=-1;syncFrontLeftGrip();choose('views','view',view);choose('directions','facing',facing);update();}attackTarget=defaultAttackTarget();frontLeftAttackTarget=defaultFrontLeftAttackTarget();weapons=[newWeapon(0),newWeapon(1)];layers=[newLayers(),newLayers()];syncLayers();attachNext=null;$('weaponOn').checked=true;$('gripGuide').checked=false;$('grid').checked=true;$('ground').checked=true;bg='#242b2e';choose('bgs','bg',bg);updateWeapon()};
@@ -298,7 +313,7 @@ function koForeground(im,points){const out=document.createElement('canvas');func
 const koPanLip=koForeground(koPanBack,[[0,.95],[.68,.95],[.94,.52],[1,.52],[1,1],[0,1]]);
 const koBinFront=koForeground(koBinBack,[[0,.13],[.18,.17],[.5,.20],[.82,.17],[1,.13],[1,1],[0,1]]);
 function koDrawProp(im,x,y,w,h,a=0,px=0.5,py=1){if(im instanceof HTMLImageElement&&(!im.complete||!im.naturalWidth))return;ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(a);ctx.imageSmoothingEnabled=false;ctx.drawImage(im,-w*px,-h*py,w,h);ctx.restore()}
-function koHero(x,y,h,a,scale,clipY=Infinity,skin=imgs){const body=skin[view],wpn=newWeapon(view,skin===knightSprites||skin===testDefaultSprites||skin===monsterSprites);if(!body.naturalWidth)return;ctx.save();if(Number.isFinite(clipY)){ctx.beginPath();ctx.rect(-10000,-10000,20000,clipY+10000);ctx.clip()}ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);const bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight,cy=-h/2;const angle=wpn.angle*Math.PI/180,g={x:wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};const handH=h*.188*+$('handSize').value;function kh(k){const im=skin[2+k];if(!im.naturalWidth)return;const [hx,hy]=wpn.attach[k]?toWorld(...wpn.attach[k],g):[defaults[view][k][0]*h,cy+defaults[view][k][1]*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}const staffReady=a===0&&scale===1&&!gripForOtherActor&&!gripForMonsterActor&&selectedWeapon==='staff',rearHandBehind=staffReady&&view===1&&layers[view].hands[1]==='auto';const art=gripForOtherActor||gripForMonsterActor?swordImg:playerWeaponImage();function drawWeapon(){if(art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}if(staffReady&&view!==1)drawWeapon();if(rearHandBehind)kh(1);ctx.drawImage(body,-bw/2,-bh,bw,bh);if(!staffReady||view===1)drawWeapon();if(!rearHandBehind)kh(1);kh(0);ctx.restore()}
+function koHero(x,y,h,a,scale,clipY=Infinity,skin=imgs){const body=skin[view],wpn=newWeapon(view,skin===knightSprites||skin===testDefaultSprites||skin===monsterSprites);if(!body.naturalWidth)return;ctx.save();if(Number.isFinite(clipY)){ctx.beginPath();ctx.rect(-10000,-10000,20000,clipY+10000);ctx.clip()}ctx.translate(x,y);ctx.rotate(a);ctx.scale(scale,scale);const bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight,cy=-h/2;const angle=wpn.angle*Math.PI/180,g={x:wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};const handH=h*.188*+$('handSize').value;function kh(k){const im=skin[2+k];if(!im.naturalWidth)return;const [hx,hy]=wpn.attach[k]?toWorld(...wpn.attach[k],g):[defaults[view][k][0]*h,cy+defaults[view][k][1]*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}const staffReady=a===0&&scale===1&&currentActorWeapon()==='staff',rearHandBehind=staffReady&&view===1&&layers[view].hands[1]==='auto';const art=weaponImage(currentActorWeapon());function drawWeapon(){if(art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}if(staffReady&&view!==1)drawWeapon();if(rearHandBehind)kh(1);ctx.drawImage(body,-bw/2,-bh,bw,bh);if(!staffReady||view===1)drawWeapon();if(!rearHandBehind)kh(1);kh(0);ctx.restore()}
 // KO v3: exact knocked-down and airborne poses from approved new sheet.
 function koPoseImage(data){const im=new Image();im.src='data:image/png;base64,'+data;return im}
 const koLying=koPoseImage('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'),koFlying=koPoseImage('iVBORw0KGgoAAAANSUhEUgAAADAAAAArCAMAAAAJzfvtAAAAYFBMVEVmWVmpbVXblHLJd1pFPUCjlJHp39vQqZL4xqWuiXaVVTscHyJpLSNWQi+ROzIhJCj3tpUQCQkwGBNHJh1xQzRuOirwqolORks4MzUXFRZTLiKKSjYpJyiWVECpXEdYNimsGjj+AAAAIHRSTlP///////////////////8A/////////////////////2nkwi4AAAOKSURBVHjajVWJdtwgDBT4Wu+mXUuAzWn+/y87kGRzt+Xlzow0GglB98+HWSlSzAEf96+HPsNl2bTWg17YXgr/i8CyLZdNq2TTqZ1VLjP/jRBk17vCGU73VJRxMeqBfyAwi9JDORNQzjqXjBNjoi2KvyWwWjftquCYiC/OWSPCOCLfEeyuTieiLxsqGAZVDHistN5xAn8hsE4IWC6wp6lKv38XJyhg33B2LfyJwCU5UQMCInayttWAfA2u8ckXzR8JJhkGdteqPBl5PXZ7Ixj+QIjxOpyDSs6wpNRyiO1qIGe7gIAf+B0hKB6a9VHcrk/gIafD0XPEb8dsJbwRWODLU2TbHDob3O57D/+cBhmQw74jqPNMUWCgHs7SetHc3B6Hl/4tvBKYz2TEtYlDGSLVcOM2BqleyHM58c6dwFZ1/KC20uVYA3+U7rGpQ7u+nekAg6JOwCtVyn5aYZcqftta/GVZmLqa84oSZCJeAwglReNQBORHjtBkxTT7L90eDPxzNiEKbUYoCCJiRtWJabBxWd1Ly7bGaf70Eng6wnH4XnTAnXQgOCN1mo1EUduLdH5tNmXy/jiIO6EWG1t84XmmPD+hTTuagDrk8uzSGqacDzqOTuAhRdf6ZWie/TxJbbY++gCH668JCYhGaAJBlEPlrkaDBPO8SmL9GAyEt9gfdABPy3h0whk5tUGSJmiW8yr6dfT2xdzUdKPxBjwySGySTsPOsjHT5I95TSnJc9taHZwngvowdkLQrs2SMSGKqTIteVo4YazQSNx+wEdF+Xaj7EeYFBJmog+fMTCz8kSiJsGtqMKGakCv6MgZ6gPwY3P/qb7c6fu9ViGuVMVF5vWyrkCzz8H7gATec2k3pvJjL8U21gZzAUErdpn1oa1XIMlnf8MVGKyt4d0iw2U2TRurRVniQNPUUvAxgjec57Vc2fO7VQlGxy+qUGaami0h1IoBdAoTXYTz8WG3tjHEPCt7cKvWH7D96vSOib2aq7DHnz4uYxYs+2JtaPjR30KGLWZj54xiVA+jPm1vLFiyzAdiQzdTrqicsWcBHMf8dd0rbaG5Ref8iwjz3K5AjO0u+/zlfeC6WiRAfM5kmywK4P78oPBirY3AoM3tIPwj7rcEA7xt1vmuJb+q/pEQgJcA5+4Yhfwd+HPRXGMI/v0D3DfR35/dN/Q4z/O0/jeBJsAp/PthfySgfOfv/vEHHgN/JYfqq48AAAAASUVORK5CYII='),koDust=koPoseImage('iVBORw0KGgoAAAANSUhEUgAAACwAAAARCAMAAACRvr5AAAAAYFBMVEUhJCjtya7y0ri+kngnJSeziHBzWE4cHyKZgXhhSkTHm4DMp5HjuqCRdGoPDA2vl41TR0mOalkYFhc5MjBWQi/asJTz3MYzHRhGOSxFPUCBa2OdiYXBh2Tdv6wAAAAAAAD8NQCKAAAAIHRSTlMA//////////////////////////////////////8AACy8v4kAAADgSURBVHjalZLZcsMgDEURWsxqbDd2ki7//5tFNk6bTjJxDy/McNBcCYypXAdzGLKWjsvo6B+lby4Nzrly7GpOALYiB3QCRe3za1ksbCR8LHR+2jZvRNJcCEhED2NuAd2XtTBHuxbnVKNEejaK85b1FwDyqrUUb27i7s6Zft6F55YWw5rEAt/JXYb9UxAzRoAZlVDdiPxHfk81L5XyQabDT1YQT7ijzVAPy+LXttR1i4VizIlRF45NZn9tn6xS9vIuxsA6Zz+MciHd5Jx9m/M0cgij28P0ItI/f9VevFza+Tc0dQdm/Rqb/wAAAABJRU5ErkJggg==');
@@ -365,7 +380,7 @@ if(dungeon&&$('formationActors').checked){
    ctx.save();try{ctx.translate(x,0);ctx.scale(enemyFacing,1);ctx.translate(-x,0);if(x===targetX&&activeAttackSide==='enemy'&&(mode==='attack'||mode==='heavy'))drawOpponentHurt(x,right.y,rh,view,t,mode,art,cursed,enemyFacing);else if((x===targetX||enemyHurtAll)&&activeAttackSide==='player'&&enemyHurtClock!==null&&enemyHurtClock>=0)drawOpponentHurt(x,right.y,rh,view,enemyHurtClock,null,art,cursed,enemyFacing);else drawOpponentHurt(x,right.y,rh,view,0,'idle',art,cursed,enemyFacing);}finally{ctx.restore()}
   }
   view=savedView;
-  for(const x of formationLayout.left.slots.slice(1)){if(view===0&&facing===-1){ctx.save();try{ctx.translate(x*2,0);ctx.scale(-1,1);drawOpponentHurt(x,base,h,0,0,'idle',playerSprites(),true,-1,true);}finally{ctx.restore()}}else koHero(x,base,h,0,1,Infinity,playerSprites());}
+  for(const x of formationLayout.left.slots.slice(1)){if(view===0&&facing===-1){ctx.save();try{ctx.translate(x*2,0);ctx.scale(-1,1);drawOpponentHurt(x,base,h,0,0,'idle',playerSprites(),true,-1,true);}finally{ctx.restore()}}else drawOpponentHurt(x,base,h,view,0,'idle',playerSprites(),false,facing,true);}
  }finally{view=savedView}
 }
 // Mirror only the active actor and its attached effects, never the arena or other actors.
@@ -373,8 +388,8 @@ ctx.save();if(facing===-1){const axis=mode==='ko'&&!dungeon?W*.43:cx;ctx.transla
 if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_DURATION){t=KO_DURATION;playing=false;update()}requestAnimationFrame(draw);return;}
 if(dungeon&&$('formationActors').checked&&activeAttackSide==='enemy'&&enemyHurtClock!==null&&enemyHurtClock>=0){drawOpponentHurt(cx,base,h,view,enemyHurtClock,null,playerSprites(),false,facing,true);ctx.restore();requestAnimationFrame(draw);return;}
 const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=hurt?hurt.weapon:action?action.weapon:weapons[view],visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(((wpn.angle+180)%360+360)%360-180);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
-const rearStaffNormal=!!action&&mode==='attack'&&isRearStaffAttack(view),staffHeavyActive=!!action&&isPlayerStaffHeavy(mode);const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon!=='staff'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
-function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=view===1&&selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'||rearStaffNormal),depth=skillActive&&k===1?(view===0?2:0):choice==='auto'?(k===1&&staffReady?0:k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
+const rearStaffNormal=!!action&&mode==='attack'&&isRearStaffAttack(view),staffHeavyActive=!!action&&isPlayerStaffHeavy(mode);const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon==='sword'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=pos[view][k],swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
+function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=selectedWeapon==='staff'&&(rearStaffNormal||(view===1&&(mode==='pose'||mode==='idle'))),depth=skillActive&&k===1?(view===0?2:0):k===1&&staffReady?0:choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
 let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
@@ -402,4 +417,4 @@ function isWeapon(x,y){if(!$('weaponOn').checked||!weaponGeom)return false;const
 cv.addEventListener('pointerdown',e=>{if(mode!=='pose'||!geom)return;let [x,y]=point(e),w=weapons[view];if(attachNext!==null&&$('weaponOn').checked){let uv=toLocal(x,y);if(uv[0]>=0&&uv[0]<=1&&uv[1]>=0&&uv[1]<=1){w.attach[attachNext]=uv;attachNext=null;updateWeapon()}return}let p=[...hit].reverse().find(v=>Math.hypot(x-v.x,y-v.y)<v.r);if(p){drag=p.k;dragOffset=[x-p.x,y-p.y]}else if(isWeapon(x,y)){drag=2;dragOffset=[x-weaponGeom.x,y-weaponGeom.y]}else return;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag<0||!geom||!dragOffset)return;let [x,y]=point(e);x-=dragOffset[0];y-=dragOffset[1];let w=weapons[view];if(drag===2){w.x=(x-geom.cx)/geom.h;w.y=(y-geom.cy)/geom.h}else if(w.attach[drag]&&$('weaponOn').checked){w.attach[drag]=toLocal(x,y)}else pos[view][drag]=[(x-geom.cx)/geom.h,(y-geom.cy)/geom.h]});for(let n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>{drag=-1;dragOffset=null});
 syncLayers();updateWeapon();update();Promise.all([...imgs,swordImg].map(i=>i.decode())).then(()=>{mask.width=swordImg.naturalWidth;mask.height=swordImg.naturalHeight;maskCtx.drawImage(swordImg,0,0);alpha=maskCtx.getImageData(0,0,mask.width,mask.height).data;requestAnimationFrame(draw)}).catch(()=>{$('status').textContent='Không đọc được sprite'});
-</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=20"></script></body></html>
+</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=21"></script></body></html>
