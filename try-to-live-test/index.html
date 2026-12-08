@@ -235,7 +235,40 @@ function rapierNormalFrame(time,v,direction=facing){
  else w=ready;
  return {weapon:w,lift:0,squash:0,lean:0};
 }
-function swordActionDuration(kind,weaponId){if(isRapierNormal(kind,weaponId))return RAPIER_TOTAL;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
+// Rapier Heavy ATK: reuse the approved Normal ATK windup and impact rig.
+const RAPIER_HEAVY_RULE=Object.freeze({weapon:'rapier',stat:'ATK',hits:5,multiplier:.30,maxATK:15,target:'single-opponent',damageType:'physical',prepare:.16,thrust:.08,hold:.045,retract:.09,finalHold:.09,recovery:.22});
+const RAPIER_HEAVY_INTERVAL=RAPIER_HEAVY_RULE.hold+RAPIER_HEAVY_RULE.retract+RAPIER_HEAVY_RULE.thrust;
+const RAPIER_HEAVY_CONTACTS=Object.freeze(Array.from({length:RAPIER_HEAVY_RULE.hits},(_,i)=>Number((RAPIER_HEAVY_RULE.prepare+RAPIER_HEAVY_RULE.thrust+i*RAPIER_HEAVY_INTERVAL).toFixed(3))));
+const RAPIER_HEAVY_TOTAL=RAPIER_HEAVY_CONTACTS[RAPIER_HEAVY_CONTACTS.length-1]+RAPIER_HEAVY_RULE.finalHold+RAPIER_HEAVY_RULE.recovery;
+function isRapierHeavy(kind,weaponId){return kind==='heavy'&&actionWeapon(weaponId)==='rapier';}
+// A future combat resolver consumes these five distinct scheduled hit events; do not round per hit here.
+function rapierHeavyDamagePlan(atk,target){
+ if(!target||target.hp<=0)return [];
+ const rawDamage=Math.min(RAPIER_HEAVY_RULE.maxATK,Math.max(0,atk))*RAPIER_HEAVY_RULE.multiplier;
+ return RAPIER_HEAVY_CONTACTS.map((time,i)=>({target,time,hit:i+1,rawDamage,damageType:RAPIER_HEAVY_RULE.damageType}));
+}
+function rapierHeavyFrame(time,v,direction=facing){
+ const g=RAPIER_HEAVY_RULE,first=RAPIER_HEAVY_CONTACTS[0],last=RAPIER_HEAVY_CONTACTS[g.hits-1];
+ const normalAt=t=>rapierNormalFrame(t,v,direction);
+ const clamp=p=>Math.max(0,Math.min(1,p));
+ if(time<=g.prepare)return normalAt(RAPIER_NORMAL.prepare*clamp(time/g.prepare));
+ if(time<first)return normalAt(RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust*clamp((time-g.prepare)/g.thrust));
+ if(time>=last){
+  if(time<=last+g.finalHold)return normalAt(RAPIER_CONTACT);
+  return normalAt(RAPIER_CONTACT+RAPIER_NORMAL.hold+RAPIER_NORMAL.recovery*clamp((time-last-g.finalHold)/g.recovery));
+ }
+ let hit=0;while(hit+1<g.hits&&time>=RAPIER_HEAVY_CONTACTS[hit+1])hit++;
+ const elapsed=time-RAPIER_HEAVY_CONTACTS[hit];
+ if(elapsed<=g.hold)return normalAt(RAPIER_CONTACT);
+ if(elapsed<g.hold+g.retract)return normalAt(RAPIER_CONTACT-RAPIER_NORMAL.thrust*clamp((elapsed-g.hold)/g.retract));
+ return normalAt(RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust*clamp((elapsed-g.hold-g.retract)/g.thrust));
+}
+function rapierHeavyHurtClock(time){
+ let contact=RAPIER_HEAVY_CONTACTS[0];
+ for(const c of RAPIER_HEAVY_CONTACTS){if(time+1e-9>=c)contact=c;else break;}
+ return time-contact-HIT_REACTION_DELAY;
+}
+function swordActionDuration(kind,weaponId){if(isRapierHeavy(kind,weaponId))return RAPIER_HEAVY_TOTAL;if(isRapierNormal(kind,weaponId))return RAPIER_TOTAL;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
 function recoverSword(end,v,p,keepGripCenter=false){
  const ready=newWeapon(v),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
  if(f===1)return ready;
@@ -249,7 +282,8 @@ function recoverSword(end,v,p,keepGripCenter=false){
  return {...ready,x,y,angle};
 }
 function swordActionFrame(kind,time,v,direction=facing){
- if(isRapierNormal(kind,currentActorWeapon()))return rapierNormalFrame(time,v,direction);
+ if(isRapierHeavy(kind,currentActorWeapon()))return rapierHeavyFrame(time,v,direction);
+  if(isRapierNormal(kind,currentActorWeapon()))return rapierNormalFrame(time,v,direction);
  if(isGreatswordAction(kind,currentActorWeapon()))return greatswordActionFrame(kind,time,v,direction);
  if(isPlayerStaffHeavy(kind,currentActorWeapon()))return staffHeavyFrame(time,v);
  if(kind==='heavy'){
@@ -279,7 +313,7 @@ function greatswordActionFrame(kind,time,v,direction){
 const HIT_REACTION_DELAY=-.10;
 const HURT_RAISE=.10,HURT_IMPACT=.10,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
 // Both sides begin their guard 0.10 seconds before the incoming strike reaches its endpoint.
-function strikeContactTime(kind,weaponId){if(isRapierNormal(kind,weaponId))return RAPIER_CONTACT;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
+function strikeContactTime(kind,weaponId){if(isRapierHeavy(kind,weaponId))return RAPIER_HEAVY_CONTACTS[0];if(isRapierNormal(kind,weaponId))return RAPIER_CONTACT;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
 function hurtFrame(time,v){
  const home=newWeapon(v), guard={x:v?.29:-.29,y:-.015,angle:v?47:227};
  const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)};
@@ -302,7 +336,7 @@ function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin
  function bodyLayer(){if(body.complete&&body.naturalWidth){const bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;ctx.save();ctx.translate(x,base-bob);ctx.rotate(kind?reaction.lean:0);ctx.scale(1+squash*.45,1-squash);ctx.drawImage(body,-bw/2,-bh,bw,bh);ctx.restore()}}
  function swordLayer(){const art=weaponImage(weaponId);if(visible&&art.complete&&art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
  function handLayer(k){if(!rig&&!$(k?'handB':'handA').checked)return;const im=skin[2+k];if(!im.complete||!im.naturalWidth)return;const [px,py]=fitActorHand((rig?rig.hands:pos[v])[k],skin,v,k);const [hx,hy]=visible&&wpn.attach[k]?toWorld(...wpn.attach[k],g):[x+px*h,cy+py*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}
- function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=weaponId==='staff'&&(staffNormal||(playerStaffReady&&v===1)),depth=k===1&&(staffReady||(weaponId==='rapier'&&(kind==='idle'||kind==='attack')))?0:c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
+ function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=weaponId==='staff'&&(staffNormal||(playerStaffReady&&v===1)),depth=k===1&&(staffReady||(weaponId==='rapier'&&(kind==='idle'||kind==='attack'||kind==='heavy')))?0:c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
  ctx.save();try{
   ctx.translate((reaction.recoil||0)*h,0);
   if(staffHeavy){if(reaction.handBBehind)handLayer(1);bodyLayer();swordLayer();handLayer(0);if(!reaction.handBBehind)handLayer(1);}
@@ -423,7 +457,7 @@ function drawDungeon(W,H){
  }
  return layout;
 }
-function draw(ts){syncOutfitGrip();syncFrontLeftGrip();if(!last)last=ts;let dt=Math.min((ts-last)/1000,.05);last=ts;if(playing&&mode!=='pose'){const step=dt*+$('speed').value;t+=step;if(enemyHurtClock!==null){enemyHurtClock+=step;if(enemyHurtClock>=HURT_DURATION){enemyHurtClock=null;enemyHurtAll=false;}}}if((mode==='attack'||mode==='heavy')&&t>=swordActionDuration(mode)){weapons[view]=newWeapon(view);setMode('idle');updateWeapon();}if(mode==='skill'&&t>=SKILL_DURATION){setMode('idle');updateWeapon();}if(mode==='hurt'&&t>=HURT_DURATION){weapons[view]=newWeapon(view);setMode('idle');updateWeapon();}const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=r.width,H=r.height;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const dungeon=$('dungeonOn').checked;const formationLayout=dungeon?drawDungeon(W,H):null;if(!dungeon&&$('grid').checked){ctx.strokeStyle=bg==='#e6e3dc'?'#c9c7c0':'#ffffff12';ctx.lineWidth=1;ctx.beginPath();for(let x=W/2%32;x<W;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=32){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
+function draw(ts){syncOutfitGrip();syncFrontLeftGrip();if(!last)last=ts;let dt=Math.min((ts-last)/1000,.05);last=ts;if(playing&&mode!=='pose'){const step=dt*+$('speed').value;t+=step;if(isRapierHeavy(mode)){enemyHurtClock=rapierHeavyHurtClock(t);enemyHurtAll=false;}else if(enemyHurtClock!==null){enemyHurtClock+=step;if(enemyHurtClock>=HURT_DURATION){enemyHurtClock=null;enemyHurtAll=false;}}}if((mode==='attack'||mode==='heavy')&&t>=swordActionDuration(mode)){weapons[view]=newWeapon(view);setMode('idle');updateWeapon();}if(mode==='skill'&&t>=SKILL_DURATION){setMode('idle');updateWeapon();}if(mode==='hurt'&&t>=HURT_DURATION){weapons[view]=newWeapon(view);setMode('idle');updateWeapon();}const r=cv.getBoundingClientRect(),dpr=window.devicePixelRatio||1,W=r.width,H=r.height;if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false;ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);const dungeon=$('dungeonOn').checked;const formationLayout=dungeon?drawDungeon(W,H):null;if(!dungeon&&$('grid').checked){ctx.strokeStyle=bg==='#e6e3dc'?'#c9c7c0':'#ffffff12';ctx.lineWidth=1;ctx.beginPath();for(let x=W/2%32;x<W;x+=32){ctx.moveTo(x,0);ctx.lineTo(x,H)}for(let y=0;y<H;y+=32){ctx.moveTo(0,y);ctx.lineTo(W,y)}ctx.stroke()}
 let h=Math.min(H*.79,W*.77)*+$('zoom').value;let cx=dungeon?formationLayout.left.slots[0]:W/2,base=H*(dungeon?.80:.89);if(dungeon&&formationLayout.left.n>1)h=Math.min(h,formationLayout.left.w*.80/formationLayout.left.n*1.22);let bob=mode==='run'?Math.abs(Math.sin(t*8))*h*.045:0;let breath=mode==='idle'?Math.sin(t*2.6)*.006:0;let lean=mode==='run'?Math.sin(t*4)*.035:0;let sy=1+breath,sx=1-breath*.6;const action=activeAttackSide==='player'&&(mode==='attack'||mode==='heavy')?swordActionFrame(mode,t,view):null;const heavy=mode==='heavy'?action:null;if(heavy){bob=heavy.lift*h;sy*=1-heavy.squash;sx*=1+heavy.squash*.45;lean=heavy.lean;}let cy=base-h/2-bob+(heavy?heavy.squash*h*.5:0);geom={cx,cy,h};if(!dungeon&&$('ground').checked){ctx.strokeStyle=bg==='#e6e3dc'?'#a9aaa5':'#82918c66';ctx.beginPath();ctx.moveTo(0,base);ctx.lineTo(W,base);ctx.stroke();ctx.fillStyle='#00000033';ctx.beginPath();ctx.ellipse(cx,base+3,h*.29*(heavy?1-heavy.lift:1),h*.023*(heavy?1-heavy.lift:1),0,0,Math.PI*2);ctx.fill()}
 if(dungeon&&$('formationActors').checked){
  const savedView=view;
@@ -447,7 +481,7 @@ if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_D
 if(dungeon&&$('formationActors').checked&&activeAttackSide==='enemy'&&enemyHurtClock!==null&&enemyHurtClock>=0){drawOpponentHurt(cx,base,h,view,enemyHurtClock,null,playerSprites(),false,facing,true);ctx.restore();requestAnimationFrame(draw);return;}
 const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=fitActorWeapon(hurt?hurt.weapon:action?action.weapon:weapons[view],playerSprites(),view,facing,selectedWeapon),visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(((wpn.angle+180)%360+360)%360-180);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
 const rearStaffNormal=!!action&&mode==='attack'&&isRearStaffAttack(view),staffHeavyActive=!!action&&isPlayerStaffHeavy(mode);const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon==='sword'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=fitActorHand(pos[view][k],playerSprites(),view,k),swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
-function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=selectedWeapon==='staff'&&(rearStaffNormal||(view===1&&(mode==='pose'||mode==='idle'))),depth=skillActive&&k===1?(view===0?2:0):k===1&&(staffReady||(selectedWeapon==='rapier'&&(mode==='pose'||mode==='idle'||mode==='attack')))?0:choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
+function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=selectedWeapon==='staff'&&(rearStaffNormal||(view===1&&(mode==='pose'||mode==='idle'))),depth=skillActive&&k===1?(view===0?2:0):k===1&&(staffReady||(selectedWeapon==='rapier'&&(mode==='pose'||mode==='idle'||mode==='attack'||mode==='heavy')))?0:choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
 let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
