@@ -11,7 +11,7 @@
  function cast(x,y,h,v,time,art,color,useCursedGrip=false,weaponId='sword',dir=facing){
   const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor,oldW=actorWeaponOverride,oldF=facing;actorWeaponOverride=weaponId;facing=dir;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
   try{
-   const w=fitActorWeapon(newWeapon(v),art,v,dir,weaponId),rig=weaponId==='sword'&&(v===1||dir===-1)?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
+   const w=fitActorWeapon(newWeapon(v),art,v,dir,weaponId),rig=weaponId==='sword'&&gripForMonsterActor?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
    const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;
    let light=null;
    function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+fitActorHand((rig?rig.hands:pos[v])[k],art,v,k)[0]*h,cy+fitActorHand((rig?rig.hands:pos[v])[k],art,v,k)[1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
