@@ -32,7 +32,7 @@ try{const saved=sessionStorage.getItem(WEAPON_KEY);if(['sword','staff','greatswo
 staffImg.src='data:image/png;base64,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';
 staffImg.decode().then(()=>{const c=document.createElement('canvas');c.width=staffImg.naturalWidth;c.height=staffImg.naturalHeight;const g=c.getContext('2d');g.drawImage(staffImg,0,0);staffAlpha=g.getImageData(0,0,c.width,c.height).data;}).catch(console.warn);
 function playerWeaponImage(){return weaponImage(currentActorWeapon());}
-function selectPlayerWeapon(id){if(!['sword','staff','greatsword'].includes(id))return;if(selectedWeapon===id)return;selectedWeapon=id;syncFrontLeftGrip();weapons[0]=newWeapon(0);frontRightWeapon=newWeapon(0,undefined,1);weapons[1]=newWeapon(1);attachNext=null;drag=-1;dragOffset=null;updateWeapon();try{sessionStorage.setItem(WEAPON_KEY,id);}catch(e){}}
+function selectPlayerWeapon(id){if(!['sword','staff','greatsword'].includes(id))return;if(selectedWeapon===id)return;const wasSword=selectedWeapon==='sword';selectedWeapon=id;syncFrontLeftGrip();weapons[0]=newWeapon(0);frontRightWeapon=newWeapon(0,undefined,1);weapons[1]=newWeapon(1);if(wasSword||id==='sword'){layers[1]=newLayers();syncLayers();}attachNext=null;drag=-1;dragOffset=null;updateWeapon();try{sessionStorage.setItem(WEAPON_KEY,id);}catch(e){}}
 
 // Separate default grip transforms for the original outfit and Knight armor.
 let gripForUnarmoredActor=false,gripForMonsterActor=false,gripForOtherActor=false;
@@ -44,12 +44,17 @@ let gripForUnarmoredActor=false,gripForMonsterActor=false,gripForOtherActor=fals
 const defaultGreatswordRear=()=>({x:.31230,y:.02850,angle:136,size:.91,attach:[[.76152,.21073],[.84119,.13509]]});
 let monsterRig=null;
 // One height-normalized weapon rig for every outfit and monster. Keep the established front-left sword reference.
-const newWeapon=(v,armored=true,direction=facing,useStaff=currentActorWeapon()==='staff',useGreatsword=currentActorWeapon()==='greatsword')=>{
+const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor),direction=facing,useStaff=currentActorWeapon()==='staff',useGreatsword=currentActorWeapon()==='greatsword')=>{
  if(useStaff)return v===0?defaultStaffFront():defaultStaffRear();
  if(v===1&&useGreatsword)return defaultGreatswordRear();
  const p=v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104};
  const sword=monsterRig&&(v===1||direction===-1)?JSON.parse(JSON.stringify(monsterRig[v].weapon)):{...p,size:.65,attach:[[.758455,.226666],[.847236,.131057]]};
- if(!useGreatsword)return sword;
+ if(!useGreatsword){
+  // Sword: restore the independent original outfit / Knight / Cursed Knight rig from 1e3f8b7.
+  if(gripForMonsterActor||(v===0&&direction===-1))return JSON.parse(JSON.stringify(monsterRig[v].weapon));
+  const old=armored?(v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104}):(v?{x:.414,y:.064,angle:143}:{x:-.0884,y:.1274,angle:113});
+  return {...old,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
+ }
  // Front greatsword: retain the approved sword grip midpoint, using the greatsword's actual handle UVs and 91% scale.
  const great=defaultGreatswordRear(),angle=sword.angle*Math.PI/180,mid=gripMidpoint(sword),gm=gripMidpoint(great);
  const dx=(mid[0]-PIVOT[0])*sword.size-(gm[0]-PIVOT[0])*great.size,dy=(mid[1]-PIVOT[1])*sword.size-(gm[1]-PIVOT[1])*great.size;
@@ -164,8 +169,8 @@ function heavyFrame(time,viewIndex=0){
  if(time<HEAVY_RISE){
   const p=clamp(time/HEAVY_RISE),q=1-(1-p)*(1-p);
   let weapon=blend(start,mid,q);
-  // Shared clockwise lift to pose 2 in both front and rear views.
-  {
+  // Sword restores the original actor-specific lift; Greatsword keeps its current motion.
+  if(weighted||(!gripForMonsterActor&&!gripForUnarmoredActor)){
    const clockwiseDelta=((mid.angle-start.angle)%360+360)%360;
    const from=mid.angle-clockwiseDelta;
    const angle=mix(from,mid.angle,q),grip=gripMidpoint(start),u=(grip[0]-PIVOT[0])*start.size,w=(grip[1]-PIVOT[1])*start.size;
@@ -241,7 +246,7 @@ function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin
  useCursedGrip=!playerStaffReady&&(useCursedGrip||(v===0&&direction===-1));
  const previousGripContext=gripForUnarmoredActor,previousMonsterContext=gripForMonsterActor,previousOtherContext=gripForOtherActor,previousFacing=facing,previousWeapon=actorWeaponOverride;let reaction;actorWeaponOverride=weaponId;gripForOtherActor=!usePlayerWeapon;facing=direction;gripForUnarmoredActor=!useCursedGrip&&skin!==knightSprites&&skin!==testDefaultSprites;gripForMonsterActor=useCursedGrip;
  try{reaction=kind==='idle'?{weapon:newWeapon(v),lift:0,squash:0,lean:0}:kind?swordActionFrame(kind,time,v,direction):hurtFrame(time,v);}finally{gripForUnarmoredActor=previousGripContext;gripForMonsterActor=previousMonsterContext;gripForOtherActor=previousOtherContext;facing=previousFacing;actorWeaponOverride=previousWeapon;}
- const rig=weaponId==='sword'&&(v===1||direction===-1)?monsterRig[v]:null,wpn=fitActorWeapon(reaction.weapon,skin,v,direction,weaponId),body=skin[v],visible=rig?true:$('weaponOn').checked;
+ const rig=weaponId==='sword'&&useCursedGrip?monsterRig[v]:null,wpn=fitActorWeapon(reaction.weapon,skin,v,direction,weaponId),body=skin[v],visible=rig?true:$('weaponOn').checked;
  const bob=kind?reaction.lift*h:0,squash=kind?reaction.squash:0;
  const angle=wpn.angle*Math.PI/180,cy=base-h/2-bob+squash*h*.5;
  const g={x:x+wpn.x*h,y:cy+wpn.y*h,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
@@ -422,4 +427,4 @@ function isWeapon(x,y){if(!$('weaponOn').checked||!weaponGeom)return false;const
 cv.addEventListener('pointerdown',e=>{if(mode!=='pose'||!geom)return;let [x,y]=point(e),w=weapons[view];if(attachNext!==null&&$('weaponOn').checked){let uv=toLocal(x,y);if(uv[0]>=0&&uv[0]<=1&&uv[1]>=0&&uv[1]<=1){w.attach[attachNext]=uv;attachNext=null;updateWeapon()}return}let p=[...hit].reverse().find(v=>Math.hypot(x-v.x,y-v.y)<v.r);if(p){drag=p.k;dragOffset=[x-p.x,y-p.y]}else if(isWeapon(x,y)){drag=2;dragOffset=[x-weaponGeom.x,y-weaponGeom.y]}else return;cv.setPointerCapture(e.pointerId)});
 cv.addEventListener('pointermove',e=>{if(drag<0||!geom||!dragOffset)return;let [x,y]=point(e);x-=dragOffset[0];y-=dragOffset[1];let w=weapons[view];if(drag===2){const [dx,dy]=actorGripOffset(playerSprites(),view,facing,selectedWeapon);w.x=(x-geom.cx)/geom.h-dx;w.y=(y-geom.cy)/geom.h-dy}else if(w.attach[drag]&&$('weaponOn').checked){w.attach[drag]=toLocal(x,y)}else{const [dx,dy]=actorHandOffset(playerSprites(),view,drag);pos[view][drag]=[(x-geom.cx)/geom.h-dx,(y-geom.cy)/geom.h-dy]}});for(let n of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(n,()=>{drag=-1;dragOffset=null});
 syncLayers();updateWeapon();update();Promise.all([...imgs,swordImg].map(i=>i.decode())).then(()=>{mask.width=swordImg.naturalWidth;mask.height=swordImg.naturalHeight;maskCtx.drawImage(swordImg,0,0);alpha=maskCtx.getImageData(0,0,mask.width,mask.height).data;requestAnimationFrame(draw)}).catch(()=>{$('status').textContent='Không đọc được sprite'});
-</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=22"></script></body></html>
+</script><script src="knight-sheet.js?v=1"></script><script src="knight-equip.js?v=23"></script></body></html>
