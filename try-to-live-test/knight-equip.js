@@ -279,7 +279,7 @@
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
   const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data;
-  const palette=steel?[[28,28,26,25],[65,68,53,49],[110,100,81,76],[155,125,105,96],[200,150,129,119],[235,183,161,150],[255,207,185,173]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
+  const palette=steel==='dark'?[[28,24,22,27],[65,43,38,47],[110,65,59,70],[155,89,81,91],[200,121,111,117],[235,163,150,151],[255,196,183,179]]:steel?[[28,28,26,25],[65,68,53,49],[110,100,81,76],[155,125,105,96],[200,150,129,119],[235,183,161,150],[255,207,185,173]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
   for(let i=0;i<d.length;i+=4){
    if(!d[i+3])continue;
    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
@@ -349,8 +349,8 @@
   if(selected){outfitId=saved;knightSprites=selected;knightEquipped=true;syncOutfitGrip();weapons=[newWeapon(0),newWeapon(1)];updateWeapon();}
  }catch(e){}
  syncCards();renderPreview();
- // Monster catalog: keep approved Cursed Knight and the new four-piece Dark Knight atlas.
- async function loadMonster(id,uri,width,height,boxes,scales=[1,1]){
+ // Monster catalog: keep Cursed Knight; Dark Knight uses the approved new armless body atlas and the exact original Knight hand silhouettes.
+ async function loadMonster(id,uri,width,height,boxes,scales=[1,1],useOriginalHands=false){
   const im=new Image();im.src=uri;await im.decode();
   if(im.naturalWidth!==width||im.naturalHeight!==height)throw Error('Atlas sai kích thước.');
   const parts=await Promise.all(boxes.map(async ([x0,y0,x1,y1],i)=>{
@@ -359,11 +359,16 @@
    const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();
    if(i<2)sprite.ttlHeightScale=scales[i];return sprite;
   }));
+  if(useOriginalHands){
+   if(!originalKnightSprites||originalKnightSprites.length!==4)throw Error('Không tải được bàn tay Knight gốc.');
+   const hands=await Promise.all(originalKnightSprites.slice(2,4).map(im=>recolorOriginalHand(im,'dark')));
+   parts.push(...hands);
+  }
   const entry=monsterCatalog[id];entry.sprites=parts;const thumb=$(entry.thumb);thumb.src=parts[0].src;thumb.hidden=false;
  }
  const loaded=await Promise.allSettled([
   loadMonster('cursed','cursed-knight.webp?v=1',1596,985,[[50,0,590,930],[665,0,1190,930],[1240,505,1380,658],[1397,505,1540,658]]),
-  loadMonster('dark','dark-monster.webp?v=1',320,205,[[9,5,126,199],[145,5,262,199],[275,62,308,117],[276,130,309,183]],[194/166,194/167])
+  loadMonster('dark','dark-monster.webp?v=2',320,205,[[9,5,131,198],[145,5,267,198]],[194/166,194/167],true)
  ]);
  loaded.forEach((r,i)=>{if(r.status==='rejected')console.warn('Monster atlas '+i,r.reason)});
  monsterLoading=false;let saved=null;try{saved=JSON.parse(sessionStorage.getItem(MONSTER_SESSION_KEY))}catch(e){}
