@@ -117,8 +117,8 @@ function staffHeavyFrame(time,v){
  else if(time<STAFF_HEAVY_CONTACT){const p=(time-rule.raise-rule.charge)/rule.slam;weapon=blend(STAFF_HEAVY_CHARGE,STAFF_HEAVY_IMPACT,p*p);}
  else if(time<STAFF_HEAVY_CONTACT+rule.settle)weapon=STAFF_HEAVY_IMPACT;
  else weapon=blend(STAFF_HEAVY_IMPACT,start,ease((time-STAFF_HEAVY_CONTACT-rule.settle)/rule.recovery));
- // Keep hand B behind the actor until the last 10% of the eased approach to the staff grip.
- const handBBehind=time<rule.raise&&ease(time/rule.raise)<.9;
+ // Keep hand B behind during the grip approach and throughout the return to the idle pose.
+ const handBBehind=(time<rule.raise&&ease(time/rule.raise)<.9)||time>=STAFF_HEAVY_CONTACT+rule.settle;
  return {weapon,lift:0,squash:0,lean:0,handBBehind};
 }
 // Jumping heavy strike: fixed grip UVs, two reference poses, shared vertical motion.
