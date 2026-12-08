@@ -247,21 +247,45 @@ function rapierHeavyDamagePlan(atk,target){
  const rawDamage=Math.min(RAPIER_HEAVY_RULE.maxATK,Math.max(0,atk))*RAPIER_HEAVY_RULE.multiplier;
  return RAPIER_HEAVY_CONTACTS.map((time,i)=>({target,time,hit:i+1,rawDamage,damageType:RAPIER_HEAVY_RULE.damageType}));
 }
+// Five distinct screen-space strike lanes (body-height units), local to the actor.
+// The render transform mirrors these automatically for left-facing attacks.
+const RAPIER_HEAVY_AIMS=Object.freeze([
+ Object.freeze({x:-.025,y:-.115,angle:-7}),
+ Object.freeze({x:.015,y:.075,angle:5}),
+ Object.freeze({x:.035,y:-.040,angle:-2}),
+ Object.freeze({x:-.018,y:.160,angle:9}),
+ Object.freeze({x:.045,y:.018,angle:1})
+]);
 function rapierHeavyFrame(time,v,direction=facing){
  const g=RAPIER_HEAVY_RULE,first=RAPIER_HEAVY_CONTACTS[0],last=RAPIER_HEAVY_CONTACTS[g.hits-1];
  const normalAt=t=>rapierNormalFrame(t,v,direction);
  const clamp=p=>Math.max(0,Math.min(1,p));
+ const ease=p=>{p=clamp(p);return p*p*(3-2*p);};
+ // Preserve the attached grip of hand A and the world-space position of free hand B.
+ const aimed=(frame,index,weight)=>{
+  if(weight<=0)return frame;
+  const w=frame.weapon,a=RAPIER_HEAVY_AIMS[index],b=rapierHandWorld(w,w.attach[1]);
+  const next={...w,x:w.x+a.x*weight,y:w.y+a.y*weight,angle:w.angle+a.angle*weight};
+  next.attach=[w.attach[0].slice(),rapierHandLocal(next,b)];
+  return {...frame,weapon:next};
+ };
+ const thrust=p=>RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust*clamp(p);
  if(time<=g.prepare)return normalAt(RAPIER_NORMAL.prepare*clamp(time/g.prepare));
- if(time<first)return normalAt(RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust*clamp((time-g.prepare)/g.thrust));
+ if(time<first){const p=clamp((time-g.prepare)/g.thrust);return aimed(normalAt(thrust(p)),0,ease(p));}
  if(time>=last){
-  if(time<=last+g.finalHold)return normalAt(RAPIER_CONTACT);
-  return normalAt(RAPIER_CONTACT+RAPIER_NORMAL.hold+RAPIER_NORMAL.recovery*clamp((time-last-g.finalHold)/g.recovery));
+  if(time<=last+g.finalHold)return aimed(normalAt(RAPIER_CONTACT),g.hits-1,1);
+  const p=clamp((time-last-g.finalHold)/g.recovery);
+  return aimed(normalAt(RAPIER_CONTACT+RAPIER_NORMAL.hold+RAPIER_NORMAL.recovery*p),g.hits-1,1-ease(p));
  }
  let hit=0;while(hit+1<g.hits&&time>=RAPIER_HEAVY_CONTACTS[hit+1])hit++;
  const elapsed=time-RAPIER_HEAVY_CONTACTS[hit];
- if(elapsed<=g.hold)return normalAt(RAPIER_CONTACT);
- if(elapsed<g.hold+g.retract)return normalAt(RAPIER_CONTACT-RAPIER_NORMAL.thrust*clamp((elapsed-g.hold)/g.retract));
- return normalAt(RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust*clamp((elapsed-g.hold-g.retract)/g.thrust));
+ if(elapsed<=g.hold)return aimed(normalAt(RAPIER_CONTACT),hit,1);
+ if(elapsed<g.hold+g.retract){
+  const p=clamp((elapsed-g.hold)/g.retract);
+  return aimed(normalAt(thrust(1-p)),hit,1-ease(p));
+ }
+ const p=clamp((elapsed-g.hold-g.retract)/g.thrust);
+ return aimed(normalAt(thrust(p)),hit+1,ease(p));
 }
 function rapierHeavyHurtClock(time){
  let contact=RAPIER_HEAVY_CONTACTS[0];
