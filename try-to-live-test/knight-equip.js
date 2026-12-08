@@ -59,7 +59,7 @@
  const nav=document.createElement('nav');nav.className='ttl-nav';nav.setAttribute('aria-label','Menu chính');
  nav.innerHTML='<button type="button" class="active" aria-pressed="true" data-screen="battle">CHIẾN ĐẤU</button><button type="button" aria-pressed="false" data-screen="character">NHÂN VẬT</button><button type="button" aria-pressed="false" data-screen="monster">MONSTER</button>';
  const wardrobe=document.createElement('main');wardrobe.className='ttl-wardrobe';wardrobe.hidden=true;
- wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4 · hướng trái</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
+ wardrobe.innerHTML='<section class="panel"><div class="stagehead"><span>NHÂN VẬT</span><span id="ttl-equipped-name">Đang tải Knight Sừng</span></div><div class="ttl-dress-stage"><canvas id="ttl-character-preview" aria-label="Xem nhân vật trong phòng thay đồ"></canvas><canvas class="ttl-pixel-curtain" id="ttl-pixel-curtain" aria-hidden="true" hidden></canvas></div><div class="row ttl-preview-views"><button type="button" class="active" data-preview-view="0" aria-pressed="true">Trước 3/4 · hướng trái</button><button type="button" data-preview-view="1" aria-pressed="false">Sau 3/4 · hướng trái</button></div></section><aside class="panel side"><h2>Thay trang bị</h2><p>Chọn trực tiếp bộ muốn mặc.</p><div class="ttl-outfits"></div><p id="ttl-wardrobe-note" aria-live="polite">Đang tải trang bị...</p></aside>';
  const combatLink=document.createElement('a');combatLink.href='./combat.html';combatLink.textContent='TEST CƠ CHẾ';combatLink.style.cssText='display:flex;align-items:center;justify-content:center;flex:0 1 200px;padding:9px 12px;text-decoration:none;color:#ffe5b8;background:#3c3327;border:1px solid #a58a5c;border-radius:6px;font-weight:700;font-size:13px;text-align:center';nav.append(combatLink);
  battle.before(nav,wardrobe);
  const monsterPage=document.createElement('main');monsterPage.className='ttl-wardrobe';monsterPage.hidden=true;
@@ -178,9 +178,10 @@
  };
  function setScreen(next){
   if(busy||next===screen)return;
-  if(next==='battle'&&changed){
+  if(next==='battle'){
+   if(!changed){enterBattlefield();}else{
    if(['attack','heavy','hurt','ko'].includes(mode)){weapons[view]=newWeapon(view);updateWeapon();}
-   enemyHurtClock=null;activeAttackSide='player';setMode('idle');playing=true;update();changed=false;
+   enemyHurtClock=null;activeAttackSide='player';enterBattlefield();changed=false;}
   }
   if(next==='character'){previewView=0;for(const b of views){const on=Number(b.dataset.previewView)===0;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));}}
   screen=next;battle.hidden=next!=='battle';wardrobe.hidden=next!=='character';monsterPage.hidden=next!=='monster';
@@ -200,20 +201,20 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=withActorWeapon(weaponId,()=>newWeapon(v,true,v===0?-1:1)),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=fitActorWeapon(withActorWeapon(weaponId,()=>newWeapon(v,true,isMonster?(v===0?-1:1):-1)),skin,v,isMonster?(v===0?-1:1):-1,weaponId),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
   const staffReady=weaponId==='staff',rig=weaponId==='sword'?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
-  if(!isMonster&&v===0){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
+  if(!isMonster){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
    const im=skin[2+k];if(!isImage(im))return;
-   const p=rig?rig.hands[k]:defaults[v][k];let x=cx+p[0]*h,y=cy+p[1]*h;
+   const p=fitActorHand(rig?rig.hands[k]:defaults[v][k],skin,v,k);let x=cx+p[0]*h,y=cy+p[1]*h;
    if(wp.attach[k]){const u=(wp.attach[k][0]-PIVOT[0])*sz, q=(wp.attach[k][1]-PIVOT[1])*sz;x=wx+u*Math.cos(a)-q*Math.sin(a);y=wy+u*Math.sin(a)+q*Math.cos(a);}
    const hh=h*.188*(rig?rig.handSize:DEFAULT_HAND_SIZE),ww=hh*im.naturalWidth/im.naturalHeight;pg.drawImage(im,x-ww/2,y-hh/2,ww,hh);if(isMonster)monsterGeometry.hits.push({k,x,y,radius:Math.max(ww,hh)*.56});
   }
   function handsAt(n){for(const k of (layer.top==='A'?[1,0]:[0,1])){const choice=layer.hands[k],staffReady=v===1&&weaponId==='staff',depth=choice==='auto'?(k===1&&staffReady?0:k===0||wp.attach[1]?2:0):+choice;if(depth===n)hand(k);}}
   const weaponArt=weaponImage(weaponId);function drawWeapon(){if(isImage(weaponArt)){pg.save();pg.translate(wx,wy);pg.rotate(a);pg.drawImage(weaponArt,-PIVOT[0]*sz,-PIVOT[1]*sz,sz,sz);pg.restore();}}
   if(staffReady&&v===0)drawWeapon();if(!staffReady||v===1)handsAt(0);const bh=h*bodyScale,bw=bh*body.naturalWidth/body.naturalHeight;pg.drawImage(body,cx-bw/2,base-bh,bw,bh);if(staffReady&&v===0){for(const k of (layer.top==='A'?[1,0]:[0,1]))hand(k);}else{handsAt(1);drawWeapon();handsAt(2);}
-  if(!isMonster&&v===0)pg.restore();
+  if(!isMonster)pg.restore();
  }
  const ro=typeof ResizeObserver==='function'?new ResizeObserver(renderPreview):null;
  if(ro){ro.observe(preview);ro.observe(monsterCanvas);}else window.addEventListener('resize',renderPreview);
@@ -355,10 +356,13 @@
   const im=new Image();im.src='knight-azure.webp?v=1';await im.decode();
   if(im.naturalWidth!==1596||im.naturalHeight!==986)throw Error('Atlas Azure Knight sai kích thước.');
   const boxes=[[154,53,670,900],[796,53,1289,900]];
-  const parts=await Promise.all(boxes.map(async ([x0,y0,x1,y1])=>{
+  const parts=await Promise.all(boxes.map(async ([x0,y0,x1,y1],v)=>{
    const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;
-   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
-   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();return sprite;
+   const g=c.getContext('2d');g.imageSmoothingEnabled=false;
+   // Normalize the rear atlas to the reference rig's near-arm side before the actor-wide left/right mirror. Native pixels are preserved.
+   if(v===1){g.translate(c.width,0);g.scale(-1,1);}
+   g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
+   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();sprite.ttlAzureRig=true;return sprite;
   }));
   if(!originalKnightSprites||originalKnightSprites.length!==4)throw Error('Không tải được tay Knight gốc.');
   const hands=await Promise.all(originalKnightSprites.slice(2,4).map(im=>recolorOriginalHand(im,'azure')));

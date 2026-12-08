@@ -11,10 +11,10 @@
  function cast(x,y,h,v,time,art,color,useCursedGrip=false,weaponId='sword',dir=facing){
   const oldA=gripForUnarmoredActor,oldM=gripForMonsterActor,oldW=actorWeaponOverride,oldF=facing;actorWeaponOverride=weaponId;facing=dir;gripForUnarmoredActor=false;gripForMonsterActor=useCursedGrip||art===monsterSprites;
   try{
-   const w=newWeapon(v),rig=weaponId==='sword'&&(v===1||dir===-1)?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
+   const w=fitActorWeapon(newWeapon(v),art,v,dir,weaponId),rig=weaponId==='sword'&&(v===1||dir===-1)?monsterRig[v]:null,body=art[v],cy=y-h/2,angle=w.angle*Math.PI/180,g={x:x+w.x*h,y:cy+w.y*h,size:h*w.size,c:Math.cos(angle),s:Math.sin(angle),angle},l=rig?rig.layer:layers[v],order=l.top==='A'?[1,0]:[0,1];
    const hh=h*.188*(rig?rig.handSize:+$('handSize').value), bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;
    let light=null;
-   function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+(rig?rig.hands:pos[v])[k][0]*h,cy+(rig?rig.hands:pos[v])[k][1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
+   function hand(k){const im=art[2+k];if(!im?.naturalWidth)return;let p=w.attach[k]?toWorld(...w.attach[k],g):[x+fitActorHand((rig?rig.hands:pos[v])[k],art,v,k)[0]*h,cy+fitActorHand((rig?rig.hands:pos[v])[k],art,v,k)[1]*h];if(k===1){const q=skillPose(time,v,[(p[0]-x)/h,(p[1]-cy)/h]);p=[x+q[0]*h,cy+q[1]*h];light=p}const ww=hh*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,p[0]-ww/2,p[1]-hh/2,ww,hh)}
    function handsAt(level){for(const k of order){const depth=k===1?(v===0?2:0):l.hands[k]==='auto'?2:+l.hands[k];if(depth===level)hand(k)}}
    handsAt(0);if(body.naturalWidth){if(time>=SKILL_CONTACT)drawSkillAura(body,bw,bh,x,y,color,(time-SKILL_CONTACT)/SKILL_RETURN);ctx.drawImage(body,x-bw/2,y-bh,bw,bh)}handsAt(1);
    ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(weaponImage(weaponId),-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore();handsAt(2);
@@ -28,7 +28,7 @@
   const left=state.filter(a=>a.side===0),right=state.filter(a=>a.side===1);$('formation').value=Math.max(1,left.length)+'-'+Math.max(1,right.length);const layout=drawDungeon(W,H);
   if(!ready()){ctx.fillStyle='#eee';ctx.font='12px monospace';ctx.fillText('Đang tải sprite và chiến trường...',12,H/2);requestAnimationFrame(frame);return}
   const lh=Math.min(H*.395,layout.left.w*.8/layout.left.n*1.22),rh=Math.min(lh*.76,layout.right.w*.8/layout.right.n*1.22);
-  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,1]])for(let i=0;i<team.length;i++){
+  for(const [team,place,h,v,dir] of [[right,layout.right,rh,0,-1],[left,layout.left,lh,1,-1]])for(let i=0;i<team.length;i++){
    const a=team[i],weaponId=actorWeapon(a),x=place.slots[i],y=place.y,art=skin(a),useCursedGrip=art===monsterSprites||(v===0&&dir===-1),ev=events.get(a.id),age=ev?clock-ev.start:0,koAge=ev?.koAt!=null?clock-ev.koAt:Infinity;if(a.hp<=0&&koAge>=KO_DURATION)continue;
    ctx.save();ctx.translate(x,0);ctx.scale(dir,1);ctx.translate(-x,0);
    if(a.hp<=0&&koAge>=0&&koAge<KO_DURATION)ko(x,y,h,v,koAge,art,dir,W,H,useCursedGrip,weaponId);
