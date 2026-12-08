@@ -96,7 +96,7 @@
   $('ttl-monster-order').value=r.layer.top;
   $('ttl-monster-grip-note').textContent=monsterEdit.startsWith('attach')?'Bấm điểm trên cán kiếm để gắn tay '+(monsterEdit==='attach0'?'A':'B')+'.':'Tay A: '+(w.attach[0]?'đã gắn':'tự do')+' · Tay B: '+(w.attach[1]?'đã gắn':'tự do');
  }
- function monsterChanged(){saveMonsterRig();if(selectedWeapon==='sword'){weapons[monsterView]=newWeapon(monsterView);if(monsterView===1)layers[1]=JSON.parse(JSON.stringify(monsterRig[1].layer));updateWeapon();}syncMonsterEditor();renderPreview();}
+ function monsterChanged(){saveMonsterRig();if(selectedWeapon==='sword'&&monsterView===0){weapons[0]=newWeapon(0);updateWeapon();}syncMonsterEditor();renderPreview();}
  function monsterPoint(e){const rect=monsterCanvas.getBoundingClientRect();return [e.clientX-rect.left,e.clientY-rect.top];}
  function detachMonsterHand(k){const r=monsterRig[monsterView],g=monsterGeometry;if(r.weapon.attach[k]&&g){const [x,y]=toWorld(...r.weapon.attach[k],g.weapon);r.hands[k]=[(x-g.cx)/g.h,(y-g.cy)/g.h];}r.weapon.attach[k]=null;}
  for(const b of editButtons)b.onclick=()=>setMonsterEdit(b.dataset.monsterEdit);
@@ -201,8 +201,8 @@
   pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
-  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=fitActorWeapon(withActorWeapon(weaponId,()=>newWeapon(v,true,isMonster?(v===0?-1:1):-1)),skin,v,isMonster?(v===0?-1:1):-1,weaponId),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
-  const staffReady=weaponId==='staff',rig=weaponId==='sword'?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
+  const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=fitActorWeapon(withActorWeapon(weaponId,()=>weaponId==='sword'&&isMonster?JSON.parse(JSON.stringify(monsterRig[v].weapon)):newWeapon(v,undefined,isMonster?(v===0?-1:1):-1)),skin,v,isMonster?(v===0?-1:1):-1,weaponId),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
+  const staffReady=weaponId==='staff',rig=weaponId==='sword'&&(isMonster||v===0)?monsterRig[v]:null,layer=rig?rig.layer:layers[v];
   if(!isMonster){pg.save();pg.translate(cx*2,0);pg.scale(-1,1);}
   if(isMonster)monsterGeometry={cx,cy,h,weapon:{x:wx,y:wy,size:sz,c:Math.cos(a),s:Math.sin(a),angle:a},hits:[]};
   function hand(k){
