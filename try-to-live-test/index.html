@@ -94,7 +94,7 @@ function syncFrontLeftGrip(){
 }
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;frontRightWeapon=newWeapon(0,undefined,1);weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
 // Greatsword-only motion profile. Damage and the ordinary sword's poses remain unchanged.
-const GREATSWORD_MOTION=Object.freeze({normal:.18,hold:.24,normalRecovery:.36,crouch:.18,rise:.36,fall:.23,settle:.24,heavyRecovery:.38});
+const GREATSWORD_MOTION=Object.freeze({normal:.52,hold:.24,normalRecovery:.36,crouch:.18,rise:.36,fall:.23,settle:.24,heavyRecovery:.38});
 function isGreatswordAction(kind,weaponId){return (kind==='attack'||kind==='heavy')&&actionWeapon(weaponId)==='greatsword';}
 function greatswordEnd(pose,start,degrees){const mid=gripMidpoint(start),u=(mid[0]-PIVOT[0])*start.size,v=(mid[1]-PIVOT[1])*start.size;
  const offset=angle=>{const a=angle*Math.PI/180;return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]};
@@ -318,11 +318,24 @@ function swordActionFrame(kind,time,v,direction=facing){
  if(isRearStaffAttack(v))return {weapon:rearStaffAttackFrame(time<=strikeEnd?time/ATTACK_DURATION:1-(time-strikeEnd)/SWORD_RECOVERY,v),lift:0,squash:0,lean:0};
  return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v,direction):recoverSword(attackFrame(1,v,direction),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
-// Retiming the original strike keyframes preserves the existing motion and grip rig.
+// Greatsword Normal ATK: one full clockwise turn on screen, then continue to the approved impact pose.
+function greatswordSpinFrame(p,v,direction=facing){
+ const start=attackFrame(0,v,direction),end=attackFrame(1,v,direction);
+ const f=Math.max(0,Math.min(1,p));if(f===0)return start;if(f===1)return end;
+ const q=f*f*(3-2*f),sign=direction===-1?-1:1;
+ const remainder=((sign*(end.angle-start.angle)%360)+360)%360;
+ const angle=start.angle+sign*(360+remainder)*q;
+ // Move the grip midpoint between the original endpoints; both hands remain attached.
+ const mid=gripMidpoint(start),u=(mid[0]-PIVOT[0])*start.size,w=(mid[1]-PIVOT[1])*start.size;
+ const offset=d=>{const a=d*Math.PI/180;return [u*Math.cos(a)-w*Math.sin(a),u*Math.sin(a)+w*Math.cos(a)]};
+ const a=offset(start.angle),b=offset(end.angle),o=offset(angle);
+ return {...start,angle,x:mix(start.x+a[0],end.x+b[0],q)-o[0],y:mix(start.y+a[1],end.y+b[1],q)-o[1]};
+}
+// Retiming the original strike keyframes preserves the existing heavy motion and grip rig.
 function greatswordActionFrame(kind,time,v,direction){
  const g=GREATSWORD_MOTION,clamp=p=>Math.max(0,Math.min(1,p)),ease=p=>p*p*(3-2*p);
  if(kind==='attack'){
-  if(time<=g.normal+g.hold){const p=clamp(time/g.normal);return {weapon:attackFrame(p*p,v,direction),lift:0,squash:0,lean:0};}
+  if(time<=g.normal+g.hold){return {weapon:greatswordSpinFrame(clamp(time/g.normal),v,direction),lift:0,squash:0,lean:0};}
   return {weapon:recoverSword(attackFrame(1,v,direction),v,clamp((time-g.normal-g.hold)/g.normalRecovery),v===1),lift:0,squash:0,lean:0};
  }
  const phases=[[g.crouch,HEAVY_CROUCH],[g.rise,HEAVY_RISE],[g.fall,HEAVY_FALL],[g.settle,HEAVY_SETTLE]];
