@@ -117,7 +117,9 @@ function staffHeavyFrame(time,v){
  else if(time<STAFF_HEAVY_CONTACT){const p=(time-rule.raise-rule.charge)/rule.slam;weapon=blend(STAFF_HEAVY_CHARGE,STAFF_HEAVY_IMPACT,p*p);}
  else if(time<STAFF_HEAVY_CONTACT+rule.settle)weapon=STAFF_HEAVY_IMPACT;
  else weapon=blend(STAFF_HEAVY_IMPACT,start,ease((time-STAFF_HEAVY_CONTACT-rule.settle)/rule.recovery));
- return {weapon,lift:0,squash:0,lean:0};
+ // Keep hand B behind the actor until the last 10% of the eased approach to the staff grip.
+ const handBBehind=time<rule.raise&&ease(time/rule.raise)<.9;
+ return {weapon,lift:0,squash:0,lean:0,handBBehind};
 }
 // Jumping heavy strike: fixed grip UVs, two reference poses, shared vertical motion.
 const HEAVY_CROUCH=.12, HEAVY_RISE=.28, HEAVY_FALL=.20, HEAVY_SETTLE=.16;
@@ -348,7 +350,9 @@ let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
 if(staffHeavyActive){
-  drawActorBody();drawActorSword();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);
+  if(action.handBBehind)hand(1);
+  drawActorBody();drawActorSword();hand(0);
+  if(!action.handBBehind)hand(1);
  }else if(selectedWeapon==='staff'&&(mode==='pose'||mode==='idle'||rearStaffNormal)){
   if(rearStaffNormal||view===1){drawHandsAt(0);drawActorBody();drawHandsAt(1);drawActorSword();drawHandsAt(2);}else{drawActorSword();drawActorBody();for(let k of (layers[view].top==='A'?[1,0]:[0,1]))hand(k);}
  }else if(hurt&&view===1){
