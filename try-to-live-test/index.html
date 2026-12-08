@@ -60,11 +60,17 @@ function syncFrontLeftGrip(){
  frontLeftActive=left;if(changed&&view===0){syncLayers();updateWeapon();}
 }
 function syncOutfitGrip(){if(gripOutfit===knightEquipped)return;gripOutfit=knightEquipped;frontRightWeapon=newWeapon(0,undefined,1);weapons=[newWeapon(0),newWeapon(1)];attachNext=null;drag=-1;dragOffset=null;updateWeapon();}
+// Greatsword-only motion profile. Damage and the ordinary sword's poses remain unchanged.
+const GREATSWORD_MOTION=Object.freeze({normal:.18,hold:.24,normalRecovery:.36,crouch:.18,rise:.36,fall:.23,settle:.24,heavyRecovery:.38});
+function isGreatswordAction(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){return (kind==='attack'||kind==='heavy')&&usePlayerWeapon&&selectedWeapon==='greatsword';}
+function greatswordEnd(pose,start,degrees){const mid=gripMidpoint(start),u=(mid[0]-PIVOT[0])*start.size,v=(mid[1]-PIVOT[1])*start.size;
+ const offset=angle=>{const a=angle*Math.PI/180;return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]};
+ const a=offset(pose.angle),b=offset(pose.angle+degrees);return {...pose,angle:pose.angle+degrees,x:pose.x+a[0]-b[0],y:pose.y+a[1]-b[1]};}
 const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});const defaultFrontLeftAttackTarget=()=>({x:.294,y:.006,angle:-160,size:.53});let attackTarget=defaultAttackTarget(),frontLeftAttackTarget=defaultFrontLeftAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
-function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),end=direction===-1?frontLeftAttackTarget:attackTarget;const f=Math.max(0,Math.min(1,p));
+function attackFrame(p,v=0,direction=facing){if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),baseEnd=direction===-1?frontLeftAttackTarget:attackTarget,weighted=isGreatswordAction('attack',!gripForOtherActor),end=weighted?greatswordEnd(baseEnd,start,14):baseEnd;const f=Math.max(0,Math.min(1,p));
  // The mirrored front-left actor rotates clockwise on screen when its local angle decreases.
  const endAngle=direction===-1?start.angle-(((start.angle-end.angle)%360+360)%360):end.angle;
- const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle,size:direction===-1?mix(start.size,end.size,f):start.size};}
+ const angle=mix(start.angle,endAngle,f);return {...start,x:mix(start.x,end.x,f),y:mix(start.y,end.y,f),angle,size:direction===-1&&!weighted?mix(start.size,end.size,f):start.size};}
 // Rear staff normal attack: reference pose (158 degrees, 63%).
 const REAR_STAFF_ATTACK={x:.25530,y:.14118,angle:158,size:.63};
 const STAFF_NORMAL_GLOW='#3d58e1', STAFF_HEAD_UV=[.15661,.86434];
@@ -94,7 +100,7 @@ function drawRearStaffGlow(g,h,time){
 // Rear sword attack: rotate counterclockwise around the fixed midpoint of both grips.
 function rearAttackFrame(p){
  if(isRearStaffAttack(1))return rearStaffAttackFrame(p);
- const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,-150,f);
+ const start=newWeapon(1),f=Math.max(0,Math.min(1,p)),angle=mix(start.angle,isGreatswordAction('attack',!gripForOtherActor)?-135:-150,f);
  const mid=gripMidpoint(start),u=mid[0]-PIVOT[0],v=mid[1]-PIVOT[1];
  const offset=deg=>{const a=deg*Math.PI/180;return [start.size*(u*Math.cos(a)-v*Math.sin(a)),start.size*(u*Math.sin(a)+v*Math.cos(a))]};
  const a=offset(start.angle),b=offset(angle);
@@ -133,7 +139,7 @@ const HEAVY_CROUCH=.12, HEAVY_RISE=.28, HEAVY_FALL=.20, HEAVY_SETTLE=.16;
 const heavyMid={x:-.038,y:-.48,angle:24},heavyEnd={x:.30,y:.17,angle:239} /* +239° is −121°; swing clockwise over the head and down the right */;
 const rearHeavyMid={x:-.031,y:-.50,angle:25},rearHeavyEnd={x:.403,y:.116,angle:220}; // 220° = -140°, overhead right-side strike.
 function heavyFrame(time,viewIndex=0){
- const start=newWeapon(viewIndex),mid=viewIndex?rearHeavyMid:heavyMid,end=viewIndex?rearHeavyEnd:heavyEnd,clamp=v=>Math.max(0,Math.min(1,v));
+ const start=newWeapon(viewIndex),weighted=isGreatswordAction('heavy',!gripForOtherActor),mid=viewIndex?rearHeavyMid:heavyMid,baseEnd=viewIndex?rearHeavyEnd:heavyEnd,end=weighted?greatswordEnd(baseEnd,start,viewIndex?14:10):baseEnd,clamp=v=>Math.max(0,Math.min(1,v));
  const blend=(a,b,p)=>({...start,x:mix(a.x,b.x,p),y:mix(a.y,b.y,p),angle:mix(a.angle,b.angle,p)});
  if(time<HEAVY_CROUCH){const p=clamp(time/HEAVY_CROUCH);return {weapon:start,lift:0,squash:.065*Math.sin(p*Math.PI/2),lean:0};}
  time-=HEAVY_CROUCH;
@@ -159,7 +165,7 @@ function heavyFrame(time,viewIndex=0){
 // Shared recovery for every sword attack: return to the default guard once, then idle.
 const ATTACK_HOLD=.30, SWORD_RECOVERY=.25;
 const HEAVY_DURATION=HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL+HEAVY_SETTLE;
-function swordActionDuration(kind){if(isPlayerStaffHeavy(kind))return STAFF_HEAVY_TOTAL;return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
+function swordActionDuration(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){if(usePlayerWeapon&&isPlayerStaffHeavy(kind))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,usePlayerWeapon)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
 function recoverSword(end,v,p,keepGripCenter=false){
  const ready=newWeapon(v),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
  if(f===1)return ready;
@@ -173,6 +179,7 @@ function recoverSword(end,v,p,keepGripCenter=false){
  return {...ready,x,y,angle};
 }
 function swordActionFrame(kind,time,v,direction=facing){
+ if(isGreatswordAction(kind,!gripForOtherActor))return greatswordActionFrame(kind,time,v,direction);
  if(isPlayerStaffHeavy(kind)&&!gripForOtherActor&&!gripForMonsterActor&&!gripForUnarmoredActor)return staffHeavyFrame(time,v);
  if(kind==='heavy'){
   if(time<=HEAVY_DURATION)return heavyFrame(time,v);
@@ -182,11 +189,26 @@ function swordActionFrame(kind,time,v,direction=facing){
  if(isRearStaffAttack(v))return {weapon:rearStaffAttackFrame(time<=strikeEnd?time/ATTACK_DURATION:1-(time-strikeEnd)/SWORD_RECOVERY),lift:0,squash:0,lean:0};
  return {weapon:time<=strikeEnd?attackFrame(time/ATTACK_DURATION,v,direction):recoverSword(attackFrame(1,v,direction),v,(time-strikeEnd)/SWORD_RECOVERY,v===1),lift:0,squash:0,lean:0};
 }
+// Retiming the original strike keyframes preserves the existing motion and grip rig.
+function greatswordActionFrame(kind,time,v,direction){
+ const g=GREATSWORD_MOTION,clamp=p=>Math.max(0,Math.min(1,p)),ease=p=>p*p*(3-2*p);
+ if(kind==='attack'){
+  if(time<=g.normal+g.hold){const p=clamp(time/g.normal);return {weapon:attackFrame(p*p,v,direction),lift:0,squash:0,lean:0};}
+  return {weapon:recoverSword(attackFrame(1,v,direction),v,clamp((time-g.normal-g.hold)/g.normalRecovery),v===1),lift:0,squash:0,lean:0};
+ }
+ const phases=[[g.crouch,HEAVY_CROUCH],[g.rise,HEAVY_RISE],[g.fall,HEAVY_FALL],[g.settle,HEAVY_SETTLE]];
+ let elapsed=time,original=0;
+ for(let i=0;i<phases.length;i++){const [duration,base]=phases[i];if(elapsed<duration){const p=clamp(elapsed/duration),frame=heavyFrame(original+base*p,v);
+  if(i===0)frame.squash*=1.18;
+  if(i===3)frame.squash*=1.22;
+  return frame;}elapsed-=duration;original+=base;}
+ return {weapon:recoverSword(heavyFrame(HEAVY_DURATION,v).weapon,v,clamp(elapsed/g.heavyRecovery)),lift:0,squash:0,lean:0};
+}
 // Hit reaction: two fixed grips, horizontal guard, damped lateral recoil, contact on the blade.
 const HIT_REACTION_DELAY=-.10;
 const HURT_RAISE=.10,HURT_IMPACT=.10,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
 // Both sides begin their guard 0.10 seconds before the incoming strike reaches its endpoint.
-function strikeContactTime(kind){if(isPlayerStaffHeavy(kind))return STAFF_HEAVY_CONTACT;return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
+function strikeContactTime(kind,usePlayerWeapon=activeAttackSide==='player'&&!gripForOtherActor){if(usePlayerWeapon&&isPlayerStaffHeavy(kind))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,usePlayerWeapon)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
 function hurtFrame(time,v){
  const home=newWeapon(v), guard={x:v?.29:-.29,y:-.015,angle:v?47:227};
  const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)};

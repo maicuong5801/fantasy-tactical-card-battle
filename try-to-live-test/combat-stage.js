@@ -34,7 +34,7 @@
    else{
     const strike=ev?.strike,castAge=ev?.cast?age:-1,attackAge=strike?age-(ev.cast?SKILL_DURATION:0):-1,hurtAge=ev?.hurtAt!=null?clock-ev.hurtAt:-1;
     if(castAge>=0&&castAge<SKILL_DURATION)cast(x,y,h,v,castAge,art,ev.color,useCursedGrip,a.side===0);
-    else if(attackAge>=0&&attackAge<swordActionDuration(strike))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir,a.side===0);
+    else if(attackAge>=0&&attackAge<swordActionDuration(strike,a.side===0))drawOpponentHurt(x,y,h,v,attackAge,strike,art,useCursedGrip,dir,a.side===0);
     else if(hurtAge>=0&&hurtAge<HURT_DURATION)drawOpponentHurt(x,y,h,v,hurtAge,null,art,useCursedGrip,dir,a.side===0);
     else {const b=a.stone?0:Math.sin(clock*2.6)*.006;ctx.translate(x,y);ctx.scale(1-b*.6,1+b);ctx.translate(-x,-y);if(a.stone)ctx.filter='grayscale(1)';drawOpponentHurt(x,y,h,v,0,'idle',art,useCursedGrip,dir,a.side===0);ctx.filter='none'}
    }ctx.restore();
@@ -49,8 +49,8 @@
   const set=(id,patch)=>events.set(id,{...(events.get(id)||{}),...patch});
   for(const q of plans){
    const castFlag=q.kind==='charge'||q.kind==='skill',strike=q.kind==='normal'?'attack':q.kind==='heavy'||q.kind==='release'?'heavy':q.kind==='skill'&&q.p+q.s>0?'attack':null;
-   const offset=castFlag?SKILL_DURATION:0,hitAt=strike?offset+strikeContactTime(strike):castFlag?SKILL_CONTACT:0;
-   const endAt=strike?offset+swordActionDuration(strike):castFlag?SKILL_DURATION:0;
+   const usePlayerWeapon=state.some(a=>a.id===q.id&&a.side===0),offset=castFlag?SKILL_DURATION:0,hitAt=strike?offset+strikeContactTime(strike,usePlayerWeapon):castFlag?SKILL_CONTACT:0;
+   const endAt=strike?offset+swordActionDuration(strike,usePlayerWeapon):castFlag?SKILL_DURATION:0;
    contact=Math.max(contact,hitAt);total=Math.max(total,endAt);
    const color=q.job==='Caneian Knight'?'#72b8ff':q.job==='Loss of Knight'?'#c9a1fa':'#ffd65a';
    if(strike||castFlag)set(q.id,{start,cast:castFlag,strike,color});
