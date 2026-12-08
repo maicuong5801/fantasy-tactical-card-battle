@@ -32,14 +32,17 @@ let gripForUnarmoredActor=false,gripForMonsterActor=false,gripForOtherActor=fals
  // Front staff ready grip reconstructed from the approved 178° / 63% screenshot.
  const defaultStaffFront=()=>({x:.04470,y:.38922,angle:178,size:.63,attach:[[1.02214,.48452],[.42582,.54660]]});
  const defaultStaffRear=()=>({x:.02335,y:.43348,angle:177,size:.63,attach:[[.44488,.55634],[1.14729,.61561]]});
-const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor),direction=facing,useStaff=selectedWeapon==='staff'&&!gripForOtherActor)=>{
+// Greatsword rear 3/4 ready pose from the 136° / 91% reference; grip UVs follow its own handle.
+const defaultGreatswordRear=()=>({x:.31230,y:.02850,angle:136,size:.91,attach:[[.76152,.21073],[.84119,.13509]]});
+const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmoredActor),direction=facing,useStaff=selectedWeapon==='staff'&&!gripForOtherActor,useGreatsword=selectedWeapon==='greatsword'&&!gripForOtherActor)=>{
  if(useStaff&&!gripForMonsterActor&&!gripForUnarmoredActor)return v===0?defaultStaffFront():defaultStaffRear();
+ if(v===1&&useGreatsword&&!gripForMonsterActor&&!gripForUnarmoredActor)return defaultGreatswordRear();
  if(gripForMonsterActor||(v===0&&direction===-1))return JSON.parse(JSON.stringify(monsterRig[v].weapon));
  const p=armored?(v?{x:.338,y:.012,angle:138}:{x:-.112,y:.111,angle:104}):(v?{x:.414,y:.064,angle:143}:{x:-.0884,y:.1274,angle:113});
  // Knight front and rear: both hands centered on the actual handle centerline.
  return {...p,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
 };
-const defaultMonsterRig=v=>({weapon:v?newWeapon(v,true,1,false):{...newWeapon(0,true,1,false),x:.298,y:.016,angle:-225,size:.53},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
+const defaultMonsterRig=v=>({weapon:v?newWeapon(v,true,1,false,false):{...newWeapon(0,true,1,false,false),x:.298,y:.016,angle:-225,size:.53},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
 let monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
 const MONSTER_RIG_KEY='ttl.cursed-knight.rig.v1';
 function saveMonsterRig(){try{localStorage.setItem(MONSTER_RIG_KEY,JSON.stringify(monsterRig))}catch(e){}}
