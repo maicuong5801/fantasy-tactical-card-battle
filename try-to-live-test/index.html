@@ -198,7 +198,44 @@ function heavyFrame(time,viewIndex=0){
 // Shared recovery for every sword attack: return to the default guard once, then idle.
 const ATTACK_HOLD=.30, SWORD_RECOVERY=.25;
 const HEAVY_DURATION=HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL+HEAVY_SETTLE;
-function swordActionDuration(kind,weaponId){if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
+// Rapier Normal ATK: two rear-right reference poses, normalized to actor height.
+// Keep hand B on the free side instead of dragging it forward with the blade.
+const RAPIER_NORMAL={prepare:.16,thrust:.09,hold:.10,recovery:.22};
+const RAPIER_CONTACT=RAPIER_NORMAL.prepare+RAPIER_NORMAL.thrust;
+const RAPIER_TOTAL=RAPIER_CONTACT+RAPIER_NORMAL.hold+RAPIER_NORMAL.recovery;
+const RAPIER_WINDUP={x:.007,y:.184,angle:-150,size:.74};
+const RAPIER_IMPACT={x:.316,y:.082,angle:-152,size:.74};
+function isRapierNormal(kind,weaponId){return kind==='attack'&&actionWeapon(weaponId)==='rapier';}
+function rapierHandWorld(w,uv){
+ const a=w.angle*Math.PI/180,dx=(uv[0]-PIVOT[0])*w.size,dy=(uv[1]-PIVOT[1])*w.size;
+ return [w.x+dx*Math.cos(a)-dy*Math.sin(a),w.y+dx*Math.sin(a)+dy*Math.cos(a)];
+}
+function rapierHandLocal(w,p){
+ const a=w.angle*Math.PI/180,dx=(p[0]-w.x)/w.size,dy=(p[1]-w.y)/w.size;
+ return [PIVOT[0]+dx*Math.cos(a)+dy*Math.sin(a),PIVOT[1]-dx*Math.sin(a)+dy*Math.cos(a)];
+}
+function rapierNormalFrame(time,v,direction=facing){
+ const ready=newWeapon(v,undefined,direction),reference=defaultRapierRearRight(),A=reference.attach[0],rear=v===1&&direction===1;
+ const free=ready.attach[1]?rapierHandWorld(ready,ready.attach[1]):defaults[v][1],bWind=rear?[-.22,.18]:free,bHit=rear?[-.20,.15]:free;
+ const pose=(w,b)=>({...w,attach:[A.slice(),rapierHandLocal(w,b)]});
+ const wind=pose(RAPIER_WINDUP,bWind),hit=pose(RAPIER_IMPACT,bHit);
+ const blend=(a,b,p)=>{
+  const q=Math.max(0,Math.min(1,p)),angle=a.angle+(((b.angle-a.angle+540)%360)-180)*q;
+  const w={x:mix(a.x,b.x,q),y:mix(a.y,b.y,q),angle,size:mix(a.size,b.size,q)};
+  const ba=a.attach[1]?rapierHandWorld(a,a.attach[1]):free,bb=b.attach[1]?rapierHandWorld(b,b.attach[1]):free;
+  w.attach=[[mix((a.attach[0]||A)[0],(b.attach[0]||A)[0],q),mix((a.attach[0]||A)[1],(b.attach[0]||A)[1],q)],rapierHandLocal(w,[mix(ba[0],bb[0],q),mix(ba[1],bb[1],q)])];return w;
+ };
+ const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p);};
+ let w;
+ if(time<=0)w=ready;
+ else if(time<RAPIER_NORMAL.prepare)w=blend(ready,wind,ease(time/RAPIER_NORMAL.prepare));
+ else if(time<RAPIER_CONTACT)w=blend(wind,hit,1-Math.pow(1-(time-RAPIER_NORMAL.prepare)/RAPIER_NORMAL.thrust,2));
+ else if(time<=RAPIER_CONTACT+RAPIER_NORMAL.hold)w=hit;
+ else if(time<RAPIER_TOTAL)w=blend(hit,ready,ease((time-RAPIER_CONTACT-RAPIER_NORMAL.hold)/RAPIER_NORMAL.recovery));
+ else w=ready;
+ return {weapon:w,lift:0,squash:0,lean:0};
+}
+function swordActionDuration(kind,weaponId){if(isRapierNormal(kind,weaponId))return RAPIER_TOTAL;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_TOTAL;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall+g.settle+g.heavyRecovery:g.normal+g.hold+g.normalRecovery;}return (kind==='heavy'?HEAVY_DURATION:ATTACK_DURATION+ATTACK_HOLD)+SWORD_RECOVERY;}
 function recoverSword(end,v,p,keepGripCenter=false){
  const ready=newWeapon(v),f=Math.max(0,Math.min(1,p)),q=f*f*(3-2*f);
  if(f===1)return ready;
@@ -212,6 +249,7 @@ function recoverSword(end,v,p,keepGripCenter=false){
  return {...ready,x,y,angle};
 }
 function swordActionFrame(kind,time,v,direction=facing){
+ if(isRapierNormal(kind,currentActorWeapon()))return rapierNormalFrame(time,v,direction);
  if(isGreatswordAction(kind,currentActorWeapon()))return greatswordActionFrame(kind,time,v,direction);
  if(isPlayerStaffHeavy(kind,currentActorWeapon()))return staffHeavyFrame(time,v);
  if(kind==='heavy'){
@@ -241,7 +279,7 @@ function greatswordActionFrame(kind,time,v,direction){
 const HIT_REACTION_DELAY=-.10;
 const HURT_RAISE=.10,HURT_IMPACT=.10,HURT_RECOVERY_START=.36,HURT_DURATION=.60;
 // Both sides begin their guard 0.10 seconds before the incoming strike reaches its endpoint.
-function strikeContactTime(kind,weaponId){if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
+function strikeContactTime(kind,weaponId){if(isRapierNormal(kind,weaponId))return RAPIER_CONTACT;if(isPlayerStaffHeavy(kind,weaponId))return STAFF_HEAVY_CONTACT;if(isGreatswordAction(kind,weaponId)){const g=GREATSWORD_MOTION;return kind==='heavy'?g.crouch+g.rise+g.fall:g.normal;}return kind==='heavy'?HEAVY_CROUCH+HEAVY_RISE+HEAVY_FALL:ATTACK_DURATION;}
 function hurtFrame(time,v){
  const home=newWeapon(v), guard={x:v?.29:-.29,y:-.015,angle:v?47:227};
  const ease=p=>{p=Math.max(0,Math.min(1,p));return p*p*(3-2*p)};
@@ -264,7 +302,7 @@ function drawOpponentHurt(x,base,h,v,time,kind=null,skin=imgs,useCursedGrip=skin
  function bodyLayer(){if(body.complete&&body.naturalWidth){const bh=h*(body.ttlHeightScale||1),bw=bh*body.naturalWidth/body.naturalHeight;ctx.save();ctx.translate(x,base-bob);ctx.rotate(kind?reaction.lean:0);ctx.scale(1+squash*.45,1-squash);ctx.drawImage(body,-bw/2,-bh,bw,bh);ctx.restore()}}
  function swordLayer(){const art=weaponImage(weaponId);if(visible&&art.complete&&art.naturalWidth){ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
  function handLayer(k){if(!rig&&!$(k?'handB':'handA').checked)return;const im=skin[2+k];if(!im.complete||!im.naturalWidth)return;const [px,py]=fitActorHand((rig?rig.hands:pos[v])[k],skin,v,k);const [hx,hy]=visible&&wpn.attach[k]?toWorld(...wpn.attach[k],g):[x+px*h,cy+py*h];const w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,hx-w/2,hy-handH/2,w,handH)}
- function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=weaponId==='staff'&&(staffNormal||(playerStaffReady&&v===1)),depth=k===1&&(staffReady||(weaponId==='rapier'&&kind==='idle'))?0:c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
+ function handsAt(level){for(const k of order){const c=l.hands[k],staffReady=weaponId==='staff'&&(staffNormal||(playerStaffReady&&v===1)),depth=k===1&&(staffReady||(weaponId==='rapier'&&(kind==='idle'||kind==='attack')))?0:c==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+c;if(depth===level)handLayer(k)}}
  ctx.save();try{
   ctx.translate((reaction.recoil||0)*h,0);
   if(staffHeavy){if(reaction.handBBehind)handLayer(1);bodyLayer();swordLayer();handLayer(0);if(!reaction.handBBehind)handLayer(1);}
@@ -409,7 +447,7 @@ if(mode==='ko'){drawKO(W,H,base,h,dungeon?cx:undefined);ctx.restore();if(t>=KO_D
 if(dungeon&&$('formationActors').checked&&activeAttackSide==='enemy'&&enemyHurtClock!==null&&enemyHurtClock>=0){drawOpponentHurt(cx,base,h,view,enemyHurtClock,null,playerSprites(),false,facing,true);ctx.restore();requestAnimationFrame(draw);return;}
 const hurt=mode==='hurt'?hurtFrame(t,view):null;if(hurt)ctx.translate(hurt.recoil*h,0);let wpn=fitActorWeapon(hurt?hurt.weapon:action?action.weapon:weapons[view],playerSprites(),view,facing,selectedWeapon),visible=$('weaponOn').checked,ws=mode==='run'?Math.sin(t*8):0,angle=(wpn.angle+ws*7)*Math.PI/180;if(mode==='attack'||mode==='heavy'||mode==='hurt'){const displayAngle=Math.round(((wpn.angle+180)%360+360)%360-180);$('weaponAngle').value=displayAngle;$('weaponAngleOut').textContent=displayAngle+'°';$('weaponSize').value=wpn.size;$('weaponSizeOut').textContent=Math.round(wpn.size*100)+'%';}weaponGeom={x:cx+wpn.x*h+ws*h*.035,y:cy+wpn.y*h+ws*h*.025,size:h*wpn.size,c:Math.cos(angle),s:Math.sin(angle),angle};
 const rearStaffNormal=!!action&&mode==='attack'&&isRearStaffAttack(view),staffHeavyActive=!!action&&isPlayerStaffHeavy(mode);const skillActive=mode==='skill',skillColor=$('skillColor').value;let skillHand=null;let handH=h*.188*(view===0&&facing===-1&&selectedWeapon==='sword'&&mode!=='pose'?monsterRig[0].handSize:+$('handSize').value);hit=[];function hand(k){if(!$(k?'handB':'handA').checked)return;let [px,py]=fitActorHand(pos[view][k],playerSprites(),view,k),swing=mode==='run'?Math.sin(t*8+(k?Math.PI:0)):0;let x=cx+px*h+swing*h*.085,y=cy+py*h+swing*h*.055;if(visible&&wpn.attach[k]) [x,y]=toWorld(...wpn.attach[k]);if(skillActive&&k===1){const p=skillPose(t,view,[(x-cx)/h,(y-cy)/h]);x=cx+p[0]*h;y=cy+p[1]*h;skillHand=[x,y];}let im=playerSprites()[2+k];if(!im.complete||!im.naturalWidth)return;let w=handH*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,x-w/2,y-handH/2,w,handH);hit.push({k,x,y,r:handH*.56})}
-function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=selectedWeapon==='staff'&&(rearStaffNormal||(view===1&&(mode==='pose'||mode==='idle'))),depth=skillActive&&k===1?(view===0?2:0):k===1&&(staffReady||(selectedWeapon==='rapier'&&(mode==='pose'||mode==='idle')))?0:choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
+function drawHandsAt(level){let l=layers[view];for(let k of (l.top==='A'?[1,0]:[0,1])){let choice=l.hands[k],staffReady=selectedWeapon==='staff'&&(rearStaffNormal||(view===1&&(mode==='pose'||mode==='idle'))),depth=skillActive&&k===1?(view===0?2:0):k===1&&(staffReady||(selectedWeapon==='rapier'&&(mode==='pose'||mode==='idle'||mode==='attack')))?0:choice==='auto'?(k===0?2:(visible&&wpn.attach[1]?2:0)):+choice;if(depth===level)hand(k)}}
 let body=playerSprites()[view];
 function drawActorBody(){if(body.complete&&body.naturalWidth){let bw=h*body.naturalWidth/body.naturalHeight;if(skillActive&&t>=SKILL_CONTACT)drawSkillAura(body,bw,h,cx,base,skillColor,(t-SKILL_CONTACT)/SKILL_RETURN);ctx.save();ctx.translate(cx,base-bob);ctx.rotate(lean);ctx.scale(sx,sy);ctx.drawImage(body,-bw/2,-h,bw,h);ctx.restore()}}
 function drawActorSword(){const art=playerWeaponImage();if(visible&&art.complete&&art.naturalWidth){let g=weaponGeom;ctx.save();ctx.translate(g.x,g.y);ctx.rotate(g.angle);ctx.drawImage(art,-PIVOT[0]*g.size,-PIVOT[1]*g.size,g.size,g.size);ctx.restore()}}
