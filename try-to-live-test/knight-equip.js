@@ -151,15 +151,17 @@
  const isImage=im=>im&&im.complete&&im.naturalWidth;
  // Equipment selection changes only the player sprite, never monster weapons or combat stats.
  const weaponBox=document.createElement('div');weaponBox.className='group';
- weaponBox.innerHTML='<h2>Vũ khí</h2><div class="ttl-outfits ttl-player-weapons"><button type="button" data-player-weapon="sword"><img alt="" /><strong>Kiếm</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="staff" disabled><img alt="" /><strong>Trượng</strong><span class="ttl-outfit-state"></span></button></div><p id="ttl-weapon-note" aria-live="polite"></p>';
+ weaponBox.innerHTML='<h2>Vũ khí</h2><div class="ttl-outfits ttl-player-weapons"><button type="button" data-player-weapon="sword"><img alt="" /><strong>Kiếm</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="staff" disabled><img alt="" /><strong>Trượng</strong><span class="ttl-outfit-state"></span></button><button type="button" data-player-weapon="greatsword" disabled><img alt="" /><strong>Greatsword</strong><span class="ttl-outfit-state"></span></button></div><p id="ttl-weapon-note" aria-live="polite"></p>';
  wardrobe.querySelector('aside').append(weaponBox);
  const weaponCards=[...weaponBox.querySelectorAll('[data-player-weapon]')];
  weaponCards[0].querySelector('img').src=swordImg.src;
  weaponCards[1].querySelector('img').src=staffImg.src;
- function syncWeaponCards(){for(const b of weaponCards){const on=b.dataset.playerWeapon===selectedWeapon;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang trang bị':'Chọn';b.disabled=busy||(b.dataset.playerWeapon==='staff'&&!isImage(staffImg));}
- $('ttl-weapon-note').textContent='Đang dùng: '+(selectedWeapon==='staff'?'Trượng':'Kiếm')+'.';}
+ weaponCards[2].querySelector('img').src=greatswordImg.src;
+ function syncWeaponCards(){for(const b of weaponCards){const on=b.dataset.playerWeapon===selectedWeapon;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang trang bị':'Chọn';b.disabled=busy||(b.dataset.playerWeapon==='staff'&&!isImage(staffImg))||(b.dataset.playerWeapon==='greatsword'&&!isImage(greatswordImg));}
+ $('ttl-weapon-note').textContent='Đang dùng: '+(selectedWeapon==='greatsword'?'Greatsword':selectedWeapon==='staff'?'Trượng':'Kiếm')+'.';}
  for(const b of weaponCards)b.onclick=()=>{if(busy||b.disabled)return;selectPlayerWeapon(b.dataset.playerWeapon);changed=true;syncWeaponCards();renderPreview();};
  staffImg.decode().then(()=>{syncWeaponCards();renderPreview();}).catch(()=>{$('ttl-weapon-note').textContent='Không tải được ảnh trượng.';});
+ greatswordImg.decode().then(()=>{syncWeaponCards();renderPreview();}).catch(()=>{$('ttl-weapon-note').textContent='Không tải được ảnh Greatsword.';});
  syncWeaponCards();
 
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
