@@ -142,11 +142,12 @@
  const hornedCard=document.createElement('button');hornedCard.type='button';hornedCard.dataset.outfit='horned';hornedCard.setAttribute('aria-pressed','false');hornedCard.innerHTML='<img alt="" id="ttl-horned-thumb" hidden><strong>Knight Sừng</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(hornedCard);
  const greatCard=document.createElement('button');greatCard.type='button';greatCard.dataset.outfit='greathelm';greatCard.setAttribute('aria-pressed','false');greatCard.innerHTML='<img alt="" id="ttl-greathelm-thumb" hidden><strong>Great Helm</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(greatCard);
  const silverCard=document.createElement('button');silverCard.type='button';silverCard.dataset.outfit='silver';silverCard.setAttribute('aria-pressed','false');silverCard.innerHTML='<img alt="" id="ttl-silver-thumb" hidden><strong>Knight Bạch Ngân</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(silverCard);
+ const azureCard=document.createElement('button');azureCard.type='button';azureCard.dataset.outfit='azure';azureCard.setAttribute('aria-pressed','false');azureCard.innerHTML='<img alt="" id="ttl-azure-thumb" hidden><strong>Azure Knight</strong><span class="ttl-outfit-state">Đang tải...</span>';wardrobe.querySelector('.ttl-outfits').append(azureCard);
  const navButtons=[...nav.querySelectorAll('button')], cards=[...wardrobe.querySelectorAll('[data-outfit]')], views=[...wardrobe.querySelectorAll('[data-preview-view]')];
- const outfitNames={horned:'Knight Sừng',greathelm:'Great Helm',silver:'Knight Bạch Ngân'};
- let outfitId='horned',originalKnightSprites=null,hornedSprites=null,hornedFailed=false,greatSprites=null,greatFailed=false,silverSprites=null,silverFailed=false;
+ const outfitNames={horned:'Knight Sừng',greathelm:'Great Helm',silver:'Knight Bạch Ngân',azure:'Azure Knight'};
+ let outfitId='horned',originalKnightSprites=null,hornedSprites=null,hornedFailed=false,greatSprites=null,greatFailed=false,silverSprites=null,silverFailed=false,azureSprites=null,azureFailed=false;
  const OUTFIT_SESSION_KEY='ttl.player-outfit.v1';
- function outfitSprites(id){return ({horned:hornedSprites,greathelm:greatSprites,silver:silverSprites})[id]||null;}
+ function outfitSprites(id){return ({horned:hornedSprites,greathelm:greatSprites,silver:silverSprites,azure:azureSprites})[id]||null;}
  let screen='battle',previewView=0,busy=false,ready=false,armorReady=false,changed=false;
  const isImage=im=>im&&im.complete&&im.naturalWidth;
  // Equipment selection changes only the player sprite, never monster weapons or combat stats.
@@ -214,7 +215,7 @@
  if(ro){ro.observe(preview);ro.observe(monsterCanvas);}else window.addEventListener('resize',renderPreview);
  for(const b of views)b.onclick=()=>{if(busy)return;previewView=+b.dataset.previewView;for(const q of views){const on=q===b;q.classList.toggle('active',on);q.setAttribute('aria-pressed',String(on));}renderPreview();};
  function syncCards(){
-  for(const b of cards){const id=b.dataset.outfit,on=id===outfitId&&!!knightSprites;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang mặc':id==='horned'&&!hornedSprites?(hornedFailed?'Không tải được':'Đang tải...'):id==='greathelm'&&!greatSprites?(greatFailed?'Không tải được':'Đang tải...'):id==='silver'&&!silverSprites?(silverFailed?'Không tải được':'Đang tải...'):id==='knight'&&!armorReady?'Chưa tải được':'Chưa mặc';b.disabled=busy||!ready||(id==='knight'&&!armorReady)||(id==='horned'&&!hornedSprites)||(id==='greathelm'&&!greatSprites)||(id==='silver'&&!silverSprites);}
+  for(const b of cards){const id=b.dataset.outfit,on=id===outfitId&&!!knightSprites;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));b.querySelector('.ttl-outfit-state').textContent=on?'Đang mặc':id==='horned'&&!hornedSprites?(hornedFailed?'Không tải được':'Đang tải...'):id==='greathelm'&&!greatSprites?(greatFailed?'Không tải được':'Đang tải...'):id==='silver'&&!silverSprites?(silverFailed?'Không tải được':'Đang tải...'):id==='azure'&&!azureSprites?(azureFailed?'Không tải được':'Đang tải...'):id==='knight'&&!armorReady?'Chưa tải được':'Chưa mặc';b.disabled=busy||!ready||(id==='knight'&&!armorReady)||(id==='horned'&&!hornedSprites)||(id==='greathelm'&&!greatSprites)||(id==='silver'&&!silverSprites)||(id==='azure'&&!azureSprites);}
   $('ttl-equipped-name').textContent=outfitNames[outfitId];
   for(const b of [...navButtons,...views])b.disabled=busy;
   syncWeaponCards();
@@ -281,7 +282,7 @@
   const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;
   const g=c.getContext('2d',{willReadFrequently:true});g.imageSmoothingEnabled=false;g.drawImage(im,0,0);
   const pixels=g.getImageData(0,0,c.width,c.height),d=pixels.data;
-  const palette=steel==='dark'?[[28,24,22,27],[65,43,38,47],[110,65,59,70],[155,89,81,91],[200,121,111,117],[235,163,150,151],[255,196,183,179]]:steel?[[28,28,26,25],[65,68,53,49],[110,100,81,76],[155,125,105,96],[200,150,129,119],[235,183,161,150],[255,207,185,173]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
+  const palette=steel==='azure'?[[28,20,20,25],[65,47,47,56],[110,88,85,98],[155,142,140,153],[200,189,187,199],[235,227,225,233],[255,249,247,250]]:steel==='dark'?[[28,24,22,27],[65,43,38,47],[110,65,59,70],[155,89,81,91],[200,121,111,117],[235,163,150,151],[255,196,183,179]]:steel?[[28,28,26,25],[65,68,53,49],[110,100,81,76],[155,125,105,96],[200,150,129,119],[235,183,161,150],[255,207,185,173]]:[[28,28,22,21],[65,63,30,25],[110,105,47,37],[155,144,67,51],[200,172,83,63],[235,201,110,84],[255,225,149,115]];
   for(let i=0;i<d.length;i+=4){
    if(!d[i+3])continue;
    const lum=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
@@ -343,6 +344,22 @@
   }));
   silverSprites=[...parts,...hands];if(!knightSprites){testDefaultSprites=silverSprites;knightSprites=silverSprites;knightEquipped=true;outfitId='silver';syncOutfitGrip();}const thumb=$('ttl-silver-thumb');thumb.src=parts[0].src;thumb.hidden=false;
  }catch(e){silverFailed=true;note.textContent='Không tải được Knight Bạch Ngân: '+e.message;}
+ syncCards();renderPreview();
+ // Azure Knight: preserve the uploaded 1596 x 986 WebP byte-for-byte, crop at native resolution.
+ // The original Knight hand silhouettes and alpha masks are reused; only their metal palette changes.
+ try{
+  const im=new Image();im.src='knight-azure.webp?v=1';await im.decode();
+  if(im.naturalWidth!==1596||im.naturalHeight!==986)throw Error('Atlas Azure Knight sai kích thước.');
+  const boxes=[[154,53,670,900],[796,53,1289,900]];
+  const parts=await Promise.all(boxes.map(async ([x0,y0,x1,y1])=>{
+   const c=document.createElement('canvas');c.width=x1-x0;c.height=y1-y0;
+   const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
+   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();return sprite;
+  }));
+  if(!originalKnightSprites||originalKnightSprites.length!==4)throw Error('Không tải được tay Knight gốc.');
+  const hands=await Promise.all(originalKnightSprites.slice(2,4).map(im=>recolorOriginalHand(im,'azure')));
+  azureSprites=[...parts,...hands];const thumb=$('ttl-azure-thumb');thumb.src=parts[0].src;thumb.hidden=false;
+ }catch(e){azureFailed=true;console.warn('Azure Knight atlas',e);}
  syncCards();renderPreview();
  // Share the selected outfit with the same-tab combat-test iframe, without changing the default opponent.
  try{
