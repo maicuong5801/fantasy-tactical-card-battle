@@ -368,7 +368,7 @@
  }
  const loaded=await Promise.allSettled([
   loadMonster('cursed','cursed-knight.webp?v=1',1596,985,[[50,0,590,930],[665,0,1190,930],[1240,505,1380,658],[1397,505,1540,658]]),
-  loadMonster('dark','dark-monster.webp?v=2',320,205,[[9,5,131,198],[145,5,267,198]],[194/166,194/167],true)
+  loadMonster('dark','dark-monster.png?v=3',1596,986,[[116,52,648,892],[696,48,1228,892]],[194/166,194/167],true)
  ]);
  loaded.forEach((r,i)=>{if(r.status==='rejected')console.warn('Monster atlas '+i,r.reason)});
  monsterLoading=false;let saved=null;try{saved=JSON.parse(sessionStorage.getItem(MONSTER_SESSION_KEY))}catch(e){}
