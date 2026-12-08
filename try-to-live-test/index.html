@@ -56,6 +56,7 @@ const newWeapon=(v,armored=gripForMonsterActor||(knightEquipped&&!gripForUnarmor
   return {...old,size:.65,attach:armored?[[.758455,.226666],[.847236,.131057]]:[[.7815,.2508],[.8384,.1425]]};
  }
  // Front greatsword: retain the approved sword grip midpoint, using the greatsword's actual handle UVs and 91% scale.
+ if(v===0&&direction===-1&&monsterRig)sword.size=monsterRig[0].greatswordReferenceSize;
  const great=defaultGreatswordRear(),angle=sword.angle*Math.PI/180,mid=gripMidpoint(sword),gm=gripMidpoint(great);
  const dx=(mid[0]-PIVOT[0])*sword.size-(gm[0]-PIVOT[0])*great.size,dy=(mid[1]-PIVOT[1])*sword.size-(gm[1]-PIVOT[1])*great.size;
  return {...great,angle:sword.angle,x:sword.x+dx*Math.cos(angle)-dy*Math.sin(angle),y:sword.y+dx*Math.sin(angle)+dy*Math.cos(angle)};
@@ -65,11 +66,13 @@ function actorGripOffset(skin,v,dir,weaponId){if(!skin?.[v]?.ttlAzureRig)return 
 function fitActorWeapon(w,skin,v,dir,weaponId){const [dx,dy]=actorGripOffset(skin,v,dir,weaponId);return dx||dy?{...w,x:w.x+dx,y:w.y+dy}:w;}
 function actorHandOffset(skin,v,k){return !skin?.[v]?.ttlAzureRig?[0,0]:[v===1?(k===0?-.10:.10):(k===0?0:-.08),.05];}
 function fitActorHand(p,skin,v,k){const [dx,dy]=actorHandOffset(skin,v,k);return [p[0]+dx,p[1]+dy];}
-const defaultMonsterRig=v=>({weapon:{...(v?{x:.338,y:.012,angle:138,size:.65}:{x:.298,y:.016,angle:-225,size:.53}),attach:[[.758455,.226666],[.847236,.131057]]},hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
+const defaultMonsterRig=v=>({weapon:{...(v?{x:.338,y:.012,angle:138,size:.65}:{x:.298,y:.016,angle:-225,size:.65}),attach:[[.758455,.226666],[.847236,.131057]]},...(v===0?{greatswordReferenceSize:.53}:{}),hands:defaults[v].map(p=>p.slice()),handSize:DEFAULT_HAND_SIZE,layer:{hands:['auto','auto'],top:'A'}});
 monsterRig=[defaultMonsterRig(0),defaultMonsterRig(1)];
 const MONSTER_RIG_KEY='ttl.cursed-knight.rig.v1';
 function saveMonsterRig(){try{localStorage.setItem(MONSTER_RIG_KEY,JSON.stringify(monsterRig))}catch(e){}}
 try{const r=JSON.parse(localStorage.getItem(MONSTER_RIG_KEY));if(Array.isArray(r)&&r.length===2&&r.every(q=>q&&q.weapon&&[q.weapon.x,q.weapon.y,q.weapon.angle,q.weapon.size,q.handSize].every(Number.isFinite)&&q.weapon.size>0&&q.handSize>0&&Array.isArray(q.weapon.attach)&&q.weapon.attach.length===2&&q.weapon.attach.every(p=>p===null||Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&Array.isArray(q.hands)&&q.hands.length===2&&q.hands.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite))&&q.layer&&Array.isArray(q.layer.hands)&&q.layer.hands.length===2&&q.layer.hands.every(p=>['auto','0','1','2'].includes(p))&&['A','B'].includes(q.layer.top)))monsterRig=r;}catch(e){}
+// Migrate old front-sword scales, preserving the greatsword's original grip reference.
+if(!Number.isFinite(monsterRig[0].greatswordReferenceSize)){monsterRig[0].greatswordReferenceSize=monsterRig[0].weapon.size;monsterRig[0].weapon.size=.65;saveMonsterRig();}
 function gripMidpoint(w){const points=w.attach.filter(Boolean);return points.length?[points.reduce((s,p)=>s+p[0],0)/points.length,points.reduce((s,p)=>s+p[1],0)/points.length]:PIVOT;}
 let weapons=[newWeapon(0),newWeapon(1)],attachNext=null,weaponGeom=null,dragOffset=null,weaponHit=null;
 let gripOutfit=knightEquipped;
@@ -89,7 +92,7 @@ function isGreatswordAction(kind,weaponId){return (kind==='attack'||kind==='heav
 function greatswordEnd(pose,start,degrees){const mid=gripMidpoint(start),u=(mid[0]-PIVOT[0])*start.size,v=(mid[1]-PIVOT[1])*start.size;
  const offset=angle=>{const a=angle*Math.PI/180;return [u*Math.cos(a)-v*Math.sin(a),u*Math.sin(a)+v*Math.cos(a)]};
  const a=offset(pose.angle),b=offset(pose.angle+degrees);return {...pose,angle:pose.angle+degrees,x:pose.x+a[0]-b[0],y:pose.y+a[1]-b[1]};}
-const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});const defaultFrontLeftAttackTarget=()=>({x:.294,y:.006,angle:-160,size:.53});let attackTarget=defaultAttackTarget(),frontLeftAttackTarget=defaultFrontLeftAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
+const ATTACK_DURATION=.10;const defaultAttackTarget=()=>({x:.393,y:.110,angle:-147});const defaultFrontLeftAttackTarget=()=>({x:.294,y:.006,angle:-160,size:.65});let attackTarget=defaultAttackTarget(),frontLeftAttackTarget=defaultFrontLeftAttackTarget();const mix=(a,b,p)=>a+(b-a)*p;
 function attackFrame(p,v=0,direction=facing){if(currentActorWeapon()==='staff')return rearStaffAttackFrame(p,v);if(v===1)return rearAttackFrame(p);const start=newWeapon(0,undefined,direction),baseEnd=direction===-1?frontLeftAttackTarget:attackTarget,weighted=isGreatswordAction('attack',currentActorWeapon()),end=weighted?greatswordEnd(baseEnd,start,14):baseEnd;const f=Math.max(0,Math.min(1,p));
  // The mirrored front-left actor rotates clockwise on screen when its local angle decreases.
  const endAngle=direction===-1?start.angle-(((start.angle-end.angle)%360+360)%360):end.angle;
