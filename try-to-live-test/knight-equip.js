@@ -364,7 +364,8 @@
    // Normalize the rear atlas to the reference rig's near-arm side before the actor-wide left/right mirror. Native pixels are preserved.
    if(v===1){g.translate(c.width,0);g.scale(-1,1);}
    g.drawImage(im,x0,y0,c.width,c.height,0,0,c.width,c.height);
-   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();sprite.ttlAzureRig=true;return sprite;
+   // Use the established shared weapon/hand rig; do not apply Azure-only offsets.
+   const sprite=new Image();sprite.src=c.toDataURL('image/png');await sprite.decode();return sprite;
   }));
   if(!originalKnightSprites||originalKnightSprites.length!==4)throw Error('Không tải được tay Knight gốc.');
   const hands=await Promise.all(originalKnightSprites.slice(2,4).map(im=>recolorOriginalHand(im,'azure')));
