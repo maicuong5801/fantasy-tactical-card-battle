@@ -171,6 +171,105 @@
  rapierImg.decode().then(()=>{syncWeaponCards();renderPreview();}).catch(()=>{$('ttl-weapon-note').textContent='Không tải được ảnh Rapier.';});
  syncWeaponCards();
 
+ // Character sheet: original approved pixel-art background + live wardrobe renderer.
+ const sheetStyle=document.createElement('style');
+ sheetStyle.textContent=`
+ .ttl-wardrobe.ttl-sheet-page{display:block;max-width:1660px;padding:14px 16px 24px}
+ .ttl-sheet-scroll{overflow-x:auto;overscroll-behavior-inline:contain;scrollbar-color:#8d704a #17141d}
+ .ttl-character-sheet{position:relative;width:100%;min-width:850px;aspect-ratio:1731/908;container-type:inline-size;background:#15151e}
+ .ttl-sheet-art{position:absolute;inset:0;display:block;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;user-select:none}
+ .ttl-character-sheet .ttl-dress-stage{position:absolute;left:31.8%;top:20.2%;width:36.4%;height:58%;max-width:none;margin:0;background:transparent;overflow:hidden}
+ .ttl-character-sheet .ttl-dress-stage canvas{image-rendering:pixelated}
+ .ttl-sheet-stat{position:absolute;left:23.3%;width:4.25%;height:4.5%;display:flex;align-items:center;justify-content:flex-end;padding-right:.38cqw;background:#211e2a;color:#edbb79;font:bold 1.78cqw Georgia,serif;font-variant-numeric:tabular-nums;text-shadow:1px 1px #49301d;pointer-events:none}
+ .ttl-sheet-slot{position:absolute;transform:translate(-50%,-50%);width:4.1%;height:8%;padding:0;background:transparent;border:1px solid transparent;border-radius:5px;display:grid;place-items:center;overflow:hidden;color:#f1d29b;flex:none}
+ .ttl-sheet-slot:hover,.ttl-sheet-slot:focus-visible,.ttl-sheet-slot[aria-expanded=true]{border-color:#f1c78c;background:#bd945529;box-shadow:0 0 10px #e4b05d77;outline:none}
+ .ttl-sheet-slot img{display:block;width:90%;height:90%;object-fit:contain;image-rendering:pixelated;pointer-events:none}
+ .ttl-sheet-slot .ttl-skill-glyph{font:bold 2cqw Georgia,serif;text-shadow:0 0 7px #e2aa4b;color:#f0c680}
+ .ttl-sheet-footer{position:absolute;left:32%;top:81.2%;width:36%;height:5.9%;display:flex;align-items:center;gap:.45cqw;justify-content:center;padding:0 .5cqw;min-width:0}
+ .ttl-sheet-footer button{flex:0 1 auto;min-width:0;padding:.38cqw .62cqw;font:bold 1.05cqw Georgia,serif;color:#f1cc92;border:1px solid #826340;background:#201d29;border-radius:3px;white-space:nowrap}
+ .ttl-sheet-footer button.active{background:#59402c;border-color:#e0b16e}.ttl-sheet-footer #ttl-equipped-name{font:bold 1.25cqw Georgia,serif;color:#f1cc92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1;text-align:center}
+ .ttl-sheet-footer .ttl-preview-views{padding:0;gap:.2cqw;flex-wrap:nowrap;flex:none}
+ .ttl-sheet-note{display:flex;gap:8px;justify-content:space-between;flex-wrap:wrap;font-size:12px;color:#b5a99c;padding:5px 4px}
+ .ttl-sheet-picker{position:fixed;z-index:1000;width:min(330px,calc(100vw - 24px));max-height:min(510px,70vh);overflow:auto;background:#1a1821;border:2px solid #9b7549;box-shadow:0 12px 35px #000c,inset 0 0 0 2px #35303b;color:#ebd2ad;padding:12px;border-radius:3px}
+ .ttl-sheet-picker[hidden],.ttl-sheet-picker [hidden]{display:none!important}
+ .ttl-sheet-picker-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}.ttl-sheet-picker-head strong{font:700 16px Georgia,serif;color:#f2cc8b}.ttl-sheet-picker-head button{flex:none;padding:3px 9px}
+ .ttl-sheet-picker .side{padding:0;border:0;background:transparent;border-radius:0}.ttl-sheet-picker .ttl-outfits{margin-top:7px}.ttl-sheet-picker .ttl-outfits img{height:76px}.ttl-sheet-picker .group{padding:0;border:0}
+ .ttl-sheet-items{display:grid;gap:6px}.ttl-sheet-items button{display:flex;gap:9px;align-items:center;text-align:left;flex:none;border-radius:3px;padding:7px;background:#28232e;border-color:#67533f}.ttl-sheet-items button:hover{border-color:#dfb373}.ttl-sheet-items button img{width:45px;height:45px;object-fit:contain;image-rendering:pixelated;flex:none}.ttl-sheet-items button span{display:grid;gap:3px;min-width:0}.ttl-sheet-items small{color:#c9b99f;font-size:11px;line-height:1.35}.ttl-sheet-items p{margin:4px 0;color:#ccbfaf}.ttl-sheet-items .remove-rune{justify-content:center;color:#e3a29a}.ttl-sheet-items button[aria-current=true]{border-color:#d4ac69;background:#43352a}
+ @media(max-width:820px){.ttl-wardrobe.ttl-sheet-page{padding:10px 8px 18px}.ttl-sheet-note{font-size:11px}}
+ `;
+ document.head.append(sheetStyle);
+ const oldSection=wardrobe.querySelector('section'), oldAside=wardrobe.querySelector('aside'), dress=preview.parentElement, nameLabel=$('ttl-equipped-name'), viewControls=oldSection.querySelector('.ttl-preview-views');
+ const sheetScroll=document.createElement('div');sheetScroll.className='ttl-sheet-scroll';
+ const characterSheet=document.createElement('section');characterSheet.className='ttl-character-sheet';characterSheet.setAttribute('aria-label','Hồ sơ nhân vật Try to live');
+ const sheetArt=document.createElement('img');sheetArt.className='ttl-sheet-art';sheetArt.src='assets/menu/character-menu.webp';sheetArt.alt='Khung hồ sơ dark fantasy: chỉ số, nhân vật, runestone và skill';sheetArt.draggable=false;
+ characterSheet.append(sheetArt,dress);sheetScroll.append(characterSheet);
+ const footer=document.createElement('div');footer.className='ttl-sheet-footer';
+ function sheetButton(text,label){const b=document.createElement('button');b.type='button';b.textContent=text;if(label)b.setAttribute('aria-label',label);return b;}
+ const changeOutfit=sheetButton('Nhân vật','Chọn nhân vật'),changeWeapon=sheetButton('Vũ khí','Trang bị vũ khí');
+ views.forEach((b,i)=>{b.textContent=i?'Sau':'Trước';});footer.append(changeOutfit,nameLabel,changeWeapon,viewControls);characterSheet.append(footer);
+ const sheetNotice=document.createElement('div');sheetNotice.className='ttl-sheet-note';
+ const chainNotice=document.createElement('span'), testNotice=document.createElement('span');testNotice.textContent='TEST 001 · Chỉ số/ngọc mẫu lưu trên trình duyệt, chưa áp dụng vào Combat Test.';sheetNotice.append(chainNotice,testNotice);
+ const picker=document.createElement('div');picker.className='ttl-sheet-picker';picker.hidden=true;picker.id='ttl-sheet-picker';picker.setAttribute('role','dialog');picker.setAttribute('aria-label','Trang bị');
+ const pickerHead=document.createElement('div');pickerHead.className='ttl-sheet-picker-head';const pickerTitle=document.createElement('strong'),pickerClose=sheetButton('×','Đóng menu trang bị');pickerHead.append(pickerTitle,pickerClose);
+ const pickerItems=document.createElement('div');pickerItems.className='ttl-sheet-items';picker.append(pickerHead,oldAside,pickerItems);
+ const outfitNodes=[...oldAside.children].filter(n=>n!==weaponBox);
+ oldSection.remove();wardrobe.classList.add('ttl-sheet-page');wardrobe.append(sheetScroll,sheetNotice,picker);
+ let pickerAnchor=null;
+ function closeSheetPicker(restoreFocus=false){if(pickerAnchor){pickerAnchor.setAttribute('aria-expanded','false');if(restoreFocus&&!wardrobe.hidden)pickerAnchor.focus();}pickerAnchor=null;picker.hidden=true;}
+ function showSheetPicker(anchor,title,kind){if(pickerAnchor===anchor&&!picker.hidden){closeSheetPicker(true);return false;}closeSheetPicker();pickerAnchor=anchor;anchor.setAttribute('aria-expanded','true');pickerTitle.textContent=title;pickerItems.replaceChildren();oldAside.hidden=kind!=='outfit'&&kind!=='weapon';pickerItems.hidden=!oldAside.hidden;outfitNodes.forEach(n=>n.hidden=kind!=='outfit');weaponBox.hidden=kind!=='weapon';picker.hidden=false;return true;}
+ function positionSheetPicker(){if(!pickerAnchor||picker.hidden)return;const a=pickerAnchor.getBoundingClientRect(),w=picker.offsetWidth,h=picker.offsetHeight;picker.style.left=Math.round(Math.max(8,Math.min(innerWidth-w-8,a.left+a.width/2-w/2)))+'px';picker.style.top=Math.round(Math.max(8,Math.min(innerHeight-h-8,a.bottom+6+h<=innerHeight?a.bottom+6:a.top-h-6)))+'px';}
+ function wirePickerButton(b){b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls',picker.id);b.setAttribute('aria-haspopup','dialog');}
+ [changeOutfit,changeWeapon].forEach(wirePickerButton);
+ changeOutfit.onclick=()=>{if(!busy&&showSheetPicker(changeOutfit,'Chọn nhân vật','outfit'))positionSheetPicker();};
+ changeWeapon.onclick=()=>{if(!busy&&showSheetPicker(changeWeapon,'Trang bị vũ khí','weapon'))positionSheetPicker();};
+ pickerClose.onclick=()=>closeSheetPicker(true);
+ picker.addEventListener('click',e=>{const b=e.target.closest('[data-outfit],[data-player-weapon]');if(b&&!b.disabled)closeSheetPicker();else if(b&&busy)closeSheetPicker();});
+ document.addEventListener('pointerdown',e=>{if(pickerAnchor&&!picker.contains(e.target)&&!pickerAnchor.contains(e.target))closeSheetPicker();});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!picker.hidden){e.preventDefault();closeSheetPicker(true);}});
+ window.addEventListener('resize',positionSheetPicker);sheetScroll.addEventListener('scroll',()=>closeSheetPicker());
+ // Reference stats are the existing first Combat Test preset (10 base HP + 5 allocated HP).
+ // Rune contributions use the Try to Live 2 specification, not the older combat engine caps.
+ const SHEET_CAP={HP:100,SPD:15,ATK:15,SATK:15,DEF:10,SDEF:10};
+ const SHEET_BASE={HP:15,SPD:5,ATK:10,SATK:0,DEF:3,SDEF:2};
+ const runeTemplates={
+  metal:{name:'Metal · Kim',file:'metal-runestone.png',stats:{ATK:2,DEF:1,HP:4},main:'ATK'},
+  wood:{name:'Wood · Mộc',file:'wood-runestone.png',stats:{HP:8,SDEF:1,SPD:1},main:'HP'},
+  water:{name:'Water · Thủy',file:'water-runestone.png',stats:{SPD:1,HP:4,DEF:1},main:'SPD'},
+  fire:{name:'Fire · Hỏa',file:'fire-runestone.png',stats:{SATK:2,HP:4,SPD:1},main:'SATK'},
+  earth:{name:'Earth · Thổ',file:'earth-runestone.png',stats:{DEF:1,SDEF:1,HP:4},main:'DEF'},
+  light:{name:'Light · Ánh sáng',file:'light-runestone.png',stats:{},effect:'Buff (hiệu ứng cụ thể chưa chốt)'},
+  dark:{name:'Dark · Bóng tối',file:'dark-runestone-base.png',stats:{},effect:'Debuff (hiệu ứng cụ thể chưa chốt)'}
+ };
+ const runeImage=t=>'assets/runestones/'+runeTemplates[t].file;
+ const SHEET_SAVE='ttl.character-sheet.runes.v1';let equippedRunes=Array(5).fill(null);
+ try{const v=JSON.parse(localStorage.getItem(SHEET_SAVE));if(Array.isArray(v)&&v.length===5&&v.every(t=>t===null||Object.hasOwn(runeTemplates,t)))equippedRunes=v;}catch(e){}
+ function computeRuneStats(base,slots){const result={...base};for(const t of slots){if(t&&runeTemplates[t])for(const [k,v] of Object.entries(runeTemplates[t].stats))result[k]+=v;}
+  const five=['metal','wood','water','fire','earth'];let chain='Không có chuỗi hệ', best=null,max=0;
+  if(five.every(t=>slots.includes(t))){for(const k of Object.keys(result))result[k]++;chain='Ngũ hành · +1 toàn bộ chỉ số';}
+  else{for(let i=0;i<5;i++){const t=slots[i];if(!t)continue;let n=1;while(n<5&&slots[(i+n)%5]===t)n++;if(n>max){max=n;best=t;}}
+   if(max>=3){const bonus=max===5?3:1;const prop={metal:['ATK'],wood:['HP'],water:['SPD'],fire:['SATK'],earth:['DEF','SDEF']}[best];if(prop){for(const k of prop)result[k]+=bonus;chain=runeTemplates[best].name+' · '+max+' ngọc · '+prop.map(k=>'+'+bonus+' '+k).join(', ');}else chain=runeTemplates[best].name+' · '+max+' ngọc · '+(max===5?'×2':'×1,5')+(best==='light'?' Buff':' Debuff');}
+  }
+  for(const k of Object.keys(SHEET_CAP))result[k]=Math.min(SHEET_CAP[k],Math.max(0,result[k]));return {result,chain};
+ }
+ const statFields={};Object.keys(SHEET_CAP).forEach((k,i)=>{const s=document.createElement('span');s.className='ttl-sheet-stat';s.style.top=(31.98+i*7.50)+'%';s.setAttribute('aria-label',k);characterSheet.append(s);statFields[k]=s;});
+ const runePositions=[[82.2,30.75],[88.0,38.15],[86.25,49.1],[78.15,49.1],[76.45,38.15]];
+ const skillPositions=[[74.6,72.9],[79.65,72.9],[84.7,72.9],[89.75,72.9]];
+ function createSheetSlot(kind,i,xy){const b=sheetButton('',(kind==='rune'?'Runestone ':'Skill ')+(i+1));b.className='ttl-sheet-slot';b.style.left=xy[0]+'%';b.style.top=xy[1]+'%';wirePickerButton(b);characterSheet.append(b);return b;}
+ const runeSlots=runePositions.map((xy,i)=>createSheetSlot('rune',i,xy)),skillSlots=skillPositions.map((xy,i)=>createSheetSlot('skill',i,xy));
+ const profession=SHEET_BASE.ATK>SHEET_BASE.SATK?'Knight':SHEET_BASE.ATK<SHEET_BASE.SATK?'Caneian Knight':SHEET_BASE.ATK>=8?'Loss of Knight':null;
+ const professionSkill={Knight:{name:'Knight · Kỹ năng độc quyền',detail:'2E · Tụ kiếm 2 lượt, sau đó gây 250% ATK.',glyph:'⚔'},'Caneian Knight':{name:'Caneian Knight · Kỹ năng độc quyền',detail:'1E · Giảm 30% SDEF trước khi đánh 120% SATK.',glyph:'✦'},'Loss of Knight':{name:'Loss of Knight · Kỹ năng độc quyền',detail:'2E · 100% ATK + 100% SATK.',glyph:'✧'}}[profession];
+ function refreshCharacterSheet(){const {result,chain}=computeRuneStats(SHEET_BASE,equippedRunes);for(const [k,s] of Object.entries(statFields)){s.textContent=result[k];s.setAttribute('aria-label',k+' '+result[k]+' / '+SHEET_CAP[k]);s.title=k+' '+result[k]+' / '+SHEET_CAP[k];}
+  chainNotice.textContent=chain;
+  runeSlots.forEach((b,i)=>{const t=equippedRunes[i];b.replaceChildren();b.title=t?runeTemplates[t].name:'Runestone '+(i+1)+' · Trống';b.setAttribute('aria-label',b.title);if(t){const im=document.createElement('img');im.src=runeImage(t);im.alt='';b.append(im);}});
+  skillSlots.forEach((b,i)=>{b.replaceChildren();b.title=i===0&&professionSkill?professionSkill.name:'Skill '+(i+1)+' · Chưa học';b.setAttribute('aria-label',b.title);if(i===0&&professionSkill){const g=document.createElement('span');g.className='ttl-skill-glyph';g.textContent=professionSkill.glyph;b.append(g);}});
+ }
+ function runeDescription(t){const r=runeTemplates[t];return r.effect||Object.entries(r.stats).map(([k,v])=>'+'+v+' '+k+(k===r.main?' (chính)':'')).join(' · ');}
+ function equipRune(i,t){equippedRunes[i]=t;try{localStorage.setItem(SHEET_SAVE,JSON.stringify(equippedRunes));}catch(e){testNotice.textContent='TEST 001 · Không lưu được cấu hình trên trình duyệt.';}refreshCharacterSheet();closeSheetPicker(true);}
+ runeSlots.forEach((b,i)=>b.onclick=()=>{if(!showSheetPicker(b,'Runestone '+(i+1),'rune'))return;const p=document.createElement('p');p.textContent='Kho ngọc mẫu · Mỗi hệ có 5 viên thử nghiệm.';pickerItems.append(p);if(equippedRunes[i]){const rm=sheetButton('Tháo Runestone');rm.className='remove-rune';rm.onclick=()=>equipRune(i,null);pickerItems.append(rm);}
+  for(const [t,r] of Object.entries(runeTemplates)){const q=sheetButton('');q.setAttribute('aria-current',String(equippedRunes[i]===t));const im=document.createElement('img');im.src=runeImage(t);im.alt='';const label=document.createElement('span'),title=document.createElement('b'),desc=document.createElement('small');title.textContent=r.name;desc.textContent=runeDescription(t);label.append(title,desc);q.append(im,label);q.onclick=()=>equipRune(i,t);pickerItems.append(q);}positionSheetPicker();});
+ skillSlots.forEach((b,i)=>b.onclick=()=>{if(!showSheetPicker(b,'Skill '+(i+1),'skill'))return;const t=document.createElement('b'),p=document.createElement('p');if(i===0&&professionSkill){t.textContent=professionSkill.name;p.textContent=professionSkill.detail+' Đây là ô kỹ năng nghề cố định, tự trang bị theo nghề.';}else{t.textContent='Kỹ năng tự học';p.textContent='Chưa có kỹ năng đã học trong dữ liệu TEST 001. Ô này sẽ hiện danh sách kỹ năng tương ứng khi có dữ liệu.';}pickerItems.append(t,p);positionSheetPicker();});
+ refreshCharacterSheet();
+
  const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
  // Suspend only the battle renderer while the separate wardrobe is displayed.
  const battleDraw=draw;
@@ -180,6 +279,7 @@
  };
  function setScreen(next){
   if(busy||next===screen)return;
+  closeSheetPicker();
   if(next==='battle'){
    if(!changed){enterBattlefield();}else{
    if(['attack','heavy','hurt','ko'].includes(mode)){weapons[view]=newWeapon(view);updateWeapon();}
@@ -200,7 +300,7 @@
   if(!W||!H)return;
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
   pg.setTransform(dpr,0,0,dpr,0,0);pg.imageSmoothingEnabled=false;
-  pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);
+  if(isMonster){pg.fillStyle='#22282a';pg.fillRect(0,0,W,H);}else pg.clearRect(0,0,W,H);
   const v=isMonster?monsterView:previewView,skin=isMonster?monsterSprites:playerSprites();if(!skin)return;const body=skin[v];
   if(!isImage(body))return;
   const bodyScale=body.ttlHeightScale||1,h=Math.min(H*.83,W*.68,H*.88/bodyScale),cx=W/2,base=H*.91,cy=base-h/2,weaponId=isMonster?monsterWeapon:selectedWeapon,wp=fitActorWeapon(withActorWeapon(weaponId,()=>weaponId==='sword'&&isMonster?JSON.parse(JSON.stringify(monsterRig[v].weapon)):newWeapon(v,undefined,isMonster?(v===0?-1:1):-1)),skin,v,isMonster?(v===0?-1:1):-1,weaponId),a=wp.angle*Math.PI/180,sz=h*wp.size,wx=cx+wp.x*h,wy=cy+wp.y*h;
