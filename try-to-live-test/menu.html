@@ -124,7 +124,7 @@ function idleSprite(d,r,pitch){
       if(weight>0&&lum<218&&src[i+2]>src[i+1]){
         let ux,vy;
         if(blue){
-          const twist=weight*(flow+.48*Math.sin(rad*33-t*3.1));
+          const twist=weight*(1.65*Math.sin(flow)+.48*Math.sin(rad*33-t*3.1));
           const pinch=1+weight*.23*Math.sin(ang*4-t*3.6+rad*24);
           ux=cx+(dx*Math.cos(twist)-dy*Math.sin(twist))*pinch;
           vy=cy+(dx*Math.sin(twist)+dy*Math.cos(twist))*pinch/aspect;
