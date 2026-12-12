@@ -7,10 +7,10 @@
 <main><section class="panel"><div class="bar"><strong>MENU PREVIEW · 1600 × 900</strong><div class="row"><label><input id="grid" type="checkbox">Lưới</label><label><input id="guides" type="checkbox" checked>Viền chọn</label><label>Nền <input id="bg" type="color" value="#242b2e"></label></div></div><div class="camera-tools"><div class="row"><button id="panMode" type="button" aria-pressed="false">✋ Kéo khung</button><button id="extendLeft" type="button">+ Mở rộng trái</button><button id="extendRight" type="button">+ Mở rộng phải</button><button id="homeCamera" type="button">Về gốc</button></div><label for="cameraRange">Camera ngang <input id="cameraRange" type="range" step="1"><output id="cameraInfo"></output></label></div><div class="stage"><canvas id="stage" width="1600" height="900" aria-label="Bố cục Menu; kéo thả các vật thể"></canvas></div><div class="foot">Kéo nền trống hoặc bật Kéo khung để di chuyển camera sang trái/phải; giữ Space và kéo hoặc kéo bằng nút giữa chuột cũng được. Dùng + Mở rộng để tăng chiều rộng bản đồ. Tắt Kéo khung để kéo vật thể. Chọn vật thể bị che hoặc đã khóa trong danh sách lớp. X/Y là tâm ngang và đáy ảnh; chiều rộng giữ nguyên tỷ lệ ảnh. Dùng phím mũi tên để dịch 1 px, Shift để dịch 10 px.</div></section>
 <aside class="panel side"><div class="group"><h2>Vật thể · thêm vào bố cục</h2><div id="library" class="library"></div></div><div class="group"><h2>Lớp hiển thị</h2><div class="muted" style="margin-bottom:8px">Trên cùng = phía trước · dưới cùng = phía sau</div><div id="layers" class="layers"></div><div class="row" style="margin-top:8px"><button id="top">Trên cùng</button><button id="up">↑ Lên</button><button id="down">↓ Xuống</button><button id="bottom">Dưới cùng</button></div></div>
 <div class="group"><h2 id="selectedName">Thuộc tính</h2><fieldset id="controls"><label>X (px)<input id="x" type="number" step="1"></label><label>Y (px)<input id="y" type="number" step="1"></label><label>Rộng (px)<input id="width" type="number" min="8" max="6400" step="1"></label><input id="scale" type="range" min="8" max="2000" step="1" aria-label="Chiều rộng vật thể"><label><input id="visible" type="checkbox">Hiện vật thể</label><label><input id="locked" type="checkbox">Khóa vị trí</label><div class="row"><button id="duplicate">Nhân bản</button><button id="remove">Xóa</button></div></fieldset></div>
-<div class="group"><h2>Bố cục</h2><div class="row"><button id="save">Lưu</button><button id="reset">Mặc định</button></div><div class="row" style="margin-top:7px"><button id="export">Xuất JSON</button><button id="import">Nhập JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="notice" role="status" aria-live="polite"></p><p class="muted">Tự lưu trên trình duyệt này. Xuất JSON để giữ bản sao hoặc chuyển sang thiết bị khác.</p></div></aside></main>
+<div class="group"><h2>Bố cục</h2><div class="row"><button id="save">Lưu</button><button id="reset">Mặc định</button></div><div class="row" style="margin-top:7px"><button id="setDefault">Đặt bố cục hiện tại làm mặc định</button></div><div class="row" style="margin-top:7px"><button id="export">Xuất JSON</button><button id="import">Nhập JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div><p id="notice" role="status" aria-live="polite"></p><p class="muted">Bố cục hiện tại và bố cục mặc định tùy chỉnh được lưu riêng trên trình duyệt này. Xuất JSON để giữ bản sao hoặc chuyển sang thiết bị khác.</p></div></aside></main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), W=1600,H=900, key='ttl.menu.layout.v1', cv=$('stage'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id), W=1600,H=900, key='ttl.menu.layout.v1', defaultKey='ttl.menu.default.v1', cv=$('stage'),ctx=cv.getContext('2d');
 const definitions=[['ground','Mặt đất',800,860,1600],['arena','Đấu trường',1175,550,675],['church','Nhà thờ',470,520,365],['tent','Lều',195,710,340],['shop','Quầy pha lê',690,710,335],['cauldron','Nồi thuốc',1020,760,270],['forge','Lò rèn',1360,790,285],['portal-blue','Cổng xoáy xanh',1510,470,170],['rift-purple','Khe nứt tím',110,480,220]];
 const portalTypes=['portal-blue','rift-purple'];
 const catalog=Object.fromEntries(definitions.map(([type,name,x,y,width])=>[type,{type,name,x,y,width,src:'assets/menu/'+type+'.webp'}]));
@@ -20,6 +20,8 @@ const defaultWorld=()=>({left:-W,right:2*W,cameraX:0});
 function fresh(type){const d=catalog[type];return {id:'object-'+(++seq),type,x:d.x,y:d.y,width:d.width,visible:true,locked:false}}
 function defaults(){seq=0;const available=definitions.filter(d=>!portalTypes.includes(d[0])||catalog[d[0]].art);return {version:1,background:'#242b2e',...defaultWorld(),addedPortalTypes:portalTypes.filter(t=>catalog[t].art),objects:available.map(d=>fresh(d[0]))}}
 function validate(value){if(!value||value.version!==1||!Array.isArray(value.objects)||value.objects.length>100)throw Error('Bố cục không hợp lệ');const seen=new Set();const objects=value.objects.map(o=>{if(!o||!Object.hasOwn(catalog,o.type)||typeof o.id!=='string'||seen.has(o.id)||![o.x,o.y,o.width].every(Number.isFinite)||Math.abs(o.x)>10000||Math.abs(o.y)>10000||o.width<8||o.width>6400)throw Error('Vật thể không hợp lệ');seen.add(o.id);return {id:o.id,type:o.type,x:Math.round(o.x),y:Math.round(o.y),width:Math.round(o.width),visible:o.visible!==false,locked:o.locked===true}});const base=defaultWorld();const left=Number.isFinite(value.left)?clamp(Math.round(value.left),-LIMIT,0):base.left;const right=Number.isFinite(value.right)?clamp(Math.round(value.right),W,LIMIT):base.right;const cameraX=clamp(Number.isFinite(value.cameraX)?Math.round(value.cameraX):0,left,right-W);return {version:1,background:/^#[0-9a-f]{6}$/i.test(value.background)?value.background:'#242b2e',left,right,cameraX,objects,addedPortalTypes:Array.isArray(value.addedPortalTypes)?portalTypes.filter(t=>value.addedPortalTypes.includes(t)):[]}}
+let savedDefault=null;try{const raw=localStorage.getItem(defaultKey);if(raw)savedDefault=validate(JSON.parse(raw))}catch(e){}
+function captureDefault(){const snapshot=validate(state);try{localStorage.setItem(defaultKey,JSON.stringify(snapshot));savedDefault=snapshot;return true}catch(e){savedDefault=snapshot;return false}}
 function syncSeq(){seq=state.objects.reduce((n,o)=>Math.max(n,Number(/^object-(\d+)$/.exec(o.id)?.[1]||0)),0)}
 let state=defaults();try{const saved=localStorage.getItem(key);if(saved)state=validate(JSON.parse(saved))}catch(e){storageOK=false}syncSeq();
 function current(){return state.objects.find(o=>o.id===selected)}
@@ -76,8 +78,116 @@ function pixelSprite(d,r,pitch){
   if(d.pixelCache.size>=4)d.pixelCache.delete(d.pixelCache.keys().next().value);
   d.pixelCache.set(key,c);return c;
 }
+// Idle is rendered on the same logical pixel grid as the static art.
+// Source-image coordinates identify only the animated material, not the frame.
+const idleTypes=new Set(['portal-blue','rift-purple','forge','cauldron']);
+const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+let idleFrame=0,lastIdle=-1;
+const TAU=Math.PI*2;
+function idleSprite(d,r,pitch){
+  const base=pixelSprite(d,r,pitch);
+  if(reducedMotion.matches||!idleTypes.has(d.type))return base;
+  const a=d.art,w=base.width,h=base.height,t=idleFrame/12;
+  let fx=base.idle;
+  if(!fx){
+    const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+    const k=canvas.getContext('2d');
+    const source=base.getContext('2d').getImageData(0,0,w,h);
+    const output=k.createImageData(w,h);
+    const sx=new Float32Array(w),sy=new Float32Array(h);
+    for(let x=0;x<w;x++)sx[x]=(a.l+(x+.5)*a.w/(r.w/pitch))/a.im.naturalWidth;
+    for(let y=0;y<h;y++)sy[y]=(a.t+(y+.5)*a.h/(r.h/pitch))/a.im.naturalHeight;
+    fx=base.idle={canvas,k,source,output,sx,sy,frame:-1};
+  }
+  if(fx.frame===idleFrame)return fx.canvas;
+  const {source,output,sx,sy,k}=fx,src=source.data,out=output.data;
+  out.set(src);
+  const blue=d.type==='portal-blue',purple=d.type==='rift-purple';
+  const at=(x,y)=>(y*w+x)*4;
+  const bound=(v)=>Math.max(0,Math.min(255,Math.round(v)));
+  if(blue||purple){
+    const cx=blue?.53:.49,cy=blue?.55:.55;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=at(x,y);if(src[i+3]<45)continue;
+      const u=sx[x],v=sy[y],dx=u-cx,dy=v-cy;
+      const rad=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
+      const lum=Math.max(src[i],src[i+1],src[i+2]);
+      // Rotate only the blue vortex's dark interior. Keep the jagged rim fixed.
+      if(blue&&rad<.155&&lum<185&&src[i+2]>src[i]){
+        const twist=.22*Math.sin(t*TAU/3.5)*(1-rad/.155);
+        const ux=cx+dx*Math.cos(twist)-dy*Math.sin(twist);
+        const vy=cy+dx*Math.sin(twist)+dy*Math.cos(twist);
+        const xx=Math.round((ux*a.im.naturalWidth-a.l)*(r.w/pitch)/a.w-.5);
+        const yy=Math.round((vy*a.im.naturalHeight-a.t)*(r.h/pitch)/a.h-.5);
+        if(xx>=0&&xx<w&&yy>=0&&yy<h){
+          const j=at(xx,yy);
+          if(src[j+3]>200&&Math.max(src[j],src[j+1],src[j+2])<210)
+            for(let ch=0;ch<3;ch++)out[i+ch]=src[j+ch];
+        }
+      }
+      // Traveling energy along existing colored pixels and stars; no blurred overlay.
+      const phase=blue?ang*2-rad*26-t*TAU/2.8:(u*8-v*13-t*TAU/3.4);
+      const wave=Math.sin(phase),pulse=Math.sin(t*TAU/2.4+v*12);
+      const gain=1+(lum>175?.12:.24)*wave+.07*pulse;
+      for(let ch=0;ch<3;ch++)out[i+ch]=bound(out[i+ch]*gain);
+    }
+  }else if(d.type==='forge'){
+    // Isolate existing smoke above the chimney lip (normalized original coordinates).
+    // The masonry and the short plume inside the chimney stay fixed.
+    const cut=.195,origin=.378;
+    for(let y=0;y<h;y++)if(sy[y]<cut)
+      for(let x=0;x<w;x++){const i=at(x,y);out[i]=out[i+1]=out[i+2]=out[i+3]=0}
+    const scaleX=(r.w/pitch)*a.im.naturalWidth/a.w,scaleY=(r.h/pitch)*a.im.naturalHeight/a.h;
+    // Crossfade two upward-moving copies of the original pixel smoke, with integer-cell drift.
+    for(let n=0;n<2;n++){
+      const age=(t/2.8+n*.5)%1;
+      const rise=Math.round(age*.065*scaleY);
+      const drift=Math.round(Math.sin(age*TAU+n)*.012*scaleX);
+      const opacity=Math.min(1,age*7,(1-age)*5);
+      for(let y=0;y<h;y++){
+        if(sy[y]>=cut)break;
+        const yy=y+rise;if(yy>=h||sy[yy]>=cut)continue;
+        for(let x=0;x<w;x++){
+          const xx=x-drift;if(xx<0||xx>=w||Math.abs(sx[xx]-origin)>.13)continue;
+          const j=at(xx,yy),i=at(x,y),alpha=src[j+3]*opacity;
+          if(alpha>out[i+3]){out[i]=src[j];out[i+1]=src[j+1];out[i+2]=src[j+2];out[i+3]=bound(alpha)}
+        }
+      }
+    }
+  }else if(d.type==='cauldron'){
+    // Restrict bubbles to olive-green liquid. Bone, chain, iron rim and frame are untouched.
+    const bubbles=[[.405,.505,0],[.472,.489,.23],[.532,.515,.57],[.596,.511,.78],[.562,.486,.39]];
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const u=sx[x],v=sy[y],i=at(x,y);
+      if(u<.37||u>.63||v<.46||v>.55||src[i+3]<180)continue;
+      const R=src[i],G=src[i+1],B=src[i+2];
+      if(G<45||R<35||G<B+13||R<B+10||R>G*1.28||B>G*.78)continue;
+      let gain=1+.12*Math.sin(u*46-v*20-t*TAU/1.4);
+      for(const [bx,by,offset] of bubbles){
+        const age=(t/1.35+offset)%1;
+        if(age>.86)continue;
+        const radius=.006+.018*age;
+        const dist=Math.hypot(u-bx,(v-by)*1.4);
+        const thickness=Math.max(.003,a.w/a.im.naturalWidth/(r.w/pitch)*.8);
+        if(Math.abs(dist-radius)<thickness)gain+=.65*(1-age);
+        else if(dist<radius)gain-=.10;
+      }
+      out[i]=bound(R*gain);out[i+1]=bound(G*gain);out[i+2]=bound(B*gain);
+    }
+  }
+  k.putImageData(output,0,0);fx.frame=idleFrame;return fx.canvas;
+}
+function idleLoop(ms){
+  requestAnimationFrame(idleLoop);
+  if(document.hidden||!imagesReady||reducedMotion.matches)return;
+  const frame=Math.floor(ms*12/1000);
+  if(frame===lastIdle)return;
+  lastIdle=frame;idleFrame=frame;
+  if(state.objects.some(o=>o.visible&&idleTypes.has(o.type)&&catalog[o.type].art))draw();
+}
+requestAnimationFrame(idleLoop);
 function drawPixelSprite(d,r,pitch){
-  const c=pixelSprite(d,r,pitch);
+  const c=idleSprite(d,r,pitch);
   ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
   ctx.imageSmoothingEnabled=false;
   ctx.drawImage(c,r.x,r.y,c.width*pitch,c.height*pitch);
@@ -115,8 +225,9 @@ cv.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)retur
 for(const k of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(k,e=>{if(drag&&drag.pointer===e.pointerId){drag=null;persist()}});
 document.addEventListener('keyup',e=>{if(e.code==='Space'){spaceHeld=false;updatePanMode()}});window.addEventListener('blur',()=>{spaceHeld=false;updatePanMode()});
 document.addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(document.activeElement?.tagName||''))return;if(e.code==='Space'){spaceHeld=true;updatePanMode();e.preventDefault();return}if(panMode&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();setCamera(state.cameraX+(e.key==='ArrowLeft'?-1:1)*(e.shiftKey?400:100));persist();return}const o=current(),directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};if(!o||o.locked||!directions[e.key])return;e.preventDefault();const [x,y]=directions[e.key],n=e.shiftKey?10:1;o.x=clamp(o.x+x*n,-LIMIT,LIMIT);o.y=clamp(o.y+y*n,-LIMIT,LIMIT);sync();persist()});
-$('save').onclick=persist;$('reset').onclick=()=>{if(!confirm('Khôi phục toàn bộ bố cục mặc định?'))return;state=defaults();selected=null;sync();persist()};
+$('save').onclick=persist;$('reset').onclick=()=>{if(!confirm('Khôi phục toàn bộ bố cục mặc định?'))return;state=savedDefault?validate(savedDefault):defaults();syncSeq();selected=null;sync();persist()};
+$('setDefault').onclick=()=>{if(!imagesReady){notify('Đang tải vật thể.');return}notify(captureDefault()?'Đã đặt bố cục hiện tại làm mặc định trên thiết bị này.':'Đã đặt mặc định cho phiên này; không lưu được trên trình duyệt.')};
 $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='try-to-live-menu.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.size>200000)throw Error('Tệp quá lớn');state=validate(JSON.parse(await f.text()));syncSeq();selected=null;sync();persist()}catch(e){notify('Không nhập được: '+e.message)}finally{$('file').value=''}};
-sync();notify(storageOK?'Đang tải asset…':'Không đọc được bố cục cũ.');Promise.all(Object.values(catalog).map(loadImage)).then(()=>{imagesReady=true;churchSourcePitch=measureChurchPitch(catalog.church.art);for(const d of Object.values(catalog))d.pixelCache?.clear();let changed=false;for(const t of portalTypes){if(!catalog[t].art)continue;addLibraryButton(catalog[t]);if(state.addedPortalTypes.includes(t))continue;if(!state.objects.some(o=>o.type===t)){if(state.objects.length>=100)continue;state.objects.push(fresh(t))}state.addedPortalTypes.push(t);changed=true}if(changed)persist();sync();const bad=Object.values(catalog).filter(d=>d.error);const total=definitions.length;notify((total-bad.length)+'/'+total+' asset đã tải'+(bad.length?' · Chưa tải được: '+bad.map(d=>d.name).join(', '):' · lưới pixel chuẩn nhà thờ: '+menuPixelPitch()+' px · sẵn sàng chỉnh sửa.'))});
+sync();notify(storageOK?'Đang tải asset…':'Không đọc được bố cục cũ.');Promise.all(Object.values(catalog).map(loadImage)).then(()=>{imagesReady=true;churchSourcePitch=measureChurchPitch(catalog.church.art);for(const d of Object.values(catalog))d.pixelCache?.clear();let changed=false;for(const t of portalTypes){if(!catalog[t].art)continue;addLibraryButton(catalog[t]);if(state.addedPortalTypes.includes(t))continue;if(!state.objects.some(o=>o.type===t)){if(state.objects.length>=100)continue;state.objects.push(fresh(t))}state.addedPortalTypes.push(t);changed=true}if(changed)persist();if(!savedDefault)captureDefault();sync();const bad=Object.values(catalog).filter(d=>d.error);const total=definitions.length;notify((total-bad.length)+'/'+total+' asset đã tải'+(bad.length?' · Chưa tải được: '+bad.map(d=>d.name).join(', '):' · lưới pixel chuẩn nhà thờ: '+menuPixelPitch()+' px · sẵn sàng chỉnh sửa.'))});
 </script></body></html>
