@@ -26,8 +26,65 @@ function current(){return state.objects.find(o=>o.id===selected)}
 function notify(s){$('notice').textContent=s}
 function persist(){try{localStorage.setItem(key,JSON.stringify(state));storageOK=true;notify('Đã lưu bố cục trên thiết bị này.')}catch(e){storageOK=false;notify('Không lưu được trên trình duyệt. Hãy xuất JSON để giữ bố cục.')}}
 function loadImage(d){return new Promise(resolve=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);const p=k.getImageData(0,0,c.width,c.height).data;let l=c.width,t=c.height,r=-1,b=-1;for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(p[(y*c.width+x)*4+3]>40){if(x<l)l=x;if(x>r)r=x;if(y<t)t=y;if(y>b)b=y}if(r<l){l=0;t=0;r=c.width-1;b=c.height-1}d.art={im,p,sw:c.width,l,t,w:r-l+1,h:b-t+1}}catch(e){d.art={im,l:0,t:0,w:im.naturalWidth,h:im.naturalHeight}}resolve()};im.onerror=()=>{d.error=true;resolve()};im.src=d.src})}
+// Shared world-space pixel pitch, measured from the church's source-art edges.
+// Original WebP assets and saved object transforms remain untouched.
+function measureChurchPitch(a){
+  if(!a?.p)return null;
+  const p=a.p,sw=a.sw;
+  // Strong colour boundaries inside the opaque sprite reveal its painted pixel grid.
+  const xs=new Float64Array(a.w),ys=new Float64Array(a.h);
+  const edge=(i,j)=>p[i+3]>180&&p[j+3]>180?Math.max(0,Math.abs(p[i]-p[j])+Math.abs(p[i+1]-p[j+1])+Math.abs(p[i+2]-p[j+2])-24):0;
+  for(let y=1;y<a.h;y++)for(let x=1;x<a.w;x++){
+    const i=((a.t+y)*sw+a.l+x)*4;
+    xs[x]+=edge(i,i-4);ys[y]+=edge(i,i-sw*4);
+  }
+  function strength(hist,step){
+    const bins=new Float64Array(step);let sum=0;
+    for(let i=1;i<hist.length;i++){bins[i%step]+=hist[i];sum+=hist[i]}
+    if(!sum)return 0;
+    return (Math.max(...bins)/sum-1/step)/(1-1/step);
+  }
+  const scores=[];
+  for(let k=2;k<=24;k++){
+    const x=strength(xs,k),y=strength(ys,k);
+    scores.push({k,score:Math.min(x,y)*0.65+Math.max(x,y)*0.35});
+  }
+  const best=Math.max(...scores.map(v=>v.score));
+  if(best<0.035)return null;
+  // Prefer the fundamental grid over its multiples.
+  return scores.find(v=>v.score>=best*0.90).k;
+}
+let churchSourcePitch=null;
+function menuPixelPitch(){
+  const a=catalog.church.art;
+  if(!a)return 1;
+  const reference=state.objects.find(o=>o.type==='church')?.width??catalog.church.width;
+  return clamp(Math.round(churchSourcePitch===null?2*reference/catalog.church.width:churchSourcePitch*reference/a.w),1,8);
+}
+function pixelSprite(d,r,pitch){
+  const a=d.art,key=r.w+':'+r.h+':'+pitch;
+  d.pixelCache??=new Map();
+  if(d.pixelCache.has(key))return d.pixelCache.get(key);
+  const c=document.createElement('canvas');
+  c.width=Math.max(1,Math.ceil(r.w/pitch));
+  c.height=Math.max(1,Math.ceil(r.h/pitch));
+  // Preserve the cropped silhouette and aspect ratio. Filter only when reducing
+  // source art to logical cells; enlarge the result without interpolation.
+  const k=c.getContext('2d');
+  k.imageSmoothingEnabled=true;k.imageSmoothingQuality='high';
+  k.drawImage(a.im,a.l,a.t,a.w,a.h,0,0,r.w/pitch,r.h/pitch);
+  if(d.pixelCache.size>=4)d.pixelCache.delete(d.pixelCache.keys().next().value);
+  d.pixelCache.set(key,c);return c;
+}
+function drawPixelSprite(d,r,pitch){
+  const c=pixelSprite(d,r,pitch);
+  ctx.save();ctx.beginPath();ctx.rect(r.x,r.y,r.w,r.h);ctx.clip();
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(c,r.x,r.y,c.width*pitch,c.height*pitch);
+  ctx.restore();
+}
 function rect(o){const a=catalog[o.type].art;const h=a?o.width*a.h/a.w:o.width;return {x:o.x-o.width/2,y:o.y-h,w:o.width,h}}
-function draw(){ctx.imageSmoothingEnabled=false;ctx.fillStyle=state.background;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-state.cameraX,0);if($('grid').checked){ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;ctx.beginPath();for(let x=Math.floor(state.cameraX/50)*50;x<=state.cameraX+W;x+=50){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}for(let y=0;y<=H;y+=50){ctx.moveTo(state.cameraX,y+.5);ctx.lineTo(state.cameraX+W,y+.5)}ctx.stroke()}for(const o of state.objects){if(!o.visible)continue;const d=catalog[o.type],a=d.art,r=rect(o);if(a)ctx.drawImage(a.im,a.l,a.t,a.w,a.h,r.x,r.y,r.w,r.h);else if(d.error){ctx.strokeStyle='#e8957e';ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#e8957e';ctx.font='18px sans-serif';ctx.fillText(d.name+' · lỗi ảnh',r.x+6,r.y+22)}}const o=current();if(o&&o.visible&&$('guides').checked){const r=rect(o);ctx.strokeStyle=o.locked?'#b8bbc0':'#f5cd82';ctx.lineWidth=2;ctx.setLineDash([7,4]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);ctx.fillStyle='#f5cd82';ctx.fillRect(o.x-4,o.y-4,8,8);ctx.font='16px sans-serif';ctx.fillText(catalog[o.type].name,r.x+3,Math.max(18,r.y-7))}ctx.restore()}
+function draw(){ctx.imageSmoothingEnabled=false;ctx.fillStyle=state.background;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(-state.cameraX,0);if($('grid').checked){ctx.strokeStyle='#ffffff18';ctx.lineWidth=1;ctx.beginPath();for(let x=Math.floor(state.cameraX/50)*50;x<=state.cameraX+W;x+=50){ctx.moveTo(x+.5,0);ctx.lineTo(x+.5,H)}for(let y=0;y<=H;y+=50){ctx.moveTo(state.cameraX,y+.5);ctx.lineTo(state.cameraX+W,y+.5)}ctx.stroke()}const pitch=menuPixelPitch();for(const o of state.objects){if(!o.visible)continue;const d=catalog[o.type],a=d.art,r=rect(o);if(a)drawPixelSprite(d,r,pitch);else if(d.error){ctx.strokeStyle='#e8957e';ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.fillStyle='#e8957e';ctx.font='18px sans-serif';ctx.fillText(d.name+' · lỗi ảnh',r.x+6,r.y+22)}}const o=current();if(o&&o.visible&&$('guides').checked){const r=rect(o);ctx.strokeStyle=o.locked?'#b8bbc0':'#f5cd82';ctx.lineWidth=2;ctx.setLineDash([7,4]);ctx.strokeRect(r.x,r.y,r.w,r.h);ctx.setLineDash([]);ctx.fillStyle='#f5cd82';ctx.fillRect(o.x-4,o.y-4,8,8);ctx.font='16px sans-serif';ctx.fillText(catalog[o.type].name,r.x+3,Math.max(18,r.y-7))}ctx.restore()}
 function updateCameraUI(){const r=$('cameraRange');r.min=state.left;r.max=state.right-W;r.value=state.cameraX;$('cameraInfo').textContent='X '+state.cameraX+' → '+(state.cameraX+W)+' · '+(state.right-state.left)+' × '+H;$('extendLeft').disabled=state.left<=-LIMIT;$('extendRight').disabled=state.right>=LIMIT;}
 function setCamera(x){state.cameraX=clamp(Math.round(x),state.left,state.right-W);updateCameraUI();draw()}
 function extendWorld(side){if(side<0){state.left=Math.max(-LIMIT,state.left-W);setCamera(state.left)}else{state.right=Math.min(LIMIT,state.right+W);setCamera(state.right-W)}persist()}
@@ -61,5 +118,5 @@ document.addEventListener('keydown',e=>{if(/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.te
 $('save').onclick=persist;$('reset').onclick=()=>{if(!confirm('Khôi phục toàn bộ bố cục mặc định?'))return;state=defaults();selected=null;sync();persist()};
 $('export').onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download='try-to-live-menu.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('import').onclick=()=>$('file').click();$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{if(f.size>200000)throw Error('Tệp quá lớn');state=validate(JSON.parse(await f.text()));syncSeq();selected=null;sync();persist()}catch(e){notify('Không nhập được: '+e.message)}finally{$('file').value=''}};
-sync();notify(storageOK?'Đang tải asset…':'Không đọc được bố cục cũ.');Promise.all(Object.values(catalog).map(loadImage)).then(()=>{imagesReady=true;let changed=false;for(const t of portalTypes){if(!catalog[t].art)continue;addLibraryButton(catalog[t]);if(state.addedPortalTypes.includes(t))continue;if(!state.objects.some(o=>o.type===t)){if(state.objects.length>=100)continue;state.objects.push(fresh(t))}state.addedPortalTypes.push(t);changed=true}if(changed)persist();sync();const bad=Object.values(catalog).filter(d=>d.error);const total=definitions.length;notify((total-bad.length)+'/'+total+' asset đã tải'+(bad.length?' · Chưa tải được: '+bad.map(d=>d.name).join(', '):' · sẵn sàng chỉnh sửa.'))});
+sync();notify(storageOK?'Đang tải asset…':'Không đọc được bố cục cũ.');Promise.all(Object.values(catalog).map(loadImage)).then(()=>{imagesReady=true;churchSourcePitch=measureChurchPitch(catalog.church.art);for(const d of Object.values(catalog))d.pixelCache?.clear();let changed=false;for(const t of portalTypes){if(!catalog[t].art)continue;addLibraryButton(catalog[t]);if(state.addedPortalTypes.includes(t))continue;if(!state.objects.some(o=>o.type===t)){if(state.objects.length>=100)continue;state.objects.push(fresh(t))}state.addedPortalTypes.push(t);changed=true}if(changed)persist();sync();const bad=Object.values(catalog).filter(d=>d.error);const total=definitions.length;notify((total-bad.length)+'/'+total+' asset đã tải'+(bad.length?' · Chưa tải được: '+bad.map(d=>d.name).join(', '):' · lưới pixel chuẩn nhà thờ: '+menuPixelPitch()+' px · sẵn sàng chỉnh sửa.'))});
 </script></body></html>
