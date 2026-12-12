@@ -106,30 +106,70 @@ function idleSprite(d,r,pitch){
   const at=(x,y)=>(y*w+x)*4;
   const bound=(v)=>Math.max(0,Math.min(255,Math.round(v)));
   if(blue||purple){
-    const cx=blue?.53:.49,cy=blue?.55:.55;
+    // Turbulent flow on the original church-sized grid. Keep silhouette alpha fixed.
+    const cx=blue ? .53 : .49, cy=.55;
+    const scaleX=(r.w/pitch)*a.im.naturalWidth/a.w,scaleY=(r.h/pitch)*a.im.naturalHeight/a.h;
+    const aspect=a.im.naturalHeight/a.im.naturalWidth;
+    const surge=.65+.35*Math.sin(t*2.8+Math.sin(t*1.3));
+    const flow=t*1.9+.42*Math.sin(t*2.1);
+    const noise=n=>{const v=Math.sin(n*127.1+311.7)*43758.5453;return v-Math.floor(v)};
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const i=at(x,y);if(src[i+3]<45)continue;
-      const u=sx[x],v=sy[y],dx=u-cx,dy=v-cy;
+      const u=sx[x],v=sy[y],dx=u-cx,dy=(v-cy)*aspect;
       const rad=Math.hypot(dx,dy),ang=Math.atan2(dy,dx);
       const lum=Math.max(src[i],src[i+1],src[i+2]);
-      // Rotate only the blue vortex's dark interior. Keep the jagged rim fixed.
-      if(blue&&rad<.155&&lum<185&&src[i+2]>src[i]){
-        const twist=.22*Math.sin(t*TAU/3.5)*(1-rad/.155);
-        const ux=cx+dx*Math.cos(twist)-dy*Math.sin(twist);
-        const vy=cy+dx*Math.sin(twist)+dy*Math.cos(twist);
-        const xx=Math.round((ux*a.im.naturalWidth-a.l)*(r.w/pitch)/a.w-.5);
-        const yy=Math.round((vy*a.im.naturalHeight-a.t)*(r.h/pitch)/a.h-.5);
+      // Keep bright fracture edges intact. Advect the interior in whole pixel cells.
+      const radius=blue ? .235 : .31;
+      const weight=Math.max(0,1-rad/radius);
+      if(weight>0&&lum<218&&src[i+2]>src[i+1]){
+        let ux,vy;
+        if(blue){
+          const twist=weight*(flow+.48*Math.sin(rad*33-t*3.1));
+          const pinch=1+weight*.23*Math.sin(ang*4-t*3.6+rad*24);
+          ux=cx+(dx*Math.cos(twist)-dy*Math.sin(twist))*pinch;
+          vy=cy+(dx*Math.sin(twist)+dy*Math.cos(twist))*pinch/aspect;
+        }else{
+          ux=u+weight*(.065*Math.sin(v*33-t*3.7)+.034*Math.cos(u*28+v*20+t*2.2));
+          vy=v+weight*(.045*Math.sin(u*37+t*3.1)-.022*Math.cos(v*40-t*2.6));
+        }
+        const xx=Math.round((ux-sx[0])*scaleX),yy=Math.round((vy-sy[0])*scaleY);
         if(xx>=0&&xx<w&&yy>=0&&yy<h){
           const j=at(xx,yy);
-          if(src[j+3]>200&&Math.max(src[j],src[j+1],src[j+2])<210)
+          if(src[j+3]>180&&src[j+2]>src[j+1]){
             for(let ch=0;ch<3;ch++)out[i+ch]=src[j+ch];
+          }
         }
       }
-      // Traveling energy along existing colored pixels and stars; no blurred overlay.
-      const phase=blue?ang*2-rad*26-t*TAU/2.8:(u*8-v*13-t*TAU/3.4);
-      const wave=Math.sin(phase),pulse=Math.sin(t*TAU/2.4+v*12);
-      const gain=1+(lum>175?.12:.24)*wave+.07*pulse;
-      for(let ch=0;ch<3;ch++)out[i+ch]=bound(out[i+ch]*gain);
+      // Intersecting energy fronts, traveling along the tear rather than flashing the whole sprite.
+      const wave=blue ? Math.sin(ang*3+rad*39+flow*3) : Math.sin(u*29-v*38-t*4.3+2*Math.sin(v*16+t*1.8));
+      const cross=Math.sin(ang*7-rad*31-t*3.2);
+      const ridge=Math.pow(Math.max(0,wave),9);
+      const edge=Math.pow(Math.max(0,cross),7);
+      const gain=1+.25*wave+.12*cross;
+      const energy=surge*(ridge*(lum<220 ? 65 : 34)+edge*(lum>160 ? 36 : 12));
+      out[i]=bound(out[i]*gain+energy*(blue ? .17 : .85));
+      out[i+1]=bound(out[i+1]*gain+energy*(blue ? .72 : .18));
+      out[i+2]=bound(out[i+2]*gain+energy);
+    }
+    // Pixel-sized sparks follow moving spiral paths or turbulent rift currents.
+    // Reject transparent targets so particles cannot leak beyond the original silhouette.
+    for(let n=0;n<(blue ? 22 : 30);n++){
+      const age=(t*(blue ? .66 : .9)+noise(n+12))%1;
+      const theta=noise(n+47)*TAU+(blue ? age*5.8 : .6*Math.sin(t*2.4+n));
+      const radius=blue ? .24*(1-age)+.018 : .05+age*.28;
+      const px=cx+Math.cos(theta)*radius,py=cy+Math.sin(theta)*radius/aspect;
+      const x=Math.round((px-sx[0])*scaleX),y=Math.round((py-sy[0])*scaleY);
+      if(x<0||x>=w||y<0||y>=h)continue;
+      const strength=Math.sin(age*Math.PI)*(.65+.35*noise(n+89));
+      for(let trail=0;trail<3;trail++){
+        const xx=x-Math.round(Math.cos(theta+(blue ? 1.2 : 0))*trail);
+        const yy=y-Math.round(Math.sin(theta+(blue ? 1.2 : 0))*trail);
+        if(xx<0||xx>=w||yy<0||yy>=h)continue;
+        const i=at(xx,yy);if(src[i+3]<180||src[i+2]<=src[i+1])continue;
+        const power=strength*(1-trail/3);
+        const color=blue ? [145,232,255] : [240,140,255];
+        for(let ch=0;ch<3;ch++)out[i+ch]=bound(out[i+ch]+Math.max(0,color[ch]-out[i+ch])*power);
+      }
     }
   }else if(d.type==='forge'){
     // Isolate existing smoke above the chimney lip (normalized original coordinates).
