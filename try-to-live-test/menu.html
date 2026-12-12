@@ -68,10 +68,10 @@ function pixelSprite(d,r,pitch){
   const c=document.createElement('canvas');
   c.width=Math.max(1,Math.ceil(r.w/pitch));
   c.height=Math.max(1,Math.ceil(r.h/pitch));
-  // Preserve the cropped silhouette and aspect ratio. Filter only when reducing
-  // source art to logical cells; enlarge the result without interpolation.
+  // Keep the existing church-sized logical grid, but sample original colors
+  // without interpolation. Both reduction and enlargement use nearest-neighbor.
   const k=c.getContext('2d');
-  k.imageSmoothingEnabled=true;k.imageSmoothingQuality='high';
+  k.imageSmoothingEnabled=false;
   k.drawImage(a.im,a.l,a.t,a.w,a.h,0,0,r.w/pitch,r.h/pitch);
   if(d.pixelCache.size>=4)d.pixelCache.delete(d.pixelCache.keys().next().value);
   d.pixelCache.set(key,c);return c;
